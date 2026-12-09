@@ -9,10 +9,14 @@
    - Pikapalkki: napautus valitsee, pitkä painallus pudottaa yhden. Minikartan napautus avaa kartan (kartassa veto ja nipistys).
    - Hiiren lukitusta ei ole: MOB.on pitää locked = true pelissä (ehdot "mouseL && locked" toimivat), VC (virtuaalinen osoitin) pois.
    - Näppäinopasteet muuttuvat nappien kuvakkeiksi (mobFix: <kbd>E</kbd> → käden symboli, tekstissä (E) → (Käytä), "hiiren vasen" → "lyöntinappi"), näppäinvinkit ja opastus pois.
-   - Pystyasennossa pelissä: peli pysähtyy ja ruudulla "Käännä puhelin vaakaan" (#mobRot). Koko näyttö + vaakalukitus ensimmäisestä kosketuksesta. */
+   - Pystyasennossa pelissä: peli pysähtyy ja ruudulla "Käännä puhelin vaakaan" (#mobRot). Koko näyttö + vaakalukitus ensimmäisestä kosketuksesta.
+   v3.50: turva-alueet (mobSafe/mobArea, css --sal…), iPhone-sovitus (MOB.ios, asetus mobIos; mitoituskorkeus Hr), kotinäytön tila (MOB.pwa),
+   joystickin alue ja palautus (MOB_JOY_*), repun puolitus pitämällä kohderuutua pohjassa (mobSlotLong). Aloitusnappi ja äänten avaus: boot.js (#mobGate). */
 'use strict';
 const MOB={on:false,det:false,ui:null,rot:null,close:null,joy:null,knob:null,jx:0,jy:0,run:false,crouch:false,jump:false,
   T:{},more:false,vis:{},fsT:0,pinch:null,hbT:null,obs:null};
+/* v3.50 joystick: tarttumisalue vasen 30 % leveydestä (ylin neljännes jää kameralle), pohja seuraa sormea vain vähän, palaa lepopaikkaan 2 s jälkeen */
+const MOB_JOY_ZONE=.30,MOB_JOY_TOP=.25,MOB_JOY_FOLLOW=.1,MOB_JOY_HOME_T=2000;
 const MOB_JOY_R=54,MOB_RUN_K=.92,MOB_LOOK_K=.0052,MOB_TAP_T=.35,MOB_TAP_PX=12,MOB_PINCH_K=.022,MOB_LONG_T=520;
 function mobDetect(){try{const ua=navigator.userAgent||'',touch=(navigator.maxTouchPoints||0)>0||'ontouchstart' in window,coarse=matchMedia('(pointer:coarse)').matches,
   phoneUA=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile/i.test(ua),ipad=/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1,
@@ -20,18 +24,32 @@ function mobDetect(){try{const ua=navigator.userAgent||'',touch=(navigator.maxTo
   return touch&&coarse&&(phoneUA||ipad||small);}catch(e){return false;}}
 MOB.det=mobDetect();
 function mobWant(){const s=(typeof SET!=='undefined'&&SET.mobile)||'auto';return s==='on'||(s==='auto'&&MOB.det);}
+/* v3.50 iPhone ja kotinäyttö: iPhone tunnistetaan erikseen (asetus Ohjaus › iPhone-sovitus), kotinäytöltä avattu peli (ei selainpalkkeja) = MOB.pwa */
+MOB.iosDet=/iPhone|iPod/.test(navigator.userAgent||'');
+MOB.pwa=(()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;}catch(e){return false;}})();
+function mobIosWant(on){const s=(typeof SET!=='undefined'&&SET.mobIos)||'auto';return !!on&&(s==='on'||(s==='auto'&&MOB.iosDet));}
+/* turva-alueet (lovi, Dynamic Island, pyöristetyt kulmat, kotipalkki): css --sal/--sar/--sat/--sab (html.mob, env()), pikseleinä koetinelementistä */
+function mobSafe(){let e=MOB.sp;if(!e||!e.isConnected){e=MOB.sp=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:var(--sat,0px) var(--sar,0px) var(--sab,0px) var(--sal,0px)';(document.body||document.documentElement).appendChild(e);}
+  const c=getComputedStyle(e);return {l:parseFloat(c.paddingLeft)||0,r:parseFloat(c.paddingRight)||0,t:parseFloat(c.paddingTop)||0,b:parseFloat(c.paddingBottom)||0};}
+/* käytettävä alue: näkymä miinus turva-alueet. Hr = mitoituskorkeus: iPhonella enintään 0,47 × leveys, jolloin kotinäytön tila (korkeampi, ei palkkeja)
+   näyttää samalta kuin Safarissa – ennen kaikki kasvoi kotinäytöllä ja reunat menivät yli. */
+function mobFull(){return MOB.pwa||!!(document.fullscreenElement||document.webkitFullscreenElement);}   // kotinäyttö tai koko näytön tila: ei selainpalkkeja
+function mobArea(){const s=MOB.on?mobSafe():{l:0,r:0,t:0,b:0},W=Math.max(200,innerWidth-s.l-s.r),H=Math.max(200,mobVH()-s.t-s.b);return {W,H,Hr:(MOB.ios||mobFull())?Math.min(H,W*.47):H,s};}
 /* valikoiden ja paneelien koko (css --mobK; isot valikot vieritetään) ja HUD-kerroin (hudK, settings.js) */
 /* vakaa näkymän korkeus: puhelimen näppäimistö pienentää ikkunaa tekstikenttään kirjoittaessa → koot eivät saa hyppiä */
 function mobTyping(){const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName);}
 function mobVH(){if(!MOB.vh||!mobTyping())MOB.vh=innerHeight;return MOB.vh;}
-function mobMenuK(){return clamp(Math.min(mobVH()/540,innerWidth/980),.56,1);}
-function mobHudK(){return MOB.on?clamp(mobVH()/560,.58,1):1;}
-function mobApply(){const on=mobWant();
-  if(on!==MOB.on){MOB.on=on;document.documentElement.classList.toggle('mob',on);
+function mobMenuK(){const A=mobArea();return clamp(Math.min(A.Hr/540,A.W/980),.56,1);}
+function mobHudK(){if(!MOB.on)return 1;const A=mobArea();return clamp(Math.min(A.Hr/560,A.W/1000),.55,1);}
+function mobApply(){const on=mobWant(),R=document.documentElement;
+  if(!on)R.classList.remove('mobB','iosB');   // käynnistyksen (boot.js) mobiilimerkintä pois, jos mobiiliversio on asetuksista pois
+  {const io=mobIosWant(on);MOB.ios=io;R.classList.toggle('mobIos',io);R.classList.toggle('mobPwa',on&&MOB.pwa);R.classList.toggle('mobFull',on&&mobFull());}
+  if(on!==MOB.on){MOB.on=on;R.classList.toggle('mob',on);
     if(on){mobObserve();mobFix(document.body);}else{mobReleaseAll();{for(const id of ['#msgs','#weight','#lvlbox','#status']){const m=$(id);if(m)m.style.top='';}}MOB.msgT=null;MOB.hudP=null;if(MOB.obs){MOB.obs.disconnect();MOB.obs=null;}if(typeof locked!=='undefined'&&!document.pointerLockElement)locked=false;}
     if(typeof hudScaleApply==='function')hudScaleApply();if(typeof fitInv==='function')try{fitInv();}catch(e){}}
-  document.documentElement.style.setProperty('--mobK',String(+mobMenuK().toFixed(3)));
-  document.documentElement.style.setProperty('--mbK',String(+clamp(Math.min(mobVH()/380,innerWidth/860),.72,1.15).toFixed(3)));}   // kosketusnappien koko näytön mukaan
+  R.style.setProperty('--mobK',String(+mobMenuK().toFixed(3)));
+  {const A=mobArea();R.style.setProperty('--mbK',String(+clamp(Math.min(A.Hr/380,A.W/860),.72,1.15).toFixed(3)));}   // kosketusnappien koko käytettävän alueen mukaan
+  if(MOB.on&&typeof hudScaleApply==='function')hudScaleApply();}
 /* liikkeet ja pidettävät toiminnot (settings.js kd) */
 function mobKd(a){if(!MOB.on)return false;const j=Math.hypot(MOB.jx,MOB.jy);
   switch(a){case 'fwd':return MOB.jy<-.38;case 'back':return MOB.jy>.38;case 'left':return MOB.jx<-.38;case 'right':return MOB.jx>.38;
@@ -39,7 +57,16 @@ function mobKd(a){if(!MOB.on)return false;const j=Math.hypot(MOB.jx,MOB.jy);
 /* yksittäinen näppäin: sama käsittely kuin näppäimistöllä (input.js) */
 function mobKey(code,shift){const o={code,key:'',bubbles:true,cancelable:true,shiftKey:!!shift};dispatchEvent(new KeyboardEvent('keydown',o));dispatchEvent(new KeyboardEvent('keyup',o));}
 function mobAudio(){try{if(typeof audio==='function')audio();if(typeof actx!=='undefined'&&actx&&actx.state!=='running')actx.resume();}catch(e){}}
-function mobBuzz(ms){if(SET.mobVib===false)return;try{if(navigator.vibrate)navigator.vibrate(ms||8);}catch(e){}}   // pieni tärähdys napin painalluksesta (Android)
+/* v3.50 tärinä: Android = navigator.vibrate. iPhonessa sitä ei ole → järjestelmän kytkinhaptiikka (iOS 18–: piilotettu <input type=checkbox switch>, jonka
+   label napsautetaan ohjelmallisesti; Apple on voinut rajoittaa tätä uusimmissa iOS-versioissa → paras yritys, ei virheitä). */
+function mobTick1(){try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');
+  l.appendChild(i);document.body.appendChild(l);l.click();l.remove();}catch(e){}}
+function mobVibe(ms,n){try{if(navigator.vibrate){navigator.vibrate(n>1?[ms,60,ms]:ms);return;}}catch(e){}if(MOB.iosDet){mobTick1();if(n>1)setTimeout(mobTick1,110);}}
+function mobBuzz(ms){if(SET.mobVib===false)return;mobVibe(ms||8,1);}   // pieni tärähdys napin painalluksesta
+/* osumatärinä (asetus mobHitVib): terveyden pudotus kerätään lyhyeltä ajalta (myrkky, palaminen ym. eivät tärise jatkuvasti), iso osuma = kaksi tärähdystä */
+function mobHitTick(){if(!MOB.on||SET.mobHitVib===false||state!=='play'||P.dead){MOB.hp0=P.hp;MOB.hAcc=0;return;}const n=performance.now();
+  if(MOB.hp0!=null&&P.hp<MOB.hp0){if(n-(MOB.hAccT||0)>700)MOB.hAcc=0;MOB.hAcc=(MOB.hAcc||0)+(MOB.hp0-P.hp);MOB.hAccT=n;}
+  MOB.hp0=P.hp;if((MOB.hAcc||0)>=4&&n-(MOB.hitT||0)>380){const d=MOB.hAcc;MOB.hAcc=0;MOB.hitT=n;mobVibe(Math.round(Math.min(140,35+d*4)),d>=15?2:1);}}
 /* v3.49 napien symbolit: itse piirretyt yksiväriset viivakuvat (24×24, väri = currentColor). Emojit puhelin piirtää aina omilla väreillään, siksi ei emojeja. */
 const MOB_ICO={
   sword:'<path d="M4 4h4l7.5 7.5-4 4L4 8z"/><path d="M9.5 17.5l8-8"/><path d="M15.5 15.5l3.5 3.5"/><circle cx="20" cy="20" r="1.3"/>',
@@ -187,22 +214,23 @@ function mobTouchStart(e){if(!MOB.on)return;e.preventDefault();mobAudio();mobFs(
     if(b){const id=b.dataset.b,B=MOB_BY[id];if(!B)continue;const A=B[4];MOB.T[t.identifier]={k:'b',id,el:b,x:t.clientX,y:t.clientY,lg:false};b.classList.add('on');mobBuzz();
       if(A.down)A.down();if(A.long)MOB.T[t.identifier].lt=setTimeout(()=>{const T=MOB.T[t.identifier];if(T&&T.id===id){T.lg=true;mobBuzz(25);A.long();}},MOB_LONG_T);continue;}
     if(state!=='play')continue;
-    if(t.clientX<innerWidth*.42&&MOB.T.joy==null){MOB.T[t.identifier]={k:'j',x0:t.clientX,y0:t.clientY};MOB.T.joy=t.identifier;
-      MOB.joy.style.left=t.clientX+'px';MOB.joy.style.top=t.clientY+'px';MOB.joy.classList.add('on');mobJoySet(0,0);}
+    const ur=MOB.ui.getBoundingClientRect(),lx=t.clientX-ur.left,ly=t.clientY-ur.top;   // #mobUI on turva-alueiden sisällä → paikat sen omissa koordinaateissa
+    if(lx<ur.width*MOB_JOY_ZONE&&ly>ur.height*MOB_JOY_TOP&&MOB.T.joy==null){MOB.T[t.identifier]={k:'j',x0:t.clientX,y0:t.clientY,rl:ur.left,rt:ur.top};MOB.T.joy=t.identifier;
+      MOB.joy.classList.remove('home');MOB.joy.style.left=lx+'px';MOB.joy.style.top=ly+'px';MOB.joy.classList.add('on');mobJoySet(0,0);}
     else{MOB.T[t.identifier]={k:'l',x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,t0:performance.now(),mv:0};mobPinchStart();}}}
 function mobLookTouches(){const L=[];for(const id in MOB.T){const T=MOB.T[id];if(T&&T.k==='l')L.push(T);}return L;}
 function mobPinchStart(){const L=mobLookTouches();MOB.pinch=L.length>=2?{d:Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y)}:null;if(MOB.pinch)for(const T of L)T.mv=99;}   // nipistys ei ole napautus
 function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
   for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;
-    if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){T.x0+=dx*(1-R/d)*.35;T.y0+=dy*(1-R/d)*.35;dx*=R/d;dy*=R/d;}   // pohja seuraa hieman sormea
-      MOB.joy.style.left=T.x0+'px';MOB.joy.style.top=T.y0+'px';mobJoySet(dx/R,dy/R);}
+    if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){T.x0+=dx*(1-R/d)*MOB_JOY_FOLLOW;T.y0+=dy*(1-R/d)*MOB_JOY_FOLLOW;dx*=R/d;dy*=R/d;}   // pohja seuraa sormea vain vähän (v3.50)
+      MOB.joy.style.left=(T.x0-T.rl)+'px';MOB.joy.style.top=(T.y0-T.rt)+'px';mobJoySet(dx/R,dy/R);}
     else if(T.k==='l'){const dx=t.clientX-T.x,dy=t.clientY-T.y;T.x=t.clientX;T.y=t.clientY;T.mv=Math.max(T.mv,Math.hypot(t.clientX-T.x0,t.clientY-T.y0));
       if(!MOB.pinch&&T.mv>MOB_TAP_PX*.5)mobLook(dx,dy);}
     else if(T.k==='b'&&(T.id==='atk'||T.id==='sec')){const dx=t.clientX-T.x,dy=t.clientY-T.y;T.x=t.clientX;T.y=t.clientY;if(dx||dy)mobLook(dx,dy);}}   // hyökkäysnapista voi samalla kääntää kameraa (tähtäys)
   if(MOB.pinch){const L=mobLookTouches();if(L.length>=2){const d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y);if(state==='play'&&!P.subm)camDist=clamp(camDist-(d-MOB.pinch.d)*MOB_PINCH_K,2.2,10);MOB.pinch.d=d;}}}
 function mobTouchEnd(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
   for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;delete MOB.T[t.identifier];
-    if(T.k==='j'){MOB.T.joy=null;MOB.joy.classList.remove('on');mobJoySet(0,0);}
+    if(T.k==='j'){MOB.T.joy=null;MOB.joyRel=performance.now();MOB.joy.classList.remove('on');mobJoySet(0,0);}
     else if(T.k==='l'){if(e.type==='touchend'&&!MOB.pinch&&T.mv<MOB_TAP_PX&&performance.now()-T.t0<MOB_TAP_T*1000)mobTapAct(t.clientX,t.clientY);}
     else if(T.k==='b'){const A=MOB_BY[T.id][4];T.el.classList.remove('on');clearTimeout(T.lt);if(A.up)A.up();if(A.tap&&!T.lg&&e.type==='touchend')A.tap();}}
   if(mobLookTouches().length<2)MOB.pinch=null;}
@@ -219,9 +247,9 @@ function mobTapAct(x,y){if(state!=='play'||P.dead||openPanel||SET.mobTap===false
     mouseL=true;onPrimary();setTimeout(()=>{if(mouseL){mouseL=false;onPrimaryUp();}},140);};
   requestAnimationFrame(go);}
 function mobReleaseAll(){for(const id in MOB.T){const T=MOB.T[id];if(T&&T.k==='b'){const A=MOB_BY[T.id][4];T.el.classList.remove('on');clearTimeout(T.lt);if(A.up)A.up();}}
-  MOB.T={};MOB.pinch=null;mobJoySet(0,0);if(MOB.joy)MOB.joy.classList.remove('on');MOB.jump=false;}
+  MOB.T={};MOB.pinch=null;mobJoySet(0,0);MOB.joyRel=performance.now();if(MOB.joy)MOB.joy.classList.remove('on');MOB.jump=false;}
 /* koko näyttö + vaaka-asennon lukitus (vain käyttäjän kosketuksesta; iPhone ei tue → ohitetaan hiljaa) */
-function mobFs(){if(document.fullscreenElement||document.webkitFullscreenElement||performance.now()-MOB.fsT<4000||SET.mobFs===false)return;MOB.fsT=performance.now();
+function mobFs(){if(MOB.ios||document.fullscreenElement||document.webkitFullscreenElement||performance.now()-MOB.fsT<4000||SET.mobFs===false)return;MOB.fsT=performance.now();
   try{const d=document.documentElement,r=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen?d.webkitRequestFullscreen():null;
     const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(e){}};if(r&&r.then)r.then(lock).catch(()=>{});else lock();}catch(e){}}
 /* joka ruutu (main.js frame): näkyvyys, pystyasento, lukitus */
@@ -247,7 +275,12 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
   const sh=!!equipped('shield'),sl=sc==='hammer'?['list','Valitse']:sc==='fish'?['eat','Syö']:sc==='shovel'?['path','Polku']:sh?['shield','Torju']:['half','Toinen'];
   if(MOB.vis.secL!==sl[0]){MOB.vis.secL=sl[0];$('#mb_sec').innerHTML=`<i>${mobSvg(sl[0])}</i><s>${sl[1]}</s>`;}
   const rc=(MOB.run?1:0)+(MOB.crouch?2:0);if(MOB.vis.rc!==rc){MOB.vis.rc=rc;$('#mb_run').classList.toggle('lit',MOB.run);$('#mb_crouch').classList.toggle('lit',MOB.crouch);}
-  {const n=performance.now();if(n-(MOB.posT||0)>250){MOB.posT=n;mobMsgPos();mobHudPos();}}   // asettelun luku 4×/s (ei joka ruudussa)
+  mobHitTick();
+  {const n=performance.now();if(n-(MOB.posT||0)>250){MOB.posT=n;mobMsgPos();mobHudPos();}}
+  /* iPhone Safarissa kerran vinkki kotinäytöstä (siellä ei ole koko näytön tilaa – kotinäytöltä avattuna peli on ilman selainpalkkeja) */
+  if(MOB.ios&&!MOB.pwa&&!MOB.iosTip&&playTime>25){MOB.iosTip=1;try{if(!localStorage.getItem('hiidenmaa_iostip')){localStorage.setItem('hiidenmaa_iostip','1');msg('Vinkki: lisää Hiidenmaa aloitusnäytölle (Jaa › Lisää Koti-valikkoon), niin peli aukeaa koko näytölle ilman selainpalkkeja.');}}catch(e){}}
+  /* joystick takaisin lepopaikkaan, kun siihen ei ole koskettu 2 s (pehmeä liuku, css .home) */
+  if(MOB.T.joy==null&&MOB.joy.style.left&&performance.now()-(MOB.joyRel||0)>MOB_JOY_HOME_T){MOB.joy.classList.add('home');MOB.joy.style.left='';MOB.joy.style.top='';}   // asettelun luku 4×/s (ei joka ruudussa)
 }
 /* vasen sarake: tavoite → paino + taso (yhtenä ruutuna) → tilavaikutukset; kaikki #hud:n sisällä, joten offset-arvot ovat samassa mittakaavassa */
 function mobHudPos(){const g=$('#goal'),w=$('#weight'),l=$('#lvlbox'),st=$('#status');if(!g||!w||!l)return;
@@ -256,18 +289,28 @@ function mobHudPos(){const g=$('#goal'),w=$('#weight'),l=$('#lvlbox'),st=$('#sta
 /* viestit yläreunan nappien alle (Lisää-rivi, DEV ja rakentaminen vaihtavat korkeutta); #msgs on skaalattu (zoom), joten px muunnetaan sen omaan mittakaavaan */
 function mobMsgPos(){const m=$('#msgs'),t=$('#mobTop');if(!m||!t)return;const b=t.getBoundingClientRect().bottom,r=m.getBoundingClientRect(),z=m.offsetWidth>0?r.width/m.offsetWidth:(MOB.msgZ||1);MOB.msgZ=z;
   const v=Math.round((b+6)/z);if(v!==MOB.msgT){MOB.msgT=v;m.style.top=v+'px';}}
-/* repussa ja arkussa: pitkä painallus ruutuun valitsee puolet pinosta (kuten hiiren oikea); sen jälkeen napautus kohderuutuun siirtää ne */
+/* repussa ja arkussa (v3.50 käyttäjä): napauta pinoa (valinta) ja PIDÄ POHJASSA KOHDERUUTUA → puolet pinosta siirtyy sinne. Pidä pohjassa valittua
+   ruutua itseään → puolet ensimmäiseen tyhjään ruutuun. Ilman valintaa pitkä painallus valitsee puolikkaan (kuten hiiren oikea). Pidon aikana ruutu täyttyy (mbHold). */
 let mobSlotH=null;
+function mobSlotDone(){selSlot=-1;selHalf=false;chestSel=null;invDirty=true;updateGear();}
+function mobSlotLong(g,i){const a=uxArr(g)[i],cs=curSel();
+  if(cs&&!(cs.g===g&&cs.i===i)){const sa=uxArr(cs.g),s0=sa[cs.i];if(!s0)return false;const n0=s0.n;
+    moveHalf(sa,cs.i,uxArr(g),i);if(sa[cs.i]!==s0||s0.n!==n0)mobSlotDone();uxRerender();if(typeof updGhost==='function')updGhost();return true;}   // eri esine kohteessa → ilmoitus, valinta säilyy
+  if(cs){if(!a||a.n<2)return false;if(splitIn(uxArr(g),i))mobSlotDone();uxRerender();return true;}
+  if(!a||a.n<2)return false;selectFor(g,i,true);uxRerender();if(typeof updGhost==='function')updGhost();return true;}
 document.addEventListener('touchstart',e=>{if(!MOB.on||state!=='ui'||e.touches.length>1)return;const sl=e.target.closest&&e.target.closest('.panel .slot[data-g]');if(!sl)return;
-  const g=sl.dataset.g,i=+sl.dataset.i,t=e.touches[0];if(mobSlotH)clearTimeout(mobSlotH.t);
-  const H=mobSlotH={x:t.clientX,y:t.clientY,lg:false,t:setTimeout(()=>{const a=uxArr(g)[i];if(!a||a.n<2||mobSlotH!==H)return;H.lg=true;mobBuzz(25);selectFor(g,i,true);uxRerender();if(typeof updGhost==='function')updGhost();},MOB_LONG_T)};
-  const end=ev=>{if(mobSlotH!==H)return;clearTimeout(H.t);mobSlotH=null;if(H.lg&&ev.cancelable)ev.preventDefault();};   // pitkän painalluksen jälkeen ei napsautusta
-  e.target.addEventListener('touchend',end,{passive:false,once:true});e.target.addEventListener('touchcancel',end,{once:true});},{capture:true,passive:true});
-document.addEventListener('touchmove',e=>{if(mobSlotH&&e.touches.length&&Math.hypot(e.touches[0].clientX-mobSlotH.x,e.touches[0].clientY-mobSlotH.y)>10){clearTimeout(mobSlotH.t);mobSlotH=null;}},{capture:true,passive:true});
+  const g=sl.dataset.g,i=+sl.dataset.i,t=e.touches[0];if(mobSlotH){clearTimeout(mobSlotH.t);mobSlotH.el.classList.remove('mbHold');}
+  const cs=curSel(),can=cs?(cs.g!==g||cs.i!==i||(uxArr(g)[i]||{}).n>1):(uxArr(g)[i]||{}).n>1;if(can)sl.classList.add('mbHold');
+  const H=mobSlotH={x:t.clientX,y:t.clientY,lg:false,el:sl,t:setTimeout(()=>{if(mobSlotH!==H)return;sl.classList.remove('mbHold');if(mobSlotLong(g,i)){H.lg=true;mobBuzz(25);}},MOB_LONG_T)};
+  const end=ev=>{sl.classList.remove('mbHold');if(mobSlotH!==H)return;clearTimeout(H.t);mobSlotH=null;if(H.lg&&ev.cancelable)ev.preventDefault();};   // pitkän painalluksen jälkeen ei napsautusta
+  e.target.addEventListener('touchend',end,{passive:false,once:true});e.target.addEventListener('touchcancel',end,{once:true});
+  if(!MOB.invTip&&openPanel==='inv'){MOB.invTip=1;try{if(!localStorage.getItem('hiidenmaa_mobinvtip')){localStorage.setItem('hiidenmaa_mobinvtip','1');msg('Vinkki: napauta pinoa ja pidä sitten kohderuutua pohjassa – puolet pinosta siirtyy sinne.');}}catch(_){}}},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{if(mobSlotH&&e.touches.length&&Math.hypot(e.touches[0].clientX-mobSlotH.x,e.touches[0].clientY-mobSlotH.y)>10){clearTimeout(mobSlotH.t);mobSlotH.el.classList.remove('mbHold');mobSlotH=null;}},{capture:true,passive:true});
 /* selaimen omat eleet pois mobiilissa: sivun zoomaus (nipistys, iOS gesture), useamman sormen veto valikoissa */
 addEventListener('gesturestart',e=>{if(MOB.on)e.preventDefault();},{passive:false});
 addEventListener('gesturechange',e=>{if(MOB.on)e.preventDefault();},{passive:false});
 document.addEventListener('touchmove',e=>{if(MOB.on&&e.touches.length>1&&!(e.target.closest&&e.target.closest('#mobUI,#bigmap')))e.preventDefault();},{passive:false});
 addEventListener('resize',()=>{if(typeof SET!=='undefined')mobApply();});
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(typeof SET!=='undefined')setTimeout(mobApply,120);});   // v3.50 koko näytön tila → sovitus uudelleen
 addEventListener('orientationchange',()=>setTimeout(()=>{mobApply();if(typeof hudScaleApply==='function')hudScaleApply();},250));
 mobApply();

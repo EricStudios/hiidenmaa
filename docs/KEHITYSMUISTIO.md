@@ -3,12 +3,16 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.49, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.50, 9.12.2026)
+
+- **Versio 3.50 – mobiilin hionta** (uusi PR, odottaa Mergeä; v3.49 = PR #58 yhdistetty). Vain puhelimella, tietokone ja säännöt ennallaan:
+  repussa puolitus = valitse pino + pidä pohjassa kohderuutua, joystick vasemmassa 30 %:ssa (palaa kotipaikalle 2 s, läpinäkyvämpi), iPhone-sovitus (asetus Ohjaus › iPhone-sovitus),
+  kotinäyttö-/koko näytön tila (`manifest.webmanifest`, `icons/`), aloitusnappi "Napauta pelataksesi" (avaa äänet ja musiikin), osumatärinä (Android + iPhone iOS 18–). Seuraavaksi käyttäjä testaa iPhonella.
 
 - **Versio 3.49 – MOBIILIVERSIO** (PR #58, odottaa Mergeä; uusi tiedosto `js/mobile.js`, ladataan juuri ennen main.js:ää). Puhelin tunnistetaan (kosketus + karkea osoitin + puhelin-UA/iPad/pieni näyttö) tai
   Asetukset › Ohjaus › Mobiiliversio (Automaattinen/Päällä/Pois). **Tietokoneella ei muutu mitään:** kaikki tyylit `html.mob`-luokan alla, kaikki koukut tarkistavat `MOB.on`.
   Vasen joystick, oikealla veto kääntää, kaksi sormea zoomaa, napautus = käytä/lyö, napit omina itse piirrettyinä yksivärisinä symboleina (`MOB_ICO`, ei emojeja),
-  yläreunassa tiiviit pyöristetyt neliöt (Reppu, Rakenna vain vasaralla, Lisää, Valikko), pystyasennossa "Käännä puhelin vaakaan". Seuraavaksi käyttäjä testaa puhelimella;
+  yläreunassa tiiviit pyöristetyt neliöt (Reppu, Rakenna vain vasaralla, Lisää, Valikko), pystyasennossa "Käännä puhelin vaakaan". Käyttäjä testasi → v3.50;
   jatkoideat Ideajono › "Mobiili v3.49 jälkeen" (PWA / aloitusnäyttö, sovelluskauppa vain käyttäjän luvalla – maksullinen).
 
 - **Versio 3.48** – pomomusiikki: Kalmanvartijalle käyttäjän uusi kappale **Kalmanvartijan legenda**; entinen Vartijan taistelu soi nyt ulottuvuuspomoilla nimellä **Syvyyksien valtiaat** (vanha Syvyyden taistelu poistettu).
@@ -498,6 +502,27 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.50 (käyttäjä 9.12.: puolitus pitämällä pohjassa, joystick 30 %, kotinäyttötila, iPhone-tunnistus + asetus, aloitusnappi äänille, tärinä osumista; "älä muuta tietokoneella mitään")
+- **Repun puolitus:** napauta pinoa (valinta) → pidä pohjassa kohderuutua (`MOB_LONG_T`) = puolet sinne (`mobSlotLong` → `moveHalf`); valitun ruudun oma pito = puolikas ensimmäiseen tyhjään (`splitIn`).
+  Pito näkyy ruudussa (`.slot.mbHold`), kertavinkki `hiidenmaa_mobinvtip`, Tiedot-ruudun kosketusohje.
+- **Joystick:** tarttumisalue vasen 30 % leveydestä ja alin 75 % (`MOB_JOY_ZONE` .30, `MOB_JOY_TOP` .25), pohja seuraa sormea vähemmän (`MOB_JOY_FOLLOW` .1),
+  palaa kotipaikalle 2 s irrotuksen jälkeen (`MOB_JOY_HOME_T`, luokka `.home`), levossa läpinäkyvämpi (opacity .22).
+- **Turva-alueet ja koko:** CSS-muuttujat `--sal/--sar/--sat/--sab` (env(safe-area-inset-*), `html.mob,html.mobB`), JS `mobSafe()`/`mobArea()` ({W,H,Hr,s}); zoomatun elementin
+  siirrot jaetaan zoomilla (KORJAUKSET 116). Skaalat korkeudesta `Hr`: iPhone-tilassa, kotinäytöltä tai koko näytöllä `Hr = min(H, W·0,47)` → sama koko kuin Safarissa (ei ylisuuria nappeja).
+  Reppu sovitetaan turva-alueen sisään ja siirretään Sulje/Pudota-nappien oikealle puolelle (`fitInv` → `--invK`/`--invX`).
+- **iPhone:** tunnistus `MOB.iosDet` (iPhone/iPod), asetus Ohjaus › **iPhone-sovitus** (`SET.mobIos` auto/on/off, `mobIosWant`) → `MOB.ios`, luokka `mobIos`. Koko näyttö -nappi ja -asetus piiloon
+  (iPhone ei tue), tilalle kertaohje "Lisää Koti-valikkoon" (`hiidenmaa_iostip`).
+- **Kotinäyttö (PWA):** `manifest.webmanifest` (fullscreen, vaaka), kuvakkeet `icons/` (180/192/512, ᚺ-riimu), iOS-metat `index.html`:ssä; manifesti liitetään vain puhelimella (`boot.js`).
+  Tunnistus `MOB.pwa` (luokka `mobPwa`), koko näyttö `mobFull()` (luokka `mobFull`, `fullscreenchange` → `mobApply`). Intro ja aloitusjakso skaalattu vaakanäytölle (`html.mob #introT`, `html.mobB #splash`).
+- **Aloitusnappi:** `boot.js` lisää puhelimelle varhaisen luokan `mobB` (+ `iosB`) ja, jos äänet ovat lukossa, mustan näytön keskelle yksinkertaisen ääriviivanapin **"Napauta pelataksesi"** (käyttäjä: "yksinkertainen outline-nappi"; `#mobGate`, `gateShow`/`gateHide`).
+  Napautus (touchend – iPhone avaa äänet vasta sormen nostosta) avaa AudioContextin, soittaa hiljaisen pätkän ja valmistelee musiikin soittimen (`mobPrime`, `MU.prime`, `MU_SIL` 0,1 s),
+  asettaa `navigator.audioSession.type='playback'` (`mobSess`: äänet kuuluvat myös äänettömällä kytkimellä, iOS 17–) ja käynnistää aloitusjakson (`BS.onGate`; napautus ei ohita jaksoa).
+  Puhelimella jokainen sormen nosto avaa äänet uudelleen, jos iPhone lukitsi ne (puhelu, sovelluksen vaihto). Aloitusjakson varoitusruutu on puhelimella "Puhelinversio"-ohje.
+- **Tärinä:** `mobVibe(ms,n)` – Android `navigator.vibrate`, iPhone kytkinhaptiikka (piilotettu `<input type=checkbox switch>`, `mobTick1`; iOS 18–, Apple voi rajoittaa uusissa versioissa).
+  Osumatärinä `mobHitTick` (mobTick): terveyden pudotus kerätään 0,7 s, ≥ 4 → tärähdys (35 + 4·vahinko ms, enintään 140), ≥ 15 → kaksi, väli vähintään 0,38 s. Asetus **Tärinä osumista**
+  (`SET.mobHitVib`), Tärinä napeista näkyy nyt myös iPhonella. Pelkkä palaute: lukee `P.hp`:tä, ei muuta pelilogiikkaa.
+- Tarkistus: rivi "v3.50 mobiili …" (tietokoneella ei luokkia/nappia/manifestia/tärinää; iPhone-korkeus; osumatärinä). v1.71-rivi hyväksyy `skip`:n lisäehdon `BS.gate`.
 
 ### v3.49 (käyttäjä 9.12.: "tunnistaa kun pelaa puhelimella … toimii kokonaan puhelimella", tarkennukset: Minecraft-mobiilin tapaan, ei emojeja, siisti HUD)
 - **Uusi tiedosto `js/mobile.js`** (ennen main.js:ää, `window.__GJS`). Tila `MOB` (`on`, `jx`/`jy` joystick, `run`/`crouch`/`jump`, `T` kosketukset, `more` ⋯-rivi).
@@ -4694,7 +4719,8 @@ kanssa; (3) Ultra-asetuksella jopa ~830 piirtokutsua.
 ## Ideajono
 
 ### 📱 Mobiili v3.49 jälkeen (ehdotuksia, kysy käyttäjältä)
-- **PWA (ilmainen):** `manifest.webmanifest` + kuvakkeet + service worker → "Lisää aloitusnäytölle" avaa pelin koko näytön sovelluksena ilman selainpalkkia (Android ja iPhone, ei kauppaa).
+- ~~PWA~~ manifesti + kuvakkeet tehty v3.50; puuttuu vielä service worker (pelaaminen ilman verkkoa).
+- Tärinän voimakkuuden säätö; haptiikka myös omasta lyönnin osumasta (nyt vain saadusta vahingosta).
 - **Google Play:** PWA → TWA (Bubblewrap); kehittäjätili 25 $ kertamaksu → vain käyttäjän luvalla. **App Store:** Applen kehittäjätili 99 $/v + Mac/Xcode (Capacitor-kääre) → vain luvalla.
 - Siirtoliukusäädin (`#splitDlg`) ja raahaus kosketuksella tarkemmin; napin paikkojen ja koon säätö (kuten mobiilipeleissä); ohjainten läpinäkyvyys-asetus.
 - Suorituskyky puhelimella: automaattinen esiasetus Low/Medium ensikäynnillä, jos `MOB.det`.
