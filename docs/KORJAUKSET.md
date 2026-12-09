@@ -790,3 +790,17 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 - Napeissa oli emojeja (🎒, ✋, ⚔): puhelin piirtää ne aina omalla värifontillaan, CSS:n `color` ei vaikuta → napit eri tyylisiä ja värikkäitä.
   Korjaus: itse piirretyt SVG-viivasymbolit `MOB_ICO` (`stroke:currentColor`), näppäinopasteissa sama symboli tai napin nimi. **Sääntö:** käyttöliittymän symbolit SVG:nä, ei emojeina,
   kun värin pitää seurata teemaa.
+
+## 115. iPhonella äänet eivät alkaneet ensimmäisestä napautuksesta (v3.50)
+- AudioContext avattiin `touchstart`-tapahtumassa: iOS hyväksyy äänen avauksen vasta **sormen nostosta (`touchend`)**. Lisäksi äänettömällä kytkimellä WebAudio on mykkä.
+  Korjaus (boot.js): puhelimella myös `touchend` avaa, saman eleen aikana hiljainen WebAudio-pätkä + `<audio>`-elementin soitto (0,1 s hiljaisuus – tyhjä tiedosto ei kelpaa), jota käytetään
+  ensimmäiseen musiikkikappaleeseen (`MU.prime`); `navigator.audioSession.type='playback'`; puhelimelle aloitusnappi "Napauta pelataksesi" (`#mobGate`), joka antaa selvän eleen.
+  **Sääntö:** iPhone-äänet avataan aina `touchend`/`click`-käsittelijässä, ja uusi `<audio>`-elementti soitetaan ensimmäisen kerran eleen sisällä.
+
+## 116. Turva-alue (lovi) ja CSS `zoom` (v3.50)
+- `env(safe-area-inset-*)` zoomatun elementin sisällä kerrottiin zoomilla → napit liian kauas tai loven alle. Korjaus: arvot muuttujiin `--sal`… ja zoomatussa elementissä `calc(var(--sal) / var(--hudK,1))`.
+  Reppu meni loven ja Sulje/Pudota-nappien alle: `fitInv` mitoittaa puhelimella turva-alueen mukaan ja siirtää (`--invX`).
+
+## 117. Rivin keskellä `//` jälleen (v3.50, ui.js `fitInv`)
+- Mobiilihaara lisättiin rivin alkuun `//`-kommentilla → alkuperäinen jatko kommentoitui, SyntaxError. Korjaus `/* */` + rivinvaihto. Sama sääntö kuin 49 ja 113.
+

@@ -331,7 +331,9 @@ addEventListener('keyup',e=>{if(e.key==='Shift'){const t=$('#itemTip');if(t)t.hi
 function renderLog(){const fm=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
   $('#logBody').innerHTML=msgLog.length?[...msgLog].reverse().map(m=>`<div class="lg ${m.cls}"><span class="num">${fm(m.at)}</span>${m.t.replace(/</g,'&lt;')}</div>`).join(''):'<div class="note">Ei ilmoituksia vielä.</div>';}
 // v1.32: kiinteän kokoinen reppu skaalataan pienelle näytölle sopivaksi.
-function fitInv(){const el=$('#inv');if(!el)return;const z=typeof browserZoom==='function'?browserZoom():1;el.style.setProperty('--invK',(Math.min(1/z,(innerWidth-16)/1131,((typeof MOB!=='undefined'&&MOB.on?mobVH():innerHeight)-16)/(typeof MOB!=='undefined'&&MOB.on?494:732))).toFixed(3));}   // v3.29 zoom kompensoidaan
+function fitInv(){const el=$('#inv');if(!el)return;const z=typeof browserZoom==='function'?browserZoom():1;
+  if(typeof MOB!=='undefined'&&MOB.on){const A=mobArea();el.style.setProperty('--invK',Math.min(1/z,(A.W-68)/1131,(A.H-16)/494).toFixed(3));el.style.setProperty('--invX',((A.s.l-A.s.r)/2+34).toFixed(0)+'px');return;}   /* v3.50 mobiili: turva-alueet + tila vasemman reunan Sulje/Pudota-napeille */
+  el.style.setProperty('--invK',(Math.min(1/z,(innerWidth-16)/1131,((typeof MOB!=='undefined'&&MOB.on?mobVH():innerHeight)-16)/(typeof MOB!=='undefined'&&MOB.on?494:732))).toFixed(3));}   // v3.29 zoom kompensoidaan
 addEventListener('resize',fitInv);
 // v1.40 (lista 4, kohta 28): näppäinopasteet – paneelin oikeaan yläkulmaan "Sulje: P / Tab", pelinäkymän vasempaan alakulmaan "Päävalikko: P".
 const PANEL_KEY={inv:['#inv','inv'],build:['#build','build'],chest:['#chest','interact'],smelt:['#smeltP','interact'],fish:['#fishP',null],pot:['#potP','interact'],prog:['#progP','prog'],log:['#logP','log'],map:['#mapP','map'],dev:['#devP',null],devm:['#devMP',null],devi:['#devIP',null]};
@@ -368,6 +370,7 @@ function renderInv(){initSearch();renderEffects();
   upBtn($('#invUp'),PACK_UP[P.packLv+1],`Isompi reppu (taso ${P.packLv+2})`,()=>{setPack(P.packLv+1);msg('Reppu kasvoi!','loot');},'pack',
     [['Paikkoja',invN(),invN()+8],['Kantokyky',MAXW,MAXW+W_PACK]],renderInv,'Reppu',det);
   if(upPrev==='pack'){}
+  else if(!s&&typeof MOB!=='undefined'&&MOB.on){det.innerHTML='<h3>Tiedot</h3><div class="s">Napauta esinettä nähdäksesi sen tiedot. Napautus toiseen ruutuun siirtää.<br><br><b>Puolet pinosta:</b> napauta pinoa ja pidä sitten kohderuutua pohjassa. Valitun ruudun pito jakaa puolet tyhjään ruutuun.<br><br>Haarniska, vaatteet, kilpi ja nuolet otetaan käyttöön yhdellä napautuksella (keltainen reuna).<br><br>Pudota: valitse esine ja paina vasemman reunan Pudota-nappia.</div>';}   /* v3.50 mobiili: kosketusohje */
   else if(!s){det.innerHTML='<h3>Tiedot</h3><div class="s">Napsauta esinettä nähdäksesi sen tiedot. Napsautus toiseen ruutuun siirtää, oikea napsautus ottaa puolet, voit myös raahata. Shift pohjassa oikean napin vapautus kohderuudussa: valitse siirrettävä määrä (1–9 heti).<br><br>Haarniska, vaatteet, kilpi ja nuolet otetaan käyttöön yhdellä napsautuksella (keltainen reunus).<br><br>Ruoka syödään pikapaikan numerolla (1–8).</div>';}
   else{const d=ITEMS[s.id];const q=s.q||1;
     const up=upgradeInfo(s),props=itemProps(s,q),open=up&&upPrev==='item'+selSlot;

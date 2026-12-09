@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.49';
+:root{--css-v:'3.50';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1222,7 +1222,7 @@ html.mob .screen,html.mob .panel,html.mob .setCard,html.mob #craftList,html.mob 
 html.mob button:active,html.mob .btn:active,html.mob .mbtn:active,html.mob .tab:active,html.mob .slot:active,html.mob .card:active,html.mob .recipe:active{filter:brightness(1.3);transform:scale(.97)}
 html.mob #hotbar .slot.mbTap{filter:brightness(1.35);transform:scale(.94)}
 /* pelin kosketusnapit */
-#mobUI{position:fixed;inset:0}   /* ei z-indexiä: DOM-järjestyksessä #game < #mobUI < #hud (pikapalkki ja minikartta napautettavissa) */
+#mobUI{position:fixed;left:var(--sal,0px);right:var(--sar,0px);top:var(--sat,0px);bottom:var(--sab,0px)}   /* v3.50 turva-alueiden sisällä (lovi, Dynamic Island, kotipalkki) */   /* ei z-indexiä: DOM-järjestyksessä #game < #mobUI < #hud (pikapalkki ja minikartta napautettavissa) */
 #mobUI[hidden],#mobClose[hidden],#mobRot[hidden],#mobUI .mobG[hidden],#mobUI .mb[hidden],#mobClose .mb[hidden]{display:none!important}
 .mb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;
   background:rgba(14,12,10,.5);border:1.5px solid rgba(245,240,230,.38);color:#f5f0e6;
@@ -1234,7 +1234,7 @@ html.mob #hotbar .slot.mbTap{filter:brightness(1.35);transform:scale(.94)}
 .mb.on{background:rgba(245,240,230,.32);border-color:rgba(245,240,230,.9);transform:scale(.92)}
 .mb.lit{border-color:#fff;background:rgba(245,240,230,.18);box-shadow:0 0 9px rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.4)}
 /* päätoiminnot oikeassa alakulmassa kaarena (peukalon ulottuvilla) */
-#mobA{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:210px;height:170px;pointer-events:none;zoom:var(--mbK,1)}
+#mobA{position:absolute;right:12px;bottom:12px;width:210px;height:170px;pointer-events:none;zoom:var(--mbK,1)}
 #mobA .mb{position:absolute}
 #mb_atk{right:0;bottom:0;width:82px;height:82px}#mb_atk i{font-size:32px}#mb_atk s{font-size:10px}
 #mb_jump{right:8px;bottom:92px;width:62px;height:62px}#mb_jump i{font-size:26px}
@@ -1243,19 +1243,20 @@ html.mob #hotbar .slot.mbTap{filter:brightness(1.35);transform:scale(.94)}
 #mb_crouch{right:158px;bottom:6px;width:46px;height:46px}
 #mb_run{right:150px;bottom:62px;width:46px;height:46px}
 /* yläreuna keskellä (tavoitteen ja minikartan välissä): palkki, ⋯-valikko, DEV, rakentaminen */
-#mobTop{zoom:var(--mbK,1);position:absolute;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;max-width:46vw}
+#mobTop{zoom:var(--mbK,1);position:absolute;left:50%;transform:translateX(-50%);top:4px;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;max-width:46vw}
 #mobTop .mobG{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;pointer-events:none}
 /* yläreunan napit: tiiviit pyöristetyt neliöt rivissä (Reppu, Rakenna, Lisää, Valikko; alla Lisää-rivi, DEV ja rakentaminen) */
 #mobTop .mb{width:36px;height:36px;border-radius:8px;border-width:1px;background:rgba(14,12,10,.55)}#mobTop .mb i{font-size:16px}#mobTop .mb s{font-size:6.5px;margin-top:2px}
 #mobTop .mb.mbT i{font-weight:800;font-size:15px}   /* DEV-kirjaimet Ä Ö Å */
 #mobD .mb{border-style:dashed}
 /* joystick: lepoasento vasemmalla alhaalla, ilmestyy kosketuskohtaan */
-#mobJoy{position:absolute;left:calc(96px + env(safe-area-inset-left,0px));top:calc(100% - 96px);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
-  border:2px solid rgba(243,230,196,.28);background:radial-gradient(circle,rgba(0,0,0,.1),rgba(0,0,0,.26));opacity:.4;pointer-events:none;transition:opacity .15s}
+#mobJoy{position:absolute;left:96px;top:calc(100% - 96px);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+  border:2px solid rgba(243,230,196,.28);background:radial-gradient(circle,rgba(0,0,0,.1),rgba(0,0,0,.26));opacity:.22;pointer-events:none;transition:opacity .15s}   /* v3.50 levossa läpinäkyvämpi */
+#mobJoy.home{transition:opacity .15s,left .5s cubic-bezier(.3,.7,.3,1),top .5s cubic-bezier(.3,.7,.3,1)}   /* v3.50 pehmeä paluu lepopaikkaan */
 #mobJoy.on{opacity:.95;transition:none}
 #mobKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 45% 35%,rgba(243,230,196,.75),rgba(150,120,80,.65));box-shadow:0 2px 8px rgba(0,0,0,.5)}
 /* paneelin sulku- ja pudotusnapit vasemmassa reunassa */
-#mobClose{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);z-index:70;display:flex;flex-direction:column;gap:10px}
+#mobClose{position:fixed;left:calc(8px + var(--sal,0px));top:50%;transform:translateY(-50%);z-index:70;display:flex;flex-direction:column;gap:10px}
 #mobClose .mb{width:46px;height:46px;border-radius:10px}
 /* pystyasento */
 #mobRot{position:fixed;inset:0;z-index:200;background:#0b0907;color:#f3e6c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
@@ -1292,12 +1293,49 @@ html.mob kbd.mkI .mbS,html.mob .kb.mkI .mbS{width:1em;height:1em;filter:none}
 /* valikot ja paneelit: kohtuullinen koko, isot vieritetään */
 html.mob .screen,html.mob .dlg,html.mob #splitDlg{zoom:var(--mobK,1)}
 html.mob #menu{overflow-y:auto}
-html.mob .panel:not(#inv){zoom:var(--mobK,1);max-height:calc(100vh / var(--mobK,1) - 16px);max-width:calc(100vw / var(--mobK,1) - 120px)}
+html.mob .panel:not(#inv){zoom:var(--mobK,1);max-height:calc((100vh - var(--sat,0px) - var(--sab,0px)) / var(--mobK,1) - 16px);max-width:calc((100vw - var(--sal,0px) - var(--sar,0px)) / var(--mobK,1) - 120px)}
 /* reppu: tilastot pois, matalampi → isommat ruudut sormelle */
-html.mob #inv{height:452px}
+html.mob #inv{height:452px;left:calc(50% + var(--invX,0px))}   /* v3.50 siirto oikealle: vasen reuna jää Sulje/Pudota-napeille (fitInv) */
 html.mob #invSide{display:none}
 html.mob #invGrid{height:auto}
 html.mob #buildhint{bottom:128px}
 html.mob .sld{touch-action:none}
 html.mob .spH{display:none}
 @media (max-width:700px){html.mob #bars .bar{width:96px}html.mob #bars{gap:5px}}
+
+/* ===== v3.50 MOBIILI: turva-alueet, iPhone, aloitusnappi, intro (vain html.mob / html.mobB – tietokoneella ei vaikutusta) ===== */
+html.mob,html.mobB{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+/* HUD ja valikot loven ja pyöristettyjen kulmien sisäpuolelle (zoomattu elementti skaalaa omat reunansa → jaetaan kertoimella) */
+html.mob #hud{left:calc(var(--sal) / var(--hudK,1));right:calc(var(--sar) / var(--hudK,1))}
+html.mob .screen{padding-left:calc(clamp(16px,7vw,110px) + var(--sal) / var(--mobK,1));padding-right:calc(clamp(16px,7vw,110px) + var(--sar) / var(--mobK,1))}
+html.mob #bQuit.quitX{right:calc(18px + var(--sar) / var(--mobK,1));bottom:calc(16px + var(--sab) / var(--mobK,1))}
+/* repun pito: ruutu täyttyy reunasta, kun pitkä painallus etenee (puolitus kohderuutuun) */
+html.mob .slot.mbHold{animation:mbHold .52s linear forwards}
+@keyframes mbHold{from{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}to{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 0 10px rgba(255,255,255,.35)}}
+/* intro puhelimella: otsikko ja kartan nimi näytön korkeuden mukaan, eivät mene päällekkäin */
+html.mob #introT b{font-size:clamp(34px,13vh,92px)}
+html.mob #introT small{font-size:clamp(10px,3.2vh,18px);letter-spacing:.32em}
+html.mob #introT i{margin:6px auto;width:min(360px,46vw)}
+html.mob #introT .skip{right:calc(18px + var(--sar));bottom:calc(14px + var(--sab));font-size:11px}
+/* aloitusjakso puhelimella (boot.js html.mobB): tekstit pienemmiksi matalalle vaakanäytölle */
+html.mobB #splash .spStage{padding-left:var(--sal);padding-right:var(--sar)}
+html.mobB #splash .spWarn b{font-size:clamp(18px,5.5vh,30px);margin-top:10px}
+html.mobB #splash .spWarn p{font-size:clamp(12px,3.6vh,16px);line-height:1.5;margin-top:8px}
+html.mobB #splash .spWarn .spEsc{font-size:clamp(11px,3.2vh,14px);max-width:min(560px,80vw)}
+html.mobB #splash .spDev{width:clamp(80px,26vh,150px)}
+html.mobB #splash .spStudioN{font-size:clamp(28px,11vh,74px)}
+html.mobB #splash .spStudioS,html.mobB #splash .spCopy{font-size:clamp(9px,2.8vh,13px)}
+html.mobB #splash .ppPanel{max-width:calc(100vw - 32px - var(--sal) - var(--sar))}
+/* aloitusnappi: koko näytön päällä ennen aloitusjaksoa; napautus avaa äänet ja musiikin (boot.js gateShow) */
+#mobGate{position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;background:#000;opacity:0;transition:opacity .5s ease;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#mobGate.in{opacity:1}#mobGate.out{opacity:0;transition:opacity .6s ease;pointer-events:none}
+#mobGate .mgB{position:relative;display:flex;align-items:center;gap:clamp(12px,4vh,18px);padding:clamp(12px,4.2vh,18px) clamp(26px,8vh,40px);border-radius:6px;overflow:hidden;
+  border:1px solid rgba(232,170,84,.85);background:linear-gradient(180deg,#2a1d10,#150e07);
+  box-shadow:0 0 0 1px #000,0 0 0 4px rgba(232,170,84,.16),0 0 34px rgba(232,150,60,.22),inset 0 1px 0 rgba(255,225,170,.22),inset 0 -10px 22px rgba(0,0,0,.45);animation:mgPulse 2.6s ease-in-out infinite;transition:transform .12s ease}
+#mobGate .mgB::before{content:'';position:absolute;inset:3px;border:1px solid rgba(232,170,84,.28);border-radius:3px;pointer-events:none}
+#mobGate .mgB::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,220,160,.16),transparent);transform:skewX(-18deg);animation:mgShine 3.4s 1s ease-in-out infinite}
+#mobGate .mgO{width:7px;height:7px;flex:none;transform:rotate(45deg);background:linear-gradient(135deg,#ffd793,#c8812f);box-shadow:0 0 8px rgba(255,190,100,.7)}
+#mobGate .mgL{font:400 clamp(18px,6.4vh,28px) 'Uncial Antiqua',serif;letter-spacing:.06em;color:#f6e6c4;text-shadow:0 0 14px rgba(255,190,110,.45),0 2px 6px #000;white-space:nowrap}
+#mobGate.press .mgB{transform:scale(.95)}
+@keyframes mgPulse{0%,100%{box-shadow:0 0 0 1px #000,0 0 0 4px rgba(232,170,84,.16),0 0 26px rgba(232,150,60,.16),inset 0 1px 0 rgba(255,225,170,.22),inset 0 -10px 22px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 1px #000,0 0 0 6px rgba(232,170,84,.10),0 0 46px rgba(232,150,60,.36),inset 0 1px 0 rgba(255,225,170,.22),inset 0 -10px 22px rgba(0,0,0,.45)}}
+@keyframes mgShine{0%{left:-40%}55%,100%{left:120%}}

@@ -154,7 +154,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v1.68 hengitys, AFK-animaatio (3 s), pieni kävelykeinunta',()=>{const g=window.__game,st=state;state='play';for(const k in keys)keys[k]=false;P.vel.set(0,0,0);for(let i=0;i<130;i++)g.update(1/30);const ok=P.afkK>.5&&P.idleK>.9;state=st;return ok||'afk '+P.afkK;});
   t('v1.69 testin tasot Low–Ultra (indeksi 140 → Ultra), sininen ᚺ + kaartuva riimurivi, AFK-eleet ilman värinää',()=>{const L=window.__boot.perfLevel;return L(10)===0&&L(45)===3&&L(139)===6&&L(140)===7&&(!document.getElementById('splash')||!!$('#splash .stFin .h'))||'tasot '+[L(10),L(45),L(140)];});
   t('v1.70 kaatuvan puun vihje: sivuilmoitus osumasta, kuolinruudun vihje',()=>!!$('#deadTip')&&/deathCause='tree'/.test(crushPlayer.toString())&&/Väistä sivuun/.test(crushPlayer.toString())&&/deadTip/.test(deathScreen.toString())&&!!DEATH_INFO.tree||'puuttuu');
-  t('v1.71 ensikäynnin jaksoa ei voi ohittaa, merkintä vasta lopussa',()=>{const x=new XMLHttpRequest();x.open('GET','js/boot.js?t='+Date.now(),false);x.send();const n=(x.responseText.match(/if\(needSplash\)lsSet\('hiidenmaa_intro','1'\)/g)||[]).length;return /function skip\(e\)\{if\(needSplash\)return;/.test(x.responseText)&&n===1&&/function end\(\)\{[^\n]*if\(needSplash\)lsSet\('hiidenmaa_intro','1'\)/.test(x.responseText)||'puuttuu';});
+  t('v1.71 ensikäynnin jaksoa ei voi ohittaa, merkintä vasta lopussa',()=>{const x=new XMLHttpRequest();x.open('GET','js/boot.js?t='+Date.now(),false);x.send();const n=(x.responseText.match(/if\(needSplash\)lsSet\('hiidenmaa_intro','1'\)/g)||[]).length;return /function skip\(e\)\{if\(needSplash(\|\|BS\.gate)?\)return;/  /* v3.50 myös mobiilin aloitusnappi */.test(x.responseText)&&n===1&&/function end\(\)\{[^\n]*if\(needSplash\)lsSet\('hiidenmaa_intro','1'\)/.test(x.responseText)||'puuttuu';});
   t('v1.72 suorituskykytestin yläilmoitus (heikommat koneet, voi nostaa itse)',()=>!document.getElementById('splash')||/heikompia koneita/.test($('#splash .ppTop').textContent)||'puuttuu');
   t('v1.74 näppäinlistan kiinteät (I, Q repussa, Enter, mikä tahansa, DEV) ja hartiat/kaulus',()=>{const o=setTab;setTab='keys';renderSettings();const t=$('#setBody').textContent;setTab=o;renderSettings();return /reppu \(myös/.test(t)&&/herää uudelleen/.test(t)&&/repussa/.test(t)||'puuttuu';});
   t('v1.75 Kaikki toiminnot -ikkuna (tilanteittain, oletus + nyt: X)',()=>{const o=BIND.jump;BIND.jump='KeyU';showAllKeys();const d=$('#allKeys'),n=d.querySelectorAll('.akRow').length,now=!!d.querySelector('.now');d.hidden=true;BIND.jump=o;return n>40&&now&&ALL_KEYS.length>=6||'puuttuu '+n;});
@@ -1847,6 +1847,19 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       ck('lukitus ja VC',(state!=='play'||locked)&&!VC.on);
     }finally{SET.mobile=sv;applyGfx();mobTick();}
     ck('pois taas',!MOB.on&&!document.documentElement.classList.contains('mob')&&(!document.getElementById('mobUI')||document.getElementById('mobUI').hidden));
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.50 mobiili: puolitus pitkällä painalluksella, joystick 30 % + kotipaikka, iPhone-/kotinäyttösovitus, aloitusnappi, osumatärinä – tietokoneella ei muutoksia',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('funktiot',typeof mobSlotLong==='function'&&typeof mobArea==='function'&&typeof mobFull==='function'&&typeof mobVibe==='function'&&typeof mobHitTick==='function'&&typeof mobIosWant==='function');
+    ck('vakiot',MOB_JOY_ZONE===.30&&MOB_JOY_HOME_T===2000&&MOB_JOY_FOLLOW<.2);
+    ck('asetukset',SET_DEF.mobIos==='auto'&&SET_DEF.mobHitVib===true&&SET_PAGES.ctl.includes('mobIos')&&SET_PAGES.ctl.includes('mobHitVib'));
+    const R=document.documentElement;ck('työpöytä luokat',!['mob','mobB','iosB','mobIos','mobPwa','mobFull'].some(c=>R.classList.contains(c))&&!document.getElementById('mobGate')&&!document.querySelector('link[rel=manifest]'));
+    {let v=0;const nv=navigator.vibrate;try{navigator.vibrate=()=>{v++;return true;};MOB.hp0=P.hp;const h=P.hp;P.hp-=20;mobHitTick();P.hp=h;mobHitTick();}finally{navigator.vibrate=nv;}ck('ei tärinää tietokoneella',v===0);}
+    const sv=SET.mobile,si=SET.mobIos;
+    try{SET.mobile='on';SET.mobIos='on';applyGfx();const A=mobArea();ck('iPhone-korkeus',MOB.ios&&R.classList.contains('mobIos')&&A.Hr<=A.W*.47+1);
+      SET.mobIos='off';applyGfx();ck('iPhone pois',!MOB.ios&&!R.classList.contains('mobIos'));
+      let v=0;const nv=navigator.vibrate;try{navigator.vibrate=()=>{v++;return true;};const st=state;state='play';MOB.hp0=P.hp;const h=P.hp;MOB.hitT=0;P.hp-=12;mobHitTick();P.hp=h;MOB.hp0=h;state=st;}finally{navigator.vibrate=nv;}ck('osumatärinä',v===1);
+    }finally{SET.mobile=sv;SET.mobIos=si;applyGfx();mobTick();}
+    ck('pois taas',!MOB.on&&!R.classList.contains('mob')&&!R.classList.contains('mobIos'));
     return e.length?'virhe '+e.join(','):true;});
   t('Jousi laukeaa hiiren vapautuksesta',()=>{if(typeof onPrimaryUp!=='function')return 'onPrimaryUp puuttuu';const n=projs.length,d=P.drawing,b=P.bowDraw,ai=ammoId,fb=fireBow;let f=0;fireBow=()=>{f++;};ammoId=()=>'nuolet';P.drawing=true;P.bowDraw=.8;P.drawT=1;onPrimaryUp();fireBow=fb;ammoId=ai;P.drawing=d;P.bowDraw=b;return f===1||'ei laukaissut';});
   return chk;});

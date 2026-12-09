@@ -3,12 +3,22 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.49';
+window.__BJV='3.50';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   var pend=false;try{pend=!!sessionStorage.getItem('hiidenmaa_pending');}catch(e){}
+  /* v3.50 MOBIILI jo käynnistyksessä (sama tunnistus kuin mobile.js mobDetect + asetukset Mobiiliversio ja iPhone-sovitus): html.mobB = puhelimen
+     aloitusjakso ja aloitusnappi, html.iosB = iPhone. Tietokoneella tämä ei tee mitään. */
+  var MB=(function(){var st={},ua=navigator.userAgent||'',det=false;try{st=JSON.parse(localStorage.getItem('hiidenmaa_set')||'{}')||{};}catch(e){}
+    try{var touch=(navigator.maxTouchPoints||0)>0||'ontouchstart' in window,coarse=matchMedia('(pointer:coarse)').matches,
+      phoneUA=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile/i.test(ua),ipad=/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1,
+      small=Math.min(screen.width||9999,screen.height||9999)<=820;det=touch&&coarse&&(phoneUA||ipad||small);}catch(e){}
+    var m=st.mobile||'auto',on=m==='on'||(m==='auto'&&det),io=st.mobIos||'auto',ios=on&&(io==='on'||(io==='auto'&&/iPhone|iPod/.test(ua)));
+    return {on:on,ios:ios};})();
+  if(MB.on&&/^https?:/.test(location.protocol))try{var mf=document.createElement('link');mf.rel='manifest';mf.href='manifest.webmanifest';document.head.appendChild(mf);}catch(e){}   // v3.50 kotinäyttö: koko näyttö + vaaka (Android)
+  window.__mobB=MB;if(MB.on)document.documentElement.classList.add('mobB');if(MB.ios)document.documentElement.classList.add('iosB');
   /* v1.62: aloitusjakso + testi VAIN ensimmäisellä käynnillä: merkintä localStorage 'hiidenmaa_intro' tallennetaan jakson lopussa (v1.71),
      ja jos se löytyy, mennään suoraan latausnäyttöön ja valikkoon (F5 ei tyhjennä sitä). Maailman käynnistys/karttavaihto (sivun
      uudelleenlataus, sessionStorage hiidenmaa_pending) ei koskaan näytä jaksoa – ei edes ?splash=1-testilinkillä. */
@@ -100,7 +110,7 @@ window.__BJV='3.49';
     if(c==='valikko'&&!MU.m1&&key.indexOf('mu/valikko/teema_')===0)MU.m1=true;
     /* v3.44 KORJAUKSET 109: crossOrigin aina – jos palvelin (raw.githack) ohjaa mp3:n toiseen osoitteeseen, MediaElementSource ilman CORSia antaa pelkkää hiljaisuutta.
        Jos CORS-lataus epäonnistuu, sama kappale soitetaan tavallisena elementtinä (MU.plain, äänenvoimakkuus el.volume). */
-    var url='sounds/'+e.f+'?h='+e.h,el=new Audio(),h={el:el,key:key,ctx:c,done:false,dur:e.dur||0,plain:!!MU.plain};if(!h.plain)el.crossOrigin='anonymous';el.preload='auto';el.src=url;
+    var url='sounds/'+e.f+'?h='+e.h,el=(MU.prime&&!MU.plain)?MU.prime:new Audio(),h={el:el,key:key,ctx:c,done:false,dur:e.dur||0,plain:!!MU.plain};MU.prime=null;if(!h.plain)el.crossOrigin='anonymous';el.preload='auto';el.src=url;
     if(ft>1){el.addEventListener('loadedmetadata',function(){try{if(!el.duration||ft<el.duration-3)el.currentTime=ft;}catch(er){}},{once:true});h.from=ft;}   // v3.47 jatko tallennetusta kohdasta
     if(!h.plain){try{h.s=ac.createMediaElementSource(el);h.g=ac.createGain();h.g.gain.value=0;h.s.connect(h.g);h.g.connect(ac.destination);}catch(er){h.plain=true;}}
     if(h.plain){h.s=h.g=null;el.volume=0;}
@@ -168,14 +178,39 @@ window.__BJV='3.49';
   function hintFade(h,ms){setTimeout(function(){h.classList.add('out');setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h);},900);},ms);}
   function hintShow(){var h=document.createElement('div');h.id='sndHint';h.innerHTML=hintIco(false)+'<span>Napauta näyttöä kuullaksesi äänet</span>';document.body.appendChild(h);BS.hint=h;BS.shown=performance.now();
     requestAnimationFrame(function(){h.classList.add('in');});BS.hintT=setTimeout(function(){if(!BS.unlocked&&BS.hint===h){BS.hint=null;hintFade(h,0);}},SND_HINT_MIN);}
-  function unlock(e){if(BS.unlocked||!BS.ac)return;BS.ac.resume().then(function(){if(BS.ac.state!=='running')return;BS.unlocked=true;muTry();
-      removeEventListener('mousedown',unlock,true);removeEventListener('keydown',unlock,true);removeEventListener('touchstart',unlock,true);if(BS.onUnlock)BS.onUnlock();clearTimeout(BS.hintT);var h=BS.hint;if(!h)return;BS.hint=null;
+  /* v3.50 MOBIILI: iPhone hyväksyy äänen avauksen vasta sormen nostosta (touchend), ei kosketuksen alusta → puhelimella myös touchend. Saman eleen aikana
+     soitetaan tyhjä hetki (ei ääntä, vain WebAudion avaus) ja valmistellaan musiikin ensimmäinen soitin (MU.prime), jotta valikon musiikki saa soida ilman uutta napautusta. */
+  var MU_SIL='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';   // 0,1 s hiljaisuutta (tyhjä tiedosto ei kelpaa iPhonelle soittimen avaukseen)
+  /* iPhone: äänettömällä kytkimellä WebAudio on mykkä, ellei istunto ole 'playback' (iOS 17–) → äänet ja musiikki kuuluvat kuten videoissa */
+  function mobSess(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}}if(MB.on)mobSess();
+  function mobPrime(){if(!MB.on||!BS.ac)return;mobSess();try{var b=BS.ac.createBuffer(1,1,22050),sr=BS.ac.createBufferSource();sr.buffer=b;sr.connect(BS.ac.destination);sr.start(0);}catch(e){}
+    if(!MU.prime&&!MU.cur)try{var el=new Audio();el.crossOrigin='anonymous';el.src=MU_SIL;el.setAttribute('playsinline','');var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});MU.prime=el;}catch(e){}}
+  function unlock(e){if(BS.gate)gateHide();if(BS.unlocked||!BS.ac)return;if(MB.on)mobPrime();BS.ac.resume().then(function(){if(BS.ac.state!=='running')return;BS.unlocked=true;muTry();
+      removeEventListener('mousedown',unlock,true);removeEventListener('keydown',unlock,true);removeEventListener('touchstart',unlock,true);removeEventListener('touchend',unlock,true);if(BS.onUnlock)BS.onUnlock();clearTimeout(BS.hintT);var h=BS.hint;if(!h)return;BS.hint=null;
       h.innerHTML=hintIco(true)+'<span>Äänet päällä</span>';h.classList.add('onS');hintFade(h,600);}).catch(function(){});
     if(window.__splashOn||(typeof state!=='undefined'&&state==='intro')){e.stopImmediatePropagation();e.stopPropagation();}}   // avaava painallus ei ohita jaksoa/introa
-  if(sndLocked){addEventListener('mousedown',unlock,true);addEventListener('keydown',unlock,true);addEventListener('touchstart',unlock,{capture:true,passive:true});
-    if(document.body)hintShow();else document.addEventListener('DOMContentLoaded',hintShow);}
+  /* v3.50 MOBIILI: aloitusnappi mustan näytön keskellä ("Napauta pelataksesi"); sen napautus avaa äänet ja musiikin ja käynnistää aloitusjakson. Tietokoneella ennallaan (kaiutinmerkki). */
+  var gate=MB.on&&(sndLocked||/[?&]mobgate=1/.test(Q));
+  function gateShow(){var g=document.createElement('div');g.id='mobGate';
+    g.innerHTML='<div class="mgB" role="button"><i class="mgO"></i><span class="mgL">Napauta pelataksesi</span><i class="mgO"></i></div>';
+    document.body.appendChild(g);BS.gate=g;requestAnimationFrame(function(){g.classList.add('in');});
+    g.addEventListener('touchstart',function(){g.classList.add('press');},{passive:true});
+    g.addEventListener('touchend',function(e){if(e.cancelable)e.preventDefault();mobPrime();try{if(BS.ac&&BS.ac.state!=='running')BS.ac.resume();}catch(er){}if(BS.gate)gateHide();},{passive:false});   // estää jälkikäteisen hiiritapahtuman (ei ohita jaksoa)
+    g.addEventListener('click',function(){if(BS.gate)gateHide();});}
+  function gateHide(){var g=BS.gate;if(!g)return;BS.gate=null;g.classList.add('out');setTimeout(function(){if(g.parentNode)g.parentNode.removeChild(g);},650);if(BS.onGate)BS.onGate();}
+  if(sndLocked||gate){addEventListener('mousedown',unlock,true);addEventListener('keydown',unlock,true);addEventListener('touchstart',unlock,{capture:true,passive:true});
+    if(MB.on)addEventListener('touchend',unlock,{capture:true,passive:true});
+    var hs=gate?gateShow:hintShow;if(document.body)hs();else document.addEventListener('DOMContentLoaded',hs);}
+  /* puhelimella äänet voivat lukittua uudelleen (iPhone: puhelu, sovelluksen vaihto) → jokainen sormen nosto avaa ne ja yrittää odottavaa musiikkia */
+  if(MB.on)addEventListener('touchend',function(){var ac=BS.ac;if(!ac||!BS.unlocked)return;if(ac.state!=='running')ac.resume().then(muTry).catch(function(){});else muTry();},{capture:true,passive:true});
   window.__boot0={sndLocked:sndLocked,BS:BS,SND_DELAY:SND_DELAY,SND_HINT_MIN:SND_HINT_MIN};
   var S=document.getElementById('splash');
+  /* v3.50 mobiili: varoitusvaiheessa puhelimen ohjeet tietokoneen "hiiri ja näppäimistö" -tekstin sijaan */
+  if(MB.on&&S){var Wn=S.querySelector('.spWarn');if(Wn)Wn.innerHTML='<svg class="spDev spPh" viewBox="0 0 120 60" aria-hidden="true"><rect x="14" y="8" width="92" height="44" rx="9" fill="none" stroke="currentColor" stroke-width="3"/>'+
+    '<circle cx="34" cy="38" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="34" cy="38" r="3" fill="currentColor"/><circle cx="88" cy="40" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="76" cy="30" r="4" fill="none" stroke="currentColor" stroke-width="2.5"/>'+
+    '<path d="M98 22h0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'+
+    '<b>Puhelinversio</b><p>Pelaa <em>vaaka-asennossa</em>. Vasen peukalo liikuttaa,<br>oikealla vedolla käännät katsetta ja napautus käyttää kohdetta.</p>'+
+    (MB.ios&&!(navigator.standalone===true)?'<p class="spEsc">Paras kokemus: lisää Hiidenmaa aloitusnäytölle (Jaa › Lisää Koti-valikkoon), niin peli aukeaa koko näytölle.</p>':'');}
   if(!needSplash&&!needPerf&&!needTitle){startGame();window.__boot={needSplash:false,needPerf:false,needTitle:false,PERF_T:PERF_T,perfLevel:perfLevel};return;}
   loadThree(function(){});
   window.__splashOn=true;S.hidden=false;S.classList.toggle('noIntro',!needSplash);S.classList.toggle('first',needSplash);   // v1.66: ensikäynnillä ei ohitustekstiä (ohitus toimii silti)
@@ -279,14 +314,16 @@ window.__BJV='3.49';
     setTimeout(startGame,1250);}   // latausnäytön sisääntulo ehtii valmiiksi ennen raskasta latausta
   /* Ohitus (v1.61): mikä tahansa näppäin (ei pelkät Shift/Ctrl/Alt/Meta eikä F-näppäimet, jottei Shift+F5 ohita heti) tai napsautus → suoraan latausnäyttöön. Kesken jäänyt testi: tulos, jos mitattu ≥ 1,5 s, muuten testi tulee
      uudelleen seuraavalla kerralla (oletusasetukset). */
-  function skip(e){if(needSplash)return;   // v1.71: ensikäynnin jaksoa (ml. suorituskykytesti) ei voi ohittaa
+  function skip(e){if(needSplash||BS.gate)return;   // v3.50 aloitusnapin kosketus ei ohita jaksoa
+   // v1.71: ensikäynnin jaksoa (ml. suorituskykytesti) ei voi ohittaa
     if(e.type==='keydown'&&(e.repeat||/^(Shift|Control|Alt|Meta|OS|F\d+)/.test(e.key||'')))return;e.stopPropagation();if(e.cancelable)e.preventDefault();
     if(performance.now()-st<500)return;
     if(pf&&!pf.end){pf.stop();var f=pf.partial?pf.partial():-1;if(f>=0)perfStore(f);if(pf.g)pf.g.kill();pf.end=true;}
     else if(pf&&pf.g&&pf.end){/* tulos jo tallennettu */}
     end();}
   addEventListener('keydown',skip,true);addEventListener('mousedown',skip,true);addEventListener('touchstart',skip,{capture:true,passive:false});
-  var seqT=setTimeout(next,700+(sndLocked?SND_DELAY:0));   // v2.52: 2 s aikaa avata äänet ennen jaksoa
+  var seqT=gate?0:setTimeout(next,700+(sndLocked?SND_DELAY:0));   // v2.52: 2 s aikaa avata äänet ennen jaksoa
+  BS.onGate=function(){if(i<0&&!over){clearTimeout(seqT);seqT=setTimeout(next,350);}};   // v3.50 mobiili: jakso alkaa aloitusnapista
   BS.onUnlock=function(){if(i<0&&!over){clearTimeout(seqT);seqT=setTimeout(next,250);}};   // v2.73 napautus → jakso alkaa heti
   window.__boot={needSplash:needSplash,needPerf:needPerf,needTitle:needTitle,PERF_T:PERF_T,RES_T:RES_T,perfLevel:perfLevel,perfRun:perfRun,skip:function(){skip({type:'mousedown',stopPropagation:function(){}});}};
 })();
