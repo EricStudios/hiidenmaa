@@ -3,11 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.54, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.55, 9.12.2026)
 
 - **Versiot 3.53–3.55 – realistinen onginta ja uusi väsytys "vapa vastaan kala"** (käyttäjä 9.12., suunnitelma `docs/KALASTUS_SUUNNITELMA.md` › v3.53–v3.55;
   3 vastausta: väsytys uusitaan, malli "vapa vastaan kala", suunnitelma + toteutus). v3.53 = koho ja tärppi. v3.54 = uusi väsytys (kireyskaari, ei kahden viivan peliä),
-  selostustekstit pois hotbarin yltä (vain "Täällä ei näytä olevan kaloja…"), kalastuksen chat-ilmoitukset lyhyiksi. Seuraavaksi v3.55 animaatiot, v3.56 muut pitkät ilmoitukset lyhyiksi.
+  selostustekstit pois hotbarin yltä (vain "Täällä ei näytä olevan kaloja…"), kalastuksen chat-ilmoitukset lyhyiksi. v3.55 = väsytyksen animaatiot. Seuraavaksi v3.56: muut pitkät ilmoitukset lyhyiksi koko pelissä.
 
 - **Versio 3.52 – laaja mobiilitestaus** (puhelinemulaatio 852×393, lovi 59 px + kotipalkki 21 px, iPhone-UA): kaikki osa-alueet käytiin läpi kosketuksella
   (valikot, maailmat ja intro, liikkuminen, poiminta, pikapalkki, reppu, valmistus, rakentaminen, kartta, arkku, uuni, pata, kalastajan pöytä, kalastus, jousi, kilpi, uinti, kuolema,
@@ -515,6 +515,16 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.55 (erä 3/3: sulavat väsytysanimaatiot)
+- **Kala** (`fpFishUpd`): ui pää edellä liikesuuntaansa (`FS.fx.h`, pehmeä kääntyminen `FS.fyaw`), selkä ylöspäin; ravistuksessa kierähtelee, väsyneenä (roll) ja maalla kyljellään (`FS.froll`);
+  pyrstö syöksyssä nopeasti, väsyneenä hitaasti; roiskeet lähinnä ravistuksessa. Ennen kala oli aina kyljellään pää pelaajaa kohti.
+- **Vapa** (`rodBendTick`): ravistus nykäisee kärkeä, syöksy värisyttää kevyesti, ylikuormassa (kireys > 0,85) nopea värinä.
+- **Kalastaja** (`fpBodyLean`, player.js kutsuu): nojaa taaksepäin kireyden mukaan (enintään ~11°), pää kompensoi, ravistus nykäisee; pehmeä paluu.
+- **Siima:** löysyys muuttuu pehmeästi (`FS.slS`), kireä siima värisee ylikuorman lähellä.
+- **Tasapaino:** rasituksen kasvu rajattu (`FPX.STRAIN_MAX` 2/s → punaista vähintään 0,5 s ennen katkeamista), ongen noston lisäkireys pienempi (kg × 0,18 + 0,06 × siima).
+  Simulaatio: onki hauki 8 kg hyvä 100 % / huono 0 %, kuparivirveli lohi huono 22 %, hiidenvapa lohi huono 60 %.
+- Ilmoitus "X irtosi siimasta." lyhennetty. Tarkistus: rivi v3.55.
 
 ### v3.54 (käyttäjä 9.12.: "kalan simpuileminen peli jossa kaksi viivaa liikkuu … tee parempi", erä 2/3: väsytys "vapa vastaan kala"; "selostustekstit pois", "ilmoitukset lyhyemmäksi ja ytimekkäiksi")
 - **Vanha väsytyspeli (kaksi viivaa, `fishFight`, tila `fight`) poistettu.** Kaikki kalat tulevat isku → `pull`-tilaan, jossa kala ui siiman päässä omalla tekoälyllään (`FS.fx`, `fpFxNew`/`fpFxStep`):

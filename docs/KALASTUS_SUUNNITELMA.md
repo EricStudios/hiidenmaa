@@ -313,6 +313,9 @@ ja siksi raahaaminen rantaan). Smoothia myös animaatioiden osalta. Kalan väsyt
 - **Uudet äänipaikkamerkit** `sounds2/kalastus/raw/`: `siima_kiristyy` (narina ylikuormassa), `kala_loiskii` (ravistus pinnassa), `koho_nykii` (näykkäys), `jarru_luistaa`
   (virvelin jarru; varalla `kelan_raikka`). Ääniä ei generoida (AANILISTA.md).
 
+- **Toteutus (v3.55, valmis):** kala `FS.fyaw`/`FS.froll` (fpFishUpd), vapa (rodBendTick: ravistus, ylikuorman värinä), kalastaja `fpBodyLean`, siima `FS.slS` + värinä,
+  `FPX.STRAIN_MAX` 2. Pumppausta ei tehty erikseen: onki nostetaan/lasketaan vasemmalla (luonnollinen pumppaus), kelalla jarru hoitaa antamisen.
+
 ### Tarkistus ja simulaatio
 - `docs/testit/vasytys_sim.mjs`: väsytyksen laskentamalli ilman selainta – hyvä pelaaja (oikea puoli, hellittää punaisella) vs. huono pelaaja (pitää koko ajan, väärä puoli)
   eri painoille ja vavoille: kesto, katkeamiset. Tavoite: hyvä pelaaja saa kalat (pienet 2–6 s, 1 kg 8–20 s, iso 25–70 s), huono menettää isot.

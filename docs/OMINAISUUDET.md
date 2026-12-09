@@ -886,6 +886,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.55 – väsytyksen animaatiot
+- Koukussa oleva kala ui pää edellä ja selkä ylöspäin, kääntyy pehmeästi; ravistaessa se kierähtelee ja roiskii, väsyneenä se kääntää kyljen pintaan.
+- Vapa nykii kalan ravistuksen tahdissa ja värisee, kun siima on lähellä katkeamista. Kalastaja nojaa taaksepäin sitä enemmän, mitä kireämpi siima on.
+- Siiman löysyys muuttuu pehmeästi; kireä siima värisee. Punaisella kaarella on aina vähintään puoli sekuntia aikaa reagoida ennen katkeamista.
+
 ## v3.54 – väsytys "vapa vastaan kala"
 - Kun kala on koukussa, se **ui siiman päässä** omaan tahtiinsa: syöksyy ulos tai sivulle, ravistaa päätään pinnassa, lepää ja lopulta väsyy kyljelleen.
 - **Kireyskaari** tähtäimen ympärillä: ulkokaari näyttää siiman kireyden (vihreä → keltainen → punainen, sykkii ylikuormassa), sisäkaari kalan voimat.

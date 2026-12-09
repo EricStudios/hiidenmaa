@@ -1883,6 +1883,13 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       finally{Math.random=sv;Object.assign(FS,fs);FS.deepK=1;}}
     {const r=ripple(0,0,1,.5);ck('rengas',r&&r.m&&RIP.a.length>=1);if(r)r.t=r.T;}
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.55 väsytyksen animaatiot: kala ui pää edellä (selkä ylös), väsyneenä kyljellään; vapa nykii ravistuksessa ja värisee ylikuormassa; kalastaja nojaa taakse; siiman löysyys pehmeästi + värinä; punaista vähintään 0,5 s',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('kala',/FS\.fyaw/.test(fpFishUpd.toString())&&/FS\.froll/.test(fpFishUpd.toString())&&/FS\.fyaw=null/.test(fpPullStart.toString()));
+    ck('vapa',/mode==='shake'/.test(rodBendTick.toString())&&/playTime\*41/.test(rodBendTick.toString()));
+    ck('nojaus',typeof fpBodyLean==='function'&&/fpBodyLean\(dt\)/.test(updatePlayer.toString())&&/fig\.rig\.rotation\.x-=P\.fLean/.test(fpBodyLean.toString()));
+    ck('siima',/FS\.slS/.test(fishMeshUpd.toString())&&/playTime\*57/.test(fishMeshUpd.toString()));
+    ck('punainen',FPX.STRAIN_MAX>0&&FPX.STRAIN_MAX<=2&&/STRAIN_MAX/.test(fpFxStep.toString()));
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.54 väsytys "vapa vastaan kala": kireys, jarru luistaa, vapa kalan syöksyä vastaan kääntää kalan, väärä puoli rasittaa siimaa, kireyskaari, ei fight-tilaa, kela kelaa myös kohon kanssa, rantaan vedetty kala käsin',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('vakiot',typeof FPX==='object'&&FPX.DRAG_T>0&&FPX.HAND_V>0&&FPX.STRAIN_K>0&&typeof fpFxStep==='function'&&typeof fpFxNew==='function');
     ck('ei fight',typeof fishFight==='undefined'&&!/'fight'/.test(fishTick.toString())&&!/'fight'/.test(fishHook.toString())&&/fpPullStart/.test(fishHook.toString()));
