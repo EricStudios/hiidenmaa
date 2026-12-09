@@ -890,6 +890,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Taukovalikko ei vaihda pelin musiikkia: kappale pysähtyy ja jatkuu tauon jälkeen samasta kohdasta (tai hiljaisuus jatkuu jäljellä olevan ajan).
 - Pomotaistelun musiikki alkaa, kun pomo on noussut, ja menee muun musiikin edelle heti. Voiton jälkeen 20 s hiljaisuutta, sitten keskeytynyt kappale jatkuu kohdastaan.
 - Taistelumusiikki toistuu taistelun ajan: sama kappale alkaa uudelleen 0,6 s kuluttua.
+- Pomokappaleet (v3.48): Kalmanvartija → **Kalmanvartijan legenda** (alle puolessa terveydessä Vartijan viimeinen taistelu, kuoltua Vartijan voitto);
+  ulottuvuuspomot Jäätär, Kalmaherra ja Aarnihirviö → **Syvyyksien valtiaat**. Kappaleet eivät mene ristiin.
 - Hiljainen kammo soi vain Routaluolassa ja harvoin.
 - Hautakummun portailta pääsee luolan suulle tasannetta pitkin (ei kuoppaa).
 - Kalastaessa tai vapa kädessä ei AFK-animaatioita. Ongen koho nousee kaarena käteen vain lähietäisyydeltä (4,5 m); kauempaa vasen heilauttaa kohoa 1,5 m lähemmäs – raahaa loput kävellen.

@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.47, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.48, 9.12.2026)
+
+- **Versio 3.48** – pomomusiikki: Kalmanvartijalle käyttäjän uusi kappale **Kalmanvartijan legenda**; entinen Vartijan taistelu soi nyt ulottuvuuspomoilla nimellä **Syvyyksien valtiaat** (vanha Syvyyden taistelu poistettu).
 
 - **SIIRTO UUTEEN SESSIOON (9.12.) – VALMIS:** repo on nyt `EricStudios/hiidenmaa` ja PR-rajapinta toimii. v3.45–v3.47 on yhdistetty mainiin (PR:t #54 ja #55),
   peli Pagesissa = 3.47. **Käyttäjän toive: jokaisesta erästä PR valmiiksi, käyttäjä vain painaa Merge.**
@@ -490,6 +492,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.48 (käyttäjä 9.12.: pomomusiikin vaihto)
+- Käyttäjän uusi kappale (legendaarinen bossfight, 3:17) → `music/raw/pomot/vartijan_legenda` = Kalmanvartija (otsikko "Kalmanvartijan legenda").
+- Entinen `vartijan_taistelu` → `pomot/syvyyksien_valtiaat` (otsikko "Syvyyksien valtiaat") = ulottuvuuspomot Jäätär, Kalmaherra, Aarnihirviö. Vanha `syvyyden_pomo` poistettu.
+- `__musPool('boss')`: vain yksi kappale per pomotyyppi (ennen 0,01 painolla ristiin). Varalista boot.js `muPool`, otsikot `MU_TITLE`, työkalun `MUSIC_EV`/pomot-ryhmä, tarkistus.mjs päivitetty.
 
 ### v3.47 (käyttäjä 9.12.: kuva Hautakummun suulta + musiikki, kalastus, valikon tausta)
 - **Hautakumpu (KORJAUKSET 110):** ylimmän portaan (y + 0,95) ja luolan suun väliin jäi 0,7 m kuoppa maan tasolle. Lisätty tasanne `stoneCol(.8, y+.95, 5.2, ex+.12, …)` (landmarks.js).
