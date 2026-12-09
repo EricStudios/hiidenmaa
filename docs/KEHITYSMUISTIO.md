@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.45, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.46, 9.12.2026)
+
+- **Versio 3.46** – biomin oma kappale alkaa nopeammin uuteen biomiin saavuttaessa (hiljaisuus → 15–35 s, tyypillisin ×2 painolla 3 min); taukovalikossa vain taukokappaleet alkavat. v3.45 odottaa mainiin yhdistämistä (käyttäjä tekee PR:n compare-linkistä).
 
 - **Versio 3.45** – musiikki: biomiin sopimaton kappale loppuu 30 s jälkeen luontevassa lopetuskohdassa (työkalun analysoimat notkot, enintään 10 s odotus) ja minitauon jälkeen alkaa sopiva; taukovalikosta nopeampi häivytys; DEV Ä › Musiikki › Soita sopiva musiikki nyt; kappaleen nimi selaimen soittopalkissa; Early Access 1.3.
 
@@ -480,6 +482,12 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.46 (käyttäjä 9.12.: biomikappaleet nopeammin, ei maailman musiikkia taukovalikossa)
+- `musBiomeEnter` (main.js, kun `MUSB.cur` vaihtuu 4 s hystereesin jälkeen) → boot.js `muSoon(15–35 s, 45)`: hiljaisuuden jäljellä oleva odotus lyhenee, ellei edellinen kappale loppunut alle 45 s sitten (`MU.endAt`, `MU.tmAt`).
+  Lisäksi biomin tyypillisin kappale (suurin paino) ×`MUS_SIG_K` 2 `MUS_SIG_T` 180 s saapumisesta. Testi: Kalmanummelle → odotus 321 → 19 s, kalmanummi 4 → 8.
+- Taukovalikko: `__mus.gate` (main.js: `state==='paused'` ja konteksti ei tauko/valikko) → `muStart` odottaa sekunnin kerrallaan; jo soiva maailman kappale saa jatkua (15 s jälkeen tauko-kappaleet).
+  Testi: ajastin laukesi taukovalikossa → ei alkanut, alkoi vasta peliin palattua.
 
 ### v3.45 (käyttäjä 9.12.: biomin tyypillinen kappale, lopetuskohdat, tauko, DEV-nappi, soittopalkki, EA 1.3)
 - **Lopetuskohdat:** process_sounds.py `music_cuts` (ffmpeg → 4 kHz mono, 0,1 s RMS, 0,3 s pehmennys; paikallinen minimi ±1,5 s, vähintään 4 dB alle ±6 s mediaanin, väli ≥ 4 s, ei 5 s alusta/lopusta) →

@@ -886,6 +886,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.46 – biomin kappale nopeammin, tauko
+- Uuteen biomiin saavuttaessa biomin oma kappale alkaa nopeammin (15–35 s, jos edellisestä kappaleesta on yli 45 s) ja tyypillisin kappale on 3 min ajan tavallista todennäköisempi.
+- Taukovalikossa ei ala maailman tai ulottuvuuksien musiikki – vain taukovalikon kappaleet.
+
 ## v3.45 – musiikin vaihto biomissa, soittopalkki
 - Jos soiva kappale ei sovi biomiin, jossa olet ollut yli 30 s, se loppuu seuraavassa luontevassa kohdassa (enintään 10 s odotus, pieni häivytys) ja lyhyen tauon (3–6 s) jälkeen alkaa biomiin sopiva.
 - Taukovalikosta palatessa musiikki häivytetään 1,2 s:ssa. Selaimen soittopalkki näyttää kappaleen nimen. DEV (Ä): Soita sopiva musiikki nyt.

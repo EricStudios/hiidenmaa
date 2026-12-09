@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='3.45';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='3.46';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -112,7 +112,10 @@ let started=false,confirmNew=false;
 const PAUSE_MUSIC_T=15,MUS_BIO_T=4,MUS_REALM={portal1:'routaluola',portal2:'kalmankammio',portal3:'aarnihauta'};
 const MUSB={cur:null,cand:null,t:0};
 function musicBiome(dt){const b=(typeof BIO_SND!=='undefined'&&BIO_SND[biomeHere(P.pos.x,P.pos.z)])||'rantaniitty';
-  if(!MUSB.cur){MUSB.cur=b;return b;}if(b===MUSB.cur){MUSB.cand=null;return b;}if(b!==MUSB.cand){MUSB.cand=b;MUSB.t=0;}MUSB.t+=dt;if(MUSB.t>=MUS_BIO_T){MUSB.cur=b;MUSB.cand=null;}return MUSB.cur;}
+  if(!MUSB.cur){MUSB.cur=b;return b;}if(b===MUSB.cur){MUSB.cand=null;return b;}if(b!==MUSB.cand){MUSB.cand=b;MUSB.t=0;}MUSB.t+=dt;if(MUSB.t>=MUS_BIO_T){MUSB.cur=b;MUSB.cand=null;MUSB.at=playTime;musBiomeEnter(b);}return MUSB.cur;}
+/* v3.46 uuteen biomiin astuessa: hiljaisuus lyhenee 15–35 s:iin (boot.js soon, ei jos edellinen kappale loppui alle 45 s sitten) ja biomin tyypillisin kappale saa MUS_SIG_T s ajan painon ×MUS_SIG_K */
+const MUS_SIG_T=180,MUS_SIG_K=2;
+function musBiomeEnter(b){const M=window.__mus;if(M&&M.soon)M.soon(15+Math.random()*20,45);}
 /* v2.86 VIIMEISEN POMON MUSIIKKI (Kalmanvartija, tyyppi 'vartija'): alle puolet terveydestä → 'vboss' (vartija_puolivali) kuolemaan asti tai kunnes
    taistelu keskeytyy (pomopalkki poistuu, pelaaja kuolee); kun pomo alkaa kuolla → 'vend' (vartija_kuolema) soi kerran loppuun (enintään 10 min;
    jos kappale ei ala 8 s:ssa, palataan normaaliin). Puuttuva kappale = vanha käytös (pomotaistelu). */
@@ -143,6 +146,7 @@ function musWarm(){return !!(fireCache||shelterCache||(HOME.inside&&HOME.lvl>0))
 window.__musPool=function(c){
   if(c==='boss'){const v=typeof BB!=='undefined'&&BB.m&&BB.m.type==='vartija';return v?[['mu/pomot/vartijan_taistelu_',3],['mu/pomot/syvyyden_pomo_',.01]]:[['mu/pomot/syvyyden_pomo_',3],['mu/pomot/vartijan_taistelu_',.01]];}
   const d=c.charAt(0)==='d',T=Object.assign({},(d?MUS_DUN[c.slice(2)]:MUS_BIO[c.slice(2)])||(d?MUS_DUN.hautakumpu:{herkka:2,lepohetki:1}));
+  if(!d&&MUSB.at!=null&&playTime-MUSB.at<MUS_SIG_T&&c.slice(2)===MUSB.cur){let bk=null,bw=0;for(const k in T)if(T[k]>bw){bw=T[k];bk=k;}if(bk)T[bk]*=MUS_SIG_K;}   // v3.46 juuri saavuttu: tyypillisin painavammaksi
   if(!d){const night=isNight();if(night){delete T.toivo;delete T.aurinko;if(musWarm())T.yon_rauha=(T.yon_rauha||0)+6;else if(T.yon_rauha)T.yon_rauha*=1.5;if(musThreat())T.yon_uhka=12;}
     else if(T.yon_rauha)T.yon_rauha*=.5;
     if(musFishing()||playTime-MUSX.fishAt<60)T.kalavesi=(T.kalavesi||0)+6;}
@@ -159,6 +163,7 @@ function musFitTick(M,dt){const st=M.state;if(!st.ctx||st.ctx.charAt(0)!=='w'||!
   let w=0,mx=0;for(const [pre,wt] of window.__musPool(st.ctx)){if(st.track.indexOf(pre)===0)w+=wt;mx=Math.max(mx,wt);}
   if(mx>0&&w<mx*.25){MUSX.misT=(MUSX.misT||0)+dt;if(MUSX.misT>=MUS_MISFIT_T){MUSX.misT=0;M.endSoon();}}else MUSX.misT=0;}
 let musT=performance.now();
+if(window.__mus&&window.__mus.gate)window.__mus.gate(c=>state==='paused'&&c!=='tauko'&&c!=='valikko');   // v3.46 taukovalikossa vain taukokappaleet alkavat
 function musicTick(){const M=window.__mus;if(!M||!M.set)return;const now=performance.now(),dt=Math.min(.5,(now-musT)/1000);musT=now;const c=M.state.ctx;
   if(state==='paused'&&started){if(now-pausedAt>=PAUSE_MUSIC_T*1000&&c!=='tauko')M.set('tauko');return;}   // alle 15 s: maailman musiikki jatkuu
   if(started&&(state==='play'||state==='ui')){M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);if(M.endSoon)musFitTick(M,dt);return;}

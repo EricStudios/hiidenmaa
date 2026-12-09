@@ -427,6 +427,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('kick',typeof musKickTick==='function'&&typeof M.kick==='function');
     ck('lopetuskohdat v3.45',man['mu/maailma/toivo_0'].cut&&man['mu/maailma/toivo_0'].cut.length>5&&typeof M.endSoon==='function'&&C.CUT_W===10&&typeof musFitTick==='function'&&MUS_MISFIT_T===30);
     ck('tauko ulos nopeammin',C.PAUSE_OUT<C.OUT&&/PAUSE_OUT/.test(M.set.toString()));ck('DEV soita nyt',typeof M.now==='function');
+    ck('v3.46 biomi nopeammin + tauon esto',typeof M.soon==='function'&&typeof musBiomeEnter==='function'&&MUS_SIG_K>1&&!!M._mu.gate&&(()=>{const s=state;state='paused';const a=M._mu.gate('w:meri')&&!M._mu.gate('tauko');state='play';const b=!M._mu.gate('w:meri');state=s;return a&&b;})());
     ck('soittopalkin nimi',M.title('mu/maailma/yon_rauha_0')==='Yön rauha'&&M.title('mu/valikko/teema_0')==='Hiidenmaan teema');
     {const r=new XMLHttpRequest();r.open('GET','js/boot.js?t='+Date.now(),false);r.send();ck('cors (KORJAUKSET 109)',/el\.crossOrigin='anonymous'/.test(r.responseText)&&/MU\.plain=true/.test(r.responseText)&&/h\.plain/.test(r.responseText));ck('yksi kerrallaan',C.OVL<=.5&&/out-MUC\.OVL/.test(r.responseText)&&/MU\.live/.test(r.responseText)&&!/xf/.test(M.set.toString()));}
     const R=Math.random;try{const tk=[];for(let i=0;i<40;i++){Math.random=()=>i/40;tk.push(M.pick('tauko'));}ck('tauko',tk.some(k=>/tauko_/.test(k))&&tk.some(k=>/lepohetki_/.test(k)));}finally{Math.random=R;}
