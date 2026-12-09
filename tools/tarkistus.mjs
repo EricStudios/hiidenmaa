@@ -413,7 +413,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v2.66/v3.43 musiikki: käyttäjän 18 kappaletta, soittolistat, 2/3 hiljaisuutta, biomin vaihto ei katkaise, portaalissa nopea häivytys, teema introsta',()=>{
     const M=window.__mus;if(!M||!M.set||!M.C||!M.pick)return 'soitin puuttuu';const C=M.C,man=manJ(),e=[];const ck=(n,v)=>{if(!v)e.push(n);};
     const K=['valikko/teema','valikko/lepohetki','valikko/tauko','maailma/toivo','maailma/aurinko','maailma/herkka','maailma/yon_rauha','maailma/yon_uhka','maailma/vuoristo','maailma/kalmanummi','maailma/kalavesi',
-      'ulottuvuudet/syvyys','ulottuvuudet/kammo','ulottuvuudet/kammo_rauha','pomot/syvyyden_pomo','pomot/vartijan_taistelu','pomot/vartijan_voitto','tapahtumat/ennatyskala'];
+      'ulottuvuudet/syvyys','ulottuvuudet/kammo','ulottuvuudet/kammo_rauha','pomot/syvyyksien_valtiaat','pomot/vartijan_legenda','pomot/vartijan_voitto','tapahtumat/ennatyskala'];
     ck('kappaleet',K.every(k=>man['mu/'+k+'_0']&&man['mu/'+k+'_0'].dur>5&&man['mu/'+k+'_0'].f===`../music/valmiit/${k.split('/')[0]}_valmis/${k.split('/')[1]}_0.mp3`));
     ck('ajat',C.OUT===2.5&&C.IN===2.5&&C.PORT<1.2&&C.SIL_K===2&&C.GAP_MIN===20&&C.GAP_MAX===40);
     const src=M.set.toString();ck('biomin vaihto',/fo==='bio'\)return/.test(src));ck('portaali',/port\?MUC\.PORT/.test(src));
@@ -422,7 +422,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     try{dayT=.5;fireCache=shelterCache=false;FS.st='idle';const m=pl('w:rantaniitty');ck('niitty päivä',m.toivo>=m.herkka&&m.aurinko<1&&!m.yon_uhka);
       dayT=.95;fireCache=true;const n=pl('w:korpimetsa');ck('yö lämmin',n.yon_rauha>5&&!n.toivo);fireCache=false;FS.st='wait';ck('kalastus',pl('w:korpimetsa').kalavesi>=6);FS.st='idle';
       ck('nummi',pl('w:kalmanummi').kalmanummi>=4);ck('vuori',pl('w:kivivuori').vuoristo>=3);ck('ulottuvuus',pl('d:routaluola').syvyys>0&&pl('d:kalmankammio').kammo>0);
-      const bs=BB.m;BB.m={type:'vartija'};ck('vartija',window.__musPool('boss')[0][0]==='mu/pomot/vartijan_taistelu_');BB.m={type:'jaajattari'};ck('ulottuvuuspomo',window.__musPool('boss')[0][0]==='mu/pomot/syvyyden_pomo_');BB.m=bs;
+      const bs=BB.m;BB.m={type:'vartija'};ck('vartija',window.__musPool('boss')[0][0]==='mu/pomot/vartijan_legenda_'&&window.__musPool('boss').length===1);BB.m={type:'jaajattari'};ck('ulottuvuuspomo',window.__musPool('boss')[0][0]==='mu/pomot/syvyyksien_valtiaat_'&&window.__musPool('boss').length===1);BB.m=bs;
     }finally{[dayT,fireCache,shelterCache,FS.st]=sv;}
     ck('kick',typeof musKickTick==='function'&&typeof M.kick==='function');
     ck('lopetuskohdat v3.45',man['mu/maailma/toivo_0'].cut&&man['mu/maailma/toivo_0'].cut.length>5&&typeof M.endSoon==='function'&&C.CUT_W===10&&typeof musFitTick==='function'&&MUS_MISFIT_T===30);

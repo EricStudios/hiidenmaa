@@ -951,7 +951,7 @@ BIO_FI = [('meadow', 'rantaniitty', 'Rantaniitty'), ('koivu', 'koivulehto', 'Koi
           ('kangas', 'jakalakangas', 'Jäkäläkangas'), ('aarni', 'aarnimetsa', 'Aarnimetsä'), ('moor', 'kalmanummi', 'Kalmanummi'), ('tunturi', 'tunturikangas', 'Tunturikangas'),
           ('rakka', 'rakka', 'Rakka'), ('mountain', 'kivivuori', 'Kivivuori'), ('peak', 'routahuiput', 'Routahuiput'), ('beach', 'hietaranta', 'Hietaranta'), ('sea', 'meri', 'Meri')]
 REALM_FI = [('portal1', 'routaluola', 'Routaluola'), ('portal2', 'kalmankammio', 'Kalmankammio'), ('portal3', 'aarnihauta', 'Aarnihauta')]
-MUSIC_EV = {'teema', 'lepohetki', 'tauko', 'toivo', 'aurinko', 'herkka', 'yon_rauha', 'yon_uhka', 'vuoristo', 'kalmanummi', 'kalavesi', 'syvyys', 'kammo', 'kammo_rauha', 'syvyyden_pomo', 'vartijan_taistelu', 'vartija_puolivali', 'vartijan_voitto', 'ennatyskala'}   # v3.43 käyttäjän kappaleet (stereo, parempi laatu)
+MUSIC_EV = {'teema', 'lepohetki', 'tauko', 'toivo', 'aurinko', 'herkka', 'yon_rauha', 'yon_uhka', 'vuoristo', 'kalmanummi', 'kalavesi', 'syvyys', 'kammo', 'kammo_rauha', 'syvyyksien_valtiaat', 'vartijan_legenda', 'vartija_puolivali', 'vartijan_voitto', 'ennatyskala'}   # v3.43 käyttäjän kappaleet (stereo, parempi laatu)
 AMB_PL = REALM_FI + [('barrow', 'hautakumpu', 'Hautakumpu')]
 NAT_BIO = [('korpimetsa', 'Korpimetsä'), ('koivulehto', 'Koivulehto'), ('aarnimetsa', 'Aarnimetsä'), ('upposuo', 'Upposuo'), ('kalmanummi', 'Kalmanummi'), ('rantaniitty', 'Rantaniitty')]   # v2.67 biomien sivuäänet (käyttäjä: metsäiset + niitty)   # v2.61 tunnelmaäänien paikat
 X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
@@ -974,9 +974,9 @@ X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
             ('kammo', 'ulottuvuuksissa (erityisesti Kalmankammio ja Aarnihauta) ja Aarnimetsässä', 'scary dark ambient'),
             ('kammo_rauha', 'hiljainen kammo: vain Routaluolassa ja harvoin (v3.47)', 'eerie calm dark ambient')]),
         ('pomot', 'Pomotaistelut', '⚔️', [
-            ('syvyyden_pomo', 'ulottuvuuksien pomot (Jäätär, Kalmaherra, Aarnihirviö): alkaa pomon herätessä, toistuu taistelun ajan', 'epic dark boss battle music'),
-            ('vartijan_taistelu', 'Kalmanvartija: alkaa pomon herätessä, toistuu taistelun ajan', 'epic boss battle music, nordic drums'),
-            ('vartija_puolivali', 'Kalmanvartija alle puolet terveydestä (puuttuessa vartijan_taistelu jatkuu)', 'epic final boss battle music, climax'),
+            ('syvyyksien_valtiaat', 'ulottuvuuksien pomot (Jäätär, Kalmaherra, Aarnihirviö): alkaa pomon herätessä, toistuu taistelun ajan (v3.48: entinen Vartijan taistelu)', 'epic boss battle music, nordic drums'),
+            ('vartijan_legenda', 'Kalmanvartija: alkaa pomon herätessä, toistuu taistelun ajan (v3.48 käyttäjän uusi kappale)', 'legendary epic final boss battle music'),
+            ('vartija_puolivali', 'Kalmanvartija alle puolet terveydestä (puuttuessa vartijan_legenda jatkuu)', 'epic final boss battle music, climax'),
             ('vartijan_voitto', 'Kalmanvartija kaatuu: voittotunnus soi kerran', 'triumphant victory fanfare')]),
         ('tapahtumat', 'Tapahtumat', '🏆', [('ennatyskala', 'uusi ennätyskala (saalislappu): lyhyt teema soi kerran loppuun (ei pomotaistelun aikana)', 'short triumphant fishing fanfare, nordic folk, joyful')])]),
     ('ilmoitukset', 'i', 'AANILISTA_ILMOITUKSET.csv', 'Ilmoitukset ja löydöt', [

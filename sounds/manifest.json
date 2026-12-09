@@ -1797,54 +1797,14 @@
    ],
    "cutv": 1
   },
-  "mu/pomot/syvyyden_pomo_0": {
-   "h": "13a455ff4c",
-   "src": "2aef5029a378",
-   "dur": 213.97,
-   "pv": 9,
-   "gain": -6.9,
-   "raw": 213.98,
-   "f": "../music/valmiit/pomot_valmis/syvyyden_pomo_0.mp3",
-   "cut": [
-    [
-     7.8,
-     5.3
-    ],
-    [
-     24.0,
-     4.2
-    ],
-    [
-     58.7,
-     9.9
-    ],
-    [
-     166.6,
-     5.1
-    ],
-    [
-     170.8,
-     5.8
-    ],
-    [
-     178.8,
-     5.1
-    ],
-    [
-     188.5,
-     6.8
-    ]
-   ],
-   "cutv": 1
-  },
-  "mu/pomot/vartijan_taistelu_0": {
+  "mu/pomot/syvyyksien_valtiaat_0": {
    "h": "a5e5158bf1",
    "src": "a72a9a8c69fe",
    "dur": 112.11,
    "pv": 9,
    "gain": -7.3,
    "raw": 112.14,
-   "f": "../music/valmiit/pomot_valmis/vartijan_taistelu_0.mp3",
+   "f": "../music/valmiit/pomot_valmis/syvyyksien_valtiaat_0.mp3",
    "cut": [
     [
      6.7,
@@ -1857,6 +1817,30 @@
     [
      38.6,
      4.1
+    ]
+   ],
+   "cutv": 1
+  },
+  "mu/pomot/vartijan_legenda_0": {
+   "h": "28f1fc5be8",
+   "src": "6270091037ab",
+   "dur": 188.68,
+   "pv": 9,
+   "gain": -7.6,
+   "raw": 188.69,
+   "f": "../music/valmiit/pomot_valmis/vartijan_legenda_0.mp3",
+   "cut": [
+    [
+     10.3,
+     5.1
+    ],
+    [
+     22.0,
+     4.4
+    ],
+    [
+     59.5,
+     4.0
     ]
    ],
    "cutv": 1

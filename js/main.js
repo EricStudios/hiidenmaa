@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='3.47';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='3.48';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -131,7 +131,7 @@ function musicCtx(dt){const M=window.__mus,has=p=>!!(M&&M.has&&M.has(p));
   if(P.inDun)return 'd:'+(P.realm?MUS_REALM[P.realm]||'hautakumpu':'hautakumpu');return 'w:'+musicBiome(dt);}
 /* v3.43 SOITTOLISTAT (boot.js arpoo painotetusti, kun kappale alkaa; lisäversiot <nimi>_1 … jakavat painon).
    Maailma: biomin kappaleet + vuorokausi (toivo/aurinko vain päivällä), yöllä lämmin/suoja → yon_rauha, yöllä vihollisia jahdissa → yon_uhka,
-   kalastus → kalavesi. Ulottuvuudet ja Hautakumpu omilla painoillaan. Pomot: Kalmanvartija → vartijan_taistelu, ulottuvuuspomot → syvyyden_pomo. */
+   kalastus → kalavesi. Ulottuvuudet ja Hautakumpu omilla painoillaan. Pomot (v3.48): Kalmanvartija → vartijan_legenda, ulottuvuuspomot → syvyyksien_valtiaat (ei ristiin). */
 const MUS_WP='mu/maailma/',MUS_DP='mu/ulottuvuudet/';
 const MUS_BIO={rantaniitty:{toivo:4,herkka:2,aurinko:.7,lepohetki:1,yon_rauha:.6},koivulehto:{herkka:2.5,lepohetki:1.5,yon_rauha:1,toivo:1},korpimetsa:{herkka:2.5,lepohetki:1.5,yon_rauha:1,toivo:.6},
   jakalakangas:{herkka:2,lepohetki:1.2,yon_rauha:1,vuoristo:.6,toivo:.6},upposuo:{herkka:1.5,yon_rauha:1,lepohetki:.7,kammo:.4},aarnimetsa:{kammo:2,herkka:.5,syvyys:.4},
@@ -144,7 +144,7 @@ function musThreat(){if(P.inDun||P.dead||!isNight())return false;let n=0;for(con
 function musFishing(){return typeof FS!=='undefined'&&FS.st&&FS.st!=='idle';}
 function musWarm(){return !!(fireCache||shelterCache||(HOME.inside&&HOME.lvl>0));}
 window.__musPool=function(c){
-  if(c==='boss'){const v=typeof BB!=='undefined'&&BB.m&&BB.m.type==='vartija';return v?[['mu/pomot/vartijan_taistelu_',3],['mu/pomot/syvyyden_pomo_',.01]]:[['mu/pomot/syvyyden_pomo_',3],['mu/pomot/vartijan_taistelu_',.01]];}
+  if(c==='boss'){const v=typeof BB!=='undefined'&&BB.m&&BB.m.type==='vartija';return v?[['mu/pomot/vartijan_legenda_',3]]:[['mu/pomot/syvyyksien_valtiaat_',3]];}
   const d=c.charAt(0)==='d',T=Object.assign({},(d?MUS_DUN[c.slice(2)]:MUS_BIO[c.slice(2)])||(d?MUS_DUN.hautakumpu:{herkka:2,lepohetki:1}));
   if(d&&window.__mus&&window.__mus._mu&&Date.now()-(window.__mus._mu.winAt||0)<180000)delete T.kammo_rauha;   // v3.47 käyttäjä: ei hiljaista kammoa pomon voiton jälkeen
   if(!d&&MUSB.at!=null&&playTime-MUSB.at<MUS_SIG_T&&c.slice(2)===MUSB.cur){let bk=null,bw=0;for(const k in T)if(T[k]>bw){bw=T[k];bk=k;}if(bk)T[bk]*=MUS_SIG_K;}   // v3.46 juuri saavuttu: tyypillisin painavammaksi

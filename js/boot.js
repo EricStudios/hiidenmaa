@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.47';
+window.__BJV='3.48';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -69,7 +69,7 @@ window.__BJV='3.47';
   function muPool(c){if(c==='valikko')return MU.m1?MU_MENU.valikko:[['mu/valikko/teema_',1]];if(c==='tauko')return MU_MENU.tauko;
     if(c==='rec')return [['mu/tapahtumat/ennatyskala_',1]];if(c==='vend')return [['mu/pomot/vartijan_voitto_',1]];if(c==='vboss')return [['mu/pomot/vartija_puolivali_',1]];
     var P=null;try{P=window.__musPool&&window.__musPool(c);}catch(e){P=null;}
-    return P&&P.length?P:c==='boss'?[['mu/pomot/vartijan_taistelu_',1],['mu/pomot/syvyyden_pomo_',1]]:muType(c)==='dun'?[['mu/ulottuvuudet/',1]]:[['mu/maailma/herkka_',1]];}
+    return P&&P.length?P:c==='boss'?[['mu/pomot/vartijan_legenda_',1],['mu/pomot/syvyyksien_valtiaat_',1]]:muType(c)==='dun'?[['mu/ulottuvuudet/',1]]:[['mu/maailma/herkka_',1]];}
   // painotettu arvonta: paino jaetaan kappaleen versioille; kaksi viimeksi soitettua vältetään, jos muuta on
   function muPick(c){if(!BS.man)return null;var P=muPool(c),it=[],k,i;
     for(i=0;i<P.length;i++){var L=[];for(k in BS.man)if(k.indexOf(P[i][0])===0)L.push(k);for(var j=0;j<L.length;j++)it.push([L[j],P[i][1]/L.length]);}
@@ -79,8 +79,8 @@ window.__BJV='3.47';
   function muVol(){return bsVolK('music');}
   /* v3.45 selaimen soittopalkki (Media Session): kappaleen nimi näkyy erikseen; tuntematon nimi → muotoiltu tiedostonimi */
   var MU_TITLE={teema:'Hiidenmaan teema',lepohetki:'Lepohetki',tauko:'Tauko',toivo:'Toivo',aurinko:'Aurinkoinen päivä',herkka:'Herkkä hetki',yon_rauha:'Yön rauha',yon_uhka:'Yön uhka',
-    vuoristo:'Vuoristo',kalmanummi:'Kalmanummi',kalavesi:'Kalavesi',syvyys:'Syvyys',kammo:'Kammo',kammo_rauha:'Hiljainen kammo',syvyyden_pomo:'Syvyyden taistelu',
-    vartijan_taistelu:'Vartijan taistelu',vartija_puolivali:'Vartijan viimeinen taistelu',vartijan_voitto:'Vartijan voitto',ennatyskala:'Ennätyskala'};
+    vuoristo:'Vuoristo',kalmanummi:'Kalmanummi',kalavesi:'Kalavesi',syvyys:'Syvyys',kammo:'Kammo',kammo_rauha:'Hiljainen kammo',syvyyksien_valtiaat:'Syvyyksien valtiaat',
+    vartijan_legenda:'Kalmanvartijan legenda',vartija_puolivali:'Vartijan viimeinen taistelu',vartijan_voitto:'Vartijan voitto',ennatyskala:'Ennätyskala'};
   function muTitle(key){var b=String(key||'').split('/').pop().replace(/_\d+$/,'');var n=MU_TITLE[b];if(!n){n=b.replace(/_/g,' ');n=n.charAt(0).toUpperCase()+n.slice(1);}var v=/_(\d+)$/.exec(key||'');return n+(v&&+v[1]>0?' '+(+v[1]+1):'');}
   function muMeta(h){try{if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;navigator.mediaSession.metadata=h?new MediaMetadata({title:muTitle(h.key),artist:'Hiidenmaa',album:'Hiidenmaa – ääniraita'}):null;}catch(e){}}
   /* v3.44 tavallinen elementti (h.plain, varatapa): häivytys el.volume-arvolla ajastimella */
