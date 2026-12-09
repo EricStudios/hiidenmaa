@@ -386,11 +386,17 @@ function pNameDef(v){try{if(v===undefined)return localStorage.getItem('hiidenmaa
 function pName(){if(!flags.pname&&flags.angler){flags.pname=flags.angler;delete flags.angler;}return flags.pname||pNameDef()||'';}
 // v3.30 käyttäjä: nimen pyyhkiminen (Asetukset › Seikkailija › Pyyhi). Jo kaiverretut laatat ja kirjan palkintolaatat säilyvät ennätyksinä; seuraava ripustus kysyy nimen uudelleen.
 function pNameClear(){const had=pName();delete flags.pname;delete flags.angler;pNameDef('');if(had&&typeof msg==='function')msg('Seikkailijan nimi pyyhitty.');}
-function anglerAsk(cb,cur,defOnly){ANG.on=true;ANG.v=cur||'';ANG.cb=cb;ANG.defOnly=!!defOnly;let el=document.getElementById('nameDlg');if(!el){el=document.createElement('div');el.id='nameDlg';document.body.appendChild(el);}el.hidden=false;anglerDraw();}
-function anglerDraw(){const el=document.getElementById('nameDlg');if(el)el.innerHTML=`<div class="ndBox"><div class="ndT">⚔️ Seikkailijan nimi</div><div class="ndS">Nimesi tällä saarella – kaiverretaan myös naulakon kultaiseen laattaan.</div><div class="ndI">${esc(ANG.v)}<i>|</i></div><div class="ndH">Kirjoita nimi · Enter hyväksyy · Esc peruu</div></div>`;}
-addEventListener('keydown',e=>{if(!ANG.on)return;e.preventDefault();e.stopImmediatePropagation();
-  if(e.key==='Escape'){ANG.on=false;document.getElementById('nameDlg').hidden=true;return;}
-  if(e.key==='Enter'){const v=ANG.v.trim().slice(0,24);if(!v)return;if(!ANG.defOnly){flags.pname=v;delete flags.angler;}pNameDef(v);ANG.on=false;document.getElementById('nameDlg').hidden=true;msg(`Seikkailijan nimi: ${v}`);const cb=ANG.cb;ANG.cb=null;if(cb)cb();return;}
+function anglerAsk(cb,cur,defOnly){ANG.on=true;ANG.v=cur||'';ANG.inp=null;ANG.cb=cb;ANG.defOnly=!!defOnly;let el=document.getElementById('nameDlg');if(!el){el=document.createElement('div');el.id='nameDlg';document.body.appendChild(el);}el.hidden=false;anglerDraw();}
+/* v3.52 puhelin (MOB.on): oikea tekstikenttä (avaa puhelimen näppäimistön) + Hyväksy/Peruuta-napit; tietokoneella ennallaan */
+function angOk(){const v=ANG.v.trim().slice(0,24);if(!v)return;if(!ANG.defOnly){flags.pname=v;delete flags.angler;}pNameDef(v);ANG.on=false;ANG.inp=null;document.getElementById('nameDlg').hidden=true;msg(`Seikkailijan nimi: ${v}`);const cb=ANG.cb;ANG.cb=null;if(cb)cb();}
+function angNo(){ANG.on=false;ANG.inp=null;document.getElementById('nameDlg').hidden=true;}
+function angMob(el){el.innerHTML=`<div class="ndBox"><div class="ndT">Seikkailijan nimi</div><div class="ndS">Nimesi tällä saarella – kaiverretaan myös naulakon kultaiseen laattaan.</div><input class="ndIn search" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Kirjoita nimi"><div class="ndB"><button class="btn pri" data-a="ok">Hyväksy</button><button class="btn" data-a="no">Peruuta</button></div></div>`;
+  const i=el.querySelector('input');i.value=ANG.v;ANG.inp=i;i.addEventListener('input',()=>{const v=[...i.value].filter(c=>/[\p{L}\p{N} '\-.]/u.test(c)).join('').slice(0,24);if(v!==i.value)i.value=v;ANG.v=v;});
+  el.querySelector('[data-a="ok"]').onclick=()=>{ANG.v=i.value;angOk();};el.querySelector('[data-a="no"]').onclick=angNo;setTimeout(()=>{try{i.focus();}catch(e){}},50);}
+function anglerDraw(){const el=document.getElementById('nameDlg');if(el&&typeof MOB!=='undefined'&&MOB.on){if(!ANG.inp||!el.contains(ANG.inp))angMob(el);return;}if(el)el.innerHTML=`<div class="ndBox"><div class="ndT">⚔️ Seikkailijan nimi</div><div class="ndS">Nimesi tällä saarella – kaiverretaan myös naulakon kultaiseen laattaan.</div><div class="ndI">${esc(ANG.v)}<i>|</i></div><div class="ndH">Kirjoita nimi · Enter hyväksyy · Esc peruu</div></div>`;}
+addEventListener('keydown',e=>{if(!ANG.on)return;if(ANG.inp&&e.target===ANG.inp&&e.key!=='Enter'&&e.key!=='Escape')return;   /* v3.52 puhelimen tekstikenttä: merkit kenttään */e.preventDefault();e.stopImmediatePropagation();
+  if(e.key==='Escape'){angNo();return;}
+  if(e.key==='Enter'){if(ANG.inp)ANG.v=ANG.inp.value;angOk();return;}
   if(e.key==='Backspace'){ANG.v=ANG.v.slice(0,-1);anglerDraw();return;}if(e.key.length===1&&ANG.v.length<24&&/[\p{L}\p{N} '\-.]/u.test(e.key)){ANG.v+=e.key;anglerDraw();}},true);
 Object.assign(COOKABLE,Object.fromEntries(Object.keys(FISH_DEF).map(id=>[id,id+'p'])));   // nuotio ja grilli paistavat kalat
 for(const id in FISH_DEF){const k=FISH_DEF[id].k;COOK_T[id]=k>=2?[9,4]:k>1?[7,3]:[5,2];}

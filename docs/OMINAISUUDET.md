@@ -886,6 +886,20 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.52 – mobiili: laaja testaus ja korjaukset
+- Napautus tunnistetaan luotettavasti myös hitaalla puhelimella (aikaleima kosketuksesta).
+- Rakennustilassa napautus rakentaa; jousi vedetään Lyö-nappi pohjassa (napautus ei vedä).
+- Pomopalkki näkyy yläreunan nappien alla, viestit sen alla.
+- Seikkailijan nimi kirjoitetaan tekstikenttään (puhelimen näppäimistö) ja hyväksytään napilla.
+- Arkku-, uuni-, pata-, kalastus- ym. ikkunat eivät jää Sulje-nappien alle (siirto + tarvittaessa pienennys).
+- Ohjetekstit kertovat nappien nimet (Käytä-nappi, Lyöntinappi, Hyppy-nappi, Reppu-nappi) näppäinten sijaan.
+- Alivalikot pysyvät loven ja kotipalkin turva-alueen sisällä; opastuksen valinta piilossa mobiilissa.
+
+## v3.51 – mobiili: pehmeä kääntyminen, minikartta
+- Napautus kohteeseen (kivi, oksa, arkku …) kääntää katseen pehmeästi 0,14–0,36 s:ssa ja käyttää kohdetta vasta sitten.
+- Minikartan napautus puhelimella avaa ison kartan eikä vaihda minikartan zoomia (tietokoneella klikkaus vaihtaa zoomin kuten ennen).
+- Tärinä vain Androidilla (iPhonella ei tärinää eikä tärinäasetuksia).
+
 ## v3.50 – mobiilin hionta (vain puhelimella)
 - **Repun puolitus:** napauta pinoa → pidä pohjassa ruutua, johon haluat puolet (0,52 s). Valitun pinon oma ruutu pohjassa = puolet ensimmäiseen tyhjään ruutuun. Pito näkyy ruudussa.
 - **Joystick:** tarttuu vain näytön vasemmasta 30 %:sta (alin 75 %), pohja seuraa sormea vähän, palaa kotipaikalle 2 s irrotuksen jälkeen, levossa läpinäkyvä.
@@ -893,7 +907,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Asetus Ohjaus › **iPhone-sovitus** (Automaattinen = iPhone tunnistettu / Päällä / Pois).
 - **Kotinäyttö:** "Lisää aloitusnäytölle / Koti-valikkoon" avaa pelin koko näytön sovelluksena (oma kuvake, vaaka-asento). iPhonen Safarissa kertaohje tästä.
 - **Aloitusnappi:** puhelimella ensimmäinen näkymä on musta, keskellä yksinkertainen ääriviivanappi "Napauta pelataksesi" → äänet ja musiikki päälle (myös iPhonen äänettömällä kytkimellä, iOS 17–), sitten aloitusjakso.
-- **Tärinä:** puhelin tärähtää, kun sinuun osuu tai otat vahinkoa (iso osuma = kaksi tärähdystä). Android aina, iPhone iOS 18:sta alkaen (riippuu iOS-versiosta).
+- **Tärinä:** puhelin tärähtää, kun sinuun osuu tai otat vahinkoa (iso osuma = kaksi tärähdystä). Vain Android (v3.51: iPhone-yritys poistettu).
   Asetukset Ohjaus › Tärinä osumista ja Tärinä napeista.
 - Intro ja aloitusjakso skaalattu vaakanäytölle. Tietokoneella ei muutoksia.
 

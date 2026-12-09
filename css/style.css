@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.50';
+:root{--css-v:'3.52';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1308,6 +1308,8 @@ html.mob,html.mobB{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset
 /* HUD ja valikot loven ja pyöristettyjen kulmien sisäpuolelle (zoomattu elementti skaalaa omat reunansa → jaetaan kertoimella) */
 html.mob #hud{left:calc(var(--sal) / var(--hudK,1));right:calc(var(--sar) / var(--hudK,1))}
 html.mob .screen{padding-left:calc(clamp(16px,7vw,110px) + var(--sal) / var(--mobK,1));padding-right:calc(clamp(16px,7vw,110px) + var(--sar) / var(--mobK,1))}
+html.mob #menu .mView{left:calc(clamp(16px,6vw,100px) + var(--sal) / var(--mobK,1));right:calc(clamp(16px,5vw,90px) + var(--sar) / var(--mobK,1));top:calc(clamp(14px,4vh,40px) + var(--sat) / var(--mobK,1));bottom:calc(clamp(14px,4vh,40px) + var(--sab) / var(--mobK,1))}   /* v3.52 alivalikot turva-alueen sisään */
+html.mob .wTut{display:none!important}   /* v3.52 opastus ohitetaan mobiilissa → valinta pois */
 html.mob #bQuit.quitX{right:calc(18px + var(--sar) / var(--mobK,1));bottom:calc(16px + var(--sab) / var(--mobK,1))}
 /* repun pito: ruutu täyttyy reunasta, kun pitkä painallus etenee (puolitus kohderuutuun) */
 html.mob .slot.mbHold{animation:mbHold .52s linear forwards}
@@ -1332,3 +1334,7 @@ html.mobB #splash .ppPanel{max-width:calc(100vw - 32px - var(--sal) - var(--sar)
 #mobGate .mgB{padding:clamp(11px,3.6vh,15px) clamp(26px,8vh,38px);border:1.5px solid rgba(240,226,194,.8);border-radius:10px;background:transparent;
   font:600 clamp(16px,5.2vh,21px) var(--font-b);letter-spacing:.06em;color:#f0e2c2;white-space:nowrap;transition:transform .12s ease,background .12s ease}
 #mobGate.press .mgB{transform:scale(.96);background:rgba(240,226,194,.12)}
+/* v3.52 puhelin: nimen kysyminen tekstikentällä ja napeilla (fish.js angMob) */
+#nameDlg .ndIn{display:block;width:100%;box-sizing:border-box;margin:12px 0 10px;font-size:18px;text-align:center}
+#nameDlg .ndB{display:flex;gap:10px;justify-content:center}
+
