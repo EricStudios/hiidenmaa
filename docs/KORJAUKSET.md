@@ -808,3 +808,27 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 - `touchstart`-käsittelijän `preventDefault` ei estänyt iPhonella jälkikäteistä `click`-tapahtumaa → ui.js:n `#mini`-click (`cycleMiniZoom`) laukesi kartan avauksen lisäksi.
   Korjaus (mobile.js): `window`-sieppauskuuntelija pysäyttää `#mini`-clickin, kun `MOB.on`. **Sääntö:** kosketukselle oma toiminto → estä saman elementin hiiriklikkaus sieppausvaiheessa, älä luota pelkkään preventDefaultiin.
 
+## 119. Napautus ei poiminut hitaalla puhelimella (v3.52)
+- Napautuksen kesto laskettiin `performance.now()`-hetkistä käsittelyssä → hidas ruutu (0,5 s+) teki napautuksesta "pitkän" eikä mitään tapahtunut.
+  Korjaus: `mobEvT(e)` = `e.timeStamp` (varmistettu järkeväksi), käytössä alussa ja lopussa. **Sääntö:** kosketuksen ajoitukset tapahtuman aikaleimasta.
+
+## 120. Rakennustilan napautus poimi lähellä olevan esineen (v3.52)
+- `mobTapAct` käytti `lookTarget`ia ennen rakentamista. Korjaus: `isBuilding()` → napautus = rakenna (onPrimary); jousella napautus ei tee mitään (veto = Lyö-nappi pohjassa).
+
+## 121. Pomopalkki peitti yläreunan napit puhelimella (v3.52)
+- `#bossbar` oli kiinteästi ylhäällä keskellä samassa kohdassa kuin `#mobTop`. Korjaus `mobMsgPos`: `top` = `#mobTop`in alareuna (jaettuna zoomilla), viestit palkin alle; `mobApply` nollaa pois kytkettäessä.
+
+## 122. Nimi-ikkuna vaati fyysisen näppäimistön (v3.52)
+- `anglerAsk` luki vain keydown-tapahtumia → puhelimella ei voinut kirjoittaa eikä hyväksyä. Korjaus fish.js `angMob`: `<input>` + Hyväksy/Peruuta; keydown ohittaa kentän merkit (`ANG.inp`).
+
+## 123. Paneelit Sulje-sarakkeen alla (v3.52)
+- Keskitetyt paneelit (arkku, uuni, pata, …) ulottuivat vasempaan reunaan, jossa `#mobClose`-napit ovat. Korjaus `mobPanelFit`: `translate` oikealle ja tarvittaessa `scale` (≥ 0,6, origo vasen);
+  ei koske `#inv`iä (oma `fitInv`). Arvot nollataan, kun paneeli sulkeutuu tai mobiili sammuu.
+
+## 124. Opasteisiin jäi näppäinnimiä puhelimella (v3.52)
+- `MOB_TXT` ei tunnistanut muotoja "paina E", "vasen nostaa", "oikea syö", "välilyöntiä", "Tab-näppäimellä", "(Q / Shift+Q)", "E laittaa". Lisätty säännöt + `MOB_TXT_RX`.
+  **Sääntö:** uusi ohjeteksti näppäimellä → tarkista mobiilimuunnos (tarkistusrivi v3.52); "vasen käsi" ei saa muuttua.
+
+## 125. Alivalikot loven alla (v3.52)
+- `#menu .mView` on `position:fixed` kiinteillä reunoilla, eikä `.screen`-padding vaikuta siihen. Korjaus: `html.mob #menu .mView` reunoihin `+ var(--sal) / var(--mobK,1)` jne. (kuten 116).
+

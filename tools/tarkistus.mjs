@@ -1866,6 +1866,14 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const z=miniZ;$('#mini').click();ck('työpöytä minizoom',miniZ!==z);miniZ=z;
     const sv=SET.mobile;try{SET.mobile='on';applyGfx();const z2=miniZ;$('#mini').click();ck('mobiili minizoom ennallaan',miniZ===z2);}finally{SET.mobile=sv;applyGfx();mobTick();}
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.52 mobiili: napautuksen ajoitus tapahtuman aikaleimasta, paneelit Sulje-sarakkeen oikealle, nimen tekstikenttä, opasteiden näppäintekstit nappinimiksi – tietokoneella nimi-ikkuna ja pomopalkki ennallaan',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('funktiot',['mobEvT','mobPanelFit','angMob','angOk','angNo'].every(f=>typeof window[f]==='function'));
+    ck('aikaleima',mobEvT({timeStamp:5})===5&&mobEvT({timeStamp:0})>0);
+    const cv=x=>{let s=x;for(const [r,t] of MOB_TXT)s=s.replace(r,t);return s;};
+    ck('vasen verbi',/lyöntinappi/i.test(cv('Vasen heittää veteen')));ck('E-nappi',/Käytä-nappi laittaa/.test(cv('· E laittaa madon')));ck('välilyönti',/Hyppy-nappi/.test(cv('Paina välilyöntiä')));ck('vasen käsi ennallaan',cv('vasen käsi')==='vasen käsi');
+    ck('pomopalkki työpöydällä',!$('#bossbar').style.top);
+    try{anglerAsk(null,'');const el=$('#nameDlg');ck('työpöydän nimi-ikkuna ilman kenttää',el&&!el.querySelector('input')&&/Enter hyväksyy/.test(el.innerHTML));}finally{angNo();}
+    return e.length?'virhe '+e.join(','):true;});
   t('Jousi laukeaa hiiren vapautuksesta',()=>{if(typeof onPrimaryUp!=='function')return 'onPrimaryUp puuttuu';const n=projs.length,d=P.drawing,b=P.bowDraw,ai=ammoId,fb=fireBow;let f=0;fireBow=()=>{f++;};ammoId=()=>'nuolet';P.drawing=true;P.bowDraw=.8;P.drawT=1;onPrimaryUp();fireBow=fb;ammoId=ai;P.drawing=d;P.bowDraw=b;return f===1||'ei laukaissut';});
   return chk;});
 // v1.24 (KORJAUKSET 22): karttavaihdon jälkeinen automaattinen aloitus (uudelleenlataus, sessionStorage 'hiidenmaa_pending') ei saa kaatua

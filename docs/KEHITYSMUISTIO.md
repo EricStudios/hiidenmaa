@@ -3,9 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.51, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.52, 9.12.2026)
 
-- **Versio 3.51** (käyttäjän puhelintestin jälkeen, v3.50 = PR #59 yhdistetty): napautuksella kohteeseen kääntyminen pehmeästi, minikartan napautus vain avaa kartan (ei vaihda zoomia),
+- **Versio 3.52 – laaja mobiilitestaus** (puhelinemulaatio 852×393, lovi 59 px + kotipalkki 21 px, iPhone-UA): kaikki osa-alueet käytiin läpi kosketuksella
+  (valikot, maailmat ja intro, liikkuminen, poiminta, pikapalkki, reppu, valmistus, rakentaminen, kartta, arkku, uuni, pata, kalastajan pöytä, kalastus, jousi, kilpi, uinti, kuolema,
+  tauko/tallennus, pomohuone, nimi-ikkuna). Löydetyt viat korjattu (versioloki v3.52, KORJAUKSET 119–125). Tietokoneen näkymä ennallaan.
+
+- **Versio 3.51** (käyttäjän puhelintestin jälkeen, v3.50 = PR #59 yhdistetty; PR #60): napautuksella kohteeseen kääntyminen pehmeästi, minikartan napautus vain avaa kartan (ei vaihda zoomia),
   iPhonen tärinäyritys poistettu (ei toiminut, käyttäjä ei tarvitse; Androidilla tärinä ennallaan).
 
 - **Versio 3.50 – mobiilin hionta** (uusi PR, odottaa Mergeä; v3.49 = PR #58 yhdistetty). Vain puhelimella, tietokone ja säännöt ennallaan:
@@ -505,6 +509,17 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.52 (käyttäjä 9.12.: "laajat tarkistukset ja testit mobiiliversion toiminnasta … kaikilla eri osa-alueilla ja aktiviteeteillä")
+Testattu emuloidulla puhelimella kosketustapahtumin (CDP), turva-alueet 59/59/21 px. Korjaukset (kaikki `MOB.on`/`html.mob` takana):
+- **Napautuksen ajoitus** tapahtuman aikaleimasta `mobEvT(e)` (`e.timeStamp`), ei käsittelyhetkestä → hitaalla ruudunpäivityksellä napautus ei muutu "pitkäksi painallukseksi" (ei poimintaa).
+- **Rakennustila:** napautus rakentaa, vaikka lähellä olisi poimittava (ennen poimi pensaan); **jousi:** napautus ei vedä jousta (veto = Lyö-nappi pohjassa).
+- **Pomopalkki** yläreunan nappien (Reppu/Lisää/Valikko) alle, viestit pomopalkin alle (`mobMsgPos`, `#bossbar.style.top`).
+- **Seikkailijan nimi -ikkuna** puhelimella: oikea tekstikenttä (avaa näppäimistön) + Hyväksy/Peruuta (fish.js `angMob`/`angOk`/`angNo`). Tietokoneella ennallaan (näppäimistö, Enter/Esc).
+- **Paneelit** (arkku, uuni, pata, kalastajan pöytä, kirja, edistyminen, loki, kartta) siirtyvät/skaalautuvat Sulje-sarakkeen oikealle puolelle (`mobPanelFit`, 250 ms välein, min. 60 %).
+- **Opastekstit:** "paina E", "vasen nostaa/heittää…", "oikea syö", "välilyönti", "Tab-näppäimellä", "(Q / Shift+Q)", yksittäinen näppäinkirjain ("E laittaa") → nappien nimet (`MOB_TXT`).
+- **Alivalikot** (Maailmat, Asetukset …) turva-alueen sisään (`html.mob #menu .mView`), "Opastus uuden maailman alkuun" -valinta piilossa (opastus ohitetaan mobiilissa).
+- Tarkistus: rivi "v3.52 mobiili …".
 
 ### v3.51 (käyttäjä 9.12. puhelintestin jälkeen: "tärinä ei toimi mutta en tarvi", "map zoom ei saa muuttua jos painaa karttaa, vaan aukeaa", "kiven suuntaan … smooth kääntyminen")
 - **Pehmeä kääntyminen:** `mobTapAct` kääntää kameran kohteeseen 0,14–0,36 s:ssa (`MOB_TURN_T` = [perus, + kulman mukaan], easeOutCubic, lisäykset ruuduittain → samanaikainen veto toimii),

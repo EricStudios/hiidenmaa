@@ -886,6 +886,15 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.52 – mobiili: laaja testaus ja korjaukset
+- Napautus tunnistetaan luotettavasti myös hitaalla puhelimella (aikaleima kosketuksesta).
+- Rakennustilassa napautus rakentaa; jousi vedetään Lyö-nappi pohjassa (napautus ei vedä).
+- Pomopalkki näkyy yläreunan nappien alla, viestit sen alla.
+- Seikkailijan nimi kirjoitetaan tekstikenttään (puhelimen näppäimistö) ja hyväksytään napilla.
+- Arkku-, uuni-, pata-, kalastus- ym. ikkunat eivät jää Sulje-nappien alle (siirto + tarvittaessa pienennys).
+- Ohjetekstit kertovat nappien nimet (Käytä-nappi, Lyöntinappi, Hyppy-nappi, Reppu-nappi) näppäinten sijaan.
+- Alivalikot pysyvät loven ja kotipalkin turva-alueen sisällä; opastuksen valinta piilossa mobiilissa.
+
 ## v3.51 – mobiili: pehmeä kääntyminen, minikartta
 - Napautus kohteeseen (kivi, oksa, arkku …) kääntää katseen pehmeästi 0,14–0,36 s:ssa ja käyttää kohdetta vasta sitten.
 - Minikartan napautus puhelimella avaa ison kartan eikä vaihda minikartan zoomia (tietokoneella klikkaus vaihtaa zoomin kuten ennen).
