@@ -1265,6 +1265,168 @@
    "far": 1,
    "f": "olennot_aanet/valmiit/metso_idle_3.mp3"
   },
+  "mu/maailma/aurinko_0": {
+   "h": "c23f70af70",
+   "src": "c15f28658a26",
+   "dur": 178.7,
+   "pv": 9,
+   "gain": -5.9,
+   "raw": 178.71,
+   "f": "../music/valmiit/maailma_valmis/aurinko_0.mp3"
+  },
+  "mu/maailma/herkka_0": {
+   "h": "57c3c16592",
+   "src": "ce4cf6b167b4",
+   "dur": 39.65,
+   "pv": 9,
+   "gain": -4.0,
+   "raw": 39.66,
+   "f": "../music/valmiit/maailma_valmis/herkka_0.mp3"
+  },
+  "mu/maailma/kalavesi_0": {
+   "h": "6a9042e69d",
+   "src": "a779c2e5596c",
+   "dur": 181.36,
+   "pv": 9,
+   "gain": -4.8,
+   "raw": 181.38,
+   "f": "../music/valmiit/maailma_valmis/kalavesi_0.mp3"
+  },
+  "mu/maailma/kalmanummi_0": {
+   "h": "a54baaa430",
+   "src": "f5d629e204a9",
+   "dur": 197.74,
+   "pv": 9,
+   "gain": -3.4,
+   "raw": 197.75,
+   "f": "../music/valmiit/maailma_valmis/kalmanummi_0.mp3"
+  },
+  "mu/maailma/toivo_0": {
+   "h": "ad96e1a8ab",
+   "src": "9b54cbd86d8a",
+   "dur": 187.48,
+   "pv": 9,
+   "gain": -3.8,
+   "raw": 187.49,
+   "f": "../music/valmiit/maailma_valmis/toivo_0.mp3"
+  },
+  "mu/maailma/vuoristo_0": {
+   "h": "4c22b27d05",
+   "src": "05258c39ea81",
+   "dur": 118.3,
+   "pv": 9,
+   "gain": -6.1,
+   "raw": 118.32,
+   "f": "../music/valmiit/maailma_valmis/vuoristo_0.mp3"
+  },
+  "mu/maailma/yon_rauha_0": {
+   "h": "00fe0ea6b9",
+   "src": "a69af1ec69c2",
+   "dur": 183.95,
+   "pv": 9,
+   "gain": -4.4,
+   "raw": 183.98,
+   "f": "../music/valmiit/maailma_valmis/yon_rauha_0.mp3"
+  },
+  "mu/maailma/yon_uhka_0": {
+   "h": "e66c0b1c6a",
+   "src": "26696f007e21",
+   "dur": 175.41,
+   "pv": 9,
+   "gain": -4.5,
+   "raw": 175.43,
+   "f": "../music/valmiit/maailma_valmis/yon_uhka_0.mp3"
+  },
+  "mu/pomot/syvyyden_pomo_0": {
+   "h": "13a455ff4c",
+   "src": "2aef5029a378",
+   "dur": 213.97,
+   "pv": 9,
+   "gain": -6.9,
+   "raw": 213.98,
+   "f": "../music/valmiit/pomot_valmis/syvyyden_pomo_0.mp3"
+  },
+  "mu/pomot/vartijan_taistelu_0": {
+   "h": "a5e5158bf1",
+   "src": "a72a9a8c69fe",
+   "dur": 112.11,
+   "pv": 9,
+   "gain": -7.3,
+   "raw": 112.14,
+   "f": "../music/valmiit/pomot_valmis/vartijan_taistelu_0.mp3"
+  },
+  "mu/pomot/vartijan_voitto_0": {
+   "h": "2547f80014",
+   "src": "ac87fb0c922c",
+   "dur": 14.05,
+   "pv": 9,
+   "gain": -8.6,
+   "raw": 14.08,
+   "f": "../music/valmiit/pomot_valmis/vartijan_voitto_0.mp3"
+  },
+  "mu/tapahtumat/ennatyskala_0": {
+   "h": "0c87c95002",
+   "src": "1be37aef78bc",
+   "dur": 7.73,
+   "pv": 9,
+   "gain": -6.7,
+   "raw": 7.76,
+   "f": "../music/valmiit/tapahtumat_valmis/ennatyskala_0.mp3"
+  },
+  "mu/ulottuvuudet/kammo_0": {
+   "h": "4c69c8b393",
+   "src": "8ae1a6fc9582",
+   "dur": 178.36,
+   "pv": 9,
+   "gain": -4.3,
+   "raw": 178.37,
+   "f": "../music/valmiit/ulottuvuudet_valmis/kammo_0.mp3"
+  },
+  "mu/ulottuvuudet/kammo_rauha_0": {
+   "h": "775f55108a",
+   "src": "93b1f182324c",
+   "dur": 179.14,
+   "pv": 9,
+   "gain": -5.3,
+   "raw": 179.16,
+   "f": "../music/valmiit/ulottuvuudet_valmis/kammo_rauha_0.mp3"
+  },
+  "mu/ulottuvuudet/syvyys_0": {
+   "h": "2ae3f5cba9",
+   "src": "004fa41e590b",
+   "dur": 307.67,
+   "pv": 9,
+   "gain": -5.1,
+   "raw": 307.68,
+   "f": "../music/valmiit/ulottuvuudet_valmis/syvyys_0.mp3"
+  },
+  "mu/valikko/lepohetki_0": {
+   "h": "331423943a",
+   "src": "4ede8f8a2e4f",
+   "dur": 216.39,
+   "pv": 9,
+   "gain": -5.0,
+   "raw": 216.41,
+   "f": "../music/valmiit/valikko_valmis/lepohetki_0.mp3"
+  },
+  "mu/valikko/tauko_0": {
+   "h": "10c8384fbc",
+   "src": "dbdd44c239b8",
+   "dur": 203.33,
+   "pv": 9,
+   "gain": -4.7,
+   "raw": 203.36,
+   "f": "../music/valmiit/valikko_valmis/tauko_0.mp3"
+  },
+  "mu/valikko/teema_0": {
+   "h": "5fb81d8b54",
+   "src": "d39b375b081b",
+   "dur": 188.42,
+   "pv": 9,
+   "gain": -6.7,
+   "raw": 188.43,
+   "f": "../music/valmiit/valikko_valmis/teema_0.mp3"
+  },
   "p/askeleet/alastulo_0": {
    "h": "e10a430400",
    "src": "ab0937d35d79",
