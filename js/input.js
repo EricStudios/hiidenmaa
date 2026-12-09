@@ -68,7 +68,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});document.addEv
 let dragLook=null;
 canvas.addEventListener('mousedown',e=>{if(!inReady())return;if(ldBusy()&&state!=='menu')return;   // v3.20
   audio();if(actx&&actx.state!=='running')actx.resume();
-  if(state!=='play')return;
+  if(state!=='play')return;if(typeof MOB!=='undefined'&&MOB.on)return;   // v3.49 mobiilissa napit (mobile.js)
   /* v2.80: lukituksen pyyntö ei enää niele painallusta jousella ja lähiaseilla (ennen ensimmäinen painallus esim. kuoleman tai valikon jälkeen
      vain lukitsi hiiren, eikä jousi alkanut latautua). Vasara ja lapio/kuokka eivät toimi tällä painalluksella (ei vahinkorakentamista). */
   if(!locked&&!lockFailed){requestLock(true);const cw=curWeapon();if(e.button!==0||cw.cat==='hammer'||cw.cat==='shovel'||P.dead)return;}
@@ -79,7 +79,7 @@ addEventListener('mouseup',e=>{if(!inReady())return;if(e.button===0){mouseL=fals
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('auxclick',e=>{if(e.button===2)e.preventDefault();});
 addEventListener('mousemove',e=>{
-  if(!inReady()||state!=='play')return;
+  if(!inReady()||state!=='play')return;if(typeof MOB!=='undefined'&&MOB.on)return;   // v3.49 mobiilissa kamera kosketuksella
   let dx=0,dy=0;
   if(locked){dx=e.movementX;dy=e.movementY;}else if(lockFailed&&(e.buttons&1||e.buttons&2)){dx=e.movementX;dy=e.movementY;}
   if(Math.abs(dx)>200||Math.abs(dy)>200)return;
@@ -105,7 +105,7 @@ function releaseLock(){if(document.pointerLockElement){suppressPause=true;docume
 // Esc vapauttaa lukituksen aina (selaimen sääntö), joten Esc-taukovalikon jälkeen tarvitaan yhä yksi napsautus.
 const VC={x:innerWidth/2,y:innerHeight/2,on:false,el:null,hov:null,down:null};
 (function(){const el=document.createElement('div');el.id='vcur';el.hidden=true;document.body.appendChild(el);VC.el=el;})();
-function vcSync(){if(!inReady())return;const on=locked&&!!openPanel&&state==='ui';if(on!==VC.on){VC.on=on;VC.el.hidden=!on;if(!on)vcHover(null);else{VC.x=clamp(VC.x,0,innerWidth-1);VC.y=clamp(VC.y,0,innerHeight-1);vcMove(0,0,true);}}}
+function vcSync(){if(!inReady())return;const on=locked&&!!openPanel&&state==='ui'&&!(typeof MOB!=='undefined'&&MOB.on);   /* v3.49 mobiilissa ei virtuaalista osoitinta */if(on!==VC.on){VC.on=on;VC.el.hidden=!on;if(!on)vcHover(null);else{VC.x=clamp(VC.x,0,innerWidth-1);VC.y=clamp(VC.y,0,innerHeight-1);vcMove(0,0,true);}}}
 const vcAt=()=>{const t=document.elementFromPoint(VC.x,VC.y);return t||document.body;};
 const vcInit=(e,extra)=>Object.assign({bubbles:true,cancelable:true,composed:true,view:window,clientX:VC.x,clientY:VC.y,screenX:VC.x,screenY:VC.y,button:e?e.button:0,buttons:e?e.buttons:0,shiftKey:e&&e.isTrusted?!!e.shiftKey:!!(e&&e.shiftKey)||!!(keys.ShiftLeft||keys.ShiftRight),ctrlKey:e&&e.isTrusted?!!e.ctrlKey:!!(e&&e.ctrlKey)||!!(keys.ControlLeft||keys.ControlRight),altKey:!!(e&&e.altKey),metaKey:!!(e&&e.metaKey)},extra||{});
 /* v3.27 KORJAUS (käyttäjä): keinotekoinen klikkaus laukaisi myös estetyn (disabled) napin onclickin → valmistus ilman aineita. Selain ei

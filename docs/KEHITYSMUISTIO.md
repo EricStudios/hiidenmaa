@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.48, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.49, 9.12.2026)
+
+- **Versio 3.49 – MOBIILIVERSIO** (PR #58, odottaa Mergeä; uusi tiedosto `js/mobile.js`, ladataan juuri ennen main.js:ää). Puhelin tunnistetaan (kosketus + karkea osoitin + puhelin-UA/iPad/pieni näyttö) tai
+  Asetukset › Ohjaus › Mobiiliversio (Automaattinen/Päällä/Pois). **Tietokoneella ei muutu mitään:** kaikki tyylit `html.mob`-luokan alla, kaikki koukut tarkistavat `MOB.on`.
+  Vasen joystick, oikealla veto kääntää, kaksi sormea zoomaa, napautus = käytä/lyö, napit omina itse piirrettyinä yksivärisinä symboleina (`MOB_ICO`, ei emojeja),
+  yläreunassa tiiviit pyöristetyt neliöt (Reppu, Rakenna vain vasaralla, Lisää, Valikko), pystyasennossa "Käännä puhelin vaakaan". Seuraavaksi käyttäjä testaa puhelimella;
+  jatkoideat Ideajono › "Mobiili v3.49 jälkeen" (PWA / aloitusnäyttö, sovelluskauppa vain käyttäjän luvalla – maksullinen).
 
 - **Versio 3.48** – pomomusiikki: Kalmanvartijalle käyttäjän uusi kappale **Kalmanvartijan legenda**; entinen Vartijan taistelu soi nyt ulottuvuuspomoilla nimellä **Syvyyksien valtiaat** (vanha Syvyyden taistelu poistettu).
 
@@ -492,6 +498,28 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.49 (käyttäjä 9.12.: "tunnistaa kun pelaa puhelimella … toimii kokonaan puhelimella", tarkennukset: Minecraft-mobiilin tapaan, ei emojeja, siisti HUD)
+- **Uusi tiedosto `js/mobile.js`** (ennen main.js:ää, `window.__GJS`). Tila `MOB` (`on`, `jx`/`jy` joystick, `run`/`crouch`/`jump`, `T` kosketukset, `more` ⋯-rivi).
+  Tunnistus `mobDetect`, päätös `mobWant` (`SET.mobile` 'auto'|'on'|'off'), käyttöönotto `mobApply` (html.mob, `--mobK` valikot, `--mbK` napit, HUD `mobHudK` → `hudK`).
+- **Ohjaus:** vasen puoli = joystick kosketuskohtaan (`MOB_JOY_R` 54 px, reunaan asti `MOB_RUN_K` .92 = juoksu; analoginen player.js:ssä), oikea puoli veto = kamera (`MOB_LOOK_K` .0052),
+  kaksi sormea = zoom (`MOB_PINCH_K`), napautus (< `MOB_TAP_T` .35 s, < `MOB_TAP_PX` 12 px) = käänny kohteeseen ja käytä / lyö (`mobTapAct`, asetus `mobTap`).
+  Pidettävät toiminnot `kd()`:n kautta (`mobKd`), napit lähettävät oikeat näppäintapahtumat (`mobKey`) → logiikka yhdessä paikassa, fysiikka ennallaan.
+- **Napit** `MOB_BTNS` (ryhmät a = päätoiminnot oikealla alhaalla, m = yläpalkki, x = Lisää-rivi, b = rakentaminen, d = DEV). Rakenna-nappi vain vasaralla, rakennusrivi vain rakentaessa,
+  lyöntinapin symboli ja teksti aseen mukaan (Kaada/Hakkaa/Jousi/Onki/Kala/Kaiva/Rakenna), Toinen-nappi (Torju/Valitse/Syö/Polku). DEV-napit Lisää-valikossa, piiloon sen mukana.
+- **Symbolit:** itse piirretyt yksiväriset SVG-viivakuvat `MOB_ICO` + `mobSvg(k)` (väri `currentColor`, käyttäjä: "saman tyyliset, värittömät, yksinkertaiset, ei emojeja").
+  Yläreunan napit 36 px pyöristettyjä neliöitä tiiviisti (järjestys Reppu · Rakenna · Lisää · Valikko). Painallus = vaalea täyttö, päällä oleva (juoksu, kyykky, Lisää) = valkoinen hehku.
+- **HUD puhelimella:** palkit pikapalkin yläpuolelle, viestit ylös keskelle aina yläreunan nappien alle (`mobMsgPos`, enintään 4), paino + taso yhtenä ruutuna vasemmassa reunassa tavoitteen alla
+  ja tilavaikutukset niiden alla (`mobHudPos`, 4×/s), tavoite ja tehtävä vain otsikkoina (napautus näyttää kuvauksen 6 s, `mobOpen`), minikartta 118 px, aika 11 px. Minikartan napautus = kartta.
+- **Pikapalkki:** napautus valitsee (nostossa), pitkä painallus (`MOB_LONG_T` 520 ms) pudottaa yhden. Repussa pitkä painallus = puolikas pino. Paneeleissa Sulje/Pudota-napit vasemmalla (`#mobClose`).
+- **Iso kartta:** veto siirtää, nipistys zoomaa, kaksoisnapautus keskittää.
+- **Tekstit:** näppäinopasteet → napin symboli (`<kbd>`) tai napin nimi tekstissä ("Lue se (Käytä)"), hiiri-sanat → lyöntinappi / Toinen-nappi / nipistys (`MOB_TXT`, `mobFix`, MutationObserver).
+  Vinkit, opastus, DEV-banneri, Näppäimet-sivu ja hiiriasetukset pois mobiilissa.
+- **Selain:** ei tekstin valintaa, ei sivun zoomia (viewport `user-scalable=no`, `touch-action`, iOS `gesturestart`-esto, kenttien fontti 16 px), ei ylivieritystä; koko näyttö + vaakalukitus ensimmäisestä kosketuksesta (`mobFs`, asetus `mobFs`);
+  pystyasennossa peli pysähtyy ja näkyy "Käännä puhelin vaakaan" (`#mobRot`). Hakukentät avaavat puhelimen näppäimistön (koko ei hypi: `mobVH`).
+- Asetukset (`SET_DEF`): `mobile:'auto'`, `mobVib:true` (tärinä), `mobTap:true`, `mobFs:true`. Tallennusmuoto ei muuttunut.
+- Testattu Playwrightilla CDP-kosketuksilla (iPhone SE, iPhone 14 Pro Max, iPad Mini, Pixel 7): joystick, juoksu, katse, zoom, lyönti, hyppy, reppu, pikapalkki, kartta, rakentaminen,
+  pystyasento, asetus päälle/pois, tallennus + lataus. Tietokoneella `tarkistus.mjs` KAIKKI OK ja `full157` (kartat 0 ja 3) ilman virheitä.
 
 ### v3.48 (käyttäjä 9.12.: pomomusiikin vaihto)
 - Käyttäjän uusi kappale (legendaarinen bossfight, 3:17) → `music/raw/pomot/vartijan_legenda` = Kalmanvartija (otsikko "Kalmanvartijan legenda").
@@ -4664,6 +4692,12 @@ kanssa; (3) Ultra-asetuksella jopa ~830 piirtokutsua.
 - Ensimmäinen pelattava versio yhtenä HTML-tiedostona.
 
 ## Ideajono
+
+### 📱 Mobiili v3.49 jälkeen (ehdotuksia, kysy käyttäjältä)
+- **PWA (ilmainen):** `manifest.webmanifest` + kuvakkeet + service worker → "Lisää aloitusnäytölle" avaa pelin koko näytön sovelluksena ilman selainpalkkia (Android ja iPhone, ei kauppaa).
+- **Google Play:** PWA → TWA (Bubblewrap); kehittäjätili 25 $ kertamaksu → vain käyttäjän luvalla. **App Store:** Applen kehittäjätili 99 $/v + Mac/Xcode (Capacitor-kääre) → vain luvalla.
+- Siirtoliukusäädin (`#splitDlg`) ja raahaus kosketuksella tarkemmin; napin paikkojen ja koon säätö (kuten mobiilipeleissä); ohjainten läpinäkyvyys-asetus.
+- Suorituskyky puhelimella: automaattinen esiasetus Low/Medium ensikäynnillä, jos `MOB.det`.
 
 ### 💡 Ideat kalastuspäivityksen (v3.14–v3.16) jälkeen (ei tehty – ehdotuksia)
 - `sounds2/`-käsittely `process_sounds.py`:hin, kun ensimmäiset kalastusäänet tulevat (avaimet `kalastus/…`, `tkSnd`).

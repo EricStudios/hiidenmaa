@@ -1835,6 +1835,19 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const a=fc[W[0].key].filter(Boolean),ok=a.length===8&&new Set(a.map(x=>x.id)).size===8&&fc[W[1].key].filter(Boolean).length===1&&!fc[W[2].key]&&!flags.peacePend;
     const src=bossVictory.toString()+peaceTick.toString();const ok2=/allBossesDown\(\)/.test(src)&&/setTimeout\(peaceRefill,2000\)/.test(src)&&/winS'\)\.hidden/.test(src)&&/rauhallinen/.test(src);
     const fc2=JSON.parse(sv);for(const k in fc)delete fc[k];Object.assign(fc,fc2);flags.peacePend=pp;return ok&&ok2||`virhe ${ok}${ok2}`;});
+  t('v3.49 mobiiliversio: tietokoneella pois (ei luokkaa, ei nappeja), asetus päälle → kosketusohjaus, näppäinopasteet kuvakkeiksi, pois → ennallaan',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('funktiot',typeof mobApply==='function'&&typeof mobKd==='function'&&typeof mobTick==='function'&&typeof mobTapAct==='function'&&typeof mobFix==='function');
+    ck('työpöytä pois',!MOB.on&&!document.documentElement.classList.contains('mob')&&SET_DEF.mobile==='auto'&&SET_PAGES.ctl.includes('mobile'));
+    ck('kd ilman mobiilia',!kd('fwd'));const sv=SET.mobile;
+    try{SET.mobile='on';applyGfx();mobTick();ck('päälle',MOB.on&&document.documentElement.classList.contains('mob')&&!!document.getElementById('mobUI')&&!!document.getElementById('mb_atk'));
+      MOB.jx=0;MOB.jy=-1;ck('joystick',kd('fwd')&&kd('run')&&!kd('back'));MOB.jy=0;ck('joystick vapaa',!kd('fwd'));
+      ck('kuvake',mobKeyAct(keyLabel(BIND.interact))[0]==='hand'&&mobKeyAct(keyLabel(BIND.inv))[0]==='pack'&&MOB_BTNS.every(b=>MOB_ICO[b[1]]||/^[A-ZÄÖÅ]$/.test(b[1]))&&/<svg/.test(mobSvg('pack')));   /* v3.49 omat yksiväriset symbolit, ei emojeja */
+      const d=document.createElement('div');d.innerHTML='Lue se (E). Lyö puuta (hiiren vasen) <kbd>'+keyLabel(BIND.map)+'</kbd> tai paina Enter';mobFix(d);
+      ck('teksti',/\(Käytä\)/.test(d.textContent)&&/lyöntinappi/.test(d.textContent)&&!/Enter/.test(d.textContent)&&!!d.querySelector('kbd svg.mbS'));
+      ck('lukitus ja VC',(state!=='play'||locked)&&!VC.on);
+    }finally{SET.mobile=sv;applyGfx();mobTick();}
+    ck('pois taas',!MOB.on&&!document.documentElement.classList.contains('mob')&&(!document.getElementById('mobUI')||document.getElementById('mobUI').hidden));
+    return e.length?'virhe '+e.join(','):true;});
   t('Jousi laukeaa hiiren vapautuksesta',()=>{if(typeof onPrimaryUp!=='function')return 'onPrimaryUp puuttuu';const n=projs.length,d=P.drawing,b=P.bowDraw,ai=ammoId,fb=fireBow;let f=0;fireBow=()=>{f++;};ammoId=()=>'nuolet';P.drawing=true;P.bowDraw=.8;P.drawT=1;onPrimaryUp();fireBow=fb;ammoId=ai;P.drawing=d;P.bowDraw=b;return f===1||'ei laukaissut';});
   return chk;});
 // v1.24 (KORJAUKSET 22): karttavaihdon jälkeinen automaattinen aloitus (uudelleenlataus, sessionStorage 'hiidenmaa_pending') ei saa kaatua

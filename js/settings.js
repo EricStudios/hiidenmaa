@@ -19,7 +19,7 @@ try{const k=JSON.parse(localStorage.getItem('hiidenmaa_keys')||'{}');for(const a
   if(BIND.log===BIND.hud&&!k.hud)BIND.log='KeyL';   /* v1.18: loki siirtyi T → L, T = tehtävä/tavoite (vanha tallennettu T ei törmää) */}catch(e){}
 function saveBinds(){try{localStorage.setItem('hiidenmaa_keys',JSON.stringify(BIND));}catch(e){}}
 // Onko toiminnon näppäin pohjassa (juoksu toimii kummallakin Shiftillä kun oletus)
-const kd=a=>!!keys[BIND[a]]||(a==='run'&&BIND.run==='ShiftLeft'&&!!keys.ShiftRight);
+const kd=a=>!!keys[BIND[a]]||(a==='run'&&BIND.run==='ShiftLeft'&&!!keys.ShiftRight)||(typeof MOB!=='undefined'&&MOB.on&&mobKd(a));   // v3.49 mobiili (mobile.js)
 function keyLabel(c){if(!c)return '–';if(/^Key/.test(c))return c.slice(3);if(/^Digit/.test(c))return c.slice(5);
   const m={Space:'Välilyönti',ShiftLeft:'Vasen Shift',ShiftRight:'Oikea Shift',Tab:'Tab',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'§',Minus:'+',Equal:'´',Comma:',',Period:'.',Slash:'-',Semicolon:'Ö',Quote:'Ä',BracketLeft:'Å',IntlBackslash:'<'};
   return m[c]||(/^Numpad/.test(c)?'Num '+c.slice(6):c);}
@@ -37,11 +37,11 @@ function validateKey(action,code){
 // Oletukset = taso, jolla suurin osa pelaa. Varjot: sunRes = auringon varjokartta (px), shDist = auringon varjoalueen säde (m),
 // shRate = varjojen päivitystiheys, ptRes = tulien/soihtujen varjokartta (px). res = 3D-resoluution kerroin ('native' = näytön tarkkuus).
 const SET_DEF={actMsg:true,res:1,shadow:'high',sunRes:2048,shDist:55,shRate:'normal',ptShadow:true,ptRes:384,autoQ:true,sway:true,grass:1,tallGrass:false,weeds:false,particles:1,detail:'high',terrFine:false,biomeBlend:1,bldDetail:true,
-  renderDist:165,lights:6,lightDist:60,lightRange:17,mist:.6,clouds:1,drop3d:true,blood:1,bloodFx:true,keyHints:true,helpTxt:true,actHints:true,alwaysBtnHints:false,oldLoad:false,intro2d:false,introPlain:false,shafts:true,flare:false,wheelHotbar:false,zoom:5.5,sound:true,invY:false,
+  renderDist:165,lights:6,lightDist:60,lightRange:17,mist:.6,clouds:1,drop3d:true,blood:1,bloodFx:true,keyHints:true,helpTxt:true,actHints:true,alwaysBtnHints:false,oldLoad:false,intro2d:false,introPlain:false,shafts:true,flare:false,wheelHotbar:false,mobile:'auto',mobVib:true,mobTap:true,mobFs:true,zoom:5.5,sound:true,invY:false,
   autoAll:true,autoRes:true,autoFx:true,autoDist:true,fps:'off',terrLod:false,mergeSt:true,shFar:false,treeLod:80,shOpt:true,shLod:40,sens:1,curSens:1,hudMode:0,hudScale:1,chatScale:1,raysQ:1,creVol:1,plVol:1,uiVol:1,volMaster:1,musicVol:1,ambVol:1,notifVol:1,btnVol:1,tutNext:false,musicOn:true,sfxOn:true,notifSnd:true,menuBgSnd:true,biomeSnd:true,realmSnd:true,ldSndM:'all',_sv:1,arrowLight:false,menuBg:'img',shUltra:'off',menuAnimKeep:false,waterFx:false,waterOpt:true,uwFx:false,waterMega:false,smokeUltra:false,noAuto:false,terrFineX:0,waterSmooth:false,torchSharp:false,waterHQ:false,shoreSpray:false};   // hudMode v1.18: 0 molemmat, 1 vain tehtävä, 2 vain tavoite, 3 piilossa   // v1.12 yleinen automaattisäätö (+ osa-alueet) ja FPS-näyttö
 // Asetussivujen avaimet (sivun "Palauta oletukset" palauttaa vain nämä)
 // v1.35 (lista 3, kohta 16): varjot ovat Grafiikka-sivun väliotsikko (ei omaa sivua).
-const SET_PAGES={gfx:['menuBg','res','autoAll','autoRes','renderDist','autoDist','fps','detail','terrFine','biomeBlend','grass','tallGrass','weeds','sway','clouds','lights','lightDist','lightRange','shafts','flare','raysQ','arrowLight','particles','mist','autoFx','bldDetail','drop3d','blood','bloodFx','waterFx','uwFx','waterOpt','shadow','sunRes','shDist','shRate','autoQ','ptShadow','ptRes','terrLod','mergeSt','shFar','treeLod','shOpt','shLod','intro2d','introPlain'],xgfx:['noAuto','shUltra','waterHQ','waterMega','shoreSpray','waterSmooth','smokeUltra','torchSharp','terrFineX'],ctl:['wheelHotbar','zoom','sens','curSens','invY','alwaysBtnHints','helpTxt','keyHints','actHints','tutNext','menuAnimKeep','hudScale','chatScale'],snd:['sound','musicOn','sfxOn','volMaster','musicVol','creVol','plVol','uiVol','ambVol','notifVol','btnVol','notifSnd','actMsg','biomeSnd','realmSnd','ldSndM','menuBgSnd']};
+const SET_PAGES={gfx:['menuBg','res','autoAll','autoRes','renderDist','autoDist','fps','detail','terrFine','biomeBlend','grass','tallGrass','weeds','sway','clouds','lights','lightDist','lightRange','shafts','flare','raysQ','arrowLight','particles','mist','autoFx','bldDetail','drop3d','blood','bloodFx','waterFx','uwFx','waterOpt','shadow','sunRes','shDist','shRate','autoQ','ptShadow','ptRes','terrLod','mergeSt','shFar','treeLod','shOpt','shLod','intro2d','introPlain'],xgfx:['noAuto','shUltra','waterHQ','waterMega','shoreSpray','waterSmooth','smokeUltra','torchSharp','terrFineX'],ctl:['mobile','mobVib','mobTap','mobFs','wheelHotbar','zoom','sens','curSens','invY','alwaysBtnHints','helpTxt','keyHints','actHints','tutNext','menuAnimKeep','hudScale','chatScale'],snd:['sound','musicOn','sfxOn','volMaster','musicVol','creVol','plVol','uiVol','ambVol','notifVol','btnVol','notifSnd','actMsg','biomeSnd','realmSnd','ldSndM','menuBgSnd']};
 /* v1.35 (lista 3, kohta 17): esiasetukset Low … Ultra (8 tasoa, oletus Medium = SET_DEF:n grafiikka). Esiasetus muuttaa kaikki alla
    luetellut asetukset; Low–Medium kytkee automaattisäädön päälle, High–Ultra pois. Ultra ylittää aiemmat maksimit (piirtoetäisyys 520 m,
    ruoho Ultra, varjoalue 140 m, tulien varjot 1024). Jos jotain säädetään käsin, nimi on "Custom".
@@ -105,10 +105,10 @@ const HUD_MIN_W=1000,HUD_MIN_H=620;
    estetään pelissä (input.js). */
 const ZOOM_LV=[.25,.33,.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5];
 function browserZoom(){const r=outerWidth&&innerWidth?outerWidth/innerWidth:1;if(!isFinite(r)||r<.2||r>5.5)return 1;let b=1,bd=9;for(const z of ZOOM_LV){const d=Math.abs(z-r)/z;if(d<bd){bd=d;b=z;}}return bd<.06?b:1;}
-function hudK(){const z=browserZoom(),k0=clamp(+SET.hudScale||1,.6,1.5),k=k0>1?Math.max(1,Math.min(k0,innerWidth*z/HUD_MIN_W,innerHeight*z/HUD_MIN_H)):k0;return k/z;}
+function hudK(){const z=browserZoom(),k0=clamp(+SET.hudScale||1,.6,1.5),k=k0>1?Math.max(1,Math.min(k0,innerWidth*z/HUD_MIN_W,innerHeight*z/HUD_MIN_H)):k0;return k/z*(typeof mobHudK==='function'?mobHudK():1);}   // v3.49 mobiilissa HUD pienemmäksi
 function hudScaleApply(){const k=hudK();document.documentElement.style.setProperty('--hudK',String(+k.toFixed(3)));document.documentElement.style.setProperty('--chatK',String(clamp(+SET.chatScale||1,.6,1.6)));}   // v2.99 --chatK: viestit (chat) ja ilmoitukset
 let zoomLast=1;addEventListener('resize',()=>{hudScaleApply();const z=browserZoom();if(z!==zoomLast){zoomLast=z;if(typeof renderer!=='undefined'&&started)applyGfx();}});   // v3.29 zoomin muutos → resoluutio
-function applyGfx(){if(typeof hintApply==='function')hintApply();   /* v3.08 */
+function applyGfx(){if(typeof hintApply==='function')hintApply();   /* v3.08 */if(typeof mobApply==='function')mobApply();   /* v3.49 */
   hudScaleApply();
   if(typeof blendApply==='function')blendApply(+SET.biomeBlend||0);   // v2.65 biomien sekoitus
   if(+SET.terrFineX>8)SET.terrFineX='8';   // v2.65 16× poistettu (vanha tallennettu arvo → 8×)
@@ -149,7 +149,12 @@ function sldSet(el,v){const mn=+el.dataset.min,mx=+el.dataset.max,st=+el.dataset
 function sldFromX(el,x){const r=el.getBoundingClientRect(),mn=+el.dataset.min,mx=+el.dataset.max;return sldSet(el,mn+clamp((x-r.left)/r.width,0,1)*(mx-mn));}
 /* v2.75 portaittainen säädin (≤ SLD_SNAP_N askelta, esim. esiasetus 8 tasoa): naputus vain arvon vaihtuessa; tiheät säätimet (äänenvoimakkuus ym.) naputtavat liikkeestä kuten ennen */
 const SLD_SNAP_N=12,sldSnap=el=>(+el.dataset.max-+el.dataset.min)/(+el.dataset.step||1)<=SLD_SNAP_N;
-function bindSld(id,onInput,onChange){const el=document.getElementById(id);if(!el)return;el.onmousedown=e=>{e.preventDefault();e.stopPropagation();const v0=+el.dataset.v;sldDrag={el,onInput,onChange,lv:v0};const v=sldFromX(el,e.clientX);if(sldSnap(el)&&v!==v0){sldDrag.lv=v;mSliderStep();}onInput&&onInput(v);};}
+function bindSld(id,onInput,onChange){const el=document.getElementById(id);if(!el)return;el.onmousedown=e=>{e.preventDefault();e.stopPropagation();const v0=+el.dataset.v;sldDrag={el,onInput,onChange,lv:v0};const v=sldFromX(el,e.clientX);if(sldSnap(el)&&v!==v0){sldDrag.lv=v;mSliderStep();}onInput&&onInput(v);};
+  /* v3.49 mobiili: kosketusveto (sama käsittely kuin hiirellä) */
+  el.ontouchstart=e=>{if(!e.touches.length)return;e.preventDefault();e.stopPropagation();el.onmousedown({clientX:e.touches[0].clientX,preventDefault(){},stopPropagation(){}});
+    const mv=ev=>{if(!sldDrag||!ev.touches.length)return;ev.preventDefault();const x=ev.touches[0].clientX,v=sldFromX(sldDrag.el,x);sldDrag.onInput&&sldDrag.onInput(v);if(sldSnap(sldDrag.el)&&v!==sldDrag.lv){sldDrag.lv=v;mSliderStep();}};
+    const up=()=>{el.removeEventListener('touchmove',mv);el.removeEventListener('touchend',up);el.removeEventListener('touchcancel',up);if(sldDrag){const d=sldDrag;sldDrag=null;d.onChange&&d.onChange(+d.el.dataset.v);}};
+    el.addEventListener('touchmove',mv,{passive:false});el.addEventListener('touchend',up);el.addEventListener('touchcancel',up);};}
 addEventListener('mousemove',e=>{if(sldDrag){const v=sldFromX(sldDrag.el,e.clientX);sldDrag.onInput&&sldDrag.onInput(v);if(sldSnap(sldDrag.el)){if(v!==sldDrag.lv){sldDrag.lv=v;mSliderStep();}}else if(e.movementX||sldDrag.lx!==undefined&&e.clientX!==sldDrag.lx)mSliderMove();sldDrag.lx=e.clientX;}});   // v2.51 naputus vain liikkuessa
 addEventListener('mouseup',()=>{if(sldDrag){const d=sldDrag;sldDrag=null;d.onChange&&d.onChange(+d.el.dataset.v);}});
 const tglHTML=(id,on,extra='')=>`<button type="button" class="tgl${on?' on':''}" id="${id}" ${extra}><i></i><span>${on?'Päällä':'Pois'}</span></button>`;
@@ -230,7 +235,8 @@ function seeThruSync(){const M=$('#menu'),b=$('#bSeeThru');const vis=!!(M&&!M.hi
   if(b){b.hidden=!vis;if(b.disabled===ok){b.disabled=!ok;b.classList.toggle('dis',!ok);const tp=b.querySelector('.seTip');if(!ok){b.title='Läpinäkyvä valikko – käytettävissä vain pelin aikana (peli taustalla)';if(tp)tp.textContent='Vain pelin aikana';}else seeThruSet(seeThru);}}
   if(!ok&&seeThru)seeThruSet(false);}
 function renderSettings(){const t=$('#setTabs');t.innerHTML='';
-  for(const [id,nm] of SET_TABS){const b=document.createElement('button');b.className='tab'+(id===setTab?' on':'');b.textContent=nm;b.onclick=()=>{setTab=id;renderSettings();};t.appendChild(b);}
+  if(setTab==='keys'&&typeof MOB!=='undefined'&&MOB.on)setTab='ctl';   // v3.49 puhelimessa ei näppäimistöä
+  for(const [id,nm] of SET_TABS){if(id==='keys'&&typeof MOB!=='undefined'&&MOB.on)continue;const b=document.createElement('button');b.className='tab'+(id===setTab?' on':'');b.textContent=nm;b.onclick=()=>{setTab=id;renderSettings();};t.appendChild(b);}
   const body=$('#setBody');
   if(setTab==='keys'){
     const cats=[...new Set(ACTIONS.map(a=>a[2]))];
@@ -356,12 +362,13 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
     for(const k of ['volMaster','musicVol','creVol','plVol','uiVol','ambVol','notifVol','btnVol'])bindSld('sv_'+k,v=>{SET[k]=+v;$('#sv_'+k+'V').textContent=Math.round(SET[k]*100)+' %';if(window.__mus)window.__mus.apply();},()=>saveSet());
   }else if(setTab==='ctl'){
     /* v3.30 käyttäjä ("missä nimen päättäminen"): Seikkailija-osio sivun ylimpänä ja aina näkyvissä – myös päävalikossa (oletusnimi uusille maailmoille, pNameDef) */
-    body.innerHTML=`<h4 class="setSub">⚔️ Seikkailija</h4><div class="setGrid">${row('Seikkailijan nimi',`<button class="btn sm" id="s_angler">${(started?pName():pNameDef())?esc(started?pName():pNameDef())+' – vaihda':'Aseta nimi'}</button> <button class="btn sm" id="s_anglerDel"${(started?pName():pNameDef())?'':' hidden'}>🗑 Pyyhi</button>`,started?'nimesi tässä maailmassa – näkyy naulakon kultaisessa laatassa ja kalakirjan palkintolaatassa':'oletusnimi kaikille maailmoille – näkyy naulakon kultaisessa laatassa ja kalakirjan palkintolaatassa')}</div><h4 class="setSub">Ohjaus</h4><div class="setGrid">${
-      setRow('Hiiren rulla vaihtaa pikapaikkaa','wheelHotbar',null,'rulla vaihtaa pikapaikkaa zoomin sijaan; zoom säädetään alta')+
+    body.innerHTML=`<h4 class="setSub">⚔️ Seikkailija</h4><div class="setGrid">${row('Seikkailijan nimi',`<button class="btn sm" id="s_angler">${(started?pName():pNameDef())?esc(started?pName():pNameDef())+' – vaihda':'Aseta nimi'}</button> <button class="btn sm" id="s_anglerDel"${(started?pName():pNameDef())?'':' hidden'}>🗑 Pyyhi</button>`,started?'nimesi tässä maailmassa – näkyy naulakon kultaisessa laatassa ja kalakirjan palkintolaatassa':'oletusnimi kaikille maailmoille – näkyy naulakon kultaisessa laatassa ja kalakirjan palkintolaatassa')}</div><h4 class="setSub">Ohjaus</h4><div class="setGrid">${setRow('Mobiiliversio (kosketusohjaus)','mobile',[['auto','Automaattinen'+(typeof MOB!=='undefined'&&MOB.det?' (puhelin tunnistettu)':'')],['on','Päällä'],['off','Pois']],'puhelimella ja tabletilla näytölle tulevat joystick ja napit, valikot sovitetaan näytölle; automaattinen = päälle, kun laite tunnistetaan puhelimeksi')+
+      (typeof MOB!=='undefined'&&MOB.on?setRow('Napautus kohteeseen','mobTap',null,'lyhyt napautus pelinäkymään kääntää kohteeseen ja käyttää sitä (arkku, ovi, poiminta) tai lyö / rakentaa')+setRow('Tärinä napeista','mobVib',null,'lyhyt tärähdys nappia painettaessa (Android)')+setRow('Koko näyttö pelissä','mobFs',null,'peli siirtyy koko näytölle ja vaaka-asentoon ensimmäisestä kosketuksesta (ei iPhonessa)'):'')+
+      (typeof MOB!=='undefined'&&MOB.on?'':setRow('Hiiren rulla vaihtaa pikapaikkaa','wheelHotbar',null,'rulla vaihtaa pikapaikkaa zoomin sijaan; zoom säädetään alta'))+   /* v3.49 hiiren rivit pois mobiilista */
       row('Kameran etäisyys'+(isDef('zoom')?' <span class="defTag">oletus</span>':''),sldHTML('sZoom',2.2,10,.1,SET.zoom),`<span id="sZoomV">${(+SET.zoom).toFixed(1)} m</span>`)+
       row('Kääntymisen herkkyys'+(isDef('sens')?' <span class="defTag">oletus</span>':''),sldHTML('sSens',.2,3,.05,SET.sens),`<span id="sSensV">${(+SET.sens).toFixed(2)}×</span>`)+
-      row('Osoittimen herkkyys (pelin paneelit)'+(isDef('curSens')?' <span class="defTag">oletus</span>':''),sldHTML('sCur',.3,3,.05,SET.curSens),`<span id="sCurV">${(+SET.curSens).toFixed(2)}×</span>`)+
-      `<div class="note" style="grid-column:1/-1;margin:-4px 0 4px">Osoittimen herkkyys koskee pelin sisäisiä paneeleja (reppu, rakentaminen, kartta…). Päävalikossa käytetään tietokoneen omaa osoitinta, jonka nopeuden selain ei anna muuttaa.</div>`+
+      (typeof MOB!=='undefined'&&MOB.on?'':row('Osoittimen herkkyys (pelin paneelit)'+(isDef('curSens')?' <span class="defTag">oletus</span>':''),sldHTML('sCur',.3,3,.05,SET.curSens),`<span id="sCurV">${(+SET.curSens).toFixed(2)}×</span>`)+
+      `<div class="note" style="grid-column:1/-1;margin:-4px 0 4px">Osoittimen herkkyys koskee pelin sisäisiä paneeleja (reppu, rakentaminen, kartta…). Päävalikossa käytetään tietokoneen omaa osoitinta, jonka nopeuden selain ei anna muuttaa.</div>`)+
       setRow('Käännä pystyhiiri','invY')+
       setRow('Opastus seuraavassa uudessa maailmassa','tutNext',null,'näppäinopastus ja kertavinkit seuraavan uuden maailman alkuun (valinta näkyy myös uuden maailman luonnissa)')+
       setRow('Älä pysäytä valikon animaatioita pelin aikana','menuAnimKeep',null,'oletus: valikon partikkelit ja animaatiot pysähtyvät pelissä ja häivyttyvät esiin valikkoon palatessa (kevyempi)')

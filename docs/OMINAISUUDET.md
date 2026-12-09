@@ -886,6 +886,24 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.49 – mobiiliversio (js/mobile.js)
+- **Päälle:** automaattisesti puhelimella/tabletilla (`mobDetect`: kosketus + karkea osoitin + puhelin-UA, iPad tai lyhyt sivu ≤ 820 px), käsin Asetukset › Ohjaus › Mobiiliversio
+  (Automaattinen / Päällä / Pois). Tietokoneella ulkoasu ja ohjaus täsmälleen ennallaan.
+- **Liikkuminen:** vasemman puolen kosketus luo joystickin kosketuskohtaan (säde 54 px); yli 92 % taivutus = juoksu. Liike on analoginen (vino suunta toimii), nopeudet ja fysiikka samat kuin näppäimillä.
+- **Kamera:** oikean puolen veto mistä tahansa (ei napista) kääntää; kaksi sormea = zoom (korvaa hiiren rullan).
+- **Napautus pelinäkymään** (alle 0,35 s, alle 12 px liike): kääntyy napautettuun kohteeseen ja käyttää sitä (arkku, ovi, poiminta, työpiste) tai lyö/rakentaa kuten hiiren vasen. Asetus "Napautus kohteeseen".
+- **Päätoiminnot oikealla alhaalla:** Lyö (iso, symboli ja nimi aseen mukaan), Hyppy, Käytä, Toinen (Torju kilvellä, Valitse vasaralla, Syö kalalla, Polku lapiolla), Juoksu ja Kyykky (päälle/pois, hehkuu päällä).
+- **Yläreuna:** tiiviit pyöristetyt neliöt Reppu · Rakenna (vain vasara kädessä) · Lisää · Valikko. Lisää avaa rivin: Kartta, Taso, Kirja (jos on kalakirja), Viestit, Tehtävä, Tutki, Pudota, Minikartta;
+  DEV-tilassa lisäksi Ä, Ö, Å, 10× nopeus ja Lennä alas. Rakentaessa rivi: Käännä (pitkä = toiseen suuntaan), Kohdistus, Pysty, Nosta, Laske, Pura, Korjaa.
+- **Symbolit:** itse piirretyt yksiväriset viivasymbolit (`MOB_ICO`), ei emojeja.
+- **Pikapalkki:** napautus valitsee, pitkä painallus (0,52 s) pudottaa yhden. **Reppu ja arkku:** napautus kuten hiiren napsautus, pitkä painallus = puolikas pino; vasemmalla Sulje ja Pudota.
+- **Kartta:** minikartan napautus avaa; veto siirtää, nipistys zoomaa, kaksoisnapautus keskittää pelaajaan.
+- **HUD:** palkit pikapalkin yläpuolella, viestit ylhäällä keskellä nappien alla (enintään 4), paino + taso yhtenä ruutuna tavoitteen alla, tavoite ja tehtävä otsikkoina (napautus näyttää kuvauksen 6 s),
+  minikartta 118 px. Koko skaalautuu näytön korkeuden mukaan (HUD ×0,58–1, napit ×0,72–1,15, valikot ×0,56–1; isot valikot vieritetään).
+- **Tekstit:** näppäinohjeet näkyvät nappien symboleina tai niminä ("Lue se (Käytä)"), hiiriohjeet kosketusohjeina; vinkit, opastus ja Näppäimet-sivu pois.
+- **Selain:** ei tekstin valintaa, sivun zoomia eikä ylivieritystä; ensimmäinen kosketus avaa koko näytön ja lukitsee vaaka-asennon (asetus "Koko näyttö"); pystyasennossa peli pysähtyy ja näkyy "Käännä puhelin vaakaan".
+  Tekstikentät avaavat puhelimen näppäimistön (16 px fontti, ei iOS-zoomia). Tärinä napeista (Android, asetus "Tärinä napeista").
+
 ## v3.47 – musiikin jatko, Hautakummun suu, kalastus
 - Taukovalikko ei vaihda pelin musiikkia: kappale pysähtyy ja jatkuu tauon jälkeen samasta kohdasta (tai hiljaisuus jatkuu jäljellä olevan ajan).
 - Pomotaistelun musiikki alkaa, kun pomo on noussut, ja menee muun musiikin edelle heti. Voiton jälkeen 20 s hiljaisuutta, sitten keskeytynyt kappale jatkuu kohdastaan.
