@@ -410,12 +410,23 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const a=SET_DEF.noAuto===false&&SET_PAGES.xgfx[0]==='noAuto';const pv=[SET.noAuto,SET.autoAll,SET.autoRes,AUTO.res];SET.autoAll=true;SET.autoRes=true;SET.noAuto=true;
     const b=['res','fx','dist','q'].every(k=>!autoOn(k));AUTO.res=2;applyGfx();const c=AUTO.res===0;[SET.noAuto,SET.autoAll,SET.autoRes]=pv;AUTO.res=pv[3];applyGfx();
     const d=/!SET\.noAuto\)autoQuality/.test(frame.toString())&&/SET\.noAuto/.test(perfApply.toString());return a&&b&&c&&d||`virhe ${a}${b}${c}${d}`;});
-  t('v2.66 musiikki: pääkansio music/ (menu1, menu2, biomit 13, ulottuvuudet + Hautakumpu + pomotaistelu), säännöt ja häivytys 2,5 + 2,5 s',()=>{
-    const M=window.__mus;if(!M||!M.set||!M.C)return 'soitin puuttuu';const C=M.C;
-    const a=C.OUT===2.5&&C.IN===2.5&&C.JOIN_MIN===10&&C.JOIN_MAX===40&&C.SIL_MIN===50&&C.SIL_MAX===120&&C.SWITCH_P===.8&&C.GAP_MIN===20&&C.GAP_MAX===40;
-    const src=M.set.toString(),b=/SWITCH_P/.test(src)&&/JOIN_MIN/.test(src)&&/SIL_MIN/.test(src);
-    const d1=musicCtx.toString(),c=/'boss'/.test(d1)&&/'d:'/.test(d1)&&/'w:'/.test(d1)&&MUS_BIO_T===4&&MUS_REALM.portal1==='routaluola'&&/hold/.test(realmSnd.toString());
-    const ok=(async()=>1)();return a&&b&&c||`virhe ajat ${a} säännöt ${b} konteksti ${c}`;});
+  t('v2.66/v3.43 musiikki: käyttäjän 18 kappaletta, soittolistat, 2/3 hiljaisuutta, biomin vaihto ei katkaise, portaalissa nopea häivytys, teema introsta',()=>{
+    const M=window.__mus;if(!M||!M.set||!M.C||!M.pick)return 'soitin puuttuu';const C=M.C,man=manJ(),e=[];const ck=(n,v)=>{if(!v)e.push(n);};
+    const K=['valikko/teema','valikko/lepohetki','valikko/tauko','maailma/toivo','maailma/aurinko','maailma/herkka','maailma/yon_rauha','maailma/yon_uhka','maailma/vuoristo','maailma/kalmanummi','maailma/kalavesi',
+      'ulottuvuudet/syvyys','ulottuvuudet/kammo','ulottuvuudet/kammo_rauha','pomot/syvyyden_pomo','pomot/vartijan_taistelu','pomot/vartijan_voitto','tapahtumat/ennatyskala'];
+    ck('kappaleet',K.every(k=>man['mu/'+k+'_0']&&man['mu/'+k+'_0'].dur>5&&man['mu/'+k+'_0'].f===`../music/valmiit/${k.split('/')[0]}_valmis/${k.split('/')[1]}_0.mp3`));
+    ck('ajat',C.OUT===2.5&&C.IN===2.5&&C.PORT<1.2&&C.SIL_K===2&&C.GAP_MIN===20&&C.GAP_MAX===40);
+    const src=M.set.toString();ck('biomin vaihto',/fo==='bio'\)return/.test(src));ck('portaali',/port\?MUC\.PORT/.test(src));
+    const d1=musicCtx.toString();ck('konteksti',/'boss'/.test(d1)&&/'d:'/.test(d1)&&/'w:'/.test(d1)&&MUS_BIO_T===4&&MUS_REALM.portal1==='routaluola'&&/hold/.test(realmSnd.toString()));
+    const pl=c=>Object.fromEntries(window.__musPool(c).map(x=>[x[0].split('/')[2].replace(/_$/,''),x[1]]));const sv=[dayT,fireCache,shelterCache,FS.st];
+    try{dayT=.5;fireCache=shelterCache=false;FS.st='idle';const m=pl('w:rantaniitty');ck('niitty päivä',m.toivo>=m.herkka&&m.aurinko<1&&!m.yon_uhka);
+      dayT=.95;fireCache=true;const n=pl('w:korpimetsa');ck('yö lämmin',n.yon_rauha>5&&!n.toivo);fireCache=false;FS.st='wait';ck('kalastus',pl('w:korpimetsa').kalavesi>=6);FS.st='idle';
+      ck('nummi',pl('w:kalmanummi').kalmanummi>=4);ck('vuori',pl('w:kivivuori').vuoristo>=3);ck('ulottuvuus',pl('d:routaluola').syvyys>0&&pl('d:kalmankammio').kammo>0);
+      const bs=BB.m;BB.m={type:'vartija'};ck('vartija',window.__musPool('boss')[0][0]==='mu/pomot/vartijan_taistelu_');BB.m={type:'jaajattari'};ck('ulottuvuuspomo',window.__musPool('boss')[0][0]==='mu/pomot/syvyyden_pomo_');BB.m=bs;
+    }finally{[dayT,fireCache,shelterCache,FS.st]=sv;}
+    ck('kick',typeof musKickTick==='function'&&typeof M.kick==='function');
+    const R=Math.random;try{const tk=[];for(let i=0;i<40;i++){Math.random=()=>i/40;tk.push(M.pick('tauko'));}ck('tauko',tk.some(k=>/tauko_/.test(k))&&tk.some(k=>/lepohetki_/.test(k)));}finally{Math.random=R;}
+    return e.length?'puuttuu: '+e.join(', '):true;});
   t('v2.67 äänet: kiviaskelten kohina, hytinä/kipu_tuli pätkinä, hengästys/ukkonen/vedenalainen silmukoina, uudet paikkamerkit',()=>{const M=manJ();
     const a=['p/keho/hytina_0','p/keho/hytina_9901','p/kipu/kipu_tuli_0','p/kipu/kipu_tuli_9901','a/saa/ukkonen_0','a/tunnelma/tunnelma_vedenalla_0'].every(k=>M[k]);
     const b=M['p/askeleet/askel_kivi_2']&&M['p/askeleet/askel_kivi_2'].dur<=.2;   /* suhinahäntä pois */
