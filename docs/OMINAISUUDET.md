@@ -892,7 +892,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Sovitus:** kaikki pysyy loven ja kotipalkin turva-alueen sisällä. iPhonella, kotinäytöltä avattuna ja koko näytöllä napit ja tekstit samankokoiset kuin selaimessa.
   Asetus Ohjaus › **iPhone-sovitus** (Automaattinen = iPhone tunnistettu / Päällä / Pois).
 - **Kotinäyttö:** "Lisää aloitusnäytölle / Koti-valikkoon" avaa pelin koko näytön sovelluksena (oma kuvake, vaaka-asento). iPhonen Safarissa kertaohje tästä.
-- **Aloitusnappi:** puhelimella ensimmäinen näkymä on musta, keskellä "Napauta pelataksesi" → äänet ja musiikki päälle (myös iPhonen äänettömällä kytkimellä, iOS 17–), sitten aloitusjakso.
+- **Aloitusnappi:** puhelimella ensimmäinen näkymä on musta, keskellä yksinkertainen ääriviivanappi "Napauta pelataksesi" → äänet ja musiikki päälle (myös iPhonen äänettömällä kytkimellä, iOS 17–), sitten aloitusjakso.
 - **Tärinä:** puhelin tärähtää, kun sinuun osuu tai otat vahinkoa (iso osuma = kaksi tärähdystä). Android aina, iPhone iOS 18:sta alkaen (riippuu iOS-versiosta).
   Asetukset Ohjaus › Tärinä osumista ja Tärinä napeista.
 - Intro ja aloitusjakso skaalattu vaakanäytölle. Tietokoneella ei muutoksia.

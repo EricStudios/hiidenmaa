@@ -515,7 +515,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   (iPhone ei tue), tilalle kertaohje "Lisää Koti-valikkoon" (`hiidenmaa_iostip`).
 - **Kotinäyttö (PWA):** `manifest.webmanifest` (fullscreen, vaaka), kuvakkeet `icons/` (180/192/512, ᚺ-riimu), iOS-metat `index.html`:ssä; manifesti liitetään vain puhelimella (`boot.js`).
   Tunnistus `MOB.pwa` (luokka `mobPwa`), koko näyttö `mobFull()` (luokka `mobFull`, `fullscreenchange` → `mobApply`). Intro ja aloitusjakso skaalattu vaakanäytölle (`html.mob #introT`, `html.mobB #splash`).
-- **Aloitusnappi:** `boot.js` lisää puhelimelle varhaisen luokan `mobB` (+ `iosB`) ja, jos äänet ovat lukossa, mustan näytön keskelle napin **"Napauta pelataksesi"** (`#mobGate`, `gateShow`/`gateHide`).
+- **Aloitusnappi:** `boot.js` lisää puhelimelle varhaisen luokan `mobB` (+ `iosB`) ja, jos äänet ovat lukossa, mustan näytön keskelle yksinkertaisen ääriviivanapin **"Napauta pelataksesi"** (käyttäjä: "yksinkertainen outline-nappi"; `#mobGate`, `gateShow`/`gateHide`).
   Napautus (touchend – iPhone avaa äänet vasta sormen nostosta) avaa AudioContextin, soittaa hiljaisen pätkän ja valmistelee musiikin soittimen (`mobPrime`, `MU.prime`, `MU_SIL` 0,1 s),
   asettaa `navigator.audioSession.type='playback'` (`mobSess`: äänet kuuluvat myös äänettömällä kytkimellä, iOS 17–) ja käynnistää aloitusjakson (`BS.onGate`; napautus ei ohita jaksoa).
   Puhelimella jokainen sormen nosto avaa äänet uudelleen, jos iPhone lukitsi ne (puhelu, sovelluksen vaihto). Aloitusjakson varoitusruutu on puhelimella "Puhelinversio"-ohje.

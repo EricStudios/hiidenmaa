@@ -192,7 +192,7 @@ window.__BJV='3.50';
   /* v3.50 MOBIILI: aloitusnappi mustan näytön keskellä ("Napauta pelataksesi"); sen napautus avaa äänet ja musiikin ja käynnistää aloitusjakson. Tietokoneella ennallaan (kaiutinmerkki). */
   var gate=MB.on&&(sndLocked||/[?&]mobgate=1/.test(Q));
   function gateShow(){var g=document.createElement('div');g.id='mobGate';
-    g.innerHTML='<div class="mgB" role="button"><i class="mgO"></i><span class="mgL">Napauta pelataksesi</span><i class="mgO"></i></div>';
+    g.innerHTML='<div class="mgB" role="button">Napauta pelataksesi</div>';
     document.body.appendChild(g);BS.gate=g;requestAnimationFrame(function(){g.classList.add('in');});
     g.addEventListener('touchstart',function(){g.classList.add('press');},{passive:true});
     g.addEventListener('touchend',function(e){if(e.cancelable)e.preventDefault();mobPrime();try{if(BS.ac&&BS.ac.state!=='running')BS.ac.resume();}catch(er){}if(BS.gate)gateHide();},{passive:false});   // estää jälkikäteisen hiiritapahtuman (ei ohita jaksoa)
