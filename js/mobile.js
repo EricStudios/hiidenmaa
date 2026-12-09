@@ -1,0 +1,273 @@
+/* Hiidenmaa – mobile.js
+   v3.49 MOBIILIVERSIO (käyttäjä 9.12.): puhelimella (tunnistus tai Asetukset › Ohjaus › Mobiiliversio) kosketusohjaus kuten
+   mobiilipeleissä. Tietokoneella mikään ei muutu: kaikki tyylit ovat html.mob-luokan alla ja kaikki koukut tarkistavat MOB.on.
+   - Vasen puoli: liikejoystick (ilmestyy kosketuskohtaan, reunaan asti = juoksu). Oikea puoli: veto kääntää kameraa mistä kohtaa tahansa,
+     kaksi sormea = kameran zoom, lyhyt napautus = käänny kohteeseen ja käytä sitä (arkku, ovi, poiminta) tai lyö / rakenna (kuten hiiren vasen).
+   - Napit lähettävät samat näppäintapahtumat kuin näppäimistö (mobKey → input.js:n keydown) → toiminnot pysyvät yhdessä paikassa.
+     Pidettävät (liike, juoksu, hyppy, kyykky) kulkevat kd():n kautta (settings.js → mobKd), joystick analogisena player.js:ssä (MOB.jx/jy).
+   - Näkyvillä vain tärkeimmät napit; loput ⋯-valikossa. Rakennusnapit vain vasaran kanssa, rakennusrivi vain rakentaessa.
+   - Pikapalkki: napautus valitsee, pitkä painallus pudottaa yhden. Minikartan napautus avaa kartan (kartassa veto ja nipistys).
+   - Hiiren lukitusta ei ole: MOB.on pitää locked = true pelissä (ehdot "mouseL && locked" toimivat), VC (virtuaalinen osoitin) pois.
+   - Näppäinopasteet muuttuvat nappien kuvakkeiksi (mobFix: <kbd>E</kbd> → käden symboli, tekstissä (E) → (Käytä), "hiiren vasen" → "lyöntinappi"), näppäinvinkit ja opastus pois.
+   - Pystyasennossa pelissä: peli pysähtyy ja ruudulla "Käännä puhelin vaakaan" (#mobRot). Koko näyttö + vaakalukitus ensimmäisestä kosketuksesta. */
+'use strict';
+const MOB={on:false,det:false,ui:null,rot:null,close:null,joy:null,knob:null,jx:0,jy:0,run:false,crouch:false,jump:false,
+  T:{},more:false,vis:{},fsT:0,pinch:null,hbT:null,obs:null};
+const MOB_JOY_R=54,MOB_RUN_K=.92,MOB_LOOK_K=.0052,MOB_TAP_T=.35,MOB_TAP_PX=12,MOB_PINCH_K=.022,MOB_LONG_T=520;
+function mobDetect(){try{const ua=navigator.userAgent||'',touch=(navigator.maxTouchPoints||0)>0||'ontouchstart' in window,coarse=matchMedia('(pointer:coarse)').matches,
+  phoneUA=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile/i.test(ua),ipad=/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1,
+  small=Math.min(screen.width||9999,screen.height||9999)<=820;
+  return touch&&coarse&&(phoneUA||ipad||small);}catch(e){return false;}}
+MOB.det=mobDetect();
+function mobWant(){const s=(typeof SET!=='undefined'&&SET.mobile)||'auto';return s==='on'||(s==='auto'&&MOB.det);}
+/* valikoiden ja paneelien koko (css --mobK; isot valikot vieritetään) ja HUD-kerroin (hudK, settings.js) */
+/* vakaa näkymän korkeus: puhelimen näppäimistö pienentää ikkunaa tekstikenttään kirjoittaessa → koot eivät saa hyppiä */
+function mobTyping(){const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName);}
+function mobVH(){if(!MOB.vh||!mobTyping())MOB.vh=innerHeight;return MOB.vh;}
+function mobMenuK(){return clamp(Math.min(mobVH()/540,innerWidth/980),.56,1);}
+function mobHudK(){return MOB.on?clamp(mobVH()/560,.58,1):1;}
+function mobApply(){const on=mobWant();
+  if(on!==MOB.on){MOB.on=on;document.documentElement.classList.toggle('mob',on);
+    if(on){mobObserve();mobFix(document.body);}else{mobReleaseAll();{for(const id of ['#msgs','#weight','#lvlbox','#status']){const m=$(id);if(m)m.style.top='';}}MOB.msgT=null;MOB.hudP=null;if(MOB.obs){MOB.obs.disconnect();MOB.obs=null;}if(typeof locked!=='undefined'&&!document.pointerLockElement)locked=false;}
+    if(typeof hudScaleApply==='function')hudScaleApply();if(typeof fitInv==='function')try{fitInv();}catch(e){}}
+  document.documentElement.style.setProperty('--mobK',String(+mobMenuK().toFixed(3)));
+  document.documentElement.style.setProperty('--mbK',String(+clamp(Math.min(mobVH()/380,innerWidth/860),.72,1.15).toFixed(3)));}   // kosketusnappien koko näytön mukaan
+/* liikkeet ja pidettävät toiminnot (settings.js kd) */
+function mobKd(a){if(!MOB.on)return false;const j=Math.hypot(MOB.jx,MOB.jy);
+  switch(a){case 'fwd':return MOB.jy<-.38;case 'back':return MOB.jy>.38;case 'left':return MOB.jx<-.38;case 'right':return MOB.jx>.38;
+    case 'run':return MOB.run&&j>.2||j>=MOB_RUN_K;case 'jump':return MOB.jump;case 'crouch':return MOB.crouch;}return false;}
+/* yksittäinen näppäin: sama käsittely kuin näppäimistöllä (input.js) */
+function mobKey(code,shift){const o={code,key:'',bubbles:true,cancelable:true,shiftKey:!!shift};dispatchEvent(new KeyboardEvent('keydown',o));dispatchEvent(new KeyboardEvent('keyup',o));}
+function mobAudio(){try{if(typeof audio==='function')audio();if(typeof actx!=='undefined'&&actx&&actx.state!=='running')actx.resume();}catch(e){}}
+function mobBuzz(ms){if(SET.mobVib===false)return;try{if(navigator.vibrate)navigator.vibrate(ms||8);}catch(e){}}   // pieni tärähdys napin painalluksesta (Android)
+/* v3.49 napien symbolit: itse piirretyt yksiväriset viivakuvat (24×24, väri = currentColor). Emojit puhelin piirtää aina omilla väreillään, siksi ei emojeja. */
+const MOB_ICO={
+  sword:'<path d="M4 4h4l7.5 7.5-4 4L4 8z"/><path d="M9.5 17.5l8-8"/><path d="M15.5 15.5l3.5 3.5"/><circle cx="20" cy="20" r="1.3"/>',
+  axe:'<path d="M4 21L19 6"/><path d="M14.5 10.5L8.5 7.5Q10 3 14.5 1.8L17.5 7.5z"/>',
+  pick:'<path d="M4 20L14.5 9.5"/><path d="M8 5Q17 7 19 16"/>',
+  bow:'<path d="M7 3C1.5 8 1.5 16 7 21"/><path d="M7 3v18"/><path d="M3 12h17"/><path d="M17 9l3 3-3 3"/>',
+  rod:'<path d="M4 20L18 4"/><path d="M18 4v11"/><path d="M18 15a2.2 2.2 0 1 1-2.6 2.2"/>',
+  fish:'<path d="M3 12c3.5-4.5 9-5 13 0-4 5-9.5 4.5-13 0z"/><path d="M16 12l5-4v8z"/><circle cx="7" cy="11.2" r=".6"/>',
+  hammer:'<g transform="rotate(-30 12 12)"><rect x="5" y="3.5" width="14" height="5.5" rx="1.2"/><path d="M12 9v12"/></g>',
+  hand:'<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 11V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 12V9a1.5 1.5 0 0 1 3 0v5c0 4-3 7-7 7h-1c-3 0-4.5-1.5-6-4l-2.4-4c-.6-1 .3-2.2 1.4-1.9.5.1.9.5 1.3 1L8 13"/>',
+  jump:'<path d="M12 18V5"/><path d="M6.5 10.5L12 5l5.5 5.5"/><path d="M5 21h14"/>',
+  crouch:'<path d="M12 3v12"/><path d="M6.5 9.5L12 15l5.5-5.5"/><path d="M5 20h14"/>',
+  run:'<path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/>',
+  half:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 3v18"/>',
+  list:'<path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><circle cx="4.5" cy="6" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="18" r=".9"/>',
+  eat:'<path d="M3 11h18c0 5-4 8.5-9 8.5S3 16 3 11z"/><path d="M9 3.5c-1 1.2 1 2.3 0 3.5"/><path d="M15 3.5c-1 1.2 1 2.3 0 3.5"/>',
+  path:'<path d="M3 9c3-3 6 3 9 0s6-3 9 0"/><path d="M3 15c3-3 6 3 9 0s6-3 9 0"/>',
+  pack:'<path d="M6 10a6 6 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9.5 4.6V4a2.5 2.5 0 0 1 5 0v.6"/><path d="M9 21v-5h6v5"/><path d="M6 13h12"/>',
+  menu:'<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+  dots:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v14c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v14"/>',
+  scroll:'<path d="M7 4h11a2 2 0 0 1 2 2v1.5h-4"/><path d="M16 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5h10"/><path d="M7 4a2 2 0 0 0-2 2v10.5"/><path d="M8.5 9h4.5"/><path d="M8.5 13h4.5"/>',
+  flag:'<path d="M5 21V4"/><path d="M5 4.5h12l-2.5 4 2.5 4H5"/>',
+  lens:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+  drop:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  ring:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/>',
+  rot:'<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+  grid:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 12h16"/><path d="M12 4v16"/>',
+  vert:'<path d="M12 3v18"/><path d="M8 7l4-4 4 4"/><path d="M8 17l4 4 4-4"/>',
+  up:'<path d="M6 15l6-6 6 6"/>',
+  down:'<path d="M6 9l6 6 6-6"/>',
+  x:'<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
+  wrench:'<path d="M14.7 3.5a5 5 0 0 0-4.4 7L3.8 17a2.1 2.1 0 0 0 3 3l6.5-6.5a5 5 0 0 0 7-4.4l-3 1.6-2.6-.9-.9-2.6z"/>',
+  bolt:'<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+  fly:'<path d="M12 4v14"/><path d="M6 12l6 6 6-6"/><path d="M6 6l6 6 6-6"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+};
+function mobSvg(k){const d=MOB_ICO[k];return d?'<svg class="mbS" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>':String(k||'');}
+/* napit: [id, kuvake (MOB_ICO-avain tai kirjain), teksti, ryhmä, toiminto]. Ryhmät: a = päätoiminnot (oikea alakulma), m = yläpalkki (aina), x = ⋯-valikko, b = rakentaminen, d = DEV (⋯-valikossa) */
+const MOB_BTNS=[
+  ['atk','sword','Lyö','a',{down:()=>{if(state!=='play')return;mouseL=true;onPrimary();},up:()=>{if(!mouseL)return;mouseL=false;onPrimaryUp();}}],
+  ['sec','half','Toinen','a',{down:()=>{if(state!=='play')return;mouseR=true;onSecondary();},up:()=>{mouseR=false;}}],
+  ['jump','jump','Hyppy','a',{down:()=>{MOB.jump=true;},up:()=>{MOB.jump=false;}}],
+  ['use','hand','Käytä','a',{tap:()=>mobKey(BIND.interact)}],
+  ['crouch','crouch','Kyykky','a',{tap:()=>{MOB.crouch=!MOB.crouch;}}],
+  ['run','run','Juoksu','a',{tap:()=>{MOB.run=!MOB.run;}}],
+  ['inv','pack','Reppu','m',{tap:()=>mobKey(BIND.inv)}],
+  ['build','hammer','Rakenna','m',{tap:()=>mobKey(BIND.build)}],
+  ['more','dots','Lisää','m',{tap:()=>{MOB.more=!MOB.more;}}],
+  ['pause','menu','Valikko','m',{tap:()=>{if(state==='play'&&!openPanel){mobReleaseAll();pauseGame();}}}],
+  ['map','map','Kartta','x',{tap:()=>mobKey(BIND.map)}],
+  ['prog','star','Taso','x',{tap:()=>mobKey(BIND.prog)}],
+  ['book','book','Kirja','x',{tap:()=>mobKey(BIND.book)}],
+  ['log','scroll','Viestit','x',{tap:()=>mobKey(BIND.log)}],
+  ['hudt','flag','Tehtävä','x',{tap:()=>mobKey(BIND.hud)}],
+  ['insp','lens','Tutki','x',{tap:()=>mobKey(BIND.repair)}],
+  ['drop','drop','Pudota','x',{tap:()=>mobKey(BIND.up),long:()=>mobKey(BIND.up,true)}],
+  ['mini','ring','Minikartta','x',{tap:()=>mobKey(BIND.minizoom)}],
+  ['brot','rot','Käännä','b',{tap:()=>mobKey(BIND.rot),long:()=>mobKey(BIND.rot,true)}],
+  ['bsnap','grid','Kohdistus','b',{tap:()=>mobKey(BIND.snap)}],
+  ['bvs','vert','Pysty','b',{tap:()=>mobKey(BIND.vsnap)}],
+  ['bup','up','Nosta','b',{tap:()=>mobKey(BIND.up)}],
+  ['bdn','down','Laske','b',{tap:()=>mobKey(BIND.down)}],
+  ['brem','x','Pura','b',{tap:()=>mobKey(BIND.remove)}],
+  ['brep','wrench','Korjaa','b',{tap:()=>mobKey(BIND.repair)}],
+  ['dA','Ä','DEV','d',{tap:()=>mobKey('Quote')}],
+  ['dO','Ö','Olennot','d',{tap:()=>mobKey('Semicolon')}],
+  ['dAa','Å','Esineet','d',{tap:()=>mobKey('BracketLeft')}],
+  ['dV','bolt','10× nopeus','d',{down:()=>{keys.KeyV=true;},up:()=>{keys.KeyV=false;}}],
+  ['dDn','fly','Lennä alas','d',{down:()=>{keys.ShiftLeft=true;},up:()=>{keys.ShiftLeft=false;}}],
+];
+const MOB_BY={};for(const b of MOB_BTNS)MOB_BY[b[0]]=b;
+/* näppäinopasteet → nappien kuvakkeet (toiminnon mukaan, sidonnat huomioiden) */
+const MOB_ACT={interact:['hand','Käytä'],inv:['pack','Reppu'],build:['hammer','Rakenna'],map:['map','Kartta'],prog:['star','Taso'],book:['book','Kirja'],log:['scroll','Viestit'],hud:['flag','Tehtävä'],
+  up:['drop','Pudota'],down:['down','Laske'],rot:['rot','Käännä'],snap:['grid','Kohdistus'],vsnap:['vert','Pysty'],remove:['x','Pura'],repair:['lens','Tutki'],crouch:['crouch','Kyykky'],jump:['jump','Hyppy'],run:['run','Juoksu'],minizoom:['ring','Minikartta']};
+function mobKeyAct(lbl){lbl=String(lbl||'').trim();if(!lbl)return null;   // näppäinopaste → [symboli, napin nimi] (sidonnat huomioiden)
+  for(const a in MOB_ACT)if(BIND[a]&&keyLabel(BIND[a])===lbl)return MOB_ACT[a];
+  return lbl==='I'?MOB_ACT.inv:null;}
+const MOB_TXT=[[/hiiren vasemmalla/g,'lyöntinapilla'],[/hiiren oikealla/g,'Toinen-napilla'],[/hiiren vasenta/g,'lyöntinappia'],[/hiiren oikeaa/g,'Toinen-nappia'],
+  [/[Hh]iiren vasen(?:\s+napsautus)?/g,'lyöntinappi'],[/[Hh]iiren oikea(?:\s+napsautus)?/g,'Toinen-nappi'],[/[Hh]iiren rulla/g,'nipistys kahdella sormella'],[/[Rr]ulla = zoom/g,'nipistys = zoom'],
+  [/\s*[·,–-]?\s*tai paina (?:Enter|Esc|[A-ZÄÖÅ])\b/g,''],[/Enter = jatka/g,'napauta jatkaaksesi'],[/Napsauta/g,'Napauta'],[/napsauta/g,'napauta'],[/Napsautus/g,'Napautus'],[/napsautus/g,'napautus'],[/[Hh]iirellä/g,'sormella'],
+  [/\s*\((?:[A-ZÄÖÅ]|Tab|Esc)\)/g,m=>{const a=mobKeyAct(m.trim().slice(1,-1));return a?' ('+a[1]+')':'';}]];
+const MOB_TXT_RX=/paina (?:Enter|Esc|[A-ZÄÖÅ])\b|Enter = |[Hh]iire|[Nn]apsaut|\((?:[A-ZÄÖÅ]|Tab|Esc)\)|[Rr]ulla/;
+function mobTxtNode(n){const v=n.nodeValue;if(!v||!MOB_TXT_RX.test(v))return;const pe=n.parentElement;if(pe&&pe.closest&&pe.closest('.keysGrid,#keysBox,#allKeys'))return;
+  let s=v;for(const [r,t] of MOB_TXT)s=s.replace(r,t);if(s!==v)n.nodeValue=s;}
+function mobFix(root){if(!MOB.on||!root)return;if(root.nodeType===3){mobTxtNode(root);return;}if(root.nodeType!==1)return;
+  if(root.closest&&root.closest('.keysGrid,#keysBox,#allKeys,#mobUI'))return;
+  const ks=root.matches&&root.matches('kbd,.kb')?[root]:[...root.querySelectorAll('kbd,.kb')];
+  for(const k of ks){if(k.dataset.mk||k.closest('.keysGrid,#keysBox,#allKeys'))continue;const a=mobKeyAct(k.textContent);k.dataset.mk='1';if(a){k.innerHTML=mobSvg(a[0]);k.title=a[1];k.classList.add('mkI');}else k.classList.add('mkX');}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))mobTxtNode(n);}
+function mobObserve(){if(MOB.obs||typeof MutationObserver==='undefined'||!document.body)return;
+  MOB.obs=new MutationObserver(ms=>{if(!MOB.on)return;for(const m of ms){if(m.type==='characterData')mobTxtNode(m.target);else for(const n of m.addedNodes)mobFix(n);}});
+  MOB.obs.observe(document.body,{subtree:true,childList:true,characterData:true});}
+function mobBuild(){if(MOB.ui)return;
+  const ui=document.createElement('div');ui.id='mobUI';ui.hidden=true;
+  const grp={a:'mobA',m:'mobM',x:'mobX',b:'mobB',d:'mobD'};
+  const gh=g=>{let x=`<div id="${grp[g]}" class="mobG">`;for(const b of MOB_BTNS)if(b[3]===g)x+=`<div class="mb${MOB_ICO[b[1]]?'':' mbT'}" data-b="${b[0]}" id="mb_${b[0]}"><i>${mobSvg(b[1])}</i><s>${b[2]}</s></div>`;return x+'</div>';};
+  ui.innerHTML='<div id="mobJoy"><div id="mobKnob"></div></div>'+gh('a')+'<div id="mobTop">'+gh('m')+gh('x')+gh('d')+gh('b')+'</div>';   /* yläreunan rivit: palkki, ⋯, DEV, rakentaminen */
+  const gm=$('#game');if(gm&&gm.after)gm.after(ui);else document.body.appendChild(ui);   /* pelinäkymän päälle mutta HUD:n alle (pikapalkki napautettavissa) */
+  MOB.ui=ui;MOB.joy=ui.querySelector('#mobJoy');MOB.knob=ui.querySelector('#mobKnob');
+  const rot=document.createElement('div');rot.id='mobRot';rot.hidden=true;rot.innerHTML='<div class="mrIco">'+mobSvg('phone')+'</div><div class="mrT">Käännä puhelin vaakaan</div><div class="mrN">Hiidenmaata pelataan puhelimella vaaka-asennossa.</div>';
+  document.body.appendChild(rot);MOB.rot=rot;
+  const cl=document.createElement('div');cl.id='mobClose';cl.hidden=true;cl.innerHTML='<div class="mb" data-p="close"><i>'+mobSvg('x')+'</i><s>Sulje</s></div><div class="mb" data-p="drop" id="mbp_drop"><i>'+mobSvg('drop')+'</i><s>Pudota</s></div>';
+  document.body.appendChild(cl);MOB.close=cl;
+  cl.addEventListener('touchstart',e=>{const b=e.target.closest('[data-p]');if(!b||!MOB.on)return;e.preventDefault();e.stopPropagation();mobBuzz();b.classList.add('on');setTimeout(()=>b.classList.remove('on'),140);
+    if(b.dataset.p==='close'){if(openPanel)closePanels(false);}else if(b.dataset.p==='drop')mobKey('KeyQ');},{passive:false});
+  try{MOB.more=localStorage.getItem('hiidenmaa_mobmore')==='1';}catch(e){}
+  ui.addEventListener('touchstart',mobTouchStart,{passive:false});
+  /* pikapalkki: napautus valitsee ruudun (kuten numeronäppäin, nostettaessa), pitkä painallus valitsee ja pudottaa yhden. Valinta vasta nostossa:
+     valinta piirtää pikapalkin uudelleen, ja kesken kosketuksen poistunut ruutu ei saisi enää nostotapahtumaa. Paneelin ollessa auki repun omat toiminnot. */
+  const hb=$('#hotbar');if(hb){let H=null;
+    const hbEnd=e=>{const h=H;H=null;if(!h)return;clearTimeout(h.t);h.el.classList.remove('mbTap');if(!h.lg&&e&&e.type==='touchend'&&state==='play'){mobAudio();mobKey('Digit'+(h.i+1));}};
+    hb.addEventListener('touchstart',e=>{if(!MOB.on||state!=='play')return;const sl=e.target.closest('.slot');if(!sl)return;
+      const i=[...hb.querySelectorAll('.slot')].indexOf(sl);if(i<0)return;e.preventDefault();mobBuzz();sl.classList.add('mbTap');if(H)clearTimeout(H.t);
+      H={i,el:sl,lg:false,t:setTimeout(()=>{if(!H||H.i!==i||state!=='play'||!inv[i])return;H.lg=true;mobBuzz(25);if(hotSel!==i)mobKey('Digit'+(i+1));mobKey(BIND.up);},MOB_LONG_T)};
+      mobTgt(e.target,null,hbEnd);},{passive:false});
+    document.addEventListener('touchend',e=>{if(H&&!e.touches.length)hbEnd(e);},true);document.addEventListener('touchcancel',e=>{if(H&&!e.touches.length)hbEnd(e);},true);
+    hb.addEventListener('touchmove',e=>{if(MOB.on&&state==='play')e.preventDefault();},{passive:false});}
+  /* tavoite ja tehtävä: napautus näyttää kuvauksen 6 s */
+  for(const id of ['#goal','#quest']){const el=$(id);if(el)el.addEventListener('touchstart',e=>{if(!MOB.on||state!=='play')return;e.preventDefault();e.stopPropagation();mobBuzz();
+    const o=!el.classList.contains('mobOpen');el.classList.toggle('mobOpen',o);clearTimeout(el._mobT);if(o)el._mobT=setTimeout(()=>el.classList.remove('mobOpen'),6000);},{passive:false});}
+  /* minikartta: napautus avaa kartan */
+  const mi=$('#mini');if(mi)mi.addEventListener('touchstart',e=>{if(!MOB.on||state!=='play')return;e.preventDefault();e.stopPropagation();mobBuzz();mobKey(BIND.map);},{passive:false});
+  mobMapTouch();
+}
+/* iso kartta: yhden sormen veto siirtää, nipistys zoomaa, kaksoisnapautus keskittää pelaajaan */
+function mobMapTouch(){const c=$('#bigmap');if(!c)return;let A=null,lastTap=0;
+  const pts=e=>[...e.touches].map(t=>[t.clientX,t.clientY]),dd=p=>Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
+  c.addEventListener('touchstart',e=>{if(!MOB.on)return;e.preventDefault();const p=pts(e);A={p,d:p.length>1?dd(p):0};
+    if(p.length===1){const now=performance.now();if(now-lastTap<320){mapCX=P.pos.x;mapCZ=P.pos.z;lastTap=0;}else lastTap=now;}},{passive:false});
+  c.addEventListener('touchmove',e=>{if(!MOB.on||!A)return;e.preventDefault();const p=pts(e),r=c.getBoundingClientRect(),v=mapView(),k=v.sw/r.width;
+    if(p.length===1&&A.p.length===1){mapCX-=(p[0][0]-A.p[0][0])*k;mapCZ-=(p[0][1]-A.p[0][1])*k;}
+    else if(p.length>1){const d=dd(p);if(A.d>0&&d>0)mapZ=clamp(mapZ*d/A.d,MAP_ZMIN,6);A.d=d;}
+    A.p=p;},{passive:false});
+  c.addEventListener('touchend',e=>{if(!MOB.on)return;const p=pts(e);A=p.length?{p,d:p.length>1?dd(p):0}:null;},{passive:true});}
+/* kosketukset: napit, joystick (vasen osa), kameran veto / nipistys / napautus (muu alue) */
+/* KORJAUS: kosketuksen liike- ja nostotapahtumat menevät aina kosketuksen alkukohteelle. Jos se poistuu sivulta (pikapalkki tai napin teksti
+   piirretään uudelleen), tapahtumat eivät enää kulje ylemmäs → kuuntelijat kiinnitetään suoraan alkukohteeseen (muuten nappi jäisi pohjaan). */
+function mobTgt(tg,mv,end){if(!tg||tg._mobL)return;tg._mobL=1;if(mv)tg.addEventListener('touchmove',mv,{passive:false});tg.addEventListener('touchend',end,{passive:false});tg.addEventListener('touchcancel',end,{passive:false});}
+function mobTouchStart(e){if(!MOB.on)return;e.preventDefault();mobAudio();mobFs();mobTgt(e.target,mobTouchMove,mobTouchEnd);
+  for(const t of e.changedTouches){const el=document.elementFromPoint(t.clientX,t.clientY),b=el&&el.closest&&el.closest('#mobUI .mb');
+    if(b){const id=b.dataset.b,B=MOB_BY[id];if(!B)continue;const A=B[4];MOB.T[t.identifier]={k:'b',id,el:b,x:t.clientX,y:t.clientY,lg:false};b.classList.add('on');mobBuzz();
+      if(A.down)A.down();if(A.long)MOB.T[t.identifier].lt=setTimeout(()=>{const T=MOB.T[t.identifier];if(T&&T.id===id){T.lg=true;mobBuzz(25);A.long();}},MOB_LONG_T);continue;}
+    if(state!=='play')continue;
+    if(t.clientX<innerWidth*.42&&MOB.T.joy==null){MOB.T[t.identifier]={k:'j',x0:t.clientX,y0:t.clientY};MOB.T.joy=t.identifier;
+      MOB.joy.style.left=t.clientX+'px';MOB.joy.style.top=t.clientY+'px';MOB.joy.classList.add('on');mobJoySet(0,0);}
+    else{MOB.T[t.identifier]={k:'l',x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,t0:performance.now(),mv:0};mobPinchStart();}}}
+function mobLookTouches(){const L=[];for(const id in MOB.T){const T=MOB.T[id];if(T&&T.k==='l')L.push(T);}return L;}
+function mobPinchStart(){const L=mobLookTouches();MOB.pinch=L.length>=2?{d:Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y)}:null;if(MOB.pinch)for(const T of L)T.mv=99;}   // nipistys ei ole napautus
+function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
+  for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;
+    if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){T.x0+=dx*(1-R/d)*.35;T.y0+=dy*(1-R/d)*.35;dx*=R/d;dy*=R/d;}   // pohja seuraa hieman sormea
+      MOB.joy.style.left=T.x0+'px';MOB.joy.style.top=T.y0+'px';mobJoySet(dx/R,dy/R);}
+    else if(T.k==='l'){const dx=t.clientX-T.x,dy=t.clientY-T.y;T.x=t.clientX;T.y=t.clientY;T.mv=Math.max(T.mv,Math.hypot(t.clientX-T.x0,t.clientY-T.y0));
+      if(!MOB.pinch&&T.mv>MOB_TAP_PX*.5)mobLook(dx,dy);}
+    else if(T.k==='b'&&(T.id==='atk'||T.id==='sec')){const dx=t.clientX-T.x,dy=t.clientY-T.y;T.x=t.clientX;T.y=t.clientY;if(dx||dy)mobLook(dx,dy);}}   // hyökkäysnapista voi samalla kääntää kameraa (tähtäys)
+  if(MOB.pinch){const L=mobLookTouches();if(L.length>=2){const d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y);if(state==='play'&&!P.subm)camDist=clamp(camDist-(d-MOB.pinch.d)*MOB_PINCH_K,2.2,10);MOB.pinch.d=d;}}}
+function mobTouchEnd(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
+  for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;delete MOB.T[t.identifier];
+    if(T.k==='j'){MOB.T.joy=null;MOB.joy.classList.remove('on');mobJoySet(0,0);}
+    else if(T.k==='l'){if(e.type==='touchend'&&!MOB.pinch&&T.mv<MOB_TAP_PX&&performance.now()-T.t0<MOB_TAP_T*1000)mobTapAct(t.clientX,t.clientY);}
+    else if(T.k==='b'){const A=MOB_BY[T.id][4];T.el.classList.remove('on');clearTimeout(T.lt);if(A.up)A.up();if(A.tap&&!T.lg&&e.type==='touchend')A.tap();}}
+  if(mobLookTouches().length<2)MOB.pinch=null;}
+function mobJoySet(x,y){MOB.jx=x;MOB.jy=y;if(MOB.knob)MOB.knob.style.transform=`translate(${x*MOB_JOY_R}px,${y*MOB_JOY_R}px)`;}
+function mobLook(dx,dy){if(state!=='play')return;if(Math.abs(dx)>160||Math.abs(dy)>160)return;
+  if(typeof HG!=='undefined'&&HG.on){fpUnhookMove(dx*1.6);return;}   // koukun irrotuksen minipeli
+  const k=MOB_LOOK_K*(+SET.sens||1);camYaw-=dx*k;camPitch=clamp(camPitch+dy*k*(invertY?-1:1),-.6,1.25);}
+/* napautus maailmaan: käänny kohti kosketuskohtaa ja käytä edessä olevaa (kuten E) tai tee päätoiminto (kuten hiiren vasen: lyö, kaada, rakenna) */
+function mobTapAct(x,y){if(state!=='play'||P.dead||openPanel||SET.mobTap===false)return;
+  const f=(innerHeight/2)/Math.tan(camera.fov*Math.PI/360),ay=Math.atan((x-innerWidth/2)/f),ap=Math.atan((y-innerHeight/2)/f);
+  if(Math.abs(ay)<.75&&Math.abs(ap)<.6){camYaw-=ay;camPitch=clamp(camPitch+ap*.8,-.6,1.25);}
+  let n=0;const go=()=>{if(++n<3){requestAnimationFrame(go);return;}if(state!=='play'||openPanel)return;   // kaksi ruutua: kohde ja rakennushaamu päivittyvät uuteen suuntaan
+    if(lookTarget){mobBuzz();mobKey(BIND.interact);return;}
+    mouseL=true;onPrimary();setTimeout(()=>{if(mouseL){mouseL=false;onPrimaryUp();}},140);};
+  requestAnimationFrame(go);}
+function mobReleaseAll(){for(const id in MOB.T){const T=MOB.T[id];if(T&&T.k==='b'){const A=MOB_BY[T.id][4];T.el.classList.remove('on');clearTimeout(T.lt);if(A.up)A.up();}}
+  MOB.T={};MOB.pinch=null;mobJoySet(0,0);if(MOB.joy)MOB.joy.classList.remove('on');MOB.jump=false;}
+/* koko näyttö + vaaka-asennon lukitus (vain käyttäjän kosketuksesta; iPhone ei tue → ohitetaan hiljaa) */
+function mobFs(){if(document.fullscreenElement||document.webkitFullscreenElement||performance.now()-MOB.fsT<4000||SET.mobFs===false)return;MOB.fsT=performance.now();
+  try{const d=document.documentElement,r=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen?d.webkitRequestFullscreen():null;
+    const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(e){}};if(r&&r.then)r.then(lock).catch(()=>{});else lock();}catch(e){}}
+/* joka ruutu (main.js frame): näkyvyys, pystyasento, lukitus */
+function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB.close.hidden=true;MOB.rot.hidden=true;}return;}
+  if(!MOB.ui)mobBuild();
+  const inGame=typeof started!=='undefined'&&started&&(state==='play'||state==='ui'||state==='paused'||state==='dead');
+  const portrait=mobVH()>innerWidth*1.05;
+  MOB.rot.hidden=!(inGame&&portrait);
+  if(inGame&&portrait&&state==='play'&&!openPanel&&!P.dead){mobReleaseAll();pauseGame();}
+  if(state==='play'||state==='ui')locked=true;
+  const play=state==='play'&&!P.dead;
+  if(MOB.ui.hidden===play)MOB.ui.hidden=!play;if(!play&&Object.keys(MOB.T).length)mobReleaseAll();
+  MOB.close.hidden=!(state==='ui'&&openPanel);if(!MOB.close.hidden){const dr=$('#mbp_drop');if(dr)dr.hidden=!(openPanel==='inv'||openPanel==='chest');}
+  if(!play)return;
+  const w=equipped('weapon'),hammer=(curWeapon()||{}).cat==='hammer',bld=typeof isBuilding==='function'&&isBuilding();
+  const V={mobB:bld,mobX:MOB.more,mobD:!!DEV&&MOB.more,mb_build:hammer,mb_book:invCount('kalakirja')>0,mb_dDn:!!P.flying,mb_drop:!bld,mb_insp:!hammer};
+  for(const id in V)if(MOB.vis[id]!==V[id]){MOB.vis[id]=V[id];const el=document.getElementById(id);if(el)el.hidden=!V[id];
+    if(id==='mobX'){$('#mb_more').classList.toggle('lit',MOB.more);try{localStorage.setItem('hiidenmaa_mobmore',MOB.more?'1':'0');}catch(e){}}}
+  const cw=curWeapon()||{},sc=cw.cat,wid=String(w&&w.id||'');
+  const lab=sc==='bow'?['bow','Jousi']:sc==='hammer'?['hammer','Rakenna']:sc==='rod'?['rod','Onki']:sc==='fish'?['fish','Kala']:sc==='shovel'?['pick','Kaiva']:
+    /kirves/.test(wid)?['axe','Kaada']:/hakku/.test(wid)?['pick','Hakkaa']:['sword','Lyö'];
+  if(MOB.vis.atkL!==lab[0]){MOB.vis.atkL=lab[0];$('#mb_atk').innerHTML=`<i>${mobSvg(lab[0])}</i><s>${lab[1]}</s>`;}
+  const sh=!!equipped('shield'),sl=sc==='hammer'?['list','Valitse']:sc==='fish'?['eat','Syö']:sc==='shovel'?['path','Polku']:sh?['shield','Torju']:['half','Toinen'];
+  if(MOB.vis.secL!==sl[0]){MOB.vis.secL=sl[0];$('#mb_sec').innerHTML=`<i>${mobSvg(sl[0])}</i><s>${sl[1]}</s>`;}
+  const rc=(MOB.run?1:0)+(MOB.crouch?2:0);if(MOB.vis.rc!==rc){MOB.vis.rc=rc;$('#mb_run').classList.toggle('lit',MOB.run);$('#mb_crouch').classList.toggle('lit',MOB.crouch);}
+  {const n=performance.now();if(n-(MOB.posT||0)>250){MOB.posT=n;mobMsgPos();mobHudPos();}}   // asettelun luku 4×/s (ei joka ruudussa)
+}
+/* vasen sarake: tavoite → paino + taso (yhtenä ruutuna) → tilavaikutukset; kaikki #hud:n sisällä, joten offset-arvot ovat samassa mittakaavassa */
+function mobHudPos(){const g=$('#goal'),w=$('#weight'),l=$('#lvlbox'),st=$('#status');if(!g||!w||!l)return;
+  const y0=(g.offsetHeight?g.offsetTop+g.offsetHeight:6)+6,y1=y0+(w.offsetHeight||20),y2=y1+(l.offsetHeight||20)+6,k=y0+'|'+y1+'|'+y2;
+  if(MOB.hudP===k)return;MOB.hudP=k;w.style.top=y0+'px';l.style.top=y1+'px';if(st)st.style.top=y2+'px';}
+/* viestit yläreunan nappien alle (Lisää-rivi, DEV ja rakentaminen vaihtavat korkeutta); #msgs on skaalattu (zoom), joten px muunnetaan sen omaan mittakaavaan */
+function mobMsgPos(){const m=$('#msgs'),t=$('#mobTop');if(!m||!t)return;const b=t.getBoundingClientRect().bottom,r=m.getBoundingClientRect(),z=m.offsetWidth>0?r.width/m.offsetWidth:(MOB.msgZ||1);MOB.msgZ=z;
+  const v=Math.round((b+6)/z);if(v!==MOB.msgT){MOB.msgT=v;m.style.top=v+'px';}}
+/* repussa ja arkussa: pitkä painallus ruutuun valitsee puolet pinosta (kuten hiiren oikea); sen jälkeen napautus kohderuutuun siirtää ne */
+let mobSlotH=null;
+document.addEventListener('touchstart',e=>{if(!MOB.on||state!=='ui'||e.touches.length>1)return;const sl=e.target.closest&&e.target.closest('.panel .slot[data-g]');if(!sl)return;
+  const g=sl.dataset.g,i=+sl.dataset.i,t=e.touches[0];if(mobSlotH)clearTimeout(mobSlotH.t);
+  const H=mobSlotH={x:t.clientX,y:t.clientY,lg:false,t:setTimeout(()=>{const a=uxArr(g)[i];if(!a||a.n<2||mobSlotH!==H)return;H.lg=true;mobBuzz(25);selectFor(g,i,true);uxRerender();if(typeof updGhost==='function')updGhost();},MOB_LONG_T)};
+  const end=ev=>{if(mobSlotH!==H)return;clearTimeout(H.t);mobSlotH=null;if(H.lg&&ev.cancelable)ev.preventDefault();};   // pitkän painalluksen jälkeen ei napsautusta
+  e.target.addEventListener('touchend',end,{passive:false,once:true});e.target.addEventListener('touchcancel',end,{once:true});},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{if(mobSlotH&&e.touches.length&&Math.hypot(e.touches[0].clientX-mobSlotH.x,e.touches[0].clientY-mobSlotH.y)>10){clearTimeout(mobSlotH.t);mobSlotH=null;}},{capture:true,passive:true});
+/* selaimen omat eleet pois mobiilissa: sivun zoomaus (nipistys, iOS gesture), useamman sormen veto valikoissa */
+addEventListener('gesturestart',e=>{if(MOB.on)e.preventDefault();},{passive:false});
+addEventListener('gesturechange',e=>{if(MOB.on)e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',e=>{if(MOB.on&&e.touches.length>1&&!(e.target.closest&&e.target.closest('#mobUI,#bigmap')))e.preventDefault();},{passive:false});
+addEventListener('resize',()=>{if(typeof SET!=='undefined')mobApply();});
+addEventListener('orientationchange',()=>setTimeout(()=>{mobApply();if(typeof hudScaleApply==='function')hudScaleApply();},250));
+mobApply();

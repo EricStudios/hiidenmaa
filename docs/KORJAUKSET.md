@@ -770,3 +770,23 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 - Portaat nousevat luolan suuta kohti (ylin y + 0,95), mutta portaan ja suuaukon (stencil-luola, törmäysseinä `ex-.5…ex-.2`) väliin jäi 0,7 m maan tasolle.
   Korjaus: tasanne ylimmän portaan korkeudelle portaalta suulle asti. **Sääntö:** portaat, jotka nousevat aukolle, tarvitsevat tasanteen aukon reunaan asti;
   tarkista `groundAt`-ruudukolla (tarkistus v3.47).
+
+## 111. Kosketus "jäi päälle", kun painettu elementti piirrettiin uudelleen (v3.49)
+- Kosketuksen `touchmove`/`touchend` menevät aina elementille, josta kosketus alkoi. Jos se poistetaan DOMista kesken (pikapalkin uudelleenpiirto valinnan jälkeen), tapahtumat
+  eivät enää kupli `document`iin → pitkän painalluksen ajastin laukesi (pudotus) tai napin tila jäi päälle.
+  Korjaus (mobile.js): valinta vasta nostossa, kuuntelijat suoraan aloituselementtiin (`mobTgt`) + varakuuntelija `document`issa. **Sääntö:** kosketuksen aikana älä piirrä
+  aloituselementtiä uudelleen, tai kuuntele aloituselementtiä suoraan.
+
+## 112. CSS `zoom` siirsi absoluuttisesti sijoitetun elementin väärään paikkaan (v3.49)
+- `zoom` skaalaa myös elementin omat `left`/`top`-arvot (joystick `#mobJoy` sijoitetaan sormen kohtaan pikseleinä) → nuppi ja ympyrä eri paikoissa kuin sormi.
+  Korjaus: joystickiin ei zoomia; napit skaalataan säiliön (`#mobA`, `#mobTop`) zoomilla. **Sääntö:** pikseleinä sijoitettavaan elementtiin ei `zoom`ia; skaalaa säiliötä tai käytä `transform`ia.
+  Samasta syystä zoomatun elementin (`#msgs`) paikka lasketaan sen omassa mittakaavassa (`mobMsgPos`: näytön px / (rect.width / offsetWidth)).
+
+## 113. Rivin keskellä oleva `//`-kommentti söi koodin taas (v3.49)
+- `mobBuild`: `… /* … */ MOB.ui=ui` kirjoitettiin ensin `// …`-kommentilla → `MOB.ui` jäi asettamatta ja koko mobiili-UI rakennettiin joka ruudussa uudelleen.
+  Sama virhe kuin KORJAUKSET 49. **Sääntö pysyy:** rivin keskellä vain `/* */`.
+
+## 114. Emojit näkyvät puhelimella värillisinä (v3.49)
+- Napeissa oli emojeja (🎒, ✋, ⚔): puhelin piirtää ne aina omalla värifontillaan, CSS:n `color` ei vaikuta → napit eri tyylisiä ja värikkäitä.
+  Korjaus: itse piirretyt SVG-viivasymbolit `MOB_ICO` (`stroke:currentColor`), näppäinopasteissa sama symboli tai napin nimi. **Sääntö:** käyttöliittymän symbolit SVG:nä, ei emojeina,
+  kun värin pitää seurata teemaa.

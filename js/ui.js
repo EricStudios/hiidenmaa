@@ -4,7 +4,7 @@
 if(DEV){const p=document.createElement('div');p.id='devP';p.className='panel';p.hidden=true;p.innerHTML='<button class="close" data-close="1" aria-label="Sulje">✕</button><h2>DEV-valikko</h2><div id="devBody"></div>';document.body.appendChild(p);p.querySelector('.close').addEventListener('click',()=>closePanels());}
 if(DEV){const p=document.createElement('div');p.id='devMP';p.className='panel';p.hidden=true;p.innerHTML='<button class="close" data-close="1" aria-label="Sulje">✕</button><h2>Olennot ja pomot (DEV)</h2><div id="devMBody"></div>';document.body.appendChild(p);p.querySelector('.close').addEventListener('click',()=>closePanels());}   // v1.91: Ö-valikko
 if(DEV){const p=document.createElement('div');p.id='devIP';p.className='panel';p.hidden=true;p.innerHTML='<button class="close" data-close="1" aria-label="Sulje">✕</button><h2>Esineet (DEV)</h2><div id="devIBody"></div>';document.body.appendChild(p);p.querySelector('.close').addEventListener('click',()=>closePanels());}   // v2.00: Å-valikko
-if(DEV){const d=document.createElement('div');d.textContent='DEV-tila · V = 10× nopeus · Ä = DEV-valikko · Ö = olennot ja pomot · Å = esineet';d.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:50;font:700 12px sans-serif;color:#ffd36a;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:3px;pointer-events:none';document.body.appendChild(d);}
+if(DEV){const d=document.createElement('div');d.id='devBanner';d.textContent='DEV-tila · V = 10× nopeus · Ä = DEV-valikko · Ö = olennot ja pomot · Å = esineet';d.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:50;font:700 12px sans-serif;color:#ffd36a;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:3px;pointer-events:none';document.body.appendChild(d);}
 
 /* ---------------- UI ---------------- */
 // Viestin näkyvyysaika riippuu pituudesta: 3 s + 70 ms / merkki, rajattuna 4–13 s.
@@ -331,7 +331,7 @@ addEventListener('keyup',e=>{if(e.key==='Shift'){const t=$('#itemTip');if(t)t.hi
 function renderLog(){const fm=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
   $('#logBody').innerHTML=msgLog.length?[...msgLog].reverse().map(m=>`<div class="lg ${m.cls}"><span class="num">${fm(m.at)}</span>${m.t.replace(/</g,'&lt;')}</div>`).join(''):'<div class="note">Ei ilmoituksia vielä.</div>';}
 // v1.32: kiinteän kokoinen reppu skaalataan pienelle näytölle sopivaksi.
-function fitInv(){const el=$('#inv');if(!el)return;const z=typeof browserZoom==='function'?browserZoom():1;el.style.setProperty('--invK',(Math.min(1/z,(innerWidth-16)/1131,(innerHeight-16)/732)).toFixed(3));}   // v3.29 zoom kompensoidaan
+function fitInv(){const el=$('#inv');if(!el)return;const z=typeof browserZoom==='function'?browserZoom():1;el.style.setProperty('--invK',(Math.min(1/z,(innerWidth-16)/1131,((typeof MOB!=='undefined'&&MOB.on?mobVH():innerHeight)-16)/(typeof MOB!=='undefined'&&MOB.on?494:732))).toFixed(3));}   // v3.29 zoom kompensoidaan
 addEventListener('resize',fitInv);
 // v1.40 (lista 4, kohta 28): näppäinopasteet – paneelin oikeaan yläkulmaan "Sulje: P / Tab", pelinäkymän vasempaan alakulmaan "Päävalikko: P".
 const PANEL_KEY={inv:['#inv','inv'],build:['#build','build'],chest:['#chest','interact'],smelt:['#smeltP','interact'],fish:['#fishP',null],pot:['#potP','interact'],prog:['#progP','prog'],log:['#logP','log'],map:['#mapP','map'],dev:['#devP',null],devm:['#devMP',null],devi:['#devIP',null]};

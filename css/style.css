@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.48';
+:root{--css-v:'3.49';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1208,3 +1208,96 @@ body:not(.showBH) #menu .mbtn.bhUsed small.bh,body:not(.showBH) #menu .mbtn.bhUs
 .fbPlaque b{display:block;font-size:13px}.fbPlaque span{font-size:11.5px}
 .fbF li{margin:5px 0;line-height:1.35}
 .tkDepth{margin:8px 0 4px;padding:6px 8px;background:rgba(0,0,0,.22);border-left:3px solid #7ab8d8}.tkDepth div{display:flex;align-items:center;gap:8px;margin:4px 0}.tkDepth b{min-width:54px;text-align:center}
+
+/* ---------- v3.49 MOBIILIVERSIO (mobile.js; vain html.mob – tietokoneen näkymä ennallaan) ---------- */
+/* selaimen eleet: ei sivun zoomausta (nipistys, kaksoisnapautus), ei vetopäivitystä, ei tekstin valintaa eikä pitkän painalluksen valikkoa */
+html.mob,html.mob body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.mob *{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html.mob img,html.mob canvas,html.mob svg{-webkit-user-drag:none}
+html.mob input,html.mob textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html.mob input[type=text],html.mob input[type=search],html.mob input:not([type]){font-size:16px}   /* iOS ei zoomaa kenttään */
+html.mob #game,html.mob #game *,html.mob #mobUI,html.mob #mobUI *,html.mob #bigmap,html.mob #hotbar,html.mob #hotbar *,html.mob #mini{touch-action:none}
+html.mob .screen,html.mob .panel,html.mob .setCard,html.mob #craftList,html.mob #buildCards,html.mob .dlg{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* kosketuspalaute valikoissa ja paneeleissa */
+html.mob button:active,html.mob .btn:active,html.mob .mbtn:active,html.mob .tab:active,html.mob .slot:active,html.mob .card:active,html.mob .recipe:active{filter:brightness(1.3);transform:scale(.97)}
+html.mob #hotbar .slot.mbTap{filter:brightness(1.35);transform:scale(.94)}
+/* pelin kosketusnapit */
+#mobUI{position:fixed;inset:0}   /* ei z-indexiä: DOM-järjestyksessä #game < #mobUI < #hud (pikapalkki ja minikartta napautettavissa) */
+#mobUI[hidden],#mobClose[hidden],#mobRot[hidden],#mobUI .mobG[hidden],#mobUI .mb[hidden],#mobClose .mb[hidden]{display:none!important}
+.mb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;
+  background:rgba(14,12,10,.5);border:1.5px solid rgba(245,240,230,.38);color:#f5f0e6;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:auto;box-sizing:border-box;transition:transform .08s,background .08s,border-color .08s}
+.mb i,.mb s{pointer-events:none}.mb i{font-style:normal;font-size:20px;line-height:1;text-shadow:0 1px 2px #000;display:flex}
+/* v3.49 symbolit: itse piirretyt viivakuvat (MOB_ICO, mobile.js), yksi väri, ei emojeja */
+.mbS{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.85));overflow:visible}
+.mb s{text-decoration:none;font-size:8.5px;font-weight:700;letter-spacing:.02em;margin-top:2px;opacity:.85;white-space:nowrap;text-shadow:0 1px 2px #000}
+.mb.on{background:rgba(245,240,230,.32);border-color:rgba(245,240,230,.9);transform:scale(.92)}
+.mb.lit{border-color:#fff;background:rgba(245,240,230,.18);box-shadow:0 0 9px rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.4)}
+/* päätoiminnot oikeassa alakulmassa kaarena (peukalon ulottuvilla) */
+#mobA{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:210px;height:170px;pointer-events:none;zoom:var(--mbK,1)}
+#mobA .mb{position:absolute}
+#mb_atk{right:0;bottom:0;width:82px;height:82px}#mb_atk i{font-size:32px}#mb_atk s{font-size:10px}
+#mb_jump{right:8px;bottom:92px;width:62px;height:62px}#mb_jump i{font-size:26px}
+#mb_sec{right:92px;bottom:2px;width:58px;height:58px}
+#mb_use{right:82px;bottom:70px;width:58px;height:58px}
+#mb_crouch{right:158px;bottom:6px;width:46px;height:46px}
+#mb_run{right:150px;bottom:62px;width:46px;height:46px}
+/* yläreuna keskellä (tavoitteen ja minikartan välissä): palkki, ⋯-valikko, DEV, rakentaminen */
+#mobTop{zoom:var(--mbK,1);position:absolute;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;max-width:46vw}
+#mobTop .mobG{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;pointer-events:none}
+/* yläreunan napit: tiiviit pyöristetyt neliöt rivissä (Reppu, Rakenna, Lisää, Valikko; alla Lisää-rivi, DEV ja rakentaminen) */
+#mobTop .mb{width:36px;height:36px;border-radius:8px;border-width:1px;background:rgba(14,12,10,.55)}#mobTop .mb i{font-size:16px}#mobTop .mb s{font-size:6.5px;margin-top:2px}
+#mobTop .mb.mbT i{font-weight:800;font-size:15px}   /* DEV-kirjaimet Ä Ö Å */
+#mobD .mb{border-style:dashed}
+/* joystick: lepoasento vasemmalla alhaalla, ilmestyy kosketuskohtaan */
+#mobJoy{position:absolute;left:calc(96px + env(safe-area-inset-left,0px));top:calc(100% - 96px);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+  border:2px solid rgba(243,230,196,.28);background:radial-gradient(circle,rgba(0,0,0,.1),rgba(0,0,0,.26));opacity:.4;pointer-events:none;transition:opacity .15s}
+#mobJoy.on{opacity:.95;transition:none}
+#mobKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 45% 35%,rgba(243,230,196,.75),rgba(150,120,80,.65));box-shadow:0 2px 8px rgba(0,0,0,.5)}
+/* paneelin sulku- ja pudotusnapit vasemmassa reunassa */
+#mobClose{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);z-index:70;display:flex;flex-direction:column;gap:10px}
+#mobClose .mb{width:46px;height:46px;border-radius:10px}
+/* pystyasento */
+#mobRot{position:fixed;inset:0;z-index:200;background:#0b0907;color:#f3e6c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#mobRot .mrIco{font-size:54px;display:flex;color:#f3e6c4;animation:mrTurn 2.2s ease-in-out infinite}#mobRot .mrT{font-family:'Uncial Antiqua',serif;font-size:24px;color:#e8a44a}#mobRot .mrN{font-size:15px;opacity:.75}
+@keyframes mrTurn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+/* HUD puhelimella: palkit pikapalkin yläpuolelle (vasen alakulma jää joystickille), viestit ylös keskelle, paino ja taso ylös */
+html.mob #bars{left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));flex-direction:row;width:auto;gap:8px}
+html.mob #bars .bar{width:150px}
+html.mob #msgs{bottom:auto;top:72px;left:50%;transform:translateX(-50%);align-items:center;max-width:44vw;pointer-events:none}
+html.mob #msgs>div:nth-last-child(n+5){display:none}   /* puhelimella viestit ylös keskelle (vasemmalla tila loppuu), enintään 4 kerrallaan */
+/* paino + taso yhtenä ruutuna vasemmassa reunassa tavoitteen alla (paikka mobHudPos, mobile.js), tilavaikutukset niiden alla */
+html.mob #weight,html.mob #lvlbox{left:16px;right:auto;bottom:auto;width:124px;box-sizing:border-box;font-size:11px;background:rgba(19,17,14,.75);padding:3px 8px;margin:0}
+html.mob #weight{top:96px;border-radius:3px 3px 0 0}
+html.mob #lvlbox{top:118px;border-radius:0 0 3px 3px;gap:6px;text-shadow:none}
+html.mob #lvlbox .track{width:auto;flex:1}
+/* tavoite ja tehtävä tiiviinä: vain otsikot, napautus näyttää kuvauksen hetkeksi (mobOpen); minikartta ja aika pienempinä */
+html.mob #goal{max-width:168px;padding:5px 9px;pointer-events:auto}
+html.mob #goal .eyebrow,html.mob #quest .eyebrow{font-size:9px}
+html.mob #goalT{font-size:12px;margin-top:1px}
+html.mob #quest{max-width:168px;padding:5px 9px;font-size:11px;pointer-events:auto}
+html.mob #quest .qt{font-size:12px}
+html.mob #goal:not(.mobOpen) #goalD,html.mob #quest:not(.mobOpen) .qd,html.mob #quest:not(.mobOpen) .qh{display:none}
+html.mob #goalD{font-size:11px}
+html.mob #topright{gap:4px}
+html.mob #mini{width:118px;height:118px;box-shadow:0 0 0 3px rgba(19,17,14,.6)}
+html.mob #clock{font-size:11px;padding:2px 8px}
+html.mob #hotbar,html.mob #mini{pointer-events:auto}
+html.mob #prompt{top:62%}
+/* näppäinopasteet pois: vinkit, opastus, Sulje-näppäimet, tähtäimen näppäinohje, Näppäimet-valikko */
+html.mob #devBanner,html.mob #tutTip,html.mob .pHint,html.mob #gameHint,html.mob #lockhint,html.mob #aimHint,html.mob #bKeys,html.mob #pcHint{display:none!important}
+html.mob kbd.mkX,html.mob .kb.mkX{display:none!important}
+html.mob kbd.mkI,html.mob .kb.mkI{background:none;border:none;box-shadow:none;padding:0 1px;font-size:1.1em;display:inline-flex;vertical-align:-.15em}
+html.mob kbd.mkI .mbS,html.mob .kb.mkI .mbS{width:1em;height:1em;filter:none}
+/* valikot ja paneelit: kohtuullinen koko, isot vieritetään */
+html.mob .screen,html.mob .dlg,html.mob #splitDlg{zoom:var(--mobK,1)}
+html.mob #menu{overflow-y:auto}
+html.mob .panel:not(#inv){zoom:var(--mobK,1);max-height:calc(100vh / var(--mobK,1) - 16px);max-width:calc(100vw / var(--mobK,1) - 120px)}
+/* reppu: tilastot pois, matalampi → isommat ruudut sormelle */
+html.mob #inv{height:452px}
+html.mob #invSide{display:none}
+html.mob #invGrid{height:auto}
+html.mob #buildhint{bottom:128px}
+html.mob .sld{touch-action:none}
+html.mob .spH{display:none}
+@media (max-width:700px){html.mob #bars .bar{width:96px}html.mob #bars{gap:5px}}

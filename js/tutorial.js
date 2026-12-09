@@ -38,7 +38,7 @@ function tutChoose(on){try{sessionStorage.setItem('hiidenmaa_tutgo',on?'1':'0');
 // kutsutaan uuden maailman newGame()-kutsun jälkeen (main.js, molemmat polut): opastus alkaa alkulennon jälkeen (endIntro → tutMaybeStart)
 function tutOnNewWorld(){let go=null;try{go=sessionStorage.getItem('hiidenmaa_tutgo');sessionStorage.removeItem('hiidenmaa_tutgo');}catch(e){}
   if(go===null)go=tutDefault()?'1':'0';if(go==='1'){if(SET.tutNext)flags.tipsRe=1;flags.tut=1;flags.tips={};TUT.pending=true;}}   // v3.02 erikseen päälle laitettu opastus → nähdyt vinkit uudelleen tässä maailmassa (flags.tipsRe), ohitus peruu
-function tutMaybeStart(){if(!TUT.pending||TUT.on)return;const ld=document.getElementById('loadScr');
+function tutMaybeStart(){if(!TUT.pending||TUT.on)return;if(typeof MOB!=='undefined'&&MOB.on){TUT.pending=false;return;}   /* v3.49 näppäinopastus ei mobiilissa (jumittaisi) */const ld=document.getElementById('loadScr');
   if((ld&&!ld.classList.contains('out')&&getComputedStyle(ld).display!=='none')||state!=='play'){setTimeout(tutMaybeStart,400);return;}   // odota latausnäytön ja alkulennon loppu
   TUT.pending=false;tutStart();}
 function tutStart(){TUT.on=true;TUT.hold=true;TUT.i=0;TUT.mv={};closePanels(false,true);releaseLock();tutBuild();tutShow();}
@@ -111,7 +111,8 @@ const TIPS=[
    toistuvat VAIN, kun alun opastus on laitettu erikseen päälle (Asetukset › Opastus seuraavassa uudessa maailmassa → flags.tipsRe) eikä sitä ohiteta. */
 function tipSeenG(){try{return JSON.parse(localStorage.getItem('hiidenmaa_tipseen')||'{}')||{};}catch(e){return {};}}
 function tipSeenSet(id){const o=tipSeenG();o[id]=1;try{localStorage.setItem('hiidenmaa_tipseen',JSON.stringify(o));}catch(e){}}
-function tipsTick(dt){if(!flags||state!=='play'||P.dead)return;if(typeof hintL1==='function'&&!hintL1()){tipDismiss();return;}   // v3.08 porras 1: ei kertavinkkejä
+function tipsTick(dt){if(!flags||state!=='play'||P.dead)return;if(typeof MOB!=='undefined'&&MOB.on)return;   // v3.49 näppäinvinkit eivät koske mobiilia
+ if(typeof hintL1==='function'&&!hintL1()){tipDismiss();return;}   // v3.08 porras 1: ei kertavinkkejä
 flags.tips=flags.tips||{};const el=tipEl();
   if(TUT.tipT>0){const C=TUT.tipCur;if(C&&C.u&&TUT.tipT>TIP_USED_T){let used=false;try{used=C.u();}catch(e){}if(used)TUT.tipT=TIP_USED_T;}   // v3.07 vinkkiä käytettiin → pois nopeasti
     TUT.tipT-=dt;if(TUT.tipT<=0)el.classList.remove('on');return;}
