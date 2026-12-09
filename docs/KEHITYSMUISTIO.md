@@ -3,7 +3,10 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.50, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.51, 9.12.2026)
+
+- **Versio 3.51** (käyttäjän puhelintestin jälkeen, v3.50 = PR #59 yhdistetty): napautuksella kohteeseen kääntyminen pehmeästi, minikartan napautus vain avaa kartan (ei vaihda zoomia),
+  iPhonen tärinäyritys poistettu (ei toiminut, käyttäjä ei tarvitse; Androidilla tärinä ennallaan).
 
 - **Versio 3.50 – mobiilin hionta** (uusi PR, odottaa Mergeä; v3.49 = PR #58 yhdistetty). Vain puhelimella, tietokone ja säännöt ennallaan:
   repussa puolitus = valitse pino + pidä pohjassa kohderuutua, joystick vasemmassa 30 %:ssa (palaa kotipaikalle 2 s, läpinäkyvämpi), iPhone-sovitus (asetus Ohjaus › iPhone-sovitus),
@@ -502,6 +505,13 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.51 (käyttäjä 9.12. puhelintestin jälkeen: "tärinä ei toimi mutta en tarvi", "map zoom ei saa muuttua jos painaa karttaa, vaan aukeaa", "kiven suuntaan … smooth kääntyminen")
+- **Pehmeä kääntyminen:** `mobTapAct` kääntää kameran kohteeseen 0,14–0,36 s:ssa (`MOB_TURN_T` = [perus, + kulman mukaan], easeOutCubic, lisäykset ruuduittain → samanaikainen veto toimii),
+  vasta sitten käyttö/lyönti. Uusi napautus perii edellisen (`MOB.turnTk`).
+- **Minikartta:** puhelimella ui.js:n click (minikartan zoomin vaihto) pysäytetään sieppausvaiheessa → napautus vain avaa ison kartan. Tietokoneella klikkaus vaihtaa zoomin kuten ennen.
+- **Tärinä:** iPhonen kytkinhaptiikka (`mobTick1`) poistettu; tärinäasetukset näkyvät vain, jos laitteella on `navigator.vibrate` (Android).
+- Tarkistus: rivi "v3.51 mobiili …".
 
 ### v3.50 (käyttäjä 9.12.: puolitus pitämällä pohjassa, joystick 30 %, kotinäyttötila, iPhone-tunnistus + asetus, aloitusnappi äänille, tärinä osumista; "älä muuta tietokoneella mitään")
 - **Repun puolitus:** napauta pinoa (valinta) → pidä pohjassa kohderuutua (`MOB_LONG_T`) = puolet sinne (`mobSlotLong` → `moveHalf`); valitun ruudun oma pito = puolikas ensimmäiseen tyhjään (`splitIn`).

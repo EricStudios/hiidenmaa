@@ -804,3 +804,7 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 ## 117. Rivin keskellä `//` jälleen (v3.50, ui.js `fitInv`)
 - Mobiilihaara lisättiin rivin alkuun `//`-kommentilla → alkuperäinen jatko kommentoitui, SyntaxError. Korjaus `/* */` + rivinvaihto. Sama sääntö kuin 49 ja 113.
 
+## 118. Minikartan napautus vaihtoi myös sen zoomin puhelimella (v3.51)
+- `touchstart`-käsittelijän `preventDefault` ei estänyt iPhonella jälkikäteistä `click`-tapahtumaa → ui.js:n `#mini`-click (`cycleMiniZoom`) laukesi kartan avauksen lisäksi.
+  Korjaus (mobile.js): `window`-sieppauskuuntelija pysäyttää `#mini`-clickin, kun `MOB.on`. **Sääntö:** kosketukselle oma toiminto → estä saman elementin hiiriklikkaus sieppausvaiheessa, älä luota pelkkään preventDefaultiin.
+

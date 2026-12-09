@@ -1861,6 +1861,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     }finally{SET.mobile=sv;SET.mobIos=si;applyGfx();mobTick();}
     ck('pois taas',!MOB.on&&!R.classList.contains('mob')&&!R.classList.contains('mobIos'));
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.51 mobiili: pehmeä kääntyminen napautuksesta, minikartan napautus ei vaihda zoomia, ei iPhone-haptiikkaa – tietokoneella minikartan klikkaus vaihtaa zoomin kuten ennen',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('vakio',Array.isArray(MOB_TURN_T)&&MOB_TURN_T[0]>0&&MOB_TURN_T[0]+MOB_TURN_T[1]<.5&&typeof mobTick1==='undefined');
+    const z=miniZ;$('#mini').click();ck('työpöytä minizoom',miniZ!==z);miniZ=z;
+    const sv=SET.mobile;try{SET.mobile='on';applyGfx();const z2=miniZ;$('#mini').click();ck('mobiili minizoom ennallaan',miniZ===z2);}finally{SET.mobile=sv;applyGfx();mobTick();}
+    return e.length?'virhe '+e.join(','):true;});
   t('Jousi laukeaa hiiren vapautuksesta',()=>{if(typeof onPrimaryUp!=='function')return 'onPrimaryUp puuttuu';const n=projs.length,d=P.drawing,b=P.bowDraw,ai=ammoId,fb=fireBow;let f=0;fireBow=()=>{f++;};ammoId=()=>'nuolet';P.drawing=true;P.bowDraw=.8;P.drawT=1;onPrimaryUp();fireBow=fb;ammoId=ai;P.drawing=d;P.bowDraw=b;return f===1||'ei laukaissut';});
   return chk;});
 // v1.24 (KORJAUKSET 22): karttavaihdon jälkeinen automaattinen aloitus (uudelleenlataus, sessionStorage 'hiidenmaa_pending') ei saa kaatua

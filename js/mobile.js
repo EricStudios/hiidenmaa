@@ -16,6 +16,7 @@
 const MOB={on:false,det:false,ui:null,rot:null,close:null,joy:null,knob:null,jx:0,jy:0,run:false,crouch:false,jump:false,
   T:{},more:false,vis:{},fsT:0,pinch:null,hbT:null,obs:null};
 /* v3.50 joystick: tarttumisalue vasen 30 % leveydestä (ylin neljännes jää kameralle), pohja seuraa sormea vain vähän, palaa lepopaikkaan 2 s jälkeen */
+const MOB_TURN_T=[.14,.22];   // v3.51 napautuskääntymisen kesto s: perus + kulman mukaan (täysi = 0,36 s)
 const MOB_JOY_ZONE=.30,MOB_JOY_TOP=.25,MOB_JOY_FOLLOW=.1,MOB_JOY_HOME_T=2000;
 const MOB_JOY_R=54,MOB_RUN_K=.92,MOB_LOOK_K=.0052,MOB_TAP_T=.35,MOB_TAP_PX=12,MOB_PINCH_K=.022,MOB_LONG_T=520;
 function mobDetect(){try{const ua=navigator.userAgent||'',touch=(navigator.maxTouchPoints||0)>0||'ontouchstart' in window,coarse=matchMedia('(pointer:coarse)').matches,
@@ -57,11 +58,8 @@ function mobKd(a){if(!MOB.on)return false;const j=Math.hypot(MOB.jx,MOB.jy);
 /* yksittäinen näppäin: sama käsittely kuin näppäimistöllä (input.js) */
 function mobKey(code,shift){const o={code,key:'',bubbles:true,cancelable:true,shiftKey:!!shift};dispatchEvent(new KeyboardEvent('keydown',o));dispatchEvent(new KeyboardEvent('keyup',o));}
 function mobAudio(){try{if(typeof audio==='function')audio();if(typeof actx!=='undefined'&&actx&&actx.state!=='running')actx.resume();}catch(e){}}
-/* v3.50 tärinä: Android = navigator.vibrate. iPhonessa sitä ei ole → järjestelmän kytkinhaptiikka (iOS 18–: piilotettu <input type=checkbox switch>, jonka
-   label napsautetaan ohjelmallisesti; Apple on voinut rajoittaa tätä uusimmissa iOS-versioissa → paras yritys, ei virheitä). */
-function mobTick1(){try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');
-  l.appendChild(i);document.body.appendChild(l);l.click();l.remove();}catch(e){}}
-function mobVibe(ms,n){try{if(navigator.vibrate){navigator.vibrate(n>1?[ms,60,ms]:ms);return;}}catch(e){}if(MOB.iosDet){mobTick1();if(n>1)setTimeout(mobTick1,110);}}
+/* v3.50 tärinä: vain navigator.vibrate (Android). v3.51: iPhonen kytkinhaptiikka poistettu (ei toiminut käyttäjän iPhonessa, käyttäjä: "en tarvi") → iPhonella ei tärinää eikä tärinäasetuksia. */
+function mobVibe(ms,n){try{if(navigator.vibrate)navigator.vibrate(n>1?[ms,60,ms]:ms);}catch(e){}}
 function mobBuzz(ms){if(SET.mobVib===false)return;mobVibe(ms||8,1);}   // pieni tärähdys napin painalluksesta
 /* osumatärinä (asetus mobHitVib): terveyden pudotus kerätään lyhyeltä ajalta (myrkky, palaminen ym. eivät tärise jatkuvasti), iso osuma = kaksi tärähdystä */
 function mobHitTick(){if(!MOB.on||SET.mobHitVib===false||state!=='play'||P.dead){MOB.hp0=P.hp;MOB.hAcc=0;return;}const n=performance.now();
@@ -192,6 +190,7 @@ function mobBuild(){if(MOB.ui)return;
   for(const id of ['#goal','#quest']){const el=$(id);if(el)el.addEventListener('touchstart',e=>{if(!MOB.on||state!=='play')return;e.preventDefault();e.stopPropagation();mobBuzz();
     const o=!el.classList.contains('mobOpen');el.classList.toggle('mobOpen',o);clearTimeout(el._mobT);if(o)el._mobT=setTimeout(()=>el.classList.remove('mobOpen'),6000);},{passive:false});}
   /* minikartta: napautus avaa kartan */
+  addEventListener('click',e=>{if(MOB.on&&e.target&&e.target.id==='mini'){e.stopPropagation();e.preventDefault();}},true);   // v3.51 minikartan napautus ei vaihda sen zoomia, vain avaa kartan
   const mi=$('#mini');if(mi)mi.addEventListener('touchstart',e=>{if(!MOB.on||state!=='play')return;e.preventDefault();e.stopPropagation();mobBuzz();mobKey(BIND.map);},{passive:false});
   mobMapTouch();
 }
@@ -241,11 +240,15 @@ function mobLook(dx,dy){if(state!=='play')return;if(Math.abs(dx)>160||Math.abs(d
 /* napautus maailmaan: käänny kohti kosketuskohtaa ja käytä edessä olevaa (kuten E) tai tee päätoiminto (kuten hiiren vasen: lyö, kaada, rakenna) */
 function mobTapAct(x,y){if(state!=='play'||P.dead||openPanel||SET.mobTap===false)return;
   const f=(innerHeight/2)/Math.tan(camera.fov*Math.PI/360),ay=Math.atan((x-innerWidth/2)/f),ap=Math.atan((y-innerHeight/2)/f);
-  if(Math.abs(ay)<.75&&Math.abs(ap)<.6){camYaw-=ay;camPitch=clamp(camPitch+ap*.8,-.6,1.25);}
-  let n=0;const go=()=>{if(++n<3){requestAnimationFrame(go);return;}if(state!=='play'||openPanel)return;   // kaksi ruutua: kohde ja rakennushaamu päivittyvät uuteen suuntaan
+  /* v3.51 pehmeä kääntyminen kohteeseen (ei hyppäystä): lisäykset ruutu ruudulta → sormen veto samaan aikaan toimii yhä. Kesto kulman mukaan MOB_TURN_T. */
+  const dy=(Math.abs(ay)<.75&&Math.abs(ap)<.6)?-ay:0,dp=dy?ap*.8:0,T=MOB_TURN_T[0]+Math.min(1,Math.hypot(dy,dp))*MOB_TURN_T[1],t0=performance.now(),tk=MOB.turnTk=(MOB.turnTk||0)+1;let e0=0;
+  const ease=u=>1-Math.pow(1-u,3);
+  const turn=()=>{if(tk!==MOB.turnTk||state!=='play')return;const u=Math.min(1,(performance.now()-t0)/(T*1000)),e=ease(u);camYaw+=(e-e0)*dy;camPitch=clamp(camPitch+(e-e0)*dp,-.6,1.25);e0=e;
+    if(u<1){requestAnimationFrame(turn);return;}requestAnimationFrame(go);};
+  let n=0;const go=()=>{if(tk!==MOB.turnTk)return;if(++n<3){requestAnimationFrame(go);return;}if(state!=='play'||openPanel)return;   // kaksi ruutua: kohde ja rakennushaamu päivittyvät uuteen suuntaan
     if(lookTarget){mobBuzz();mobKey(BIND.interact);return;}
     mouseL=true;onPrimary();setTimeout(()=>{if(mouseL){mouseL=false;onPrimaryUp();}},140);};
-  requestAnimationFrame(go);}
+  requestAnimationFrame(dy?turn:go);}
 function mobReleaseAll(){for(const id in MOB.T){const T=MOB.T[id];if(T&&T.k==='b'){const A=MOB_BY[T.id][4];T.el.classList.remove('on');clearTimeout(T.lt);if(A.up)A.up();}}
   MOB.T={};MOB.pinch=null;mobJoySet(0,0);MOB.joyRel=performance.now();if(MOB.joy)MOB.joy.classList.remove('on');MOB.jump=false;}
 /* koko näyttö + vaaka-asennon lukitus (vain käyttäjän kosketuksesta; iPhone ei tue → ohitetaan hiljaa) */
