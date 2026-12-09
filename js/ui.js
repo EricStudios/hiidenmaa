@@ -162,6 +162,7 @@ function renderDev(){const B=$('#devBody');if(!B)return;const clk=()=>{const h=d
   <div class="devRow"><b>Jumalvoimat</b><div class="devChk">${[['food','Ei nälkää'],['stam','Rajaton kestävyys'],['lvl','Korkein taso'],['weight','Ei painorajaa']].map(([k,n])=>`<label class="tglRow">${tglHTML('dv_'+k,!!DEVF[k],`data-dv="${k}"`)} ${n}</label>`).join('')}</div>
     <div class="devBtns"><button class="btn" data-dvall="1">Kaikki päälle</button><button class="btn" data-dvall="0">Kaikki pois</button></div></div>
   <div class="devRow"><b>Kartta</b><div class="devBtns"><button class="btn" id="devMap">Paljasta kartta ja kohteet</button></div></div>
+  <div class="devRow"><b>Musiikki</b><div class="devBtns"><button class="btn" id="devMusic">Soita sopiva musiikki nyt</button></div><small class="devNote">Ohittaa hiljaisuuden ja odotuksen: tähän paikkaan ja tilanteeseen sopiva kappale alkaa heti (soiva vaihtuu toiseen).</small></div>
   </div><div class="devSec" data-sec="kalastus"><div class="devRow"><b>Pikakalastus</b><div class="devChk"><label class="tglRow">${tglHTML('devFF',!!DEVF.fishFastOK)} Pikakalastus käytössä – U kytkee päälle/pois pelatessa${DEVF.fishFastOK?` (nyt ${DEVF.fishFast?'PÄÄLLÄ':'pois'})`:''}</label></div>
     <small class="devNote">Päällä: tärppi noin 3 s heitosta, virvelissä isku heti kelatessa, kenttävaihto 10× nopeammin. Fysiikka ja väsytys ennallaan. Ilman tätä täppää U ei tee mitään.</small></div>
   <div class="devRow"><b>Kalakirja</b><div class="devBtns"><button class="btn${DEVF.fishReveal?' on':''}" id="devFishRev">Paljasta kalakirja${DEVF.fishReveal?' (päällä)':''}</button><button class="btn" id="devWish">Uudet toivekalat</button></div></div>
@@ -183,6 +184,7 @@ function renderDev(){const B=$('#devBody');if(!B)return;const clk=()=>{const h=d
   B.querySelectorAll('[data-heal]').forEach(b=>b.onclick=()=>{P.hp=maxHp();P.stam=100;P.hunger=100;P.burnT=0;P.dead=false;msg('DEV: terveys, kestävyys ja kylläisyys täynnä.','loot');renderDev();});
   $('#devFF').onclick=()=>{DEVF.fishFastOK=DEVF.fishFastOK?0:1;if(!DEVF.fishFastOK)DEVF.fishFast=0;saveDevF();renderDev();};   // v3.16
   $('#devWish').onclick=()=>{fbWishMake();msg('DEV: uudet toivekalat.','loot');};
+  $('#devMusic').onclick=()=>{const M=window.__mus;const ok=!!(M&&M.now&&M.now());msg(ok?'DEV: musiikki alkaa.':'DEV: ei soitettavaa (äänet lukossa tai ei kappaletta).',ok?'loot':'warn');};   // v3.45
   $('#devTackle').onclick=()=>{for(const id of ['onki','kuparivapa','hiidenvapa',...Object.keys(TK_LINE),...Object.keys(TK_HOOK),...Object.keys(TK_REEL),...Object.keys(TK_FLOAT),...Object.keys(TK_LURE)])devGive(id,1,true);if(!invCount('kalapakki'))devGive('kalapakki',1,true);if(!invCount('kalakirja'))devGive('kalakirja',1,true);devGive('mato',50,true);msg('DEV: kalastusvarusteet annettu.','loot');};
   $('#devFishRev').onclick=()=>{DEVF.fishReveal=DEVF.fishReveal?0:1;saveDevF();msg(`DEV: kalakirja ${DEVF.fishReveal?'paljastettu':'normaali'}.`,'loot');renderDev();};   // v3.15
   $('#devMap').onclick=()=>{devRevealMap();msg('Kartta ja kaikki kohteet paljastettu.','loot');};}

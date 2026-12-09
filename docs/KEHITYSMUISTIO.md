@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.44, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.45, 9.12.2026)
+
+- **Versio 3.45** – musiikki: biomiin sopimaton kappale loppuu 30 s jälkeen luontevassa lopetuskohdassa (työkalun analysoimat notkot, enintään 10 s odotus) ja minitauon jälkeen alkaa sopiva; taukovalikosta nopeampi häivytys; DEV Ä › Musiikki › Soita sopiva musiikki nyt; kappaleen nimi selaimen soittopalkissa; Early Access 1.3.
 
 - **Versio 3.44** – korjattu: musiikki ei kuulunut testilinkissä (CORS, KORJAUKSET 109); varatapa tavallisella äänielementillä. Vain yksi kappale kerrallaan (päällekkäin enintään 0,5 s häivytyksen lopussa). PR yhdistetty mainiin käyttäjän pyynnöstä.
 
@@ -478,6 +480,17 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.45 (käyttäjä 9.12.: biomin tyypillinen kappale, lopetuskohdat, tauko, DEV-nappi, soittopalkki, EA 1.3)
+- **Lopetuskohdat:** process_sounds.py `music_cuts` (ffmpeg → 4 kHz mono, 0,1 s RMS, 0,3 s pehmennys; paikallinen minimi ±1,5 s, vähintään 4 dB alle ±6 s mediaanin, väli ≥ 4 s, ei 5 s alusta/lopusta) →
+  manifestin `cut` [[s, dB], …] (`cutv` 1). Esim. toivo 21 kohtaa, vuoristo 9, teema 3.
+- **Hallittu lopetus** boot.js `muEndSoon` (`__mus.endSoon`): seuraava lopetuskohta enintään `CUT_W` 10 s päässä → häivytys `CUT_FO` 1 s alkaen 0,5 s ennen kohtaa; ei kohtaa → 3 s häivytys heti;
+  sen jälkeen minitauko `MINI_MIN`–`MAX` 3–6 s ja uusi kappale sen hetken soittolistasta.
+- **Biomiin sopimaton kappale** main.js `musFitTick`: soivan kappaleen paino nykyisessä soittolistassa < 1/4 tyypillisimmästä (esim. vuoristo korpimetsässä, toivo yöllä) `MUS_MISFIT_T` 30 s → `endSoon`.
+  Testattu: vuoristo korpimetsässä → loppui lopetuskohdassa 7,2 s, minitauon jälkeen herkkä.
+- Taukovalikosta peliin: häivytys `PAUSE_OUT` 1,2 s (ennen 2,5). DEV Ä › Yleiset › Musiikki: **Soita sopiva musiikki nyt** (`__mus.now`, ohittaa hiljaisuuden ja saapumisviiveen).
+- **Soittopalkki:** `navigator.mediaSession.metadata` (`muMeta`, nimet `MU_TITLE`, tuntematon → muotoiltu tiedostonimi + versionumero), albumi "Hiidenmaa – ääniraita".
+- Valikon merkintä **Early Access 1.3** (käyttäjä).
 
 ### v3.44 (käyttäjä 9.12.: "ei kuulu mitään musiikkeja" tarkan version linkistä)
 - Syy: `<audio>` + `MediaElementSource` ilman `crossOrigin`ia → raw.githackin ohjaus toiseen osoitteeseen mykisti musiikin (soi, mutta nollia). Korjaus `el.crossOrigin='anonymous'` +

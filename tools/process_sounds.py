@@ -229,6 +229,41 @@ def make_placeholder(ff, path):
     assert os.path.getsize(path) <= PLACEHOLDER_MAX
 
 
+def music_cuts(ff, path):
+    """v3.45 musiikin luontevat lopetuskohdat (hiljaisemmat välikohdat / fraasien rajat): äänekkyyden notkot.
+    Palauttaa [[aika s, syvyys dB], …] – peli odottaa enintään 10 s seuraavaan kohtaan ja häivyttää siinä."""
+    import array, math
+    r = subprocess.run([ff, '-hide_banner', '-loglevel', 'error', '-i', path, '-ac', '1', '-ar', '4000', '-f', 's16le', '-'], capture_output=True)
+    if r.returncode != 0 or not r.stdout:
+        return []
+    a = array.array('h'); a.frombytes(r.stdout[:len(r.stdout) // 2 * 2])
+    W = 400   # 0,1 s
+    db = []
+    for i in range(0, len(a) - W, W):
+        ss = 0
+        for v in a[i:i + W]:
+            ss += v * v
+        db.append(10 * math.log10(ss / W + 1e-9) - 90.3)
+    n = len(db)
+    if n < 100:
+        return []
+    sm = [sum(db[max(0, i - 1):i + 2]) / len(db[max(0, i - 1):i + 2]) for i in range(n)]   # 0,3 s pehmennys
+    out = []
+    for i in range(50, n - 50):   # ei 5 s alusta eikä lopusta
+        lo, hi = max(0, i - 15), min(n, i + 16)
+        if sm[i] > min(sm[lo:hi]):
+            continue   # paikallinen minimi ±1,5 s
+        ref = sorted(sm[max(0, i - 60):min(n, i + 61)])
+        med = ref[len(ref) // 2]   # ympäristön mediaani ±6 s
+        d = med - sm[i]
+        if d >= 4.0:
+            out.append((i / 10.0, round(d, 1)))
+    pick = []
+    for t, d in sorted(out, key=lambda x: -x[1]):
+        if all(abs(t - u) >= 4.0 for u, _ in pick):
+            pick.append((t, d))
+    return [[round(t, 1), d] for t, d in sorted(pick)][:80]
+
 def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True)
 
@@ -1207,6 +1242,10 @@ def process_toiminnot(ff, init, old, C=None):
                 print(f'  {nk}: {sounds[nk]["dur"]} s (raaka {rawd} s{", pätkä " + str(round(sg[0], 2)) + " s" if sg else ""}), vahvistus {gain:+.1f} dB')
                 done += 1
             sounds[nk]['f'] = f'{PROJ}/valmiit/{g}{VALMIS}/{kb}.mp3'
+            if ev in MUSIC_EV and sounds[nk].get('cutv') != 1:   # v3.45 lopetuskohdat musiikkiin
+                sounds[nk]['cut'] = music_cuts(ff, dk)
+                sounds[nk]['cutv'] = 1
+                print(f'  {nk}: lopetuskohtia {len(sounds[nk]["cut"])}')
             gn = sounds[nk].get('gain')
             if gn is not None and abs(gn) > 12:
                 warn.append(f'{nk}: iso vahvistus {gn:+.1f} dB (raaka erittäin hiljainen tai kova – tarkista kuuntelemalla)')

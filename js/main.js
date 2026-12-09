@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='3.44';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='3.45';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -152,10 +152,16 @@ function musKickTick(M,dt){const st=M.state;if(!st.ctx||st.ctx.charAt(0)!=='w'||
   if(musThreat()){MUSX.thrT+=dt;if(MUSX.thrT>6&&playTime-MUSX.thrAt>600&&M.has('mu/maailma/yon_uhka_')){MUSX.thrAt=playTime;MUSX.thrT=0;M.kick();return;}}else MUSX.thrT=0;
   if(musFishing()){MUSX.fishAt=playTime;MUSX.fishT+=dt;if(MUSX.fishT>40&&MUSX.fishRoll===null){MUSX.fishRoll=Math.random()<.35;if(MUSX.fishRoll&&M.has('mu/maailma/kalavesi_'))M.kick();}}
   else if(playTime-MUSX.fishAt>30){MUSX.fishT=0;MUSX.fishRoll=null;}}
+/* v3.45 biomiin sopimaton kappale: jos soivan kappaleen paino nykyisessä soittolistassa on alle 1/4 tyypillisimmän kappaleen painosta (esim. vuoristo korpimetsässä)
+   ja tilanne on kestänyt MUS_MISFIT_T s, kappale lopetetaan hallitusti (boot.js endSoon: lähin lopetuskohta 10 s sisällä) ja minitauon jälkeen alkaa sopiva. */
+const MUS_MISFIT_T=30;
+function musFitTick(M,dt){const st=M.state;if(!st.ctx||st.ctx.charAt(0)!=='w'||!st.playing||!st.track||st.ending){MUSX.misT=0;return;}
+  let w=0,mx=0;for(const [pre,wt] of window.__musPool(st.ctx)){if(st.track.indexOf(pre)===0)w+=wt;mx=Math.max(mx,wt);}
+  if(mx>0&&w<mx*.25){MUSX.misT=(MUSX.misT||0)+dt;if(MUSX.misT>=MUS_MISFIT_T){MUSX.misT=0;M.endSoon();}}else MUSX.misT=0;}
 let musT=performance.now();
 function musicTick(){const M=window.__mus;if(!M||!M.set)return;const now=performance.now(),dt=Math.min(.5,(now-musT)/1000);musT=now;const c=M.state.ctx;
   if(state==='paused'&&started){if(now-pausedAt>=PAUSE_MUSIC_T*1000&&c!=='tauko')M.set('tauko');return;}   // alle 15 s: maailman musiikki jatkuu
-  if(started&&(state==='play'||state==='ui')){M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);return;}
+  if(started&&(state==='play'||state==='ui')){M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);if(M.endSoon)musFitTick(M,dt);return;}
   if(c==='tauko'&&state!=='paused')M.set(null);}
 function startPlay(){if(window.__mus)window.__mus.stop();if(typeof menuClear==='function')menuClear();if(typeof mbgShow==='function'&&MBG.cv)mbgShow(false);setTimeout(()=>{if(typeof applyHudMode==='function')applyHudMode();},50);{const f=$('#menuFade');if(f)f.style.opacity=0;}fig.g.visible=true;started=true;{const h=$('#pcHint');if(h&&!h.hidden){h.classList.add('fade');setTimeout(()=>h.hidden=true,1600);}}state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();invDirty=true;}
 function pauseGame(){if(state!=='play'||openPanel||P.dead)return;if(typeof tipDismiss==='function')tipDismiss();QUIT.saved=false;state='paused';pausedAt=performance.now();$('#menu').hidden=false;$('#settings').hidden=true;setMenuView('main');if(typeof logoRandom==='function')logoRandom();/* v1.48: uusi logoteema joka valikkokäynnillä */$('#hud').hidden=true;refreshMenu();mouseL=mouseR=false;P.drawing=false;}
