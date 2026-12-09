@@ -886,6 +886,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.45 – musiikin vaihto biomissa, soittopalkki
+- Jos soiva kappale ei sovi biomiin, jossa olet ollut yli 30 s, se loppuu seuraavassa luontevassa kohdassa (enintään 10 s odotus, pieni häivytys) ja lyhyen tauon (3–6 s) jälkeen alkaa biomiin sopiva.
+- Taukovalikosta palatessa musiikki häivytetään 1,2 s:ssa. Selaimen soittopalkki näyttää kappaleen nimen. DEV (Ä): Soita sopiva musiikki nyt.
+- Valikossa Early Access 1.3.
+
 ## v3.44 – musiikki kuuluu kaikilla palvelimilla
 - Musiikki soi myös, kun tiedostot tulevat toisesta osoitteesta (testilinkit, CDN); estetyssä tilanteessa varatapa ilman Web Audiota.
 - Vain yksi kappale kerrallaan: vanha häivytetään ja uusi alkaa vasta häivytyksen lopussa (päällekkäin enintään 0,5 s).
