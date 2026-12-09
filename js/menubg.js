@@ -339,7 +339,10 @@ function mbgSndTick(dt){const S=MBG_SCENES[MBG.i],n=S&&S.n,fr=()=>MBG_FIRST[0]+M
   if(n==='Öinen leiri'){if(!MBG.leiri){MBG.lrT=(MBG.lrT||0)-dt;if(MBG.lrT<=0){MBG.lrT=MBG_RETRY;MBG.leiri=(typeof mbgLongKeep==='function'?mbgLongKeep:mbgLong)('taustat','tausta_leiri',MBG_LEIRI_V);}}
     MBG.crT-=dt;if(MBG.crT<=0){const ok=mbgChirps(3+(Math.random()*6|0),MBG_CR_V*(.8+Math.random()*.4));if(ok&&Math.random()<.35)setTimeout(()=>mbgChirps(2+(Math.random()*4|0),MBG_CR_V*.7),150+Math.random()*500);   /* toinen sirkka */MBG.crT=ok?MBG_CR_MIN+Math.random()*(MBG_CR_MAX-MBG_CR_MIN):MBG_RETRY;}}
   else if(n==='Ahjo yöllä'){if(MBG.ahjoHit){MBG.ahjoHit=0;if(Math.random()<.75)mbgVoice('taustat','tausta_ahjo',{v:MBG_AHJO_V,lp:1700+Math.random()*900,echo:.32,p:.94+Math.random()*.1});}}}
-function mbgShow(on){mbgInit();if(on===MBG.shown)return;MBG.shown=on;if(!on)mbgSndStop();MBG.cv.style.display=on?'block':'none';if(on&&MBG.i<0)mbgSet((Math.random()*MBG_SCENES.length)|0);   /* v1.31: aina arvottu (ennen avauksessa Öinen leiri) */MBG.last=performance.now();}
+/* v3.47 käyttäjä: pitkän intron (ensikäynti) jälkeen ensimmäinen tausta on Myrskytuuli (sade, kaatuvat puut), Ahjo yöllä tai Öinen leiri; muuten arvonta normaalisti */
+const MBG_FIRST_SCENES=['Myrskytuuli','Ahjo yöllä','Öinen leiri'];
+function mbgFirstPick(){if(window.__boot&&window.__boot.needSplash){const L=MBG_FIRST_SCENES.map(n=>MBG_SCENES.findIndex(S=>S.n===n)).filter(i=>i>=0);if(L.length)return L[(Math.random()*L.length)|0];}return (Math.random()*MBG_SCENES.length)|0;}
+function mbgShow(on){mbgInit();if(on===MBG.shown)return;MBG.shown=on;if(!on)mbgSndStop();MBG.cv.style.display=on?'block':'none';if(on&&MBG.i<0)mbgSet(mbgFirstPick());   /* v1.31: aina arvottu (ennen avauksessa Öinen leiri) */MBG.last=performance.now();}
 function mbgFrame(now){mbgShow(true);const raw=Math.min(.25,(now-MBG.last)/1000);MBG.acc+=raw;MBG.last=now;if(MBG.acc<1/MBG_FPS)return;const dt=MBG.acc;MBG.acc=0;mbgSndTick(dt);
   MBG.t+=dt;if(MBG.t>MBG_T)mbgSet(mbgNext());
   const g=MBG.g,W=MBG.W,H=MBG.H,S=MBG_SCENES[MBG.i];g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(MBG.st,0,0);

@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='3.45';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='3.47';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -112,7 +112,10 @@ let started=false,confirmNew=false;
 const PAUSE_MUSIC_T=15,MUS_BIO_T=4,MUS_REALM={portal1:'routaluola',portal2:'kalmankammio',portal3:'aarnihauta'};
 const MUSB={cur:null,cand:null,t:0};
 function musicBiome(dt){const b=(typeof BIO_SND!=='undefined'&&BIO_SND[biomeHere(P.pos.x,P.pos.z)])||'rantaniitty';
-  if(!MUSB.cur){MUSB.cur=b;return b;}if(b===MUSB.cur){MUSB.cand=null;return b;}if(b!==MUSB.cand){MUSB.cand=b;MUSB.t=0;}MUSB.t+=dt;if(MUSB.t>=MUS_BIO_T){MUSB.cur=b;MUSB.cand=null;}return MUSB.cur;}
+  if(!MUSB.cur){MUSB.cur=b;return b;}if(b===MUSB.cur){MUSB.cand=null;return b;}if(b!==MUSB.cand){MUSB.cand=b;MUSB.t=0;}MUSB.t+=dt;if(MUSB.t>=MUS_BIO_T){MUSB.cur=b;MUSB.cand=null;MUSB.at=playTime;musBiomeEnter(b);}return MUSB.cur;}
+/* v3.46 uuteen biomiin astuessa: hiljaisuus lyhenee 15–35 s:iin (boot.js soon, ei jos edellinen kappale loppui alle 45 s sitten) ja biomin tyypillisin kappale saa MUS_SIG_T s ajan painon ×MUS_SIG_K */
+const MUS_SIG_T=180,MUS_SIG_K=2;
+function musBiomeEnter(b){const M=window.__mus;if(M&&M.soon)M.soon(15+Math.random()*20,45);}
 /* v2.86 VIIMEISEN POMON MUSIIKKI (Kalmanvartija, tyyppi 'vartija'): alle puolet terveydestä → 'vboss' (vartija_puolivali) kuolemaan asti tai kunnes
    taistelu keskeytyy (pomopalkki poistuu, pelaaja kuolee); kun pomo alkaa kuolla → 'vend' (vartija_kuolema) soi kerran loppuun (enintään 10 min;
    jos kappale ei ala 8 s:ssa, palataan normaaliin). Puuttuva kappale = vanha käytös (pomotaistelu). */
@@ -124,17 +127,17 @@ function musicCtx(dt){const M=window.__mus,has=p=>!!(M&&M.has&&M.has(p));
     if(!V.done&&playTime-V.t<180&&(V.seen||playTime-V.t<8))return 'rec';MUS_FB.rec=null;}
   if(MUS_FB.vd){const V=MUS_FB.vd,st=M.state;if(st.track&&st.track.indexOf('vartijan_voitto')>=0)V.seen=true;else if(V.seen&&!st.playing)V.done=true;
     if(!V.done&&playTime-V.t<600&&(V.seen||playTime-V.t<8))return 'vend';MUS_FB.vd=null;}
-  if(typeof BB!=='undefined'&&BB.m&&!BB.m.dead&&!P.dead)return BB.m.type==='vartija'&&BB.m.hp<=BB.m.maxHp*.5&&has('mu/pomot/vartija_puolivali_')?'vboss':'boss';
+  if(typeof BB!=='undefined'&&BB.m&&!BB.m.dead&&!P.dead&&BB.m.state!=='rise')return BB.m.type==='vartija'&&BB.m.hp<=BB.m.maxHp*.5&&has('mu/pomot/vartija_puolivali_')?'vboss':'boss';
   if(P.inDun)return 'd:'+(P.realm?MUS_REALM[P.realm]||'hautakumpu':'hautakumpu');return 'w:'+musicBiome(dt);}
 /* v3.43 SOITTOLISTAT (boot.js arpoo painotetusti, kun kappale alkaa; lisäversiot <nimi>_1 … jakavat painon).
    Maailma: biomin kappaleet + vuorokausi (toivo/aurinko vain päivällä), yöllä lämmin/suoja → yon_rauha, yöllä vihollisia jahdissa → yon_uhka,
    kalastus → kalavesi. Ulottuvuudet ja Hautakumpu omilla painoillaan. Pomot: Kalmanvartija → vartijan_taistelu, ulottuvuuspomot → syvyyden_pomo. */
 const MUS_WP='mu/maailma/',MUS_DP='mu/ulottuvuudet/';
 const MUS_BIO={rantaniitty:{toivo:4,herkka:2,aurinko:.7,lepohetki:1,yon_rauha:.6},koivulehto:{herkka:2.5,lepohetki:1.5,yon_rauha:1,toivo:1},korpimetsa:{herkka:2.5,lepohetki:1.5,yon_rauha:1,toivo:.6},
-  jakalakangas:{herkka:2,lepohetki:1.2,yon_rauha:1,vuoristo:.6,toivo:.6},upposuo:{herkka:1.5,kammo_rauha:1.2,yon_rauha:1,lepohetki:.7},aarnimetsa:{kammo:2,kammo_rauha:1.5,herkka:.5},
-  kalmanummi:{kalmanummi:4,kammo_rauha:1,kammo:.5},tunturikangas:{vuoristo:3,herkka:1,lepohetki:.8,toivo:.5,aurinko:.3},rakka:{vuoristo:3,herkka:1,lepohetki:.6},
+  jakalakangas:{herkka:2,lepohetki:1.2,yon_rauha:1,vuoristo:.6,toivo:.6},upposuo:{herkka:1.5,yon_rauha:1,lepohetki:.7,kammo:.4},aarnimetsa:{kammo:2,herkka:.5,syvyys:.4},
+  kalmanummi:{kalmanummi:4,kammo:.5},tunturikangas:{vuoristo:3,herkka:1,lepohetki:.8,toivo:.5,aurinko:.3},rakka:{vuoristo:3,herkka:1,lepohetki:.6},
   kivivuori:{vuoristo:3,herkka:.8,aurinko:.4},routahuiput:{vuoristo:3,aurinko:.8,herkka:.5},hietaranta:{kalavesi:2.5,toivo:1.5,herkka:1.5,yon_rauha:.6},meri:{kalavesi:3,herkka:1,toivo:1}};
-const MUS_DUN={routaluola:{syvyys:2.5,kammo_rauha:2,kammo:1},kalmankammio:{kammo:2.5,syvyys:1.5,kammo_rauha:1},aarnihauta:{kammo:2,kammo_rauha:2,syvyys:1},hautakumpu:{kammo_rauha:2,syvyys:1.5,kammo:1}};
+const MUS_DUN={routaluola:{syvyys:2.5,kammo:1,kammo_rauha:.5},kalmankammio:{kammo:2.5,syvyys:1.5},aarnihauta:{kammo:2,syvyys:1.5},hautakumpu:{syvyys:2,kammo:1.5}};   // v3.47 käyttäjä: hiljainen kammo vain Routaluolassa ja harvoin
 const MUS_PATH={lepohetki:'mu/valikko/',kammo:MUS_DP,kammo_rauha:MUS_DP,syvyys:MUS_DP};
 const MUSX={thrT:0,thrAt:-1e9,fishT:0,fishAt:-1e9,fishRoll:null};
 function musThreat(){if(P.inDun||P.dead||!isNight())return false;let n=0;for(const m of mobs){if(m.dead||m.dun||m.state!=='chase')continue;if(dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<35*35&&++n>=1)return true;}return false;}
@@ -143,6 +146,8 @@ function musWarm(){return !!(fireCache||shelterCache||(HOME.inside&&HOME.lvl>0))
 window.__musPool=function(c){
   if(c==='boss'){const v=typeof BB!=='undefined'&&BB.m&&BB.m.type==='vartija';return v?[['mu/pomot/vartijan_taistelu_',3],['mu/pomot/syvyyden_pomo_',.01]]:[['mu/pomot/syvyyden_pomo_',3],['mu/pomot/vartijan_taistelu_',.01]];}
   const d=c.charAt(0)==='d',T=Object.assign({},(d?MUS_DUN[c.slice(2)]:MUS_BIO[c.slice(2)])||(d?MUS_DUN.hautakumpu:{herkka:2,lepohetki:1}));
+  if(d&&window.__mus&&window.__mus._mu&&Date.now()-(window.__mus._mu.winAt||0)<180000)delete T.kammo_rauha;   // v3.47 käyttäjä: ei hiljaista kammoa pomon voiton jälkeen
+  if(!d&&MUSB.at!=null&&playTime-MUSB.at<MUS_SIG_T&&c.slice(2)===MUSB.cur){let bk=null,bw=0;for(const k in T)if(T[k]>bw){bw=T[k];bk=k;}if(bk)T[bk]*=MUS_SIG_K;}   // v3.46 juuri saavuttu: tyypillisin painavammaksi
   if(!d){const night=isNight();if(night){delete T.toivo;delete T.aurinko;if(musWarm())T.yon_rauha=(T.yon_rauha||0)+6;else if(T.yon_rauha)T.yon_rauha*=1.5;if(musThreat())T.yon_uhka=12;}
     else if(T.yon_rauha)T.yon_rauha*=.5;
     if(musFishing()||playTime-MUSX.fishAt<60)T.kalavesi=(T.kalavesi||0)+6;}
@@ -159,6 +164,7 @@ function musFitTick(M,dt){const st=M.state;if(!st.ctx||st.ctx.charAt(0)!=='w'||!
   let w=0,mx=0;for(const [pre,wt] of window.__musPool(st.ctx)){if(st.track.indexOf(pre)===0)w+=wt;mx=Math.max(mx,wt);}
   if(mx>0&&w<mx*.25){MUSX.misT=(MUSX.misT||0)+dt;if(MUSX.misT>=MUS_MISFIT_T){MUSX.misT=0;M.endSoon();}}else MUSX.misT=0;}
 let musT=performance.now();
+if(window.__mus&&window.__mus.gate)window.__mus.gate(c=>state==='paused'&&c!=='tauko'&&c!=='valikko');   // v3.46 taukovalikossa vain taukokappaleet alkavat
 function musicTick(){const M=window.__mus;if(!M||!M.set)return;const now=performance.now(),dt=Math.min(.5,(now-musT)/1000);musT=now;const c=M.state.ctx;
   if(state==='paused'&&started){if(now-pausedAt>=PAUSE_MUSIC_T*1000&&c!=='tauko')M.set('tauko');return;}   // alle 15 s: maailman musiikki jatkuu
   if(started&&(state==='play'||state==='ui')){M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);if(M.endSoon)musFitTick(M,dt);return;}

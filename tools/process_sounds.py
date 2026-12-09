@@ -972,7 +972,7 @@ X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
         ('ulottuvuudet', 'Ulottuvuudet ja Hautakumpu (alkaa sisään astuessa)', '🌀', [
             ('syvyys', 'ulottuvuuksissa ja Hautakummussa (erityisesti Routaluola)', 'deep stone dark ambient'),
             ('kammo', 'ulottuvuuksissa (erityisesti Kalmankammio ja Aarnihauta) ja Aarnimetsässä', 'scary dark ambient'),
-            ('kammo_rauha', 'pelottava mutta rauhallinen: ulottuvuudet, Hautakumpu, Aarnimetsä, Kalmanummi, Upposuo', 'eerie calm dark ambient')]),
+            ('kammo_rauha', 'hiljainen kammo: vain Routaluolassa ja harvoin (v3.47)', 'eerie calm dark ambient')]),
         ('pomot', 'Pomotaistelut', '⚔️', [
             ('syvyyden_pomo', 'ulottuvuuksien pomot (Jäätär, Kalmaherra, Aarnihirviö): alkaa pomon herätessä, toistuu taistelun ajan', 'epic dark boss battle music'),
             ('vartijan_taistelu', 'Kalmanvartija: alkaa pomon herätessä, toistuu taistelun ajan', 'epic boss battle music, nordic drums'),

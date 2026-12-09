@@ -78,10 +78,18 @@ function fpFreeTether(dt){const E=FS.E;if(!E)return false;const wy=water.positio
 /* ---------------- KELAUS TAKAISIN (ilman kalaa) ---------------- */
 /* v3.39 käyttäjä: "onki kelaantuu vaikka ei ole kelaa" – ongella (ei kelaa) vasen NOSTAA vavan: koho/syötti lennähtää kaarena ilman kautta käteen (FP_LIFT_T), ei liu'u pintaa pitkin */
 const FP_LIFT_T=.55;
-function fpRetrStart(){FS.st='retr';FS.landM=FS.landM||0;FS.fin=0;FS.arc=null;
-  if(!(FS.rod&&FS.rod.reel)&&FS.E){FS.arc={t:0,x:FS.E.x,y:FS.E.y,z:FS.E.z};plSnd('onkiminen','heitto',{v:.35,p:1.15});}}
+/* v3.47 käyttäjä: onki ei kelaa – nosto kaarena käteen vain, kun koho on lähellä (FP_ARC_R vavan kärjestä). Kauempaa vasen = heilautus:
+   koho liukuu FP_SWING m lähemmäs pintaa pitkin ja siima lyhenee saman verran; muuten koho raahataan lähemmäs kävelemällä taaksepäin. */
+const FP_ARC_R=4.5,FP_SWING=1.5,FP_SWING_T=.45;
+function fpRetrStart(){const prev=FS.st;FS.st='retr';FS.landM=FS.landM||0;FS.fin=0;FS.arc=null;FS.swing=null;
+  if(!(FS.rod&&FS.rod.reel)&&FS.E){const E=FS.E,tip=fpTip(),d=Math.hypot(tip.x-E.x,tip.z-E.z);
+    if(d<=FP_ARC_R){FS.arc={t:0,x:E.x,y:E.y,z:E.z};plSnd('onkiminen','heitto',{v:.35,p:1.15});}
+    else{const m=Math.min(FP_SWING,d-FP_ARC_R*.8);FS.swing={t:0,x:E.x,z:E.z,dx:(tip.x-E.x)/d*m,dz:(tip.z-E.z)/d*m,prev:prev==='land'?'land':'wait'};plSnd('onkiminen','heitto',{v:.22,p:1.3});
+      if(typeof tkHintOnce==='function'&&tkHintOnce('onkiFar'))msg('Koho on kaukana – kävele taaksepäin raahataksesi sitä lähemmäs, sitten nosta vasemmalla.');}}}
 function fpReelV(){const K=FS.rod&&FS.rod.reel;return K?TK_REEL_V*K.spd*1.6:FP_RETR_V;}
 function fpRetr(dt){const E=FS.E,tip=fpTip(),wy=water.position.y;const auto=!(FS.rod&&FS.rod.reel),hold=mouseL&&locked&&state==='play';
+  if(FS.swing){const S=FS.swing;S.t+=dt;const k=Math.min(1,S.t/FP_SWING_T),e=k*k*(3-2*k);E.x=S.x+S.dx*e;E.z=S.z+S.dz*e;const th=terrainH(E.x,E.z),wet=th<wy-.08;
+    E.y=wet?wy:th+.05;FS.bx=E.x;FS.bz=E.z;if(k>=1){FS.swing=null;FS.st=wet?S.prev:'land';if(FS.Lf!=null)FS.Lf=Math.min(FS.Lf,fpLineNow());}return;}   // v3.47 heilautus lähemmäs
   if(FS.arc){const A=FS.arc;A.t+=dt;const k=Math.min(1,A.t/FP_LIFT_T),e=k*k*(3-2*k),hgt=Math.sin(Math.PI*k)*(1.2+Math.hypot(tip.x-A.x,tip.z-A.z)*.12);
     E.x=lerp(A.x,tip.x,e);E.z=lerp(A.z,tip.z,e);E.y=lerp(A.y,tip.y-.4,e)+hgt;FS.bx=E.x;FS.bz=E.z;if(k>=1){FS.arc=null;fishReset();}return;}   // nosto: kaari ilman kautta, ei maahan tarttumista
   if(!auto&&!hold&&!FS.fin)return;
