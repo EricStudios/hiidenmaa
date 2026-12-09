@@ -765,3 +765,8 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   Korjaus (boot.js `muStart`): `el.crossOrigin='anonymous'` aina; jos CORS-lataus epäonnistuu, sama kappale (`MU.force`) soitetaan tavallisena elementtinä (`MU.plain`, häivytys `el.volume`).
   **Sääntö:** Web Audioon kytketty media-elementti tarvitsee aina `crossOrigin`. Testaa ohjauksella toiseen porttiin (Playwright `route` → 302) ja mittaa taso AnalyserNodella;
   headless-testissä `navigator.webdriver` ohittaa äänilukon (boot.js `wd`), joten oikean selaimen testissä se piilotetaan.
+
+## 110. Hautakummun suulla kuoppa, johon putosi (v3.47)
+- Portaat nousevat luolan suuta kohti (ylin y + 0,95), mutta portaan ja suuaukon (stencil-luola, törmäysseinä `ex-.5…ex-.2`) väliin jäi 0,7 m maan tasolle.
+  Korjaus: tasanne ylimmän portaan korkeudelle portaalta suulle asti. **Sääntö:** portaat, jotka nousevat aukolle, tarvitsevat tasanteen aukon reunaan asti;
+  tarkista `groundAt`-ruudukolla (tarkistus v3.47).

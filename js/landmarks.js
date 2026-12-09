@@ -89,6 +89,7 @@ function barrowCaveTick(light){if(!CAVE.mat)return;const k=lerp(.2,1,light)*(1-w
   barrowCave(ex-.25,y,ez);
   addBox(ex-.5,y,ez-1.3,ex-.2,y+3.6,ez+1.3,'static');
   for(let i=0;i<3;i++){const sx=ex+1.2+i*1.1,top=y+.3*(3-i)+.05;stoneCol(1.4,top,5.2-i*.5,sx,ez,0,mat(0x6a675f),y-.2);}
+  stoneCol(.8,y+.95,5.2,ex+.12,ez,0,mat(0x66635b),y-.2);   // v3.47 tasanne portaalta luolan suulle (ennen 0,7 m kuoppa, johon putosi; KORJAUKSET 110)
   interactables.push({x:ex+.4,y:y+1,z:ez,r:3.2,label:()=>'Astu Hautakumpuun',use:()=>enterDungeon()});
   for(const s of [-1,1]){const bz=ez+s*3.4,yb=terrainH(ex+3.2,bz);stoneCol(.7,yb+1.05,.7,ex+3.2,bz,0,dk,yb-.2);statics.add(bx(.3,.45,.3,MAT.flame,ex+3.2,yb+1.3,bz,false));
     lightSources.push({x:ex+3.2,y:yb+1.8,z:bz,c:0xff9a40,i:1.5,on:()=>true});

@@ -886,6 +886,15 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.47 – musiikin jatko, Hautakummun suu, kalastus
+- Taukovalikko ei vaihda pelin musiikkia: kappale pysähtyy ja jatkuu tauon jälkeen samasta kohdasta (tai hiljaisuus jatkuu jäljellä olevan ajan).
+- Pomotaistelun musiikki alkaa, kun pomo on noussut, ja menee muun musiikin edelle heti. Voiton jälkeen 20 s hiljaisuutta, sitten keskeytynyt kappale jatkuu kohdastaan.
+- Taistelumusiikki toistuu taistelun ajan: sama kappale alkaa uudelleen 0,6 s kuluttua.
+- Hiljainen kammo soi vain Routaluolassa ja harvoin.
+- Hautakummun portailta pääsee luolan suulle tasannetta pitkin (ei kuoppaa).
+- Kalastaessa tai vapa kädessä ei AFK-animaatioita. Ongen koho nousee kaarena käteen vain lähietäisyydeltä (4,5 m); kauempaa vasen heilauttaa kohoa 1,5 m lähemmäs – raahaa loput kävellen.
+- Ensimmäisen käynnin pitkän intron jälkeen valikon taustana on myrsky, ahjo tai nuotio.
+
 ## v3.46 – biomin kappale nopeammin, tauko
 - Uuteen biomiin saavuttaessa biomin oma kappale alkaa nopeammin (15–35 s, jos edellisestä kappaleesta on yli 45 s) ja tyypillisin kappale on 3 min ajan tavallista todennäköisempi.
 - Taukovalikossa ei ala maailman tai ulottuvuuksien musiikki – vain taukovalikon kappaleet.

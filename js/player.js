@@ -123,7 +123,7 @@ function updatePlayer(dt){
   // Jalat: lonkka + polvi. Kävely, ilma (hyppy), laskeutumisen joustaminen, iskun askel ja kyykky (polvet syvälle koukkuun, vartalo etukenoon).
   /* v1.68: elävä seisonta. Hengitys (4,2 s rytmi) aina paikallaan; AFK (ei näppäintä, hiirtä eikä kameran kääntöä 3 s) → pää katselee
      ympärilleen, kädet liikkuvat hieman, polvet joustavat ja paino siirtyy jalalta toiselle. idleK/afkK pehmennetään (ei hyppyjä). */
-  {const act=mouseL||mouseR||Object.keys(keys).some(k=>keys[k])||Math.abs(camYaw-(P._cy||0))>.002||Math.abs(camPitch-(P._cp||0))>.002||hv>.3||state!=='play';
+  {const act=mouseL||mouseR||Object.keys(keys).some(k=>keys[k])||Math.abs(camYaw-(P._cy||0))>.002||Math.abs(camPitch-(P._cp||0))>.002||hv>.3||state!=='play'||(typeof FS!=='undefined'&&FS.st&&FS.st!=='idle')||!!(heldId&&ITEMS[heldId]&&ITEMS[heldId].cat==='rod');   /* v3.47 käyttäjä: kalastaessa ja vapa kädessä ei AFK-animaatioita */
    P._cy=camYaw;P._cp=camPitch;P.afkT=act?0:(P.afkT||0)+dt;
    const still=P.onGround&&!P.swim&&hv<.3&&!P.atk&&!P.drawing&&!P.blocking&&P.crouchK<.1&&!P.dead;
    P.idleK=lerp(P.idleK||0,still?1:0,kExp(3,dt));P.afkK=lerp(P.afkK||0,still&&P.afkT>3?1:0,kExp((P.afkT>3?.9:2.6),dt));

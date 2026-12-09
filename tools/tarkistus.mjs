@@ -684,6 +684,19 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('isku',FP_STRIKE_T>0&&FP_STRIKE_J>0&&/FS\.sk0=playTime/.test(fpPullStart.toString())&&!/FS\.bob\.visible=false/.test(fpPullStart.toString())&&/strike/.test(fishMeshUpd.toString())&&/FP_STRIKE_T\*\.35/.test(fpFishUpd.toString()));
     ck('raahaus',/FS\.lift\*FP_LIFT_GAIN/.test(fpPull.toString())&&FP_LIFT_GAIN===2.2);
     return e.length?'puuttuu: '+e.join(', '):true;});
+  t('v3.47: Hautakummun tasanne (ei kuoppaa), ei AFK:ta vapa kädessä, onki ei palaa kaukaa (heilautus), musiikin jatko tauon/pomon jälkeen, hiljainen kammo vain Routaluolassa, pitkän intron tausta',()=>{
+    const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
+    {const ex=LOC.barrow.x+10.5,ez=LOC.barrow.z,y=terrainH(ex,ez);ck('tasanne',[-1.5,0,1.5].every(dz=>groundAt(ex+.1,ez+dz,.38,y+1)>y+.8));}
+    ck('afk',/cat==='rod'/.test(updatePlayer.toString())||/FS\.st!=='idle'/.test(updatePlayer.toString()));
+    ck('heilautus',FP_ARC_R>2&&FP_SWING>0&&/FS\.swing=/.test(fpRetrStart.toString())&&/FS\.swing/.test(fpRetr.toString()));
+    const M=window.__mus,C=M.C;const r=new XMLHttpRequest();r.open('GET','js/boot.js?t='+Date.now(),false);r.send();const B=r.responseText;
+    ck('jatko',C.WIN_SIL===20&&C.EV_OUT<=1&&/MU\.svP=muSave\(\)/.test(B)&&/MU\.svE=muSave\(\)/.test(B)&&/muResume\(P,MUC\.PAUSE_OUT/.test(B)&&/el\.currentTime=ft/.test(B));
+    ck('ei kammoa voiton jälkeen',/winAt/.test(B)&&(()=>{const w=M._mu.winAt;M._mu.winAt=Date.now();const ok=!window.__musPool('d:routaluola').some(x=>/kammo_rauha/.test(x[0]));M._mu.winAt=w;return ok;})());
+    ck('pomomusiikki looppaa samana',/MU\.force=key/.test(B)&&C.BOSS_GAP<1);
+    ck('pomo herätyksen jälkeen',/state!=='rise'/.test(musicCtx.toString()));
+    ck('kammo_rauha',Object.entries(MUS_DUN).every(([k,v])=>k==='routaluola'?v.kammo_rauha<1:!v.kammo_rauha)&&Object.values(MUS_BIO).every(v=>!v.kammo_rauha));
+    ck('intro-tausta',typeof mbgFirstPick==='function'&&MBG_FIRST_SCENES.every(n=>MBG_SCENES.some(S=>S.n===n)));
+    return e.length?'puuttuu: '+e.join(', '):true;});
   t('v3.42: koukun/vieheen syväkerroin (deep), nykäisyasento, kala vasemmalla syödään, ei-ase ei riko lyöntiä',()=>{
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
     ck('koukut',TK_HOOK.vakakoukku&&TK_HOOK.vakakoukku.deep>1&&Object.values(TK_HOOK).every(h=>h.deep>0));ck('vieheet',Object.values(TK_LURE).every(l=>l.deep>0));

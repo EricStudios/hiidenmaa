@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.46, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.47, 9.12.2026)
+
+- **Versio 3.47** – Hautakummun suulla ei enää kuoppaa; musiikki jatkuu tauon ja pomotaistelun jälkeen siitä mihin jäi (voiton jälkeen 20 s hiljaista); pomomusiikki herätyksen jälkeen, tapahtumat heti; hiljainen kammo vain Routaluolassa; ei AFK-animaatiota vapa kädessä; onki ei palaa kaukaa (heilautus); pitkän intron jälkeen tausta Myrskytuuli/Ahjo/Öinen leiri.
 
 - **Versio 3.46** – biomin oma kappale alkaa nopeammin uuteen biomiin saavuttaessa (hiljaisuus → 15–35 s, tyypillisin ×2 painolla 3 min); taukovalikossa vain taukokappaleet alkavat. v3.45 odottaa mainiin yhdistämistä (käyttäjä tekee PR:n compare-linkistä).
 
@@ -482,6 +484,20 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.47 (käyttäjä 9.12.: kuva Hautakummun suulta + musiikki, kalastus, valikon tausta)
+- **Hautakumpu (KORJAUKSET 110):** ylimmän portaan (y + 0,95) ja luolan suun väliin jäi 0,7 m kuoppa maan tasolle. Lisätty tasanne `stoneCol(.8, y+.95, 5.2, ex+.12, …)` (landmarks.js).
+- **Musiikin jatko:** boot.js `muSave`/`muResume`. Taukovalikko (`tauko`) tallentaa minkä tahansa kontekstin (`MU.svP`: kappale + kohta tai hiljaisuuden jäljellä oleva aika) → peliin palatessa sama
+  jatkuu kohdastaan (häivytys, `MU.forceT` → `currentTime` loadedmetadata-tapahtumassa). Tapahtumat (pomo, voitto, ennätys) tallentavat maailman/ulottuvuuden (`MU.svE`) → pomon jälkeen
+  `WIN_SIL` 20 s hiljaista ja sitten jatko; ennätyksen jälkeen 3 s. Tapahtuma menee aina edelle: vanha häivytys `EV_OUT` 1,0 s, uusi alkaa 0,5 s:n kohdalla.
+  Pomomusiikki alkaa vasta herätyksen jälkeen (`musicCtx`: `BB.m.state!=='rise'`).
+  Voiton jälkeen ilman tallennettua kappaletta: 20 s + normaali hiljaisuus (`muSil`), ei uutta kappaletta heti; hiljainen kammo estetty 3 min voitosta (`MU.winAt`, käyttäjä: ei kammoa aina voiton jälkeen).
+  Taistelumusiikki looppaa: kappaleen loputtua SAMA kappale alusta (`muAfter` → `MU.force=key`, `BOSS_GAP`/`VB_GAP` 0,6 s) – ennen arvonta vältti viimeksi soitettua ja vaihtoi toiseen pomokappaleeseen.
+- **Hiljainen kammo** (`kammo_rauha`) vain Routaluolassa painolla 0,5 (harvinainen); poistettu Hautakummusta, muista ulottuvuuksista, Aarnimetsästä, Kalmanummelta ja Upposuolta.
+- **Ei AFK-animaatioita** kalastaessa (`FS.st!=='idle'`) eikä vapa kädessä (player.js afk-tunnistus; estää myös AFK-lähitarkastelun).
+- **Onki ei palaa kaukaa:** `fpRetrStart` – nosto kaarena vain `FP_ARC_R` 4,5 m sisältä vavan kärjestä; kauempaa heilautus `FP_SWING` 1,5 m lähemmäs pintaa pitkin (`FS.swing`, 0,45 s),
+  siima lyhenee (`FS.Lf`), ohje kerran ("Koho on kaukana – kävele taaksepäin …"). Testi: 12,0 → 9,3 m (heilautus), 3 m → kaari.
+- **Valikon tausta pitkän intron jälkeen:** menubg.js `mbgFirstPick` – ensikäynnillä (`__boot.needSplash`) Myrskytuuli, Ahjo yöllä tai Öinen leiri; muuten arvonta.
 
 ### v3.46 (käyttäjä 9.12.: biomikappaleet nopeammin, ei maailman musiikkia taukovalikossa)
 - `musBiomeEnter` (main.js, kun `MUSB.cur` vaihtuu 4 s hystereesin jälkeen) → boot.js `muSoon(15–35 s, 45)`: hiljaisuuden jäljellä oleva odotus lyhenee, ellei edellinen kappale loppunut alle 45 s sitten (`MU.endAt`, `MU.tmAt`).
