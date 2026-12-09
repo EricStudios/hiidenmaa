@@ -5,6 +5,13 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v3.47, 9.12.2026)
 
+- **SIIRTO UUTEEN SESSIOON (9.12.):** repo on nyt `EricStudios/hiidenmaa` (vanha `erboiyprogamer-source` ei toimi GitHub-rajapinnassa → PR:ää ei voinut luoda).
+  Uusi sessio käynnistetään repolla **EricStudios/hiidenmaa** (Claude GitHub App asennettu EricStudios-tilille). **Ensimmäinen tehtävä:** tee PR haarasta
+  `claude/hiidenmaa-survival-game-fmxt0m` → `main` (v3.45–v3.47 testattu, ei vielä mainissa; v3.44 on mainissa). **Käyttäjän toive: jokaisesta erästä PR valmiiksi, käyttäjä vain painaa Merge.**
+  Testityökalut nyt repossa: `sh tools/bump.sh VANHA UUSI` (versionnosto), `tools/full157.mjs` (laaja testi: palvelin `python3 -m http.server 8977`, `MAPS=0,3 THREE=… node tools/full157.mjs`),
+  `tools/tarkistus.mjs`. three.js testeihin: `npm i three@0.128.0` scratchpadiin → `THREE=…/node_modules/three/build/three.min.js`. Palvelin kuolee välillä vuorojen välissä → käynnistä `setsid nohup … &`.
+  Seuraavaksi käyttäjä halusi palata **pelin fysiikkoihin**.
+
 - **Versio 3.47** – Hautakummun suulla ei enää kuoppaa; musiikki jatkuu tauon ja pomotaistelun jälkeen siitä mihin jäi (voiton jälkeen 20 s hiljaista); pomomusiikki herätyksen jälkeen, tapahtumat heti; hiljainen kammo vain Routaluolassa; ei AFK-animaatiota vapa kädessä; onki ei palaa kaukaa (heilautus); pitkän intron jälkeen tausta Myrskytuuli/Ahjo/Öinen leiri.
 
 - **Versio 3.46** – biomin oma kappale alkaa nopeammin uuteen biomiin saavuttaessa (hiljaisuus → 15–35 s, tyypillisin ×2 painolla 3 min); taukovalikossa vain taukokappaleet alkavat. v3.45 odottaa mainiin yhdistämistä (käyttäjä tekee PR:n compare-linkistä).

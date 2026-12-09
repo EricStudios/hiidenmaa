@@ -163,6 +163,7 @@ fysiikan arvot ovat viiteoppaassa `docs/OMINAISUUDET.md`. Toistuvat viat ja niid
 - **Ennen koodausta lue kehitysmuistion "Koodausmuistiinpanot"** (maahan sijoittaminen, stencil, yhdistäminen, Ultra-tunnistus, testiajojen vinkit)
   ja "Osumaäänien tarkistus" (uusi hyökkäys pelaajaan aina `mobHurtP`:n kautta).
 - **Syntaksi ennen testejä (KORJAUKSET 62):** `for f in js/*.js tools/tarkistus.mjs; do node --check $f >/dev/null || echo VIRHE $f; done`.
+- **Laaja testi ja versionnosto (v3.47):** `tools/full157.mjs` (`MAPS=0,3`, palvelin portissa 8977) ja `sh tools/bump.sh VANHA UUSI`.
 - **Ominaisuustarkistus jokaisen erän jälkeen:** `tools/tarkistus.mjs` (pitää tulostaa `KAIKKI OK`; rivi palauttaa `true` tai virhetekstin – teksti = virhe, KORJAUKSET 48). Lisää uudelle ominaisuudelle
   oma tarkistusrivi, jotta sen katoaminen huomataan. Ennen haaran nollausta tarkista, ettei yhdistämättömiä committeja katoa.
 
