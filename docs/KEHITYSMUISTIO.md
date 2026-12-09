@@ -5,7 +5,7 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v3.49, 9.12.2026)
 
-- **Versio 3.49 – MOBIILIVERSIO** (uusi tiedosto `js/mobile.js`, ladataan juuri ennen main.js:ää). Puhelin tunnistetaan (kosketus + karkea osoitin + puhelin-UA/iPad/pieni näyttö) tai
+- **Versio 3.49 – MOBIILIVERSIO** (PR #58, odottaa Mergeä; uusi tiedosto `js/mobile.js`, ladataan juuri ennen main.js:ää). Puhelin tunnistetaan (kosketus + karkea osoitin + puhelin-UA/iPad/pieni näyttö) tai
   Asetukset › Ohjaus › Mobiiliversio (Automaattinen/Päällä/Pois). **Tietokoneella ei muutu mitään:** kaikki tyylit `html.mob`-luokan alla, kaikki koukut tarkistavat `MOB.on`.
   Vasen joystick, oikealla veto kääntää, kaksi sormea zoomaa, napautus = käytä/lyö, napit omina itse piirrettyinä yksivärisinä symboleina (`MOB_ICO`, ei emojeja),
   yläreunassa tiiviit pyöristetyt neliöt (Reppu, Rakenna vain vasaralla, Lisää, Valikko), pystyasennossa "Käännä puhelin vaakaan". Seuraavaksi käyttäjä testaa puhelimella;
