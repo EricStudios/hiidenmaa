@@ -62,7 +62,7 @@ function bowlSpillTick(dt){if(heldId!=='vesikulho'||!heldMesh||P.dead){RES.spT=0
   if(y>=BOWL_SPILL_Y){RES.spT=0;return;}RES.spT=(RES.spT||0)+dt;if(RES.spT<BOWL_SPILL_T)return;RES.spT=0;bowlSpill();}
 function bowlSpill(){const s=heldBowl();if(!s||s.id!=='vesikulho')return;heldMesh.getWorldPosition(_spillV);s.id='kulho';invDirty=true;updateGear();bump('spills');
   burst(_spillV.x,_spillV.y,_spillV.z,0x8fc8ff,16,2.2);plSnd('kaytto','vesi_kaato',{v:.6,pos:{x:_spillV.x,y:_spillV.y,z:_spillV.z}});
-  msg('Hups! Kaadoit vedet vahingossa – kulho on taas tyhjä. Kengät kastuivat ja harmittaa.','warn');setTimeout(()=>{if(!P.dead)plSnd('moka','kirous',{v:.9});},BOWL_CURSE_D*1000);   // v3.05 käyttäjän ääni hieman hiljempaa
+  msg('Hups! Vedet kaatuivat – kengät märkinä.','warn');setTimeout(()=>{if(!P.dead)plSnd('moka','kirous',{v:.9});},BOWL_CURSE_D*1000);   // v3.05 käyttäjän ääni hieman hiljempaa
   P.buffs.markakengat=SPILL_FX.markakengat;P.buffs.kylmavesi=SPILL_FX.kylma;P.buffs.vihainen=SPILL_FX.vihainen;RES.angT=ANGRY_FIRST;}   // v3.06 vihaisen ääni aikaisintaan 6 s päästä   // v3.04 tilat
 /* v3.04 käyttäjä: kaatuneesta vedestä tilat – Märät kengät (liike −11 %, SPILL_FX.markakengat s), Kylmä 30 s (kuten kylmä yö: tuli lämmittää),
    Vihainen 20 s (kestävyys kuluu 20 % nopeammin, environment.js survival; ääni p/moka/vihainen 5–10 s välein angryTick). */
@@ -75,7 +75,7 @@ function bowlUse(){const s=heldBowl();if(!s||P.dead)return;
   if(s.id==='vesikulho'){s.id='kulho';invDirty=true;updateGear();
     if(P.burnT>0){P.burnT=0;P.igniteCd=playTime+FIRE_CD;if(P.fireFx){fig.g.remove(P.fireFx);P.fireFx=null;}burst(P.pos.x,P.pos.y+1.4,P.pos.z,0x8fc8ff,14,3);smokePuff(P.pos.x,P.pos.y+1.5,P.pos.z,1,.3);plSnd('kaytto','vesi_kaato');msg('Kaadoit veden päällesi – tuli sammui. Kulho on taas tyhjä.','loot');return;}
     plSnd('kaytto','juominen');
-    if(P.buffs.vatsakipu){P.vatsaFast=true;msg('Joit kulhollisen vettä – vatsakipu helpottaa nyt viisi kertaa nopeammin.','loot');}
+    if(P.buffs.vatsakipu){P.vatsaFast=true;msg('Joit vettä – vatsakipu helpottaa.','loot');}
     else msg('Joit kulhollisen raikasta vettä. Kulho on taas tyhjä.');return;}}
 
 /* ---------- vuorovaikutus ---------- */
@@ -95,18 +95,18 @@ function resinInteract(n){const st=resinStore(),h=resinHeldIds();let e=st[n.id];
   if(e&&e.b&&!(h.w==='puukko'&&(e.c||0)<1&&!e.done)){resinDetach(n,e);return;}
   if(!isResinTree(n))return;
   const c=e?e.c||0:0;
-  if(c<1){if(h.w!=='puukko'){msg('Tarvitset puukon kädessä kaivertaaksesi pihkakuvion. Puukon voi takoa ahjolla (rautaa ja puuta).','warn');return;}
+  if(c<1){if(h.w!=='puukko'){msg('Tarvitset puukon kädessä.','warn');return;}
     if(!e){e=st[n.id]={c:0,acc:0,tot:0,q:h.wq,a:resinFace(n),cap:resinCap(n),ak:n.type==='aarnipuu'?1:0};}
     P.carve={id:n.id,last:c};msg(c>0?`Jatkat kaiverrusta (${Math.floor(c*100)} %). Pysy puun vieressä.`:'Kaiverrat pihkakuviota… pysy puun vieressä (noin 10 s).');return;}
   if((e.tot||0)>=eCap(e)){msg('Tästä puusta on valunut jo kaikki pihka.','warn');return;}
   if(e.b){msg('Kulho on jo kiinni tässä puussa.','warn');return;}
   if(h.w==='vesikulho'){msg('Kulhossa on vettä – juo tai kaada se ensin, niin kulho on tyhjä.','warn');return;}
-  if(h.w!=='kulho'&&h.o!=='naru'){msg('Kiinnittääksesi kulhon tarvitset tyhjän kulhon kädessä ja narun toisessa kädessä.','warn');return;}
+  if(h.w!=='kulho'&&h.o!=='naru'){msg('Tarvitset tyhjän kulhon ja narun käsiin.','warn');return;}
   if(h.w!=='kulho'){msg('Ota tyhjä kulho käteen (pikapaikka) – naru on jo toisessa kädessä.','warn');return;}
   if(h.o!=='naru'){msg(invCount('naru')>0?'Varusta naru toiseen käteen (napsauta sitä repussa).':'Tarvitset narun toiseen käteen (työpenkki: 10 nahkaa).','warn');return;}
   const w=equipped('weapon'),o=equipped('offhand');resinTake(w);resinTake(o);updateGear();invDirty=true;
   e.b=1;e.acc=e.acc||0;plSnd('pihka','kulho_kiinni');sfx('build');
-  msg(`Kulho sidottu pihkakuvion alle. Tästä puusta valuu noin ${eCap(e)} pihkaa tunnin aikana (vain pelin ollessa käynnissä) – voit lähteä muualle.`,'loot');}
+  msg(`Kulho sidottu – noin ${eCap(e)} pihkaa tunnissa.`,'loot');}
 function resinTake(s){if(!s)return;s.n--;if(s.n<=0){const i=inv.indexOf(s);if(i>=0)inv[i]=null;}}
 function resinDetach(n,e){const k=Math.floor(e.acc||0);giveOrDrop('kulho',1,n.x,resinBase(n)+.6,n.z);giveOrDrop('naru',1,n.x,resinBase(n)+.6,n.z);
   if(k>0){giveOrDrop('pihka',k,n.x,resinBase(n)+.6,n.z);e.acc-=k;bump('resin',k);addXp(k*4,'Pihkankeräys');}

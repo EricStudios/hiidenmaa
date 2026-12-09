@@ -488,7 +488,7 @@ function bossAI(m,dt,dx,dz,dist){
   const L=LOC.circle;if(m.chPose&&!(m.act&&m.act.k==='charge'))bossChargeReset(m);
   if(m.state==='intro'){m.t+=dt;m.yaw=Math.atan2(dx,dz);m.f.g.position.copy(m.pos);m.f.g.rotation.y=m.yaw;m.f.armL.rotation.x=m.f.armR.rotation.x=-2.8*Math.min(1,m.t);if(m.t>2.2){m.state='chase';sfx('roar');shake(.5);}return;}
   if(m.phase2&&m.state==='chase'&&!(m.act&&m.act.k==='charge'))bossEyes(m,.5);   // v2.55 raivon hehkuvat silmät
-  if(!m.phase2&&m.hp<m.maxHp*.5){m.phase2=true;vartijaRage(m);sfx('roar');msg('Kalmanvartija raivostuu – silmät leimahtavat punaisiksi! Se kutsuu kalmoja maasta.','warn');for(let i=0;i<3;i++){const a=i/3*TAU;spawnMob('kalmo',m.pos.x+Math.cos(a)*5,m.pos.z+Math.sin(a)*5);}shockwave(m.pos.x,m.pos.y,m.pos.z,8);}
+  if(!m.phase2&&m.hp<m.maxHp*.5){m.phase2=true;vartijaRage(m);sfx('roar');msg('Kalmanvartija raivostuu ja kutsuu kalmoja!','warn');for(let i=0;i<3;i++){const a=i/3*TAU;spawnMob('kalmo',m.pos.x+Math.cos(a)*5,m.pos.z+Math.sin(a)*5);}shockwave(m.pos.x,m.pos.y,m.pos.z,8);}
   const spd=(m.phase2?1.2:1);
   // v0.89 (kohta 6): kaikkien hyökkäysten ajoitus +10 % (kiviä heittävä pomo: a.t etenee dt/1,1), huitaisun ja maahaniskun ennakko +40 %
   // (0,8 → 1,12 s ja 1,1 → 1,54 s), iskujen väli +20 %, ryntäys puolet harvemmin (25 %, vähintään 8 s välein).
@@ -616,7 +616,7 @@ let fireRainMsgT=-99;
 function fireRainTick(p,dt){const d=p.data;if(!fireLit(p)){d.wetT=0;return;}if(!fireRainOut(p)){d.wetT=0;return;}d.wetT=(d.wetT||0)+dt;
   if(dist2(p.x,p.z,P.pos.x,P.pos.z)<35*35&&Math.random()<dt*4)emitEmber(p.x+(Math.random()-.5)*.5,p.y+.5,p.z+(Math.random()-.5)*.5,'smoke');
   if(d.wetT>=4){d.out=1;d.wetT=0;const near=dist2(p.x,p.z,P.pos.x,P.pos.z)<25*25;if(near){burst(p.x,p.y+.5,p.z,0x9a9a9a,10,2);sfx('hit',.6,.5);}
-    if(near&&playTime-fireRainMsgT>20){fireRainMsgT=playTime;msg('Kova sade sammutti nuotion – sytytä se uudelleen katon alla tai sateen tauottua (E).','warn');}}}
+    if(near&&playTime-fireRainMsgT>20){fireRainMsgT=playTime;msg('Sade sammutti nuotion (E sytyttää).','warn');}}}
 // v2.99 käyttäjä: äänimerkki, kun sulatusuunista tulee valmis harkko tai lasi (paikkamerkki p/rakentaminen/sulatin_valmis)
 function smeltDone(p){plSnd('rakentaminen','sulatin_valmis',{pos:{x:p.x,y:p.y+1,z:p.z}});}
 function updateStations(dt){

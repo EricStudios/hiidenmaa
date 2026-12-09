@@ -296,7 +296,7 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
   mobHitTick();
 
   /* iPhone Safarissa kerran vinkki kotinäytöstä (siellä ei ole koko näytön tilaa – kotinäytöltä avattuna peli on ilman selainpalkkeja) */
-  if(MOB.ios&&!MOB.pwa&&!MOB.iosTip&&playTime>25){MOB.iosTip=1;try{if(!localStorage.getItem('hiidenmaa_iostip')){localStorage.setItem('hiidenmaa_iostip','1');msg('Vinkki: lisää Hiidenmaa aloitusnäytölle (Jaa › Lisää Koti-valikkoon), niin peli aukeaa koko näytölle ilman selainpalkkeja.');}}catch(e){}}
+  if(MOB.ios&&!MOB.pwa&&!MOB.iosTip&&playTime>25){MOB.iosTip=1;try{if(!localStorage.getItem('hiidenmaa_iostip')){localStorage.setItem('hiidenmaa_iostip','1');msg('Vinkki: Jaa › Lisää Koti-valikkoon = koko näyttö.');}}catch(e){}}
   /* joystick takaisin lepopaikkaan, kun siihen ei ole koskettu 2 s (pehmeä liuku, css .home) */
   if(MOB.T.joy==null&&MOB.joy.style.left&&performance.now()-(MOB.joyRel||0)>MOB_JOY_HOME_T){MOB.joy.classList.add('home');MOB.joy.style.left='';MOB.joy.style.top='';}   // asettelun luku 4×/s (ei joka ruudussa)
 }
@@ -334,7 +334,7 @@ document.addEventListener('touchstart',e=>{if(!MOB.on||state!=='ui'||e.touches.l
   const H=mobSlotH={x:t.clientX,y:t.clientY,lg:false,el:sl,t:setTimeout(()=>{if(mobSlotH!==H)return;sl.classList.remove('mbHold');if(mobSlotLong(g,i)){H.lg=true;mobBuzz(25);}},MOB_LONG_T)};
   const end=ev=>{sl.classList.remove('mbHold');if(mobSlotH!==H)return;clearTimeout(H.t);mobSlotH=null;if(H.lg&&ev.cancelable)ev.preventDefault();};   // pitkän painalluksen jälkeen ei napsautusta
   e.target.addEventListener('touchend',end,{passive:false,once:true});e.target.addEventListener('touchcancel',end,{once:true});
-  if(!MOB.invTip&&openPanel==='inv'){MOB.invTip=1;try{if(!localStorage.getItem('hiidenmaa_mobinvtip')){localStorage.setItem('hiidenmaa_mobinvtip','1');msg('Vinkki: napauta pinoa ja pidä sitten kohderuutua pohjassa – puolet pinosta siirtyy sinne.');}}catch(_){}}},{capture:true,passive:true});
+  if(!MOB.invTip&&openPanel==='inv'){MOB.invTip=1;try{if(!localStorage.getItem('hiidenmaa_mobinvtip')){localStorage.setItem('hiidenmaa_mobinvtip','1');msg('Vinkki: pidä kohderuutua pohjassa = puolet pinosta.');}}catch(_){}}},{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{if(mobSlotH&&e.touches.length&&Math.hypot(e.touches[0].clientX-mobSlotH.x,e.touches[0].clientY-mobSlotH.y)>10){clearTimeout(mobSlotH.t);mobSlotH.el.classList.remove('mbHold');mobSlotH=null;}},{capture:true,passive:true});
 /* selaimen omat eleet pois mobiilissa: sivun zoomaus (nipistys, iOS gesture), useamman sormen veto valikoissa */
 addEventListener('gesturestart',e=>{if(MOB.on)e.preventDefault();},{passive:false});

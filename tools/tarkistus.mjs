@@ -639,7 +639,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('ei kelausta',!/kelautui/.test(fishTick.toString())&&!/FISH_KEEP_R/.test(fishTick.toString())&&/fpFreeTether/.test(fishTick.toString())&&typeof fpFreeTether==='function'&&/FP_LAND_SNAP/.test(fpFreeTether.toString()));
     ck('pituus',/FS\.Lf=fpLineNow\(\)/.test(fpSplash.toString())&&/FS\.Lf=0/.test(fishCast.toString()));
     ck('katkeaa kokonaan',/r\.line=null/.test(tkLineBreak.toString())&&!/lyheni/.test(tkLineBreak.toString()+fpLandSnap.toString()+fpOnkiSnag.toString()));
-    ck('E-siima',/tkLineInPack/.test(tkNoTarget.toString())&&typeof tkLineInPack==='function'&&/pakista se ei onnistu/.test(tkFieldLine.toString()));
+    ck('E-siima',/tkLineInPack/.test(tkNoTarget.toString())&&typeof tkLineInPack==='function'&&/Siirrä siima reppuun/.test(tkFieldLine.toString()));
     ck('koho kalan mukana',/FS\.st==='hang'\|\|FS\.st==='unhook'/.test(fishMeshUpd.toString()));
     ck('kartan reunus',/mapClip/.test(drawBigMap.toString())&&/fillRect\(0,0,W,W\)/.test(drawBigMap.toString()));
     return e.length?'puuttuu: '+e.join(', '):true;});
@@ -670,14 +670,14 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
     {let o=null;try{o=localStorage.getItem('hiidenmaa_tkHint');localStorage.removeItem('hiidenmaa_tkHint');}catch(x){}const a=tkHintOnce('_testi'),b=tkHintOnce('_testi');delete _tkHS._testi;const c=tkHintOnce('_testi');
       try{if(o!=null)localStorage.setItem('hiidenmaa_tkHint',o);else localStorage.removeItem('hiidenmaa_tkHint');}catch(x){}ck('kerran '+a+b+c,a&&b&&!c&&TK_HINT_T===8000);}
-    ck('ohjeet',/fhint\('wait'/.test(fishHud.toString())&&/fhint\('hang'/.test(fishHud.toString())&&/fhint\('eat'/.test(fishHeldHint.toString())&&/tkHintOnce\(k\)/.test(tkHud.toString())&&/fhint\('spin'/.test(tkHud.toString()));
+    ck('v3.54 selostustekstit pois',!/fhint\('wait'/.test(fishHud.toString())&&!/fhint\('hang'/.test(fishHud.toString())&&fishHeldHint(document.createElement('div'))===false&&!/tkHintOnce\(k\)/.test(tkHud.toString())&&!/fhint\('spin'/.test(tkHud.toString())&&!/onkiFar/.test(fpRetrStart.toString()));
     ck('usva',/L\.kind!=='portal'&&k!=='barrow'/.test(updateMist.toString())&&!/'ruin'/.test(updateMist.toString()));
     return e.length?'puuttuu: '+e.join(', '):true;});
   t('v3.39: kaikki kalastusteksti-rivit vain ensimmäisellä kerralla, teksti alhaalla esinenimen yläpuolella, ongen vasen = nosto kaarena (ei kelausta)',()=>{
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
-    ck('kerran',/fhint\('nofish'/.test(fishHud.toString())&&/tkHintOnce\('heldFish'\)/.test(fishHeldHint.toString())&&/fhint\('hang',ITEMS/.test(fishHud.toString()));
+    ck('v3.54 vain ei-kaloja-teksti',/Täällä ei näytä olevan kaloja/.test(fishHud.toString())&&!/fhint\('nofish'/.test(fishHud.toString())&&!/fhint\('pull/.test(fishHud.toString())&&!/fhint\('reel'/.test(fishHud.toString()));
     {const cs=getComputedStyle(document.getElementById('fishHud'));ck('paikka',cs.top==='auto'||/bottom/.test([...document.styleSheets].map(s=>{try{return [...s.cssRules].map(r=>r.cssText).join('');}catch(x){return '';}}).join('').match(/#fishHud \{[^}]*\}/)?.[0]||''));}
-    ck('nosto',FP_LIFT_T>0&&/FS\.arc=/.test(fpRetrStart.toString())&&/FS\.arc/.test(fpRetr.toString())&&/vasen nostaa vavan/.test(fishHud.toString()));
+    ck('nosto',FP_LIFT_T>0&&/FS\.arc=/.test(fpRetrStart.toString())&&/FS\.arc/.test(fpRetr.toString()));
     return e.length?'puuttuu: '+e.join(', '):true;});
   t('v3.40: pehmeä isku – koho nykäisee ja painuu, siima kiristyy pehmeästi, kala häivyttyy näkyviin; kiinteä siima + raahaus säilyy',()=>{
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
@@ -701,7 +701,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
     ck('koukut',TK_HOOK.vakakoukku&&TK_HOOK.vakakoukku.deep>1&&Object.values(TK_HOOK).every(h=>h.deep>0));ck('vieheet',Object.values(TK_LURE).every(l=>l.deep>0));
     ck('fpDeepK',typeof fpDeepK==='function'&&/fpDeepK\(\)/.test(fpHookP.toString()));ck('tietorivi',typeof tkDeepTxt==='function');
-    ck('nykäisy',/FS\.sk0/.test(rodCastPose.toString()));ck('taipuma',/FS\.st==='pull'\?\.22/.test(rodBendTick.toString()));
+    ck('nykäisy',/FS\.sk0/.test(rodCastPose.toString()));ck('taipuma',/FS\.st==='pull'\?\.16/.test(rodBendTick.toString()));
     ck('kala vasen',/w\.cat==='fish'/.test(onPrimary.toString()));
     const sv=equipped;try{equipped=k=>k==='weapon'?{id:'ruutana',n:1}:null;const w=curWeapon();ck('kala-arvot',[w.spd,w.st,w.dmg,w.range].every(v=>isFinite(v)));}finally{equipped=sv;}
     return e.length?'puuttuu: '+e.join(', '):true;});
@@ -874,7 +874,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('pakki',ITEMS.kalapakki.w===20&&PAKKI_SLOTS.join()==='12,16,20,24'&&/s\.box/.test(invWeight.toString())&&/tkPakkiDrop/.test(playerDrop.toString())&&tkPakkiOk('kuparilusikka')&&!tkPakkiOk('kivi')&&!tkPakkiOk('kalapakki')&&/tkPrimary/.test(onPrimary.toString())&&/tkPakkiFilter/.test(renderChest.toString()));
     ck('pöytä',PIECES.kalapoyta&&PIECES.kalapoyta.cat==='viljely'&&PIECES.kalapoyta.lvl===3&&PIECES.kalapoyta.req.puu===6&&PIECES.kalapoyta.req.naru===2&&/kalapoyta/.test(serialize.toString())&&!!$('#tkP')&&typeof tkGut==='function');
     ck('3D',typeof tkFishMesh==='function'&&tkFishMesh('hauki',.5).isGroup&&typeof tkWormMesh==='function'&&/tkWormMesh/.test(careDeco.toString())&&/tkDressRod/.test(updateGear.toString()));
-    ck('kentällä',TK_FIELD_LINE===30&&/ikuisuuden/.test(tkFieldLine.toString()));ck('wow',/Kireitä siimoja/.test(tkWowTick.toString()));
+    ck('kentällä',TK_FIELD_LINE===30&&/pysy paikallasi/.test(tkFieldLine.toString()));ck('wow',/Kireitä siimoja/.test(tkWowTick.toString()));
     ck('ominaisuudet',/tkProps/.test(itemProps.toString())&&tkPropsList(s).length>8&&tkLureList(TK_LURE.kuparilusikka).length===3);
     ck('intro harmaana',(()=>{const t0=setTab;try{setTab='gfx';renderSettings();const el=document.getElementById('s_introPlain');return !!el&&!!el.closest('.proSec');}finally{setTab=t0;renderSettings();}})());
     return e.length?'virhe: '+e.join(', '):true;});
@@ -998,8 +998,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       {let onkiR='onki';for(let yr=0;yr<3&&onkiR!==true;yr++){fishReset();P.swim=false;   /* v3.31: satunnainen rantapaikka → enintään 3 yritystä (KORJAUKSET 102) */
       {let spot=null;for(let i=0;i<20000&&!spot;i++){const x=(Math.random()-.5)*600,z=(Math.random()-.5)*600;if(terrainH(x,z)<-1&&wbAt(x,z)){for(let a=0;a<16;a++){const px=x+Math.cos(a/16*TAU)*8,pz=z+Math.sin(a/16*TAU)*8;if(terrainH(px,pz)>.5){spot={x,z,px,pz};break;}}}}
        if(spot){state='play';P.swim=false;P.inDun=false;P.stam=100;P.pos.set(spot.px,terrainH(spot.px,spot.pz),spot.pz);invAdd('onki',1);const o=inv.find(q=>q&&q.id==='onki');{const rg=rigOf(o);if(!rg.line){rg.line='pellavasiima';rg.lw=1;}}if(typeof TKA!=='undefined')TKA.on=false;   /* v3.34: aiempi testi voi katkaista siiman (v3.33 katkennut = poissa) */if(!o.eq)toggleEquip(o);updateGear();camRay=()=>{const a=new THREE.Vector3(P.pos.x,P.pos.y+1.7,P.pos.z),h=new THREE.Vector3(spot.x-P.pos.x,0,spot.z-P.pos.z).normalize(),el=Math.atan2(1,Math.hypot(spot.x-P.pos.x,spot.z-P.pos.z)/8);return {o:a,d:h.multiplyScalar(Math.cos(el)).setY(Math.sin(el))};};   /* v3.27 ballistinen heitto: tähtää ylös veden suuntaan */
-         fishClick();const c1=FS.st==='fly';for(let i=0;i<240&&FS.st==='fly';i++)fishTick(1/30);FS.biteAt=FS.t;fishTick(1/30);const c2=FS.st==='bite';   /* v3.27 ballistinen lento → koho vedessä */const n0=fishTotal(fishF());const old=Math.random;let k=0;Math.random=()=>(++k===1?.9:old());try{fishClick();}finally{Math.random=old;}
-         if(FS.st==='fight'){FS.prog=2;FS.ten=0;fishTick(1/30);}   /* v3.08: 2 → clamp 1 (ilman pitoa prog laskee ennen tarkistusta; isoja lajeja nyt enemmän) */else for(let i=0;i<600&&FS.st==='pull';i++){mouseL=true;locked=true;   /* v3.41: vapa nousee vain vasen pohjassa */const dx=FS.E.x-P.pos.x,dz=FS.E.z-P.pos.z,dd=Math.hypot(dx,dz)||1,onW=terrainH(FS.E.x,FS.E.z)<water.position.y-.08,sg=onW?-1:1;P.pos.x+=dx/dd*.1*sg;P.pos.z+=dz/dd*.1*sg;P.pos.y=terrainH(P.pos.x,P.pos.z);update(1/30);}mouseL=false;const hg=FS.st==='hang';   /* v3.29 kiinteä siima: kävele kalan luo → nousee kärkeen */if(hg){Math.random=()=>.99;try{fishClick();}finally{Math.random=old;}}   /* v3.27 kala vedetään näkyvänä, roikkuu ilmassa → klikkaus ottaa (ei syvää koukkua) */onkiR=(c1&&c2&&hg&&FS.st==='idle'&&fishTotal(fishF())===n0+1)||`onki ${c1} ${c2} ${hg} ${FS.st} ${fishTotal(fishF())-n0}`;}
+         fishClick();const c1=FS.st==='fly';for(let i=0;i<240&&FS.st==='fly';i++)fishTick(1/30);FS.biteAt=FS.t;fishTick(1/30);const c2=FS.st==='bite';   /* v3.27 ballistinen lento → koho vedessä */const n0=fishTotal(fishF());const old=Math.random;let k=0;FS.bph='take';Math.random=()=>(++k===1?.05:k===2?.9:old());try{fishClick();}finally{Math.random=old;}   /* v3.53 isku tärpin take-vaiheessa (1. arvonta = isku, 2. = entinen) */
+         for(let i=0;i<900&&FS.st==='pull';i++){mouseL=true;locked=true;if(FS.fx)FS.fx.sta=0;   /* v3.54 väsytys: testissä kala on jo väsynyt (kylki edellä) → raahaus rantaan */   /* v3.41: vapa nousee vain vasen pohjassa */const dx=FS.E.x-P.pos.x,dz=FS.E.z-P.pos.z,dd=Math.hypot(dx,dz)||1,onW=terrainH(FS.E.x,FS.E.z)<water.position.y-.08,sg=onW?-1:1;P.pos.x+=dx/dd*.1*sg;P.pos.z+=dz/dd*.1*sg;P.pos.y=terrainH(P.pos.x,P.pos.z);update(1/30);}mouseL=false;const hg=FS.st==='hang';   /* v3.29 kiinteä siima: kävele kalan luo → nousee kärkeen */if(hg){Math.random=()=>.99;try{fishClick();}finally{Math.random=old;}}   /* v3.27 kala vedetään näkyvänä, roikkuu ilmassa → klikkaus ottaa (ei syvää koukkua) */onkiR=(c1&&c2&&hg&&FS.st==='idle'&&fishTotal(fishF())===n0+1)||`onki ${c1} ${c2} ${hg} ${FS.st} ${fishTotal(fishF())-n0}`;}
        else onkiR='onki (ei vettä)';}}
        ck(onkiR===true?'onki':onkiR,onkiR===true);}
       {const r=new XMLHttpRequest();r.open('GET','sounds/extra/raw/onkiminen/tarppays.mp3',false);r.send();ck('onkiäänet',r.status===200);}
@@ -1873,6 +1873,39 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('vasen verbi',/lyöntinappi/i.test(cv('Vasen heittää veteen')));ck('E-nappi',/Käytä-nappi laittaa/.test(cv('· E laittaa madon')));ck('välilyönti',/Hyppy-nappi/.test(cv('Paina välilyöntiä')));ck('vasen käsi ennallaan',cv('vasen käsi')==='vasen käsi');
     ck('pomopalkki työpöydällä',!$('#bossbar').style.top);
     try{anglerAsk(null,'');const el=$('#nameDlg');ck('työpöydän nimi-ikkuna ilman kenttää',el&&!el.querySelector('input')&&/Enter hyväksyy/.test(el.innerHTML));}finally{angNo();}
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.53 onginta: koho asettuu (makaa → pystyyn, pohjassa vino), keinuu aallon mukana, renkaat, lajikohtainen tärppi (nib → take → late), iskun ajoitus (aikainen ohi, myöhäinen syvälle)',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('vakiot',FP_SET_T>0&&FP_SET_BOT>.5&&FP_SET_BOT<Math.PI/2&&FP_EARLY_HK<.5&&FP_LATE_HK>.5&&FP_LATE_DEEP>1);
+    ck('kuviot',Object.keys(FISH_B).every(sp=>BITE_DEF[BITE_PAT[sp]])&&new Set(Object.values(BITE_PAT)).size===5);
+    ck('kytkennät',/fpBiteStart/.test(fishTick.toString())&&/fpBiteTick/.test(fishTick.toString())&&/fpStrike/.test(fishClick.toString())&&/FS\.bsp/.test(fishHook.toString())&&/fpFloatPose/.test(fishMeshUpd.toString())&&/waveAt/.test(fpFloatPose.toString())&&/FS\.deepK/.test(fpHookP.toString())&&/ripTick/.test(fpTick.toString()));
+    {const sv=Math.random,fs={...FS};try{FS.rod={hk:.7,win:0};FS.bph='nib';FS.E={x:0,y:0,z:0};FS.st='bite';Math.random=()=>.5;const fw=fishWaitPlan,fh=fishHook;let hk=0;fishWaitPlan=()=>{};fishHook=()=>{hk++;FS.st='pull';};
+        try{fpStrike();const a=FS.st==='wait'&&hk===0;FS.st='bite';FS.bph='take';fpStrike();const b=hk===1&&FS.deepK===1;FS.st='bite';FS.bph='late';fpStrike();const c=hk===2&&FS.deepK===FP_LATE_DEEP;ck('isku '+a+b+c,a&&b&&c);}finally{fishWaitPlan=fw;fishHook=fh;}}
+      finally{Math.random=sv;Object.assign(FS,fs);FS.deepK=1;}}
+    {const r=ripple(0,0,1,.5);ck('rengas',r&&r.m&&RIP.a.length>=1);if(r)r.t=r.T;}
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.56 chat-ilmoitukset lyhyitä ja ytimekkäitä (käyttäjä 9.12.): mikään msg-teksti ei ylitä 90 merkkiä (paitsi kirje), lyhennetyt eivät palaa',()=>{const e=[];
+    for(const f of (window.__GJS||[])){if(!/^js\//.test(f))continue;const r=new XMLHttpRequest();r.open('GET',f.split('?')[0],false);r.send();if(r.status!==200)continue;const src=r.responseText,rx=/\bmsg\((['`])((?:\\.|(?!\1).)*?)\1/g;let m;
+      while((m=rx.exec(src))){const v=m[2].replace(/\$\{[^}]*\}/g,'X');if(v.length>90&&!/^Kirje:/.test(v))e.push(f.split('/').pop()+': '+v.slice(0,40));}}
+    if(/Sytytä se uudelleen viemällä/.test(updatePlayer.toString()))e.push('soihtu');
+    return e.length?'pitkä: '+e.join(' | '):true;});
+  t('v3.55 väsytyksen animaatiot: kala ui pää edellä (selkä ylös), väsyneenä kyljellään; vapa nykii ravistuksessa ja värisee ylikuormassa; kalastaja nojaa taakse; siiman löysyys pehmeästi + värinä; punaista vähintään 0,5 s',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('kala',/FS\.fyaw/.test(fpFishUpd.toString())&&/FS\.froll/.test(fpFishUpd.toString())&&/FS\.fyaw=null/.test(fpPullStart.toString()));
+    ck('vapa',/mode==='shake'/.test(rodBendTick.toString())&&/playTime\*41/.test(rodBendTick.toString()));
+    ck('nojaus',typeof fpBodyLean==='function'&&/fpBodyLean\(dt\)/.test(updatePlayer.toString())&&/fig\.rig\.rotation\.x-=P\.fLean/.test(fpBodyLean.toString()));
+    ck('siima',/FS\.slS/.test(fishMeshUpd.toString())&&/playTime\*57/.test(fishMeshUpd.toString()));
+    ck('punainen',FPX.STRAIN_MAX>0&&FPX.STRAIN_MAX<=2&&/STRAIN_MAX/.test(fpFxStep.toString()));
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.54 väsytys "vapa vastaan kala": kireys, jarru luistaa, vapa kalan syöksyä vastaan kääntää kalan, väärä puoli rasittaa siimaa, kireyskaari, ei fight-tilaa, kela kelaa myös kohon kanssa, rantaan vedetty kala käsin',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('vakiot',typeof FPX==='object'&&FPX.DRAG_T>0&&FPX.HAND_V>0&&FPX.STRAIN_K>0&&typeof fpFxStep==='function'&&typeof fpFxNew==='function');
+    ck('ei fight',typeof fishFight==='undefined'&&!/'fight'/.test(fishTick.toString())&&!/'fight'/.test(fishHook.toString())&&/fpPullStart/.test(fishHook.toString()));
+    ck('kytkentä',/fpFxStep\(/.test(fpPull.toString())&&/fpFightEnd/.test(fpPull.toString())&&/FS\.rod\.reel/.test(fpPull.toString())&&/HAND_V/.test(fpPull.toString())&&/fpArcTick/.test(fpTick.toString()));
+    {/* sama kala, sama satunnaisuus: oikea puoli kääntää ja väsyttää, väärä puoli kiristää */const run=pol=>{let k=7;const R=()=>{k=(k*16807)%2147483647;return k/2147483647;};const F=fpFxNew(6,.75,0,14,0,0);let ev='',Tm=0,t=0;
+      for(let i=0;i<30*30&&!ev;i++){const out=Math.atan2(F.x,F.z);const look=F.mode==='run'&&F.lat?out+pol*F.lat*.7:out;const r=fpFxStep(F,{tx:0,tz:0,L:Math.hypot(F.x,F.z)-.02,hold:true,virv:false,reelV:0,lineKg:3,keep:false,look},1/30,R);ev=r.ev;Tm=Math.max(Tm,F.T);t=i/30;}
+      return {ev,Tm,sta:F.sta,t};};const g=run(-1),b=run(1);ck('oikea puoli '+JSON.stringify(g),g.sta<b.sta||(!g.ev&&b.ev));ck('väärä puoli '+JSON.stringify(b),b.Tm>1);}
+    {const F=fpFxNew(4,.6,0,10,0,0);F.mode='run';F.mt=5;F.h=0;let sl=0,dl=0;for(let i=0;i<30;i++){const r=fpFxStep(F,{tx:0,tz:0,L:10,hold:true,virv:true,reelV:2,lineKg:3,keep:false,look:0},1/30,()=>.5);sl+=F.slip;dl+=r.dL;}ck('jarru '+sl+'/'+dl.toFixed(2),sl>0&&dl>0);}
+    {const el=fpArcEl();ck('kaari',el&&el.id==='fightArc'&&el.querySelector('.faT')&&el.querySelector('.faS')&&el.querySelector('.faL')&&el.querySelector('.faR'));}
+    ck('vain ei-kaloja',/Täällä ei näytä olevan kaloja/.test(fishHud.toString())&&!/Vasen/.test(fishHud.toString()));
+    ck('lyhyet',!/solmiaksesi/.test(fishCast.toString())&&/E solmii/.test(fishCast.toString())&&!/ikuisuuden/.test(tkFieldLine.toString()));
     return e.length?'virhe '+e.join(','):true;});
   t('Jousi laukeaa hiiren vapautuksesta',()=>{if(typeof onPrimaryUp!=='function')return 'onPrimaryUp puuttuu';const n=projs.length,d=P.drawing,b=P.bowDraw,ai=ammoId,fb=fireBow;let f=0;fireBow=()=>{f++;};ammoId=()=>'nuolet';P.drawing=true;P.bowDraw=.8;P.drawT=1;onPrimaryUp();fireBow=fb;ammoId=ai;P.drawing=d;P.bowDraw=b;return f===1||'ei laukaissut';});
   return chk;});

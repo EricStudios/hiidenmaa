@@ -31,7 +31,7 @@ function lureCond(U,wb){const b=tkBright(),lk=U.light==='bright'?.7+.6*b:U.light
   return (U.w[wb.type]||1)*U.ph[fishPhase()]*(U.wx[weather.cur]||1)*lk;}
 /* ---------------- KULUMINEN JA KATKEAMINEN ---------------- */
 function tkRig(){return FS.slot&&FS.slot.rig?FS.slot.rig:null;}
-function tkWear(u){const r=tkRig();if(!r||!r.line)return;const L=TK_LINE[r.line];r.lw=Math.max(0,(r.lw??1)-u/L.dur);if(r.lw<=0){r.line=null;r.lw=1;invDirty=true;updateGear();msg('Siima kului loppuun ja katkesi – kiinnitä uusi siima (pöytä tai pakki).','warn');}}
+function tkWear(u){const r=tkRig();if(!r||!r.line)return;const L=TK_LINE[r.line];r.lw=Math.max(0,(r.lw??1)-u/L.dur);if(r.lw<=0){r.line=null;r.lw=1;invDirty=true;updateGear();msg('Siima kului poikki.','warn');}}
 function tkLineBreak(){const r=tkRig();if(!r)return '';let t='';if(r.reel&&r.lure){t=` Viehe (${ITEMS[r.lure].n.toLowerCase()}) meni kalan mukana.`;r.lure=null;}
   if(r.line){r.line=null;r.lw=1;t+=' Solmi uusi siima repusta (E).';}invDirty=true;updateGear();return t;}   // v3.33 käyttäjä: katkennut siima korvataan repun siimalla (E), ei pakista
 function tkSnapCheck(){const r=tkRig();if(!r||!r.line)return false;if(Math.random()>=TK_SNAP*(1.6-(r.lw??1)))return false;
@@ -43,28 +43,28 @@ function tkSnag(){const r=tkRig();let t='Viehe tarttui pohjaan';if(r){const ln=r
   plSnd('onkiminen','siima_katkeaa',{v:.8});fishReset(t,'warn');}
 /* ---------------- MATO KOUKKUUN (E vapa kädessä) ---------------- */
 function tkNoTarget(){const w=equipped('weapon');if(!w||ITEMS[w.id].cat!=='rod'||FS.st!=='idle')return false;const r=rigOf(w);
-  if(!r.line){const id=tkLineInPack();if(!id){msg('Vavassa ei ole siimaa. Tarvitset siimaa repussa (pakissa oleva ei riitä – siirrä se reppuun) tai Kalastajan pöydän.','warn');return true;}
-    tkLineTake(id,inv);r.line=id;r.lw=1;invDirty=true;updateGear();tkSnd('siiman_vaihto')||plSnd('kaytto','poiminta',{v:.5});msg(`Solmit uuden siiman (${ITEMS[id].n.toLowerCase()}) vapaan – voit heittää.`);return true;}   // v3.33 kuten mato: E
-  if(r.reel&&r.lure){msg('Virvelissä on viehe – mato sopii vain kohon kanssa (irrota viehe pöydällä).');return true;}
+  if(!r.line){const id=tkLineInPack();if(!id){msg('Ei siimaa – tuo siimaa reppuun.','warn');return true;}
+    tkLineTake(id,inv);r.line=id;r.lw=1;invDirty=true;updateGear();tkSnd('siiman_vaihto')||plSnd('kaytto','poiminta',{v:.5});msg(`Uusi siima solmittu.`);return true;}   // v3.33 kuten mato: E
+  if(r.reel&&r.lure){msg('Mato sopii vain kohon kanssa.');return true;}
   if(r.bait){msg('Koukussa on jo mato. Heitä vasemmalla.');return true;}
-  if(!invCount('mato')){msg('Sinulla ei ole matoja. Niitä löytyy maata kaivaessa tai kuokkiessa.','warn');return true;}
-  invRemove('mato',1);r.bait=1;invDirty=true;updateGear();tkSnd('mato_koukkuun')||plSnd('kaytto','poiminta',{v:.5});msg('Laitoit madon koukkuun – kalat tärppäävät noin kolmanneksen useammin.');return true;}
+  if(!invCount('mato')){msg('Ei matoja – kaiva maata.','warn');return true;}
+  invRemove('mato',1);r.bait=1;invDirty=true;updateGear();tkSnd('mato_koukkuun')||plSnd('kaytto','poiminta',{v:.5});msg('Mato koukussa.');return true;}
 // v3.33 käyttäjä: siimakerästä kuluu 1/10 jokaisella uudella siimalla (s.lu, palkki slotBar). Säiliö = inv tai pakin box. Osittain käytetty kerä ensin.
 function tkLineTake(id,box){box=box||inv;let i=-1;for(let k=0;k<box.length;k++){const b=box[k];if(b&&b.id===id){if(b.lu>0){i=k;break;}if(i<0)i=k;}}if(i<0)return false;
   const b=box[i];b.lu=(b.lu||0)+1;if(b.lu>=TK_LINE_USES){b.lu=0;b.n--;if(b.n<=0)box[i]=null;}invDirty=true;return true;}
 // v3.33: paras siima repussa (vain reppu, ei pakki)
 function tkLineInPack(){let best=null;for(const id in TK_LINE)if(invCount(id)&&(!best||TK_LINE[id].ten>TK_LINE[best].ten))best=id;return best;}
 /* ---------------- SIIMAN VAIHTO KENTÄLLÄ (pakista, hidas) ---------------- */
-function tkFieldLine(lineId,src){const w=equipped('weapon');if(!w||ITEMS[w.id].cat!=='rod'){msg('Ota vapa käteen vaihtaaksesi siiman.','warn');return;}if(!rigOf(w).line&&src){msg('Katkennut siima korvataan repussa olevalla siimalla (E) – pakista se ei onnistu. Siirrä siima reppuun.','warn');return;}   /* v3.33 */if(FS.st!=='idle'){msg('Kelaa ensin siima sisään.','warn');return;}
+function tkFieldLine(lineId,src){const w=equipped('weapon');if(!w||ITEMS[w.id].cat!=='rod'){msg('Ota vapa käteen vaihtaaksesi siiman.','warn');return;}if(!rigOf(w).line&&src){msg('Siirrä siima reppuun (E).','warn');return;}   /* v3.33 */if(FS.st!=='idle'){msg('Kelaa ensin siima sisään.','warn');return;}
   Object.assign(TKA,{on:true,t:0,T:TK_FIELD_LINE,line:lineId,src,slot:w,x:P.pos.x,z:P.pos.z});closePanels();tkSnd('siiman_vaihto');
-  msg(`Vaihdat siimaa (${ITEMS[lineId].n.toLowerCase()}) – ilman pöytää tämä kestää ikuisuuden… (${TK_FIELD_LINE} s, pysy paikallasi)`,'quest');}
+  msg(`Solmit siimaa (${TK_FIELD_LINE} s) – pysy paikallasi.`,'quest');}
 function tkFieldTick(dt){if(!TKA.on)return;if(P.dead||state==='dead'||equipped('weapon')!==TKA.slot||dist2(P.pos.x,P.pos.z,TKA.x,TKA.z)>.8){TKA.on=false;msg('Siiman vaihto keskeytyi.','warn');return;}
   if(state==='play')TKA.t+=dt*(DEV&&typeof DEVF!=='undefined'&&DEVF.fishFast?10:1);if(TKA.t<TKA.T)return;TKA.on=false;
   const box=TKA.src;let ok=(box&&tkLineTake(TKA.line,box))||(invCount(TKA.line)&&tkLineTake(TKA.line,inv));   /* v3.33 kerästä 1/10 */
   if(!ok){msg('Siima katosi pakista – vaihto peruttiin.','warn');return;}tkSetPart(TKA.slot,'line',TKA.line,true);lappu(icon(TKA.line),`<span class="mG">Uusi siima kiinni:</span> <b class="mW">${ITEMS[TKA.line].n}</b><br><b style="color:#e8c070">Kireitä siimoja!</b>`);}   // v3.27 lappu vasemmalta
 /* ---------------- OSIEN VAIHTO (pöytä) ---------------- */
 // palauttaa vanhan osan reppuun (kulunut siima heitetään pois); id null = irrota
-function tkSetPart(s,slot,id,noRet){const r=rigOf(s),old=r[slot];if(slot==='lure'&&id&&!r.reel){msg('Viehe sopii vain virveliin – kiinnitä ensin kela. Onkiessa käytetään matoa.','warn');return false;}   // v3.27 onki ei käytä vieheitä
+function tkSetPart(s,slot,id,noRet){const r=rigOf(s),old=r[slot];if(slot==='lure'&&id&&!r.reel){msg('Viehe vaatii kelan.','warn');return false;}   // v3.27 onki ei käytä vieheitä
   if(old&&!noRet&&slot!=='line')giveOrDrop(old,1,P.pos.x,P.pos.y+1,P.pos.z);else if(old&&slot==='line'&&!noRet)msg('Vanha siima leikattiin pois.');   // v3.33: siima tulee kerästä (1/10), joten irrotettu siima ei palaa keräksi
   r[slot]=id;if(slot==='line')r.lw=1;if(slot==='reel'&&!id&&r.lure){if(!noRet)giveOrDrop(r.lure,1,P.pos.x,P.pos.y+1,P.pos.z);r.lure=null;}if(slot==='lure'&&id)r.bait=0;
   invDirty=true;updateGear();}
@@ -174,7 +174,7 @@ function tkPakkiSync(){if(PKW.f===flags)return;for(const e of PKW.list){scene.re
 function tkPakkiSpawn(o){pakkiNorm(o);const m=tkPakkiMesh(o.lv,false,o.box);o._sig=pakkiSig(o.box);m.position.set(o.x,o.y,o.z);m.rotation.y=o.ry||0;scene.add(m);
   const it={x:o.x,y:o.y+.3,z:o.z,r:2,pakki:o,label:()=>`Kalastuspakki (taso ${o.lv+1}) – E avaa · vasen nostaa`,use:()=>tkPakkiOpen(o),off:()=>P.inDun};interactables.push(it);PKW.list.push({o,m,it});}
 function tkPakkiOpen(o){pakkiNorm(o);if(openPanel)closePanels(true);togglePanel('chest');curChest={found:true,pakki:o,title:`Kalastuspakki (taso ${o.lv+1}, ${pakkiSlots(o.lv)} paikkaa)`,data:{items:o.box}};tkSnd('pakki_auki')||plSnd('kaytto','arkku_auki',{v:.7,p:1.15});renderChest();}
-function tkPakkiCarry(o,from){if(invCount('kalapakki')){msg('Voit kantaa vain yhden kalastuspakin kerrallaan.','warn');return false;}const i=inv.indexOf(null);if(i<0){msg('Reppu on täynnä.','warn');return false;}
+function tkPakkiCarry(o,from){if(invCount('kalapakki')){msg('Vain yksi pakki kerrallaan.','warn');return false;}const i=inv.indexOf(null);if(i<0){msg('Reppu on täynnä.','warn');return false;}
   const s={id:'kalapakki',n:1,q:1,box:o.box,lv:o.lv||0};inv[i]=s;for(const x of inv)if(x&&x!==s&&x.eq&&equipGroup(ITEMS[x.id].cat)==='offhand')x.eq=false;{const w=equipped('weapon');if(w&&(ITEMS[w.id].cat==='bow'||virvHeld(w)))w.eq=false;}s.eq=true;
   if(from==='ground'){const L=pakkiList(),j=L.indexOf(o);if(j>=0)L.splice(j,1);const e=PKW.list.find(e=>e.o===o);if(e){scene.remove(e.m);const k=interactables.indexOf(e.it);if(k>=0)interactables.splice(k,1);PKW.list.splice(PKW.list.indexOf(e),1);}}
   invDirty=true;updateGear();sfx('pickup');msg('Nostit kalastuspakin vasempaan käteen.');return true;}
@@ -183,7 +183,7 @@ function tkPakkiPlace(s,x,z){const y=terrainH(x,z);if(y<water.position.y+.05){ms
   const o=pakkiNorm({x,y,z,ry:camYaw+Math.PI,box:s.box||[],lv:s.lv||0});pakkiList().push(o);tkPakkiSpawn(o);const i=inv.indexOf(s);if(i>=0)inv[i]=null;s.eq=false;invDirty=true;updateGear();tkSnd('pakki_kiinni')||plSnd('kaytto','poiminta',{v:.5,p:.8});return true;}
 function tkPakkiDrop(s){if(P.inDun)return false;const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);return tkPakkiPlace(s,P.pos.x+fx*.9,P.pos.z+fz*.9);}
 function tkPakkiFilter(){const o=curChest&&curChest.pakki;if(!o)return;let bad=0;o.box.forEach((b,i)=>{if(b&&!tkPakkiOk(b.id)){const j=inv.indexOf(null);if(j>=0){inv[j]=b;o.box[i]=null;bad++;}}});
-  if(bad){msg('Kalastuspakkiin mahtuu vain kalastustarvikkeita (vavat, osat, vieheet, madot, perkeet, kirja).','warn');invDirty=true;}
+  if(bad){msg('Pakkiin vain kalastustarvikkeita.','warn');invDirty=true;}
   let n=0;inv.forEach((b,i)=>{if(b&&b.id==='kalapakki'){n++;if(n>1){const j=o.box.indexOf(null);if(j>=0){o.box[j]=b;inv[i]=null;}}}});}
 // pakkiikkunan lisäosa: siiman vaihto kentällä (30 s)
 function tkPakkiPanel(el){const o=curChest.pakki,w=equipped('weapon'),lines=[...new Set(o.box.filter(b=>b&&ITEMS[b.id].tk==='line').map(b=>b.id))];
@@ -196,11 +196,11 @@ function tkPrimary(w){if(P.inDun||state!=='play')return false;const t=lookTarget
   if(t&&t.kind==='it'&&t.it.pakki){tkPakkiCarry(t.it.pakki,'ground');return true;}
   const o=equipped('offhand'),hold=o&&o.id==='kalapakki';
   if(t&&t.kind==='piece'&&t.p.t==='kalapoyta'){const d=t.p.data;if(d.pk&&!hold){if(tkPakkiCarry(d.pk,'table')){d.pk=null;tkTableVis(t.p);}return true;}
-    if(hold&&!d.pk){d.pk=pakkiNorm({box:o.box||[],lv:o.lv||0});const i=inv.indexOf(o);if(i>=0)inv[i]=null;o.eq=false;invDirty=true;updateGear();tkTableVis(t.p);tkSnd('pakki_kiinni');msg('Laskit pakin pöydän pakkipaikalle – sen osat ovat nyt käytössä pöydällä.');return true;}}
+    if(hold&&!d.pk){d.pk=pakkiNorm({box:o.box||[],lv:o.lv||0});const i=inv.indexOf(o);if(i>=0)inv[i]=null;o.eq=false;invDirty=true;updateGear();tkTableVis(t.p);tkSnd('pakki_kiinni');msg('Pakki pöydällä.');return true;}}
   if(!hold||FS.st!=='idle'||(w.id&&w.cat!=='rod'))return false;   // vasara, lapio ym. toimivat normaalisti
   const {o:ro,d}=camRay(),tt=marchTerrain(ro,d,14);if(tt!=null){const x=ro.x+d.x*tt,z=ro.z+d.z*tt,y=terrainH(x,z);
-    if(dist2(x,z,P.pos.x,P.pos.z)<3.6*3.6&&Math.abs(y-P.pos.y)<1.4&&y>water.position.y+.05){tkPakkiPlace(o,x,z);msg('Laskit kalastuspakin maahan (E avaa, vasen nostaa).');return true;}}
-  if(w.id===null){msg('Laske pakki maahan: katso maata aivan edessäsi (tai Kalastajan pöydän pakkipaikkaa).','warn');return true;}return false;}
+    if(dist2(x,z,P.pos.x,P.pos.z)<3.6*3.6&&Math.abs(y-P.pos.y)<1.4&&y>water.position.y+.05){tkPakkiPlace(o,x,z);msg('Laskit kalastuspakin maahan.');return true;}}
+  if(w.id===null){msg('Katso maata edessäsi.','warn');return true;}return false;}
 /* ---------------- KALASTAJAN PÖYTÄ ---------------- */
 function tkTableMesh(g){const W=MAT.wood,dk=mat(0x4a3420),top=bx(1.8,.08,.8,W,0,.86,0);g.add(top);
   for(const [x,z] of [[-.8,-.32],[.8,-.32],[-.8,.32],[.8,.32]])g.add(bx(.08,.82,.08,dk,x,.41,z));g.add(bx(1.6,.05,.05,dk,0,.25,-.32),bx(1.6,.05,.05,dk,0,.25,.32));
@@ -266,8 +266,8 @@ function tkRender(){const el=document.getElementById('tkBody');if(!el||!tkCur)re
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{tkSel=+b.dataset.r;tkRender();});
   el.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const r=rigOf(s);r.fd=clamp(Math.round(((r.fd!=null?r.fd:TK_FD_DEF)+(+b.dataset.fd)*TK_FD_STEP)*10)/10,TK_FD[0],TK_FD[1]);tkSnd('koukun_vaihto');tkRender();});
   el.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{tkSetPart(s,b.dataset.off,null);tkSnd('koukun_vaihto');tkRender();});
-  el.querySelectorAll('.tkPart').forEach(b=>b.onclick=()=>{const k=b.dataset.k,id=b.dataset.id,r=rigOf(s);if(r[k]===id&&!(k==='line'&&(r.lw??1)<1))return;if(k==='lure'&&!r.reel){msg('Viehe sopii vain virveliin – kiinnitä ensin kela. Onkiessa käytetään matoa.','warn');return;}if(!tkTake(id))return;tkSetPart(s,k,id);
-    tkSnd(k==='line'?'siiman_vaihto':'koukun_vaihto')||sfx('craft');msg(`${ITEMS[s.id].n}: ${ITEMS[id].n} kiinni.${k==='reel'&&!rigOf(s).lure?' Vapa on nyt virveli – kiinnitä viehe tai käytä kohoa ja matoa.':''}`);tkRender();});
+  el.querySelectorAll('.tkPart').forEach(b=>b.onclick=()=>{const k=b.dataset.k,id=b.dataset.id,r=rigOf(s);if(r[k]===id&&!(k==='line'&&(r.lw??1)<1))return;if(k==='lure'&&!r.reel){msg('Viehe vaatii kelan.','warn');return;}if(!tkTake(id))return;tkSetPart(s,k,id);
+    tkSnd(k==='line'?'siiman_vaihto':'koukun_vaihto')||sfx('craft');msg(`${ITEMS[s.id].n}: ${ITEMS[id].n} kiinni.${k==='reel'&&!rigOf(s).lure?' Vapa on nyt virveli.':''}`);tkRender();});
   const g=document.getElementById('tkGut');if(g)g.onclick=()=>{tkGut();tkRender();};
   const op=document.getElementById('tkOpenPk');if(op)op.onclick=()=>tkPakkiOpen(pk);
   const u=document.getElementById('tkUpPk');if(u)u.onclick=()=>{const c=PAKKI_UP[(pk.lv||0)+1];if(!c||!hasReq(c))return;payReq(c);pk.lv++;pakkiNorm(pk);tkTableVis(tkCur);sfx('craft');plSnd('rakentaminen','valmistus');msg(`Kalastuspakki tasolla ${pk.lv+1}: ${pakkiSlots(pk.lv)} paikkaa.`,'loot');tkRender();};}
@@ -285,12 +285,9 @@ function tkDeepTxt(k){k=k??1;return (k>=1.35?'usein':k>=1.1?'melko usein':k>.9?'
 function tkHintOnce(k){let seen={};try{seen=JSON.parse(localStorage.getItem('hiidenmaa_tkHint')||'{}');}catch(e){}const now=performance.now();
   if(_tkHS[k]==null){if(seen[k])return false;_tkHS[k]=now;seen[k]=1;try{localStorage.setItem('hiidenmaa_tkHint',JSON.stringify(seen));}catch(e){}}
   return now-_tkHS[k]<TK_HINT_T;}
-function tkHud(el){if(TKA.on){el.hidden=false;el.className='wait';el.innerHTML=`<span>Vaihdetaan siimaa… ilman pöytää tämä kestää ikuisuuden · ${Math.ceil(TKA.T-TKA.t)} s</span><div class="fb"><i class="pr" style="width:${Math.round(TKA.t/TKA.T*100)}%"></i></div>`;return true;}
-  if(FS.st==='spin'){el.hidden=false;el.className='wait';const d=Math.hypot(FS.bx-P.pos.x,FS.bz-P.pos.z),bd=fpBaitDepth();el.innerHTML=`<span>${FS.body?FS.body.name+' · ':''}${ITEMS[FS.rod.lureId].n} · ${Math.round(d)} m · syvyys ${tkFmt(Math.round(bd.d*10)/10)} m${bd.bot?' (pohjassa!)':''}${(h=>h?' · '+h:'')(typeof fhint==='function'?fhint('spin','pidä vasenta kelataksesi'):'')}</span>`;return true;}
-  if(FS.st==='idle'){const w=equipped('weapon');if(w&&ITEMS[w.id].cat==='rod'&&state==='play'){const r=rigOf(w);let t='',k='';
-      if(!r.line){k=tkLineInPack()?'solmi':'eisiima';t=k==='solmi'?'E: solmi uusi siima repusta':'Vavassa ei ole siimaa – siimaa tarvitaan repussa (tai Kalastajan pöytä)';}else if(!r.bait&&!(r.reel&&r.lure)&&invCount('mato')){k='mato';t='E: mato koukkuun · vasen heittää';}
-      if(t&&tkHintOnce(k)){el.hidden=false;el.className='wait tkHint';el.innerHTML=`<span>${t}</span>`;return true;}}
-    el.hidden=true;return true;}
+function tkHud(el){if(TKA.on){el.hidden=false;el.className='wait';el.innerHTML=`<div class="fb"><i class="pr" style="width:${Math.round(TKA.t/TKA.T*100)}%"></i></div>`;return true;}
+  if(FS.st==='spin'){el.hidden=true;return true;}   // v3.54 käyttäjä: ei virvelin selostusriviä
+  if(FS.st==='idle'){el.hidden=true;return true;}   // v3.54 käyttäjä: ei mato-/siimavihjeitä
   return false;}
 /* ---------------- ENSIMMÄINEN ONKI (wow-ilmoitus) ---------------- */
 function tkWowTick(){const F=fishF();if(F.rod1)return;if(!inv.some(s=>s&&ITEMS[s.id].cat==='rod'))return;F.rod1=1;if(fishTotal(F)>0)return;

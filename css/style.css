@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.52';
+:root{--css-v:'3.56';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1338,3 +1338,16 @@ html.mobB #splash .ppPanel{max-width:calc(100vw - 32px - var(--sal) - var(--sar)
 #nameDlg .ndIn{display:block;width:100%;box-sizing:border-box;margin:12px 0 10px;font-size:18px;text-align:center}
 #nameDlg .ndB{display:flex;gap:10px;justify-content:center}
 
+/* v3.54 väsytyksen kireyskaari tähtäimen ympärillä (fishphys.js fpArcTick) – ei tekstiä */
+#fightArc{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;pointer-events:none;z-index:4;filter:drop-shadow(0 0 2px rgba(0,0,0,.7))}
+#fightArc circle{fill:none;transform:rotate(90deg);transform-origin:60px 60px}
+#fightArc .faBg{stroke:rgba(255,255,255,.13);stroke-width:4}
+#fightArc .faT{stroke:#7ad87a;stroke-width:4.5;stroke-linecap:round;transition:stroke .25s}
+#fightArc .faS{stroke:rgba(160,210,240,.55);stroke-width:2;stroke-linecap:round}
+#fightArc.over .faT{animation:faPulse .28s infinite alternate}
+@keyframes faPulse{from{stroke-width:4.5;opacity:1}to{stroke-width:7;opacity:.65}}
+#fightArc polyline{fill:none;stroke:rgba(255,255,255,.14);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+#fightArc polyline.on{stroke:#f0b04a;animation:faNudge .45s infinite alternate}
+#fightArc polyline.ok{stroke:#7ad87a}
+#fightArc .faL.on{--fx:-3px}#fightArc .faR.on{--fx:3px}
+@keyframes faNudge{from{transform:translateX(0)}to{transform:translateX(var(--fx,0))}}

@@ -142,7 +142,7 @@ function fieldLabel(p){const cl=fieldCareLabel(p);if(cl)return cl;const S=farmSl
   return `${farmName(p)} – pidä siementä (varpu, rihmasto, kaura) toisessa kädessä ja paina E`;}
 function fieldInteract(p){if(fieldCare(p))return;const S=farmSlots(p),ready=S.filter(x=>x.g&&x.c);
   if(ready.length){for(const q of ready){giveOrDrop(q.c,FIELD_YIELD,p.x,p.y+.6,p.z);giveOrDrop(CROP_SEED[q.c],1,p.x,p.y+.6,p.z);q.c=null;q.g=0;bump('harvest');}fieldVis(p);sfx('pickup');plSnd('kaytto','poiminta',PL_PICK());return;}
-  const o=seedHeld();if(S.some(x=>!x.c)){if(!o){msg('Pidä siementä toisessa kädessä (puolukan varpu, sienirihmasto tai kauransiemen – työpenkki).','warn');return;}fieldSow(p,o);return;}
+  const o=seedHeld();if(S.some(x=>!x.c)){if(!o){msg('Pidä siementä toisessa kädessä.','warn');return;}fieldSow(p,o);return;}
   msg(`Kasvaa vielä – nuku yön yli (${farmPct(p)} % / yö).`);}
 // kasvit: oras (pieni) tai valmis (kasvin oma malli pienennettynä); kohopenkissä 4 lohkoa × 4 kasvia
 function fieldVis(p){const g=p.mesh&&p.mesh.userData.crop;if(!g)return;while(g.children.length){const o=g.children.pop();if(o.geometry&&o.userData.own)o.geometry.dispose();}

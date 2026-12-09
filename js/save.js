@@ -50,7 +50,7 @@ function loadData(s){
     for(const [id,left,dl] of (nodesOk?s.nodes:null)||[]){const n=byId.get(id);if(n){killNode(n);if(n.def.kind==='rock')n.respD=dayN+dayT+(dl!=null?dl:Math.max(0,left)/DAY_LEN);else if(!PICK_FAR.has(n.type))n.respawnAt=playTime+left;}}   // v2.99
     for(const g of s.graves||[])makeGrave(g);}
   else{const all=[];for(const p of s.pieces||[])for(const [id,n] of Object.entries(PIECES[p.t]?PIECES[p.t].req:{}))all.push([id,n]);for(const g of s.graves||[])for(const it of g.items||[])if(it)all.push([it.id,it.n]);
-    for(const [id,n] of all)invAdd(id,n);setTimeout(()=>msg('Maailma on kasvanut! Vanhat rakennuksesi palautettiin tarvikkeina reppuun.','warn'),600);}
+    for(const [id,n] of all)invAdd(id,n);setTimeout(()=>msg('Maailma kasvoi – rakennukset palautettiin reppuun.','warn'),600);}
   Object.assign(dunKilled,s.dk||{});
   if(s.explored&&!oldWorld){const b=atob(s.explored);for(let i=0;i<explored.length;i++)explored[i]=(b.charCodeAt(i>>3)>>(i&7))&1;}
   for(let i=0;i<3;i++)if(flags.sarc[i]){sarcs[i].lid.position.x=.7;sarcs[i].lid.rotation.z=.3;}
