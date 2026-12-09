@@ -5,9 +5,8 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v3.47, 9.12.2026)
 
-- **SIIRTO UUTEEN SESSIOON (9.12.):** repo on nyt `EricStudios/hiidenmaa` (vanha `erboiyprogamer-source` ei toimi GitHub-rajapinnassa → PR:ää ei voinut luoda).
-  Uusi sessio käynnistetään repolla **EricStudios/hiidenmaa** (Claude GitHub App asennettu EricStudios-tilille). **Ensimmäinen tehtävä:** tee PR haarasta
-  `claude/hiidenmaa-survival-game-fmxt0m` → `main` (v3.45–v3.47 testattu, ei vielä mainissa; v3.44 on mainissa). **Käyttäjän toive: jokaisesta erästä PR valmiiksi, käyttäjä vain painaa Merge.**
+- **SIIRTO UUTEEN SESSIOON (9.12.) – VALMIS:** repo on nyt `EricStudios/hiidenmaa` ja PR-rajapinta toimii. v3.45–v3.47 on yhdistetty mainiin (PR:t #54 ja #55),
+  peli Pagesissa = 3.47. **Käyttäjän toive: jokaisesta erästä PR valmiiksi, käyttäjä vain painaa Merge.**
   Testityökalut nyt repossa: `sh tools/bump.sh VANHA UUSI` (versionnosto), `tools/full157.mjs` (laaja testi: palvelin `python3 -m http.server 8977`, `MAPS=0,3 THREE=… node tools/full157.mjs`),
   `tools/tarkistus.mjs`. three.js testeihin: `npm i three@0.128.0` scratchpadiin → `THREE=…/node_modules/three/build/three.min.js`. Palvelin kuolee välillä vuorojen välissä → käynnistä `setsid nohup … &`.
   Seuraavaksi käyttäjä halusi palata **pelin fysiikkoihin**.
