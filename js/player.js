@@ -53,7 +53,7 @@ function updatePlayer(dt){
   P.swUp=false;
   if(P.swim){const jk=state==='play'&&kd('jump');if(jk&&!P.swJk&&playTime>=(P.swCd||0)&&P.stam>0){P.stam-=1;P.swCd=playTime+1;}P.swJk=jk;
     P.swUp=jk&&P.stam>0;speed=P.underT>0?2.1:2.6;if(P.swUp){P.stam-=5*dt;P.stamDelay=1;}
-    if(!flags.first.swim){flags.first.swim=1;msg('Syvä vesi: pidä välilyönti pohjassa pysyäksesi pinnalla (kuluttaa kestävyyttä). Muuten vajoat.','warn');}}
+    if(!flags.first.swim){flags.first.swim=1;msg('Syvä vesi – pidä välilyönti pohjassa.','warn');}}
   else P.swJk=false;
   {const head=P.pos.y+1.62,surf=wy+(P.inDun?0:waveAt(P.pos.x,P.pos.z));const under=!P.inDun&&!P.dead&&head<surf-.05;P.subm=!P.inDun&&P.pos.y+1.82<surf;   /* v2.18: koko pelaaja pinnan alla → kameran zoomi */
    if(under){P.underT=(P.underT||0)+dt;if(P.underT>1){P.drownT=(P.drownT||0)+dt;if(!devOn('god')){P.hp-=10*dt;P.deathCause='drown';if(P.hp<=0){P.hp=0;playerDie();}}}}
@@ -236,9 +236,9 @@ function updatePlayer(dt){
   const ts=torchSlot();let torch=false;
   if(ts){if(ts.fuel===undefined)ts.fuel=torchMax(ts);if(ts.lit===undefined)ts.lit=true;
     if(ts.lit&&ts.fuel>0){ts.fuel-=dt*timeSpd()*(P.running?1.2:1);
-      if(wRain>.5&&!shelterCache&&!P.inDun){ts.lit=false;msg('Sade sammutti soihtusi! Sytytä se uudelleen viemällä se kiinni toiseen liekkiin ja odota hetki.','warn');sfx('hit');}
-      else if(P.inWater&&!P.inDun){ts.lit=false;msg('Vesi sammutti soihtusi! Sytytä se uudelleen viemällä se kiinni toiseen liekkiin ja odota hetki.','warn');sfx('hit');}
-      else if(ts.fuel<=0){ts.fuel=0;ts.lit=false;msg('Soihtusi paloi loppuun! Avaa reppu (Tab) ja napsauta soihtua – sieltä voit lisätä siihen pihkaa. Sen jälkeen sytytä se toisen liekin avulla.','warn');invDirty=true;}}
+      if(wRain>.5&&!shelterCache&&!P.inDun){ts.lit=false;msg('Sade sammutti soihdun – sytytä toisesta liekistä.','warn');sfx('hit');}
+      else if(P.inWater&&!P.inDun){ts.lit=false;msg('Vesi sammutti soihdun – sytytä toisesta liekistä.','warn');sfx('hit');}
+      else if(ts.fuel<=0){ts.fuel=0;ts.lit=false;msg('Soihtu paloi loppuun – lisää pihkaa repussa (Tab).','warn');invDirty=true;}}
     else if(ts.fuel>0){// v1.41 (lista 4, kohdat 21–22): uudelleensytytys alle 2,5 m nuotiosta, soihtutelineestä, seinäsoihdusta tai
       // ulottuvuuden/Hautakummun soihdusta; heti viesti "Pysy paikallasi hetki…", 1–1,5 s paikallaan → syttyy (liike nollaa).
       let near=false;const R2=2.5*2.5;for(const p of pieces){if(isFirePiece(p.t)?fireLit(p):isTorch(p.t)&&p.data.burn>0){if(dist2(p.x,p.z,P.pos.x,P.pos.z)<R2&&Math.abs((p.y||0)-P.pos.y)<3){near=true;break;}}}
@@ -521,7 +521,7 @@ function respawn(){if(!P.dead||state!=='dead')return;if(typeof deathDimReset==='
   {let n=0;for(const m of [...mobs]){if(m.dead||m.dun||m.guard||m===boss)continue;const ai=m.def.ai;if(ai==='boss'||ai==='rboss'||ai==='flee'||(ai==='neutral'&&!m.angry))continue;   // suuttunut neutraali (esim. karhu) katoaa myös
     if(dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<35*35){if(typeof smokePuff==='function')for(let k=0;k<3;k++)smokePuff(m.pos.x,m.pos.y+.6+k*.4,m.pos.z,1.2,.35);mobRemove(m);n++;}}
    if(n)P.respawnCleared=n;}
-  fig.g.rotation.x=0;P.vy=0;state='play';requestLock();msg('Heräät uudelleen. Hae tavarasi hautakasasta.');{const bk=P.bossKill;if(bk&&bk.c===bk.mn)setTimeout(()=>msg(`${bk.n} on uupunut: olet kaatunut sille ${bk.c} kertaa, eikä se enää palauta terveyttään.`,'warn'),1200);}   // v2.55 armon ilmoitus
+  fig.g.rotation.x=0;P.vy=0;state='play';requestLock();msg('Heräät uudelleen. Hae tavarasi hautakasasta.');{const bk=P.bossKill;if(bk&&bk.c===bk.mn)setTimeout(()=>msg(`${bk.n} on uupunut – ei enää parane (${bk.c} kaatumista).`,'warn'),1200);}   // v2.55 armon ilmoitus
 }
 /* v2.79 ENSIMMÄINEN UNI (käyttäjä: pelaajalle vihje Kalmanummesta ja Hautakummusta jo alussa): ensimmäisen sängyssä nukutun yön jälkeen
    (bump('nights') → saavutus Hyvät yöunet) pelaaja näkee unen, joka kertoo nummen ja Hautakummun suunnan nukkumapaikasta (ei kiinteitä

@@ -3,11 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.55, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.56, 9.12.2026)
 
 - **Versiot 3.53–3.55 – realistinen onginta ja uusi väsytys "vapa vastaan kala"** (käyttäjä 9.12., suunnitelma `docs/KALASTUS_SUUNNITELMA.md` › v3.53–v3.55;
   3 vastausta: väsytys uusitaan, malli "vapa vastaan kala", suunnitelma + toteutus). v3.53 = koho ja tärppi. v3.54 = uusi väsytys (kireyskaari, ei kahden viivan peliä),
-  selostustekstit pois hotbarin yltä (vain "Täällä ei näytä olevan kaloja…"), kalastuksen chat-ilmoitukset lyhyiksi. v3.55 = väsytyksen animaatiot. Seuraavaksi v3.56: muut pitkät ilmoitukset lyhyiksi koko pelissä.
+  selostustekstit pois hotbarin yltä (vain "Täällä ei näytä olevan kaloja…"), kalastuksen chat-ilmoitukset lyhyiksi. v3.55 = väsytyksen animaatiot. v3.56 = kaikki pitkät chat-ilmoitukset lyhyiksi (sääntö: enintään 90 merkkiä, tarkistusrivi v3.56).
 
 - **Versio 3.52 – laaja mobiilitestaus** (puhelinemulaatio 852×393, lovi 59 px + kotipalkki 21 px, iPhone-UA): kaikki osa-alueet käytiin läpi kosketuksella
   (valikot, maailmat ja intro, liikkuminen, poiminta, pikapalkki, reppu, valmistus, rakentaminen, kartta, arkku, uuni, pata, kalastajan pöytä, kalastus, jousi, kilpi, uinti, kuolema,
@@ -393,6 +393,7 @@ koukku tiedostoääneen – älä koskaan tee ääntä itse. Puuttuva ääni = h
 - **GitHub-käyttäjä on `EricStudios` (11/2026, ennen `erboiyprogamer-source`).** Repo `EricStudios/hiidenmaa`, peli https://ericstudios.github.io/hiidenmaa/,
   testilinkit `https://raw.githack.com/EricStudios/hiidenmaa/<haara tai SHA>/index.html`. Vanhat repolinkit ohjautuvat, mutta vanha Pages-osoite ei – käytä aina uusia.
   Pilvisessio: vanhalla nimellä aloitetussa sessiossa push toimii vain vanhan nimen kautta (GitHub ohjaa); proxy estää `EricStudios`-osoitteen. Uusi sessio kannattaa aloittaa `EricStudios/hiidenmaa` lähteenä.
+- **Chat-ilmoitukset (`msg`) ovat lyhyitä ja ytimekkäitä** (käyttäjä 9.12.): enintään 90 merkkiä (tarkistus v3.56; poikkeus: luettava kirje). Ei selostavia ohjeita hotbarin yllä.
 - **Pelin sisäinen fysiikka ja säännöt ovat samat kaikilla alustoilla** (käyttäjä 9.12.): alustakohtaisesti muuttuu vain käytettävyys – valikoiden sovitus, HUD, ohjausnapit ja ohjetekstit
   (`html.mob`/`MOB.on`). Pelilogiikka ei saa haarautua alustan mukaan, jotta esim. alustojen välinen moninpeli olisi mahdollinen ilman eroja.
 - **Pelin teksteissä ei mainita muita pelejä** (esim. Minecraft, Valheim) – v1.11, käyttäjän toive.
@@ -515,6 +516,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.56 (käyttäjä 9.12.: "chat-ilmoitukset … lyhyemmäksi ja ytimekkäiksi")
+- 22 yli 70 merkin ilmoitusta lyhennetty (actions, ai, dungeons, farm, input, mobile, player, pot, resin, save, ui), esim. soihtu "Sade sammutti soihdun – sytytä toisesta liekistä.",
+  syvä vesi "Syvä vesi – pidä välilyönti pohjassa.", pihkakulho "Kulho sidottu – noin N pihkaa tunnissa.". Mobiilin näppäinmuunnokset (`MOB_TXT`) toimivat edelleen.
+- Tarkistus v3.56 lukee pelin skriptit (`__GJS`) ja varmistaa, ettei mikään `msg`-teksti ylitä 90 merkkiä (kirje poikkeus).
 
 ### v3.55 (erä 3/3: sulavat väsytysanimaatiot)
 - **Kala** (`fpFishUpd`): ui pää edellä liikesuuntaansa (`FS.fx.h`, pehmeä kääntyminen `FS.fyaw`), selkä ylöspäin; ravistuksessa kierähtelee, väsyneenä (roll) ja maalla kyljellään (`FS.froll`);

@@ -886,6 +886,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.56 – lyhyet ilmoitukset
+- Pelin chat-ilmoitukset ovat lyhyitä ja ytimekkäitä (enintään noin 90 merkkiä); pitkät selostukset poistettu (soihtu, syvä vesi, pihka, pata, alttari ym.).
+
 ## v3.55 – väsytyksen animaatiot
 - Koukussa oleva kala ui pää edellä ja selkä ylöspäin, kääntyy pehmeästi; ravistaessa se kierähtelee ja roiskii, väsyneenä se kääntää kyljen pintaan.
 - Vapa nykii kalan ravistuksen tahdissa ja värisee, kun siima on lähellä katkeamista. Kalastaja nojaa taaksepäin sitä enemmän, mitä kireämpi siima on.

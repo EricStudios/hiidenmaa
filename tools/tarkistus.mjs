@@ -1883,6 +1883,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       finally{Math.random=sv;Object.assign(FS,fs);FS.deepK=1;}}
     {const r=ripple(0,0,1,.5);ck('rengas',r&&r.m&&RIP.a.length>=1);if(r)r.t=r.T;}
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.56 chat-ilmoitukset lyhyitä ja ytimekkäitä (käyttäjä 9.12.): mikään msg-teksti ei ylitä 90 merkkiä (paitsi kirje), lyhennetyt eivät palaa',()=>{const e=[];
+    for(const f of (window.__GJS||[])){if(!/^js\//.test(f))continue;const r=new XMLHttpRequest();r.open('GET',f.split('?')[0],false);r.send();if(r.status!==200)continue;const src=r.responseText,rx=/\bmsg\((['`])((?:\\.|(?!\1).)*?)\1/g;let m;
+      while((m=rx.exec(src))){const v=m[2].replace(/\$\{[^}]*\}/g,'X');if(v.length>90&&!/^Kirje:/.test(v))e.push(f.split('/').pop()+': '+v.slice(0,40));}}
+    if(/Sytytä se uudelleen viemällä/.test(updatePlayer.toString()))e.push('soihtu');
+    return e.length?'pitkä: '+e.join(' | '):true;});
   t('v3.55 väsytyksen animaatiot: kala ui pää edellä (selkä ylös), väsyneenä kyljellään; vapa nykii ravistuksessa ja värisee ylikuormassa; kalastaja nojaa taakse; siiman löysyys pehmeästi + värinä; punaista vähintään 0,5 s',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('kala',/FS\.fyaw/.test(fpFishUpd.toString())&&/FS\.froll/.test(fpFishUpd.toString())&&/FS\.fyaw=null/.test(fpPullStart.toString()));
     ck('vapa',/mode==='shake'/.test(rodBendTick.toString())&&/playTime\*41/.test(rodBendTick.toString()));
