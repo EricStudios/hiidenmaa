@@ -102,7 +102,7 @@ function updatePlayer(dt){
   // world bounds
   if(!P.inDun){const R=Math.hypot(P.pos.x,P.pos.z),RM=seaBorder(P.pos.x,P.pos.z);if(R>RM){P.pos.x*=RM/R;P.pos.z*=RM/R;if(playTime-(P.edgeMsg||-99)>12){P.edgeMsg=playTime;msg('Avomeri on liian vaarallinen – käänny takaisin.','warn');}}}   // v2.18: raja 3× kauempana rannasta
   // facing
-  if(P.atk||P.blocking||P.drawing){P.yaw=lerpAngle(P.yaw,camYaw+Math.PI,kExp(((P.turnWait||0)>0?9:18),dt));}
+  if(P.atk||P.blocking||P.drawing||(typeof FS!=='undefined'&&FS.st==='pull'&&FS.fx)){P.yaw=lerpAngle(P.yaw,camYaw+Math.PI,kExp(((P.turnWait||0)>0||(FS.st==='pull'&&!P.atk)?9:18),dt));}   // v3.54 väsytyksessä vapa (vartalo) katseen suuntaan – vapa vastaan kala
   else if(dl>0)P.yaw=lerpAngle(P.yaw,Math.atan2(P.vel.x,P.vel.z),kExp(10,dt));
   // attack
   if(P.atk&&(P.turnWait||0)>0){P.turnWait-=dt;if(P.turnWait<=0)P.yaw=camYaw+Math.PI;}

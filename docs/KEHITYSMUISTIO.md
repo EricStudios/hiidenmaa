@@ -3,10 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.53, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.54, 9.12.2026)
 
 - **Versiot 3.53–3.55 – realistinen onginta ja uusi väsytys "vapa vastaan kala"** (käyttäjä 9.12., suunnitelma `docs/KALASTUS_SUUNNITELMA.md` › v3.53–v3.55;
-  3 vastausta: väsytys uusitaan, malli "vapa vastaan kala", suunnitelma + toteutus). v3.53 = koho ja tärppi.
+  3 vastausta: väsytys uusitaan, malli "vapa vastaan kala", suunnitelma + toteutus). v3.53 = koho ja tärppi. v3.54 = uusi väsytys (kireyskaari, ei kahden viivan peliä),
+  selostustekstit pois hotbarin yltä (vain "Täällä ei näytä olevan kaloja…"), kalastuksen chat-ilmoitukset lyhyiksi. Seuraavaksi v3.55 animaatiot, v3.56 muut pitkät ilmoitukset lyhyiksi.
 
 - **Versio 3.52 – laaja mobiilitestaus** (puhelinemulaatio 852×393, lovi 59 px + kotipalkki 21 px, iPhone-UA): kaikki osa-alueet käytiin läpi kosketuksella
   (valikot, maailmat ja intro, liikkuminen, poiminta, pikapalkki, reppu, valmistus, rakentaminen, kartta, arkku, uuni, pata, kalastajan pöytä, kalastus, jousi, kilpi, uinti, kuolema,
@@ -392,6 +393,8 @@ koukku tiedostoääneen – älä koskaan tee ääntä itse. Puuttuva ääni = h
 - **GitHub-käyttäjä on `EricStudios` (11/2026, ennen `erboiyprogamer-source`).** Repo `EricStudios/hiidenmaa`, peli https://ericstudios.github.io/hiidenmaa/,
   testilinkit `https://raw.githack.com/EricStudios/hiidenmaa/<haara tai SHA>/index.html`. Vanhat repolinkit ohjautuvat, mutta vanha Pages-osoite ei – käytä aina uusia.
   Pilvisessio: vanhalla nimellä aloitetussa sessiossa push toimii vain vanhan nimen kautta (GitHub ohjaa); proxy estää `EricStudios`-osoitteen. Uusi sessio kannattaa aloittaa `EricStudios/hiidenmaa` lähteenä.
+- **Pelin sisäinen fysiikka ja säännöt ovat samat kaikilla alustoilla** (käyttäjä 9.12.): alustakohtaisesti muuttuu vain käytettävyys – valikoiden sovitus, HUD, ohjausnapit ja ohjetekstit
+  (`html.mob`/`MOB.on`). Pelilogiikka ei saa haarautua alustan mukaan, jotta esim. alustojen välinen moninpeli olisi mahdollinen ilman eroja.
 - **Pelin teksteissä ei mainita muita pelejä** (esim. Minecraft, Valheim) – v1.11, käyttäjän toive.
 - Alueen löytöotsikot eivät koskaan tule päällekkäin (jono), ja alue paljastuu vasta hieman rajan sisäpuolella (v1.43, käyttäjän toive).
 - Oma alkuperäinen teos, ei Valheimin nimiä, hahmoja tai grafiikkaa. Nimistö on suomalaisesta
@@ -513,6 +516,23 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ## Versioloki
 
+### v3.54 (käyttäjä 9.12.: "kalan simpuileminen peli jossa kaksi viivaa liikkuu … tee parempi", erä 2/3: väsytys "vapa vastaan kala"; "selostustekstit pois", "ilmoitukset lyhyemmäksi ja ytimekkäiksi")
+- **Vanha väsytyspeli (kaksi viivaa, `fishFight`, tila `fight`) poistettu.** Kaikki kalat tulevat isku → `pull`-tilaan, jossa kala ui siiman päässä omalla tekoälyllään (`FS.fx`, `fpFxNew`/`fpFxStep`):
+  tilat run (syöksy, suunta arvotaan ulos/sivulle), shake (päänravistus pinnassa), rest, roll (väsynyt, kylki edellä, ei vastusta).
+- **Siiman kireys** `FS.T` = kalan veto / siiman kesto (`fpLineKg` = `FPX.LINE_KG` 3 × siiman `ten`). Yli 1 → rasitus kasvaa (`STRAIN_K` 2,8) → siima katkeaa tai koukku repeää (ei väkäkoukulla, `HOOK_TEAR` 0,3).
+  Ravistus löysällä siimalla (`SLACK_T` 1,2 s) → kala voi irrota (`ESC_P` 0,35, ei väkäkoukulla).
+- **Vapa vastaan kala:** katse (vapa) kalan syöksyn vastakkaiselle puolelle (sivuvastus, `GOOD` 0,2–1,1 rad) → kala kääntyy kohti rantaa ja lopettaa syöksyn, väsyy 2,2× (`DRAIN_G`), kireys ×0,7.
+  Väärä puoli → kireys ×1,2, kala kääntyy poispäin. Suoraan vetäminen ravistuksessa → nykäykset ×1,6 (`STRAIGHT_K`).
+- **Kela** (virveli tai kela + koho – ennen vain virveli kelasi väsytyksessä): jarru luistaa (`DRAG_T` 0,8) → siimaa lähtee, ei katkea; kelaus vain kun jarru ei luista ja hidastuu tuoreella isolla kalalla
+  (`1 − 0,7 × voimat × S`). **Onki:** vasen nostaa vavan (siima lyhenee), irrotus laskee (`LOWER_V` 0,7 = antaa siimaa); raahaus kävelemällä; liian painava (yli `fpLiftKg` = 1,6 kg × `ten`) ei nouse vedestä.
+  Rantaan vedetty kala: vasen vetää siimaa käsin luokse (`HAND_V` 2,4 m/s), sitten nosto.
+- **Kireyskaari** `#fightArc` tähtäimen ympärillä (ei tekstiä): ulkokaari = kireys (vihreä / keltainen 0,6 / punainen 0,85, sykkii yli 1), sisäkaari = kalan voimat, nuoli ‹ › = käännä vapaa tälle puolelle
+  (vihreä, kun vapa on oikealla puolella). Vartalo kääntyy kameran suuntaan väsytyksen ajan.
+- Tasapaino simuloitu (`docs/testit/vasytys_sim.mjs`, hyvä vs. huono pelaaja): onki pellava hyvä 100 % (ahven 7 s, hauki 8 kg 28 s), huono iso kala 0 %; kuparivirveli hyvä 100 % (hauki 8 kg 17 s), huono 79 % / lohi 23 %.
+- **Selostustekstit pois** (käyttäjä): hotbarin yllä (`#fishHud`, `tkHud`) ei enää ohjeita – vain latauspalkki, "Täällä ei näytä olevan kaloja…" ja täyden repun varoitus; `fishHeldHint` pois; iskun "liian aikaisin" -viesti pois.
+- **Kalastuksen chat-ilmoitukset lyhyiksi** (n. 35 kpl fish/fishphys/tackle/fishbook), esim. "Ei siimaa – E solmii uuden repusta." (mobiilissa "Käytä-nappi solmii").
+- Äänet: jarru_luistaa, siima_kiristyy, kala_loiskii (paikkamerkit v3.53). Tarkistus: rivi v3.54; v3.06-onkirivi väsyttää kalan testissä; vanhat fight-ehdot poistettu.
+
 ### v3.53 (käyttäjä 9.12.: "parempaa onkimisfysiikkaa … realistisin versio … smoothia", erä 1/3: koho ja tärppi)
 - **Koho asettuu** (`FP_SET_T` 0,9 s): loiskahduksesta kyljellään → pystyyn, painuu hetkeksi; syötti pohjassa → jää 65° vinoon (`FP_SET_BOT`, merkki väärästä syvyydestä).
 - **Aallot:** koho seuraa `waveAt`-aaltoa ja kallistuu aallon rinteen mukaan; kaikki kohon liike jousella (`FBO`, `fpFloatPose`), ei hyppäyksiä.
@@ -520,7 +540,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - **Lajikohtainen tärppi** (`BITE_PAT`/`BITE_DEF`, `fpBiteStart`/`fpBiteTick`): dive (ahven, kiiski, kuha, turska, siika), twitch (särki, muikku, silakka), lift (lahna, made, kampela, suutari:
   koho nousee ja kaatuu), run (hauki, lohi, meritaimen, toutain: koho lähtee sivulle ja alas), slow (ruutana, suonsilmä). Laji arvotaan tärpin alussa (`FS.bsp`, fishHook käyttää).
   Vaiheet `FS.bph`: nib (näykkäykset) → take (ikkuna 0,7–1,6 s + koho/vapa `win`) → late (0,8 s) → kala lähtee (50 % vie syötin).
-- **Iskun ajoitus** (`fpStrike`): nib → 20 % ("Liian aikaisin – kala vasta maisteli syöttiä", kala palaa 3–8 s:ssa, 30 % syötti lähtee); take → koukun `hk` + 0,15 (enintään 98 %);
+- **Iskun ajoitus** (`fpStrike`): nib → 20 % (v3.54: ei viestiä; kala palaa 3–8 s:ssa, 30 % syötti lähtee); take → koukun `hk` + 0,15 (enintään 98 %);
   late → 90 %, mutta syvälle nielty koukku ×3 (`FS.deepK` → `fpHookP`, raja 60 %).
 - Äänipaikkamerkit `sounds2/kalastus/raw/`: koho_nykii, siima_kiristyy, kala_loiskii, jarru_luistaa (AANILISTA.md).
 - Tarkistus: rivi v3.53; v3.06-onkirivi iskee take-vaiheessa.

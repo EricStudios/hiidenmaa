@@ -296,8 +296,13 @@ ja siksi raahaaminen rantaan). Smoothia myös animaatioiden osalta. Kalan väsyt
   Väsynyt kala seuraa raahausta kevyesti. Rannalla (maalla) kala nousee käteen kuten ennen.
 - **Näyttö:** ei palkkeja. **Kireyskaari tähtäimen ympärillä** (`#fightArc`, SVG): kaaren pituus ja väri = kireys (vihreä → keltainen → punainen, sykkii ylikuormassa),
   sisempi ohut kaari = kalan voimat. Kaaren **vasen/oikea nuoli** hehkuu sille puolelle, jolle vapa pitää kääntää (vihreä, kun vapa on oikealla puolella).
-  Ohjerivit kertaalleen (`fhint`): "Kala syöksyy – käännä katse nuolen suuntaan", "Punainen: liian kireä – päästä irti", "Kala väsyi – nosta tai raahaa rantaan".
-- Mobiilissa sama: katse vedolla, nosto/kelaus Lyö-nappi pohjassa; kaari tähtäimen ympärillä.
+  **Ei ohjetekstejä** (käyttäjä 9.12. kesken työn: "kaikki ylimääräiset pienet selostustekstit pois, paitsi 'tässä ei näytä olevan kaloja'") – kaari ja nuolet riittävät.
+- **v3.54 lisäys (käyttäjä):** kalastuksen kaikki pienet selostus- ja ohjetekstit pois (odotus, kelaus, nosto, kala siimassa/koukussa/kädessä, mato- ja siimavihjeet,
+  virvelin tietorivi, "koho on kaukana", "iso kala", iskun "liian aikaisin"). Jää: "Täällä ei näytä olevan kaloja…" (aina), täyden repun varoitus, palkit ilman tekstiä.
+- Mobiilissa sama: katse vedolla, nosto/kelaus Lyö-nappi pohjassa; kaari tähtäimen ympärillä. **Fysiikka on sama kaikilla alustoilla** (käyttäjä 9.12.).
+- **Toteutus (v3.54, valmis):** vakiot `FPX` (fishphys.js), lopulliset arvot simulaation jälkeen: `DR` 0,05, `STRAIN_K` 2,8, `RES` 0,9 (tuore kala vastustaa raahausta/kelausta),
+  kelaus × (1 − 0,7 × voimat × S), käännetty kala lopettaa syöksyn. Lisäksi: **kela + koho kelaa** väsytyksessä (ennen vain virveli) ja **rannalla vasen vetää kalan käsin** (`HAND_V` 2,4 m/s).
+  Kestot (simulaation hyvä pelaaja): pikkukala 5–7 s, 1,5 kg 7–14 s, iso 17–29 s. Chat-ilmoitukset lyhennetty (käyttäjä: "lyhyemmäksi ja ytimekkäiksi").
 
 ### Erä 3 (v3.55) – sulavat animaatiot ja äänet
 - **Vapa:** taipuma kireyden mukaan jousella (`rodBendTick`), ylikuormassa värinä; pumppaus nostaa ja laskee vapaa pehmeästi; ravistus nykäisee kärkeä.

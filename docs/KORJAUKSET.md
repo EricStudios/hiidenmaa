@@ -832,3 +832,10 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 ## 125. Alivalikot loven alla (v3.52)
 - `#menu .mView` on `position:fixed` kiinteillä reunoilla, eikä `.screen`-padding vaikuta siihen. Korjaus: `html.mob #menu .mView` reunoihin `+ var(--sal) / var(--mobK,1)` jne. (kuten 116).
 
+## 126. Kela + koho ei kelannut kalaa (v3.54)
+- `fpPull` kelasi vain, kun `FS.spin` (viehe). Kelallinen vapa kohon ja madon kanssa jäi väsytyksessä ongen tapaan nostamaan – kela ei toiminut. Korjaus: väsytyksessä kelan tunnistus
+  `RL = !!(FS.rod && FS.rod.reel)` (ei `FS.spin`). **Sääntö:** `FS.spin` = vieheen uitto, `FS.rod.reel` = kelan olemassaolo – älä sekoita.
+
+## 127. Onkikala jäi rannalle siiman päähän (v3.54)
+- Ongella (ei kelaa) rantaan raahattu kala nousi käteen vain alle 4 m päästä; pitkällä siimalla (15 m) kala jäi maahan kauas. Korjaus: maalla vasen vetää siimaa käsin (`FPX.HAND_V`).
+
