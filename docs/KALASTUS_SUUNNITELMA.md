@@ -248,3 +248,67 @@ Nämä menevät yllä olevan määrittelyn edelle, jos ne ovat ristiriidassa sen
 
 ## Erä v3.42 – TOTEUTETTU 27.11.
 - Koukun/vieheen `deep` (jää pahasti kalaan) → `fpDeepK` × irrotusminipelin todennäköisyys; ongen nykäisyliike ja kalan painon mukainen kaari; kala vasemmalla syödään.
+
+---
+
+## Erät v3.53–v3.55 – REALISTINEN ONGINTA JA UUSI VÄSYTYS "VAPA VASTAAN KALA" (käyttäjä 9.12.)
+Käyttäjän pyyntö: "parempaa onkimisfysiikkaa – realistisin versio. Mieti oikean elämän onkimista ja simuloi se peliin (paitsi siima voi olla pidempi
+ja siksi raahaaminen rantaan). Smoothia myös animaatioiden osalta. Kalan väsytyspeli (kaksi palkkia) uusittava, en ymmärrä sitä."
+**Vastaukset (3 kysymystä):** uusitaan **väsytys** (koukun irrotus jää ennalleen) · malli **"Vapa vastaan kala"** · **suunnitelma + toteutus** heti erinä.
+
+### Oikean elämän onginta, josta malli on otettu
+- **Koho asettuu:** heiton jälkeen koho makaa ensin kyljellään ja nousee pystyyn, kun paino ja syötti vajoavat (noin sekunnissa). Jos syötti on pohjassa
+  ennen säädettyä syvyyttä, koho jää vinoon tai makaamaan – kokenut onkija näkee siitä, että syvyys on väärin.
+- **Koho elää aallon mukana** ja tuuli kuljettaa sitä hiljaa. Jokainen liike tekee **renkaita** veden pintaan.
+- **Tärppi on lajin näköinen:** ahven nykäisee pari kertaa ja vetää kohon pinnan alle; särki ja muikku nykivät hermostuneesti; lahna **nostaa kohon**
+  (paino nousee pohjasta) ja kaataa sen kyljelleen; hauki **lähtee kohon kanssa** vauhdilla sivulle ja alas; ruutana kuljettaa kohoa hitaasti ja upottaa sen vähitellen.
+- **Vastaisku (isku) ajoitetaan:** liian aikaisin (pelkät näykkäykset) → kala ei ole ottanut syöttiä, isku menee ohi. Oikealla hetkellä (koho uppoaa / lähtee) → kala tarttuu.
+  Myöhään → kala on ehtinyt **niellä syötin syvälle** (koukku syvällä → irrotus vaikeampi) tai lähtee syötin kanssa.
+- **Väsytys:** kala syöksyy, ravistelee päätään ja lepää. Kalastaja pitää siiman kireänä, kääntää vavan **kalan liikkeen vastakkaiselle puolelle** (sivuvastus kääntää kalaa ja
+  väsyttää sitä), nostaa ja laskee vapaa (pumppaus) ja antaa periksi, kun kala syöksyy – virvelissä jarru luistaa, ongessa annetaan vapaa ja kävellään kalaa kohti.
+  Vavan osoittaminen suoraan kalaa kohti on virhe: vapa ei jousta, ja ravistus katkaisee siiman tai repäisee koukun irti. Löysä siima ravistuksen aikana päästää kalan irti.
+- **Väsynyt kala** kääntää kyljen pintaan. Pienen kalan voi nostaa suoraan, ison pitää **raahata rantaan** (pelin poikkeus: siima on pidempi kuin oikeassa ongessa).
+
+### Erä 1 (v3.53) – koho ja tärppi
+1. **Koho asettuu** (`FP_SET_T` 0,9 s): loiskahduksesta kallistus 90° → pystyyn, painuu hetkeksi. Syötti pohjassa → koho jää 65° vinoon (`FP_SET_BOT`).
+2. **Aallot:** koho seuraa `waveAt`-aallonkorkeutta, keinuu (kallistus aallon rinteen mukaan). Kaikki kohon liike jousella (`kExp`), ei hyppäyksiä.
+3. **Renkaat** (`RIP`): uudelleenkäytettävä 8 renkaan joukko (`RingGeometry`, läpinäkyvä, ei syvyyskirjoitusta). Leviää 1,4 s ja häipyy.
+   Lähde: loiskahdus (iso), näykkäys (pieni), tärppi, isku, kalan ravistus pinnassa. Low–Medium (`FISH_LQ`) enintään 4.
+4. **Lajikohtainen tärppi** `BITE_PAT` (laji → kuvio): `dive` (ahven, kiiski, kuha, turska, siika), `twitch` (särki, muikku, silakka), `lift` (lahna, made, kampela, suutari),
+   `run` (hauki, lohi, meritaimen, toutain), `slow` (ruutana, suonsilmä). Laji arvotaan jo tärpin alussa (`FS.bsp`); roskat edelleen iskussa.
+5. **Tärpin vaiheet** `FS.bph`: `nib` (1–4 näykkäystä kuvion mukaan) → `take` (koho uppoaa / lähtee / nousee ja kaatuu; ikkuna kuvion mukaan 0,8–1,6 s + koho/vapa `win`)
+   → `late` (0,8 s: koho jää paikalleen, kala nielee) → kala lähtee (50 % vie syötin).
+6. **Iskun ajoitus:** `nib` → 20 % tarttuu, muuten "Liian aikaisin" (30 % syötti lähtee, kala palaa 3–8 s:ssa); `take` → koukun `hk` + 0,15 (enintään 98 %);
+   `late` → 90 % tarttuu, mutta syvälle nielty koukku ×3 (`FS.deepK`, `fpHookP`).
+
+### Erä 2 (v3.54) – väsytys "vapa vastaan kala" (korvaa kahden palkin pelin, kaikki kalat samalla mallilla)
+- **Kalan tila** `FS.fx`: suunta `h`, nopeus, tila `run` (syöksy), `shake` (ravistus), `rest` (lepo), `roll` (väsynyt, kylki pinnassa), voimat `sta` 1 → 0.
+  Syöksyt suuntautuvat poispäin ja sivuille (30–110°), isommilla kaloilla pidempiä ja nopeampia (`fpStr`). Voimien loputtua (`FP_TIRED`) kala kääntää kyljen.
+- **Siiman kireys** `FS.T` (1 = siiman kestävyys): siima kireällä, kun kala on siiman päässä. Kireyttä tekee kalan veto poispäin (paino^0,65, tila, voimat),
+  ravistus (nykäykset), vavan nosto (vasen pohjassa) ja raahaus. Siiman kestävyys kg = `FP_LINE_KG` × vavan `ten` (siima, vapa, yhdistelmä).
+- **Vapa vastaan kala:** vavan suunta = katseen suunta. Kun katse on kalan sivuttaisliikkeen **vastakkaisella** puolella (0,2–1,4 rad kalasta), kala kääntyy kohti rantaa,
+  kireys ×0,7 ja voimat kuluvat ×2,2. Samalla puolella: kala karkaa ulommas, kireys ×1,2, voimat ×0,6. **Suoraan kalaa kohti** (< 0,17 rad): ravistuksen piikit ×1,6.
+- **Antaminen:** virveli – jarru luistaa (`FP_DRAG_T` 0,8): siima liukuu ulos, räikkä soi, kelaus ei tuo kalaa. Onki – vasemman irrotus laskee vavan (antaa jopa 2,2 m),
+  ja kalaa kohti kävely löysää. **Ylikuorma** (kireys > 1) kertyy (`FS.strain`) → siima katkeaa (tai koukku repeää irti 30 %, ei väkäkoukulla).
+- **Löysä siima ravistuksen aikana** yli 1,2 s → 35 % kala irtoaa ("Pidä siima kireänä"), ei väkäkoukulla.
+- **Tuominen:** virveli kelaa, kun kireys on jarrun alla; onki nostaa (2,2 m) ja kävelemällä taaksepäin raahataan (kuten v3.29–).
+  **Nostoraja** `FP_LIFT_KG` × `ten`: painavampaa kalaa ei voi nostaa vedestä – vavan nosto vain kiristää ("Liian painava nostettavaksi – raahaa rantaan").
+  Väsynyt kala seuraa raahausta kevyesti. Rannalla (maalla) kala nousee käteen kuten ennen.
+- **Näyttö:** ei palkkeja. **Kireyskaari tähtäimen ympärillä** (`#fightArc`, SVG): kaaren pituus ja väri = kireys (vihreä → keltainen → punainen, sykkii ylikuormassa),
+  sisempi ohut kaari = kalan voimat. Kaaren **vasen/oikea nuoli** hehkuu sille puolelle, jolle vapa pitää kääntää (vihreä, kun vapa on oikealla puolella).
+  Ohjerivit kertaalleen (`fhint`): "Kala syöksyy – käännä katse nuolen suuntaan", "Punainen: liian kireä – päästä irti", "Kala väsyi – nosta tai raahaa rantaan".
+- Mobiilissa sama: katse vedolla, nosto/kelaus Lyö-nappi pohjassa; kaari tähtäimen ympärillä.
+
+### Erä 3 (v3.55) – sulavat animaatiot ja äänet
+- **Vapa:** taipuma kireyden mukaan jousella (`rodBendTick`), ylikuormassa värinä; pumppaus nostaa ja laskee vapaa pehmeästi; ravistus nykäisee kärkeä.
+- **Kalastaja:** nojaa taaksepäin kireyden mukaan (enintään 12°), kädet joustavat; virvelin kampi pyörii vain, kun siima oikeasti tulee sisään.
+- **Kala:** ui pää edellä liikesuuntaan (ei aina pelaajaa kohti), pehmeä kääntyminen; syöksyssä syvemmällä ja vana pinnassa, ravistuksessa pinnassa roiskeet ja renkaat,
+  väsyneenä kylki ylöspäin pinnalla.
+- **Siima:** löysyys kireyden mukaan pehmeästi, kireänä suora ja värisee hieman.
+- **Uudet äänipaikkamerkit** `sounds2/kalastus/raw/`: `siima_kiristyy` (narina ylikuormassa), `kala_loiskii` (ravistus pinnassa), `koho_nykii` (näykkäys), `jarru_luistaa`
+  (virvelin jarru; varalla `kelan_raikka`). Ääniä ei generoida (AANILISTA.md).
+
+### Tarkistus ja simulaatio
+- `docs/testit/vasytys_sim.mjs`: väsytyksen laskentamalli ilman selainta – hyvä pelaaja (oikea puoli, hellittää punaisella) vs. huono pelaaja (pitää koko ajan, väärä puoli)
+  eri painoille ja vavoille: kesto, katkeamiset. Tavoite: hyvä pelaaja saa kalat (pienet 2–6 s, 1 kg 8–20 s, iso 25–70 s), huono menettää isot.
+- Tarkistusrivit v3.53, v3.54, v3.55; vanhat rivit, jotka testaavat poistettua kahden palkin peliä, päivitetään uuteen malliin.
