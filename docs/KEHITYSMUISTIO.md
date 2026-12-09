@@ -3,7 +3,10 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.52, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.53, 9.12.2026)
+
+- **Versiot 3.53–3.55 – realistinen onginta ja uusi väsytys "vapa vastaan kala"** (käyttäjä 9.12., suunnitelma `docs/KALASTUS_SUUNNITELMA.md` › v3.53–v3.55;
+  3 vastausta: väsytys uusitaan, malli "vapa vastaan kala", suunnitelma + toteutus). v3.53 = koho ja tärppi.
 
 - **Versio 3.52 – laaja mobiilitestaus** (puhelinemulaatio 852×393, lovi 59 px + kotipalkki 21 px, iPhone-UA): kaikki osa-alueet käytiin läpi kosketuksella
   (valikot, maailmat ja intro, liikkuminen, poiminta, pikapalkki, reppu, valmistus, rakentaminen, kartta, arkku, uuni, pata, kalastajan pöytä, kalastus, jousi, kilpi, uinti, kuolema,
@@ -509,6 +512,18 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.53 (käyttäjä 9.12.: "parempaa onkimisfysiikkaa … realistisin versio … smoothia", erä 1/3: koho ja tärppi)
+- **Koho asettuu** (`FP_SET_T` 0,9 s): loiskahduksesta kyljellään → pystyyn, painuu hetkeksi; syötti pohjassa → jää 65° vinoon (`FP_SET_BOT`, merkki väärästä syvyydestä).
+- **Aallot:** koho seuraa `waveAt`-aaltoa ja kallistuu aallon rinteen mukaan; kaikki kohon liike jousella (`FBO`, `fpFloatPose`), ei hyppäyksiä.
+- **Renkaat** (`RIP`/`ripple`/`ripTick`): 8 (Low–Medium 4) uudelleenkäytettävää rengasta – loiskahdus, näykkäys, tärppi, isku.
+- **Lajikohtainen tärppi** (`BITE_PAT`/`BITE_DEF`, `fpBiteStart`/`fpBiteTick`): dive (ahven, kiiski, kuha, turska, siika), twitch (särki, muikku, silakka), lift (lahna, made, kampela, suutari:
+  koho nousee ja kaatuu), run (hauki, lohi, meritaimen, toutain: koho lähtee sivulle ja alas), slow (ruutana, suonsilmä). Laji arvotaan tärpin alussa (`FS.bsp`, fishHook käyttää).
+  Vaiheet `FS.bph`: nib (näykkäykset) → take (ikkuna 0,7–1,6 s + koho/vapa `win`) → late (0,8 s) → kala lähtee (50 % vie syötin).
+- **Iskun ajoitus** (`fpStrike`): nib → 20 % ("Liian aikaisin – kala vasta maisteli syöttiä", kala palaa 3–8 s:ssa, 30 % syötti lähtee); take → koukun `hk` + 0,15 (enintään 98 %);
+  late → 90 %, mutta syvälle nielty koukku ×3 (`FS.deepK` → `fpHookP`, raja 60 %).
+- Äänipaikkamerkit `sounds2/kalastus/raw/`: koho_nykii, siima_kiristyy, kala_loiskii, jarru_luistaa (AANILISTA.md).
+- Tarkistus: rivi v3.53; v3.06-onkirivi iskee take-vaiheessa.
 
 ### v3.52 (käyttäjä 9.12.: "laajat tarkistukset ja testit mobiiliversion toiminnasta … kaikilla eri osa-alueilla ja aktiviteeteillä")
 Testattu emuloidulla puhelimella kosketustapahtumin (CDP), turva-alueet 59/59/21 px. Korjaukset (kaikki `MOB.on`/`html.mob` takana):

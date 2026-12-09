@@ -112,7 +112,7 @@ function fishWaterPoint(){const {o,d}=camRay();const wy=water.position.y;if(d.y>
    vedestä ja roikkuu ilmassa vavan kärjessä (tila 'hang'), kunnes klikkaat ja otat sen – vasta sitten voi heittää uudelleen. Ilman tärppiä nosto tuo koukun tyhjänä. */
 function fishClick(){if(P.dead||state!=='play')return;const st=FS.st;   // v3.27 fysiikka (fishphys.js): kela → voiman lataus, onki → heitto heti
   if(st==='idle'){const rod=rodDef();if(rod&&rod.reel&&rod.line!==null)fpChargeStart();else fishCast(1);}
-  else if(st==='wait'){if(fpOnkiSnag())return;FS.E.y=water.position.y;fpRetrStart();}else if(st==='bite'){if(fpOnkiSnag())return;fishHook();}
+  else if(st==='wait'){if(fpOnkiSnag())return;FS.E.y=water.position.y;fpRetrStart();}else if(st==='bite'){if(fpOnkiSnag())return;fpStrike();}   /* v3.53 iskun ajoitus */
   else if(st==='land'&&!(FS.rod&&FS.rod.reel))fpRetrStart();else if(st==='hang')fishTake();}
 function fishCast(pw){const rod=rodDef();if(!rod)return;FS.Lf=0;FS.landM=0;   /* v3.33 uusi siiman pituus laskeutuessa */if(P.inDun){msg('Täällä ei ole kalavettä.','warn');return;}if(P.swim){msg('Et voi onkia uidessa.','warn');return;}
   if(rod.line===null){msg('Vavassa ei ole siimaa – paina E solmiaksesi uuden siiman repusta (tai kiinnitä se Kalastajan pöydällä).','warn');return;}   // v3.14
@@ -122,7 +122,7 @@ function fishCast(pw){const rod=rodDef();if(!rod)return;FS.Lf=0;FS.landM=0;   /*
   const tip=fpTip(new THREE.Vector3()),dir=camRay().d,v0=fpV0(rod.dmax||16)*(pw==null?1:pw);
   const slot=equipped('weapon');   // v3.14: mato laitetaan koukkuun E:llä (rig.bait), ei enää automaattisesti repusta
   Object.assign(FS,{st:'fly',t:0,body:null,ox:P.pos.x,oz:P.pos.z,bx:tip.x,bz:tip.z,E:{x:tip.x,y:tip.y,z:tip.z},V:{x:dir.x*v0,y:dir.y*v0,z:dir.z*v0},where:'air',noFish:false,drift:0,landM:0,fin:0,botT:0,
-    bait:!rod.spin&&!!(slot.rig&&slot.rig.bait),rod,slot,spin:!!rod.spin,sp:null,ten:0,prog:0,reelT:0,tired:0,ld:0,cm:0,kelT:0});if(typeof tkWear==='function')tkWear(.25);P.yaw=camYaw+Math.PI;P.castT=playTime;   /* v3.27 oma heittoanimaatio (fishphys.js rodCastPose / virvPose), ei yleistä lyöntiä */
+    bait:!rod.spin&&!!(slot.rig&&slot.rig.bait),rod,slot,spin:!!rod.spin,sp:null,bsp:null,bph:null,deepK:1,fdT:0,ftT:null,ten:0,prog:0,reelT:0,tired:0,ld:0,cm:0,kelT:0});if(typeof tkWear==='function')tkWear(.25);P.yaw=camYaw+Math.PI;P.castT=playTime;   /* v3.27 oma heittoanimaatio (fishphys.js rodCastPose / virvPose), ei yleistä lyöntiä */
   if(!(FS.spin&&typeof tkSnd==='function'&&tkSnd('virveli_heitto')))plSnd('onkiminen','heitto',{v:.8});fishMeshes(true);}
 function fishWaitPlan(first){const wb=FS.body,base=FISH_WAIT[0]+Math.random()*(FISH_WAIT[1]-FISH_WAIT[0]);let t=base*FS.rod.k*(FS.bait?FISH_BAIT_K:1)/fishActivity(wb);
   if(typeof fpBaitDepth==='function'&&FS.E)t/=fishDepthFit(wb,fpBaitDepth());   /* v3.27 syvyys */{const F=fishF();if(F.relB&&F.relB[wb.id]){t*=FISH_REL_K;delete F.relB[wb.id];}}   /* v3.27 vapautus: seuraava tärppi 10 % nopeammin */
@@ -131,7 +131,7 @@ function fishHook(spin){FS.st='hooked';const r=Math.random();let acc=0,junk=null
   if(typeof tkSnapCheck==='function'&&tkSnapCheck())return;   // v3.14 siima voi katketa iskussa (kuluminen + pieni satunnainen)
   if(!spin)for(const [id,p] of FISH_JUNK){let q=p;if(id==='pulloposti'&&(F.sunkO||F.sunkK||have('pulloposti')||!SUNK))q=0;if(id==='ruostavain'){if(F.sunkO||have('ruostavain')||!SUNK)q=0;else if(F.sunkK)q=.03;}acc+=q;if(r<acc){junk=id;break;}}
   if(junk){FS.sp=junk;FS.kg=0;FS.st='pull';fpPullStart();plSnd('onkiminen','kelaus',{v:.6});return;}
-  const sp=fishPick(FS.body,FS.rod,typeof fpBaitDepth==='function'?fpBaitDepth():null)||'ahven',B=FISH_B[sp];FS.sp=sp;
+  const sp=(!spin&&FS.bsp&&FISH_B[FS.bsp]?FS.bsp:null)||fishPick(FS.body,FS.rod,typeof fpBaitDepth==='function'?fpBaitDepth():null)||'ahven',B=FISH_B[sp];FS.sp=sp;FS.bsp=null;   /* v3.53 tärpin laji */
   {const r=fishRoll(sp,null,FS.rod.big&&B.big?FS.rod.big:0);FS.kg=r.kg;FS.cm=r.cm;}   // v3.27 kokojakauma (v3.14 runko: isot kalat painavampia)
   if(B.big&&FS.kg>B.kg[0]+(B.kg[1]-B.kg[0])*.18){FS.st='fight';FS.ten=.15;FS.prog=.08;FS.pullT=1+Math.random();FS.pullOn=false;FS.fightT=0;msg(`Iso kala koukussa! Pidä vasenta pohjassa kelataksesi – päästä irti, kun siima kiristyy.`,'quest');fpPullStart();}
   else{FS.st='pull';fpPullStart();}plSnd('onkiminen','kelaus',{v:.6});}
@@ -151,17 +151,17 @@ function fishTick(dt){const rod=rodDef();rodBendTick(dt);fpTick(dt);if(typeof he
     else if(FS.st!=='pull'&&FS.st!=='fight'&&(!rod||(FS.slot&&equipped('weapon')!==FS.slot)||P.dead||P.inDun||state==='dead')){fishReset();return;}   // v3.33 käyttäjä: ei kelausta liikkuessa eikä ilmoitusta – siima on kiinteä (fpFreeTether), esineen vaihto kelaa hiljaa
     if((FS.st==='wait'||FS.st==='bite'||FS.st==='spin'||FS.st==='land')&&fpFreeTether(dt))return;
     if(FS.st==='fly')fpFly(dt);
-    else if(FS.st==='wait'){if(FS.t>=FS.nibAt){FS.nibAt=FS.t+5+Math.random()*18;FS.dip=.35;plSnd('onkiminen','nykaisy',{v:.35,pos:{x:FS.bx,y:water.position.y,z:FS.bz}});
+    else if(FS.st==='wait'){if(FS.t>=FS.nibAt){FS.nibAt=FS.t+5+Math.random()*18;fpNib(.6);   /* v3.53 näykkäys: jousi + renkaat */
         if(FS.bait&&Math.random()<FISH_STEAL*(FS.rod.steal||1)){FS.bait=false;FS.biteAt=FS.t+(FS.biteAt-FS.t)/FISH_BAIT_K;msg('Syötti katosi koukusta.');}}
-      if(FS.t>=FS.biteAt){FS.st='bite';FS.win=FISH_WIN+(FS.rod.win||0)+(fishPhase()===3?FS.rod.night||0:0);FS.dip=1;plSnd('onkiminen','tarppays',{v:.55,pos:{x:FS.bx,y:water.position.y,z:FS.bz}});}   // v3.27 ei ilmoitusta – koho kertoo
+      if(FS.t>=FS.biteAt)fpBiteStart();   // v3.53 lajin tärppikuvio (fishphys.js) – ei ilmoitusta, koho kertoo
       fpWaitDrift(dt);}
-    else if(FS.st==='bite'){FS.win-=dt;FS.dip=Math.max(FS.dip,.55+.45*Math.abs(Math.sin(FS.t*11)));   /* koho painuu ja nykii tärpin ajan */if(FS.win<=0){const lost=fishLoseBait(.5);msg(lost?'Kala pääsi karkuun – ja vei syötin.':'Kala pääsi karkuun. Odota uutta tärppiä.','warn');FS.st='wait';fishWaitPlan(false);}}
+    else if(FS.st==='bite')fpBiteTick(dt);   // v3.53 vaiheet nib → take → late (fishphys.js)
     else if(FS.st==='land'){if(FS.rod&&FS.rod.reel&&mouseL&&locked&&state==='play')fpRetrStart();}
     else if(FS.st==='retr'){fpRetr(dt);if(FS.st==='idle')return;}
     else if(FS.st==='pull'){fpPull(dt);if(FS.st==='idle')return;}
     else if(FS.st==='fight'){fishFight(dt);if(FS.st==='fight')fpFightPos();else if(FS.st==='idle')return;}
     else if(FS.st==='spin'){if(fpSpin(dt))return;}
-    if(FS.dip>0)FS.dip=Math.max(0,FS.dip-dt*1.6);fishMeshUpd();if((FS.hudT=(FS.hudT||0)-dt)<=0){FS.hudT=FS.st==='charge'?.033:.1;fishHud();}}   // v3.29 HUD 10 Hz (DOM-päivitys ei joka ruutu)
+    if(FS.dip>0&&FS.st!=='wait'&&FS.st!=='bite')FS.dip=Math.max(0,FS.dip-dt*1.6);FS._mdt=dt;fishMeshUpd();if((FS.hudT=(FS.hudT||0)-dt)<=0){FS.hudT=FS.st==='charge'?.033:.1;fishHud();}}   // v3.29 HUD 10 Hz (DOM-päivitys ei joka ruutu)
   // vesien nimet: rantaan tultaessa hienovaraisesti (kerran minuutissa samalle vedelle)
   FS.wbT-=dt;if(FS.wbT<=0){FS.wbT=1;if(!P.inDun){let wb=null;for(let a=0;a<8&&!wb;a++){const x=P.pos.x+Math.cos(a/8*TAU)*7,z=P.pos.z+Math.sin(a/8*TAU)*7;if(terrainH(x,z)<-.45)wb=wbAt(x,z);}
       if(wb&&wb!==FS.last)wbArrive(wb);FS.last=wb;}}}
@@ -266,11 +266,11 @@ function fishMeshUpd(){if(!FS.bob)return;
   /* v3.33 käyttäjä: koho jäi saaliin jälkeen maahan ja hyppäsi takaisin seuraavassa heitossa → kärjessä roikkuessa koho/viehe on kalan siimassa */
   if(FS.st==='hang'||FS.st==='unhook'){const D=FS.dg;if(D){fpTip(_fsTip);const p=D.piv.position,k=FS.spin?.95:.55;FS.bob.position.set(lerp(_fsTip.x,p.x,k),lerp(_fsTip.y,p.y,k)+(FS.spin?0:.02),lerp(_fsTip.z,p.z,k));FS.bob.visible=true;}else FS.bob.visible=false;if(FS.line)FS.line.visible=false;return;}
   if(!FS.E)return;const wy=water.position.y,E=FS.E;fpTip(_fsTip);let bx=E.x,by=E.y,bz=E.z;
-  if(FS.st==='wait'||FS.st==='bite')by=wy+.02+Math.sin(playTime*2.2)*.012-(FS.dip||0)*.12;else if(FS.st==='spin')by=E.y+Math.sin(playTime*6)*.02;
+  const flt=FS.st==='wait'||FS.st==='bite';if(flt)by=wy+.02;else if(FS.st==='spin')by=E.y+Math.sin(playTime*6)*.02;   /* v3.53 koho: fpFloatPose (aallot, asettuminen, jousi) */
   const sk=playTime-(FS.sk0??-9),strike=!!FS.fm&&(FS.st==='pull'||FS.st==='fight')&&sk<FP_STRIKE_T&&FS.bob0;
   if(strike){const j=1-Math.pow(1-Math.min(1,sk/.14),3),dx=_fsTip.x-FS.bob0.x,dz=_fsTip.z-FS.bob0.z,dl=Math.hypot(dx,dz)||1;   /* v3.40 isku: koho nykäisee kohti vapaa ja painuu pinnan alle */
     bx=FS.bob0.x+dx/dl*FP_STRIKE_J*j;bz=FS.bob0.z+dz/dl*FP_STRIKE_J*j;by=wy+.02-Math.min(.35,sk*.9);}
-  FS.bob.position.set(bx,by,bz);FS.bob.visible=!FS.fm||strike;if(FS.fm&&!strike){bx=FS.fm.position.x;by=FS.fm.position.y;bz=FS.fm.position.z;}
+  if(flt&&!FS.spin){fpFloatPose(FS._mdt||0,bx,bz,_fsTip);by=FS.bob.position.y;}else{FS.bob.position.set(bx,by,bz);FS.bob.rotation.set(0,0,0);}FS.bob.visible=!FS.fm||strike;if(FS.fm&&!strike){bx=FS.fm.position.x;by=FS.fm.position.y;bz=FS.fm.position.z;}
   const hold=mouseL&&locked,d=Math.hypot(bx-_fsTip.x,by-_fsTip.y,bz-_fsTip.z),st=FS.st,
     sl0=st==='fly'?.02:st==='wait'||st==='bite'?.06:st==='land'?.05:st==='spin'?(hold?.012:.035):st==='retr'?(hold||!FS.rod.reel?.015:.04):st==='fight'?.004*(1-FS.ten):st==='pull'?(FS.tight?.008:.045):.03,sl=(st==='pull'||st==='fight')&&sk<FP_STRIKE_T?lerp(.06,sl0,sstep(0,FP_STRIKE_T*.7,sk)):sl0,sag=Math.min(2.5,d*sl);   /* v3.40 siima kiristyy pehmeästi iskussa */
   const n=FISH_LQ?10:FP_LN,a=FS.line.geometry.attributes.position;for(let i=0;i<n;i++){const t=i/(n-1);a.setXYZ(i,lerp(_fsTip.x,bx,t),lerp(_fsTip.y,by+(FS.fm?0:.1),t)-4*t*(1-t)*sag,lerp(_fsTip.z,bz,t));}FS.line.geometry.setDrawRange(0,n);a.needsUpdate=true;if(typeof tkLineLook==='function')tkLineLook(FS.line.material);}   // v3.29 Low/Medium: 10 pistettä

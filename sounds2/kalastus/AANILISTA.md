@@ -31,3 +31,12 @@ Siihen asti peli käyttää vanhoja vastineita (esim. arkun avaus, onkimisen kel
 | vapautus | v3.27 kala vapautetaan veteen (E) | pehmeä loiskaus |
 
 Musiikki: `music/raw/tapahtumat/ennatyskala.mp3` (v3.27) – uuden ennätyskalan lyhyt teema (soi kerran).
+
+**v3.53–v3.55 (realistinen onginta ja väsytys):**
+
+| Nimi | Milloin | Tyyli |
+| --- | --- | --- |
+| koho_nykii | kala näykkii kohoa (pieni nykäys, renkaat) | pieni vesi-pluts |
+| siima_kiristyy | siima on ylikuormassa väsytyksessä (toistuu) | siiman narina, vavan natina |
+| kala_loiskii | kala ravistelee päätään pinnassa | pyrstön läiske, roiske |
+| jarru_luistaa | virvelin jarru antaa siimaa kalan syöksyssä (varalla kelan_raikka) | kelan jarrun surina |

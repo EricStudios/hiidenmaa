@@ -886,6 +886,14 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.53 – onginta: koho ja tärppi
+- **Koho asettuu** heiton jälkeen: makaa kyljellään ja nousee pystyyn noin sekunnissa. Jos syötti on pohjassa (koho säädetty syvemmälle kuin vesi), koho jää vinoon.
+- Koho keinuu aaltojen mukana, ja sen liikkeet ovat pehmeitä. Loiskahdus, näykkäys, tärppi ja isku tekevät **renkaita** veden pintaan.
+- **Tärppi lajin mukaan:** ahven, kiiski, kuha, turska ja siika nykäisevät ja vetävät kohon pinnan alle; särki, muikku ja silakka nykivät hermostuneesti ennen upotusta;
+  lahna, made, kampela ja suutari **nostavat kohon ja kaatavat sen kyljelleen**; hauki, lohi, meritaimen ja toutain **lähtevät kohon kanssa** sivulle; ruutana ja suonsilmä kuljettavat kohoa hitaasti.
+- **Isku (vasen) ajoitetaan:** pelkkiin näykkäyksiin = liian aikaisin (20 % tarttuu, kala voi palata); kun koho uppoaa, lähtee tai kaatuu = oikea hetki
+  (koukun tartunta + 15 %); vähän myöhässä = kala tarttuu (90 %), mutta on niellyt koukun syvälle (irrotuspeli 3× todennäköisempi); liian myöhään kala lähtee.
+
 ## v3.52 – mobiili: laaja testaus ja korjaukset
 - Napautus tunnistetaan luotettavasti myös hitaalla puhelimella (aikaleima kosketuksesta).
 - Rakennustilassa napautus rakentaa; jousi vedetään Lyö-nappi pohjassa (napautus ei vedä).
