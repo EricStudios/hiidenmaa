@@ -886,13 +886,17 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.44 – musiikki kuuluu kaikilla palvelimilla
+- Musiikki soi myös, kun tiedostot tulevat toisesta osoitteesta (testilinkit, CDN); estetyssä tilanteessa varatapa ilman Web Audiota.
+- Vain yksi kappale kerrallaan: vanha häivytetään ja uusi alkaa vasta häivytyksen lopussa (päällekkäin enintään 0,5 s).
+
 ## v3.43 – musiikki
 - Päävalikko: Hiidenmaan teema alkaa HIIDENMAA-tekstistä (pitkä ja lyhyt intro) ja jatkuu valikkoon; sen jälkeen lepohetki, tauko ja teema vuorotellen (20–40 s välein). Taukovalikko 15 s jälkeen: tauko, lepohetki, harvoin toivo.
 - Maailmassa kappaleet satunnaisesti: noin 1/3 musiikkia ja 2/3 hiljaisuutta (tauko 2 × kappaleen pituus). Kappale valitaan paikan, vuorokauden ja tilanteen mukaan:
   niityillä päivällä toivo (harvoin aurinko), metsissä herkkä ja lepohetki, vuorilla vuoristo, Kalmanummella oma kappale, Aarnimetsässä kammo, rannoilla ja kalastaessa kalavesi,
   yöllä lämpimässä tai suojassa yön rauha, yöllä vihollisten jahdatessa yön uhka.
 - Ulottuvuuksissa ja Hautakummussa syvyys, kammo ja kammo_rauha. Pomot: ulottuvuuksissa syvyyden pomo, Kalmanvartija oma taistelu ja voittotunnus. Ennätyskalasta fanfaari.
-- Biomin vaihto ei katkaise kappaletta. Kesken vaihtuessa (pomo, portaali, voitto) vanha häivytetään ja uusi tulee sisään; portaalissa nopeasti.
+- Biomin vaihto ei katkaise kappaletta. Kesken vaihtuessa (pomo, portaali, voitto) vanha häivytetään ja uusi tulee sisään häivyttäen; portaalissa nopeasti.
 
 ## v3.42 – syväkerroin, nykäisyliike, kala vasemmalla
 - Koukuilla ja vieheillä ominaisuus **Jää pahasti kalaan** (kerroin irrotusminipelin todennäköisyyteen, enintään 30 %): pieni koukku 1,2, iso 0,7, väkäkoukku 1,6; vieheet 0,7–1,4.

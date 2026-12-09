@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.43, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.44, 9.12.2026)
+
+- **Versio 3.44** – korjattu: musiikki ei kuulunut testilinkissä (CORS, KORJAUKSET 109); varatapa tavallisella äänielementillä. Vain yksi kappale kerrallaan (päällekkäin enintään 0,5 s häivytyksen lopussa). PR yhdistetty mainiin käyttäjän pyynnöstä.
 
 - **Versio 3.43** – musiikki: käyttäjän 18 kappaletta peliin uusilla nimillä ja soittolistoilla (valikko, maailma, ulottuvuudet, pomot, tapahtumat); 2/3 hiljaisuutta, biomin vaihto ei katkaise, tapahtumissa ja portaalissa ristihäivytys; teema HIIDENMAA-tekstistä pitkässä ja lyhyessä introssa. Seuraavaksi käyttäjä palaa pelin fysiikkoihin.
 
@@ -477,6 +479,13 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ## Versioloki
 
+### v3.44 (käyttäjä 9.12.: "ei kuulu mitään musiikkeja" tarkan version linkistä)
+- Syy: `<audio>` + `MediaElementSource` ilman `crossOrigin`ia → raw.githackin ohjaus toiseen osoitteeseen mykisti musiikin (soi, mutta nollia). Korjaus `el.crossOrigin='anonymous'` +
+  varatapa `MU.plain` (tavallinen elementti, `el.volume`-häivytys, sama kappale `MU.force`). Testattu: suora, ohjaus CORS-luvalla ja ilman (varatapa) – kaikissa ääni kuuluu.
+- **Yksi kappale kerrallaan** (käyttäjä): ristihäivytys pois; `muSwap` häivyttää vanhan (`out`) ja uusi alkaa `out − MUC.OVL` (0,5 s) jälkeen → päällekkäin enintään 0,5 s häivytyksen hiljaisessa
+  lopussa (mitattu 50 ms, latausviive). Turva `MU.live`: uuden alkaessa muut elävät kappaleet pysäytetään (vain häipyvä saa soida loppuun).
+- Tarkistusrivi v3.43 + cors. Käyttäjän pyynnöstä haara yhdistetty mainiin (Pages).
+
 ### v3.43 (käyttäjä 9.12.: musiikit zip-paketissa, "2/3 hiljaisuutta", "hienot fadet", intro)
 - **Kappaleet** (raaka → uusi nimi, `music/raw/<ryhmä>/`): Epic Orchestral Intro → `valikko/teema`; pausemenu1 → `valikko/lepohetki`; pausemenu2 → `valikko/tauko`;
   hopeful → `maailma/toivo`; aurinkoinen niitty → `maailma/aurinko`; herkkä → `maailma/herkka`; rauhallinen yö → `maailma/yon_rauha`; darkscry → `maailma/yon_uhka`;
@@ -487,7 +496,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   tauko: tauko 3 / lepohetki 2 / toivo 0,6); maailma ja ulottuvuudet main.js `window.__musPool` (`MUS_BIO`, `MUS_DUN`): yöllä toivo ja aurinko pois, lämmin/suoja (`fireCache`/`shelterCache`/koti) → yon_rauha +6,
   yöllä vihollinen jahdissa 35 m sisällä (`musThreat`) → yon_uhka 12, kalastus (`FS.st`, 60 s jälkeenkin) → kalavesi +6. Pomot: Kalmanvartija → vartijan_taistelu, ulottuvuuspomot → syvyyden_pomo.
 - **Hiljaisuus:** kappaleen jälkeen `muSil` = 2 × kappaleen pituus ±25 % (30 s – 12 min) → ~1/3 musiikkia; ensimmäinen kappale `JOIN` 20–75 s maailmaan tultaessa.
-- **Vaihdot:** biomin vaihto ei katkaise (kappale soi loppuun, seuraava valitaan sen hetken paikan mukaan). Kesken vaihtuessa ristihäivytys (`muSwap(...,xf)`): portaali/luolan suu `PORT` 0,9 s ulos + 2,5 s sisään,
+- **Vaihdot:** biomin vaihto ei katkaise (kappale soi loppuun, seuraava valitaan sen hetken paikan mukaan). Kesken vaihtuessa häivytys (v3.44: ei ristihäivytystä, ks. v3.44): portaali/luolan suu `PORT` 0,9 s ulos + 2,5 s sisään,
   pomo 1,5 + 1,5 s, voitto/ennätys 1,5–2 s ulos. Hiljaisuuden aikana `musKickTick`: yön uhka 6 s → yon_uhka heti (enintään 10 min välein), kalastus 40 s → 35 % kalavesi heti (kerran / kalastuskerta).
 - **Intro:** teema alkaa HIIDENMAA-tekstistä sekä pitkässä (ensikäynti: studio → otsikko → varoitus → testi → siirtymä, ~40 s) että lyhyessä introssa (palaava: otsikko 4 s, ohitettava) ja soi katkeamatta päävalikkoon (testattu).
 - Työkalu: `X_PARTS` musiikki uusiksi (ryhmät valikko/maailma/ulottuvuudet/pomot/tapahtumat), `MUSIC_EV`. Tarkistusrivi v2.66/v3.43 uusittu.

@@ -758,3 +758,10 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   lyöntiasento NaN → koko pelaajan malli katosi (matriisit NaN) ja `P.stam-=NaN` rikkoi kestävyyden.
   Korjaus: `curWeapon` täydentää puuttuvat `dmg`/`range`/`st`/`spd` nyrkeistä (`FIST_W`); kala vasemmalla syödään; player.js pudottaa lyönnin, jonka `dur`/`hitAt` ei ole äärellinen, ja palauttaa NaN-kestävyyden.
   **Sääntö:** uusi esineluokka, jonka voi pitää kädessä → oma `onPrimary`-haara tai kelvolliset lyöntiarvot. Testi: `fig.g.traverse` → `matrixWorld` äärellinen.
+
+## 109. Musiikki ei kuulunut testilinkissä, vaikka soi paikallisesti (v3.44)
+- Musiikki soitetaan `<audio>` → `MediaElementSource` → `GainNode`. Ilman `crossOrigin`-attribuuttia selain mykistää elementin äänen (pelkkiä nollia, ei virhettä), jos
+  palvelin ohjaa tiedoston toiseen osoitteeseen (raw.githack → GitHub/CDN). Muut äänet ladataan `fetch`illä (CORS sallittu), joten ne kuuluivat.
+  Korjaus (boot.js `muStart`): `el.crossOrigin='anonymous'` aina; jos CORS-lataus epäonnistuu, sama kappale (`MU.force`) soitetaan tavallisena elementtinä (`MU.plain`, häivytys `el.volume`).
+  **Sääntö:** Web Audioon kytketty media-elementti tarvitsee aina `crossOrigin`. Testaa ohjauksella toiseen porttiin (Playwright `route` → 302) ja mittaa taso AnalyserNodella;
+  headless-testissä `navigator.webdriver` ohittaa äänilukon (boot.js `wd`), joten oikean selaimen testissä se piilotetaan.

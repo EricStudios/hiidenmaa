@@ -425,6 +425,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const bs=BB.m;BB.m={type:'vartija'};ck('vartija',window.__musPool('boss')[0][0]==='mu/pomot/vartijan_taistelu_');BB.m={type:'jaajattari'};ck('ulottuvuuspomo',window.__musPool('boss')[0][0]==='mu/pomot/syvyyden_pomo_');BB.m=bs;
     }finally{[dayT,fireCache,shelterCache,FS.st]=sv;}
     ck('kick',typeof musKickTick==='function'&&typeof M.kick==='function');
+    {const r=new XMLHttpRequest();r.open('GET','js/boot.js?t='+Date.now(),false);r.send();ck('cors (KORJAUKSET 109)',/el\.crossOrigin='anonymous'/.test(r.responseText)&&/MU\.plain=true/.test(r.responseText)&&/h\.plain/.test(r.responseText));ck('yksi kerrallaan',C.OVL<=.5&&/out-MUC\.OVL/.test(r.responseText)&&/MU\.live/.test(r.responseText)&&!/xf/.test(M.set.toString()));}
     const R=Math.random;try{const tk=[];for(let i=0;i<40;i++){Math.random=()=>i/40;tk.push(M.pick('tauko'));}ck('tauko',tk.some(k=>/tauko_/.test(k))&&tk.some(k=>/lepohetki_/.test(k)));}finally{Math.random=R;}
     return e.length?'puuttuu: '+e.join(', '):true;});
   t('v2.67 äänet: kiviaskelten kohina, hytinä/kipu_tuli pätkinä, hengästys/ukkonen/vedenalainen silmukoina, uudet paikkamerkit',()=>{const M=manJ();

@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.43';
+window.__BJV='3.44';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -61,8 +61,8 @@ window.__BJV='3.43';
      Hiljaisuus (käyttäjä v3.43): satunnaisten kappaleiden välissä 2 × kappaleen pituus (± 25 %) → noin 1/3 musiikkia, 2/3 hiljaisuutta.
      Biomin vaihtuessa kappale soi loppuun (ei vaihda kesken). Kesken vaihtuessa aina häivytys molempiin päihin: tapahtuma (pomo, ennätys) OUT/IN,
      portaali (maailma ↔ ulottuvuus) nopea PORT. Puuttuva kappale = hiljaisuus. Taso bsVolK('music') (__mus.apply). */
-  var MUC={OUT:2.5,IN:2.5,PORT:.9,EV_OUT:1.5,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:1.5,VB_GAP:2,REC:2};   // ajat (s); testit voivat lyhentää
-  var MU={ctx:null,cur:null,tm:0,tok:0,last:[],m1:false,hold:0,pend:null};
+  var MUC={OVL:.5,OUT:2.5,IN:2.5,PORT:.9,EV_OUT:1.5,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:1.5,VB_GAP:2,REC:2};   // ajat (s); testit voivat lyhentää
+  var MU={ctx:null,cur:null,tm:0,tok:0,last:[],m1:false,hold:0,pend:null,plain:false,force:null,live:[]};
   var muRnd=function(a,b){return a+Math.random()*(b-a);};
   var MU_MENU={valikko:[['mu/valikko/lepohetki_',3],['mu/valikko/tauko_',2],['mu/valikko/teema_',1]],tauko:[['mu/valikko/tauko_',3],['mu/valikko/lepohetki_',2],['mu/maailma/toivo_',.6]]};
   function muType(c){return !c?null:c==='valikko'||c==='tauko'?'menu':c==='boss'||c==='vboss'?'boss':c==='vend'||c==='rec'?'once':c.charAt(0)==='w'?'bio':'dun';}
@@ -77,22 +77,30 @@ window.__BJV='3.43';
     var f=it.filter(function(x){return MU.last.indexOf(x[0])<0&&x[1]>0;});if(f.length)it=f;var W=0;for(i=0;i<it.length;i++)W+=Math.max(0,it[i][1]);if(!(W>0))return null;
     var r=Math.random()*W;for(i=0;i<it.length;i++){r-=Math.max(0,it[i][1]);if(r<=0)return it[i][0];}return it[it.length-1][0];}
   function muVol(){return bsVolK('music');}
-  function muFade(h,to,sec){if(!h||!BS.ac)return;var t=BS.ac.currentTime,g=h.g.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(to,t+Math.max(.02,sec));}catch(e){}}
-  function muKill(h,sec){if(!h||h.done)return;h.done=true;muFade(h,0,sec);setTimeout(function(){try{h.el.pause();h.el.removeAttribute('src');h.el.load();}catch(e){}try{h.s.disconnect();h.g.disconnect();}catch(e){}},sec*1000+120);}
+  /* v3.44 tavallinen elementti (h.plain, varatapa): häivytys el.volume-arvolla ajastimella */
+  function muFade(h,to,sec){if(!h)return;if(h.plain){clearInterval(h.fi);var v0=h.el.volume,t0=Date.now(),D=Math.max(20,sec*1000),tv=Math.max(0,Math.min(1,to));
+      h.fi=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/D);try{h.el.volume=v0+(tv-v0)*k;}catch(e){}if(k>=1)clearInterval(h.fi);},40);return;}
+    if(!BS.ac)return;var t=BS.ac.currentTime,g=h.g.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(to,t+Math.max(.02,sec));}catch(e){}}
+  function muKill(h,sec){if(!h||h.done)return;h.done=true;muFade(h,0,sec);setTimeout(function(){clearInterval(h.fi);try{h.el.pause();h.el.removeAttribute('src');h.el.load();}catch(e){}try{if(h.s){h.s.disconnect();h.g.disconnect();}}catch(e){}},sec*1000+60);}
   function muClear(){clearTimeout(MU.tm);MU.tm=0;MU.tok++;MU.pend=null;}
   function muLater(sec,fn){clearTimeout(MU.tm);var tk=++MU.tok;MU.tm=setTimeout(function(){MU.tm=0;if(tk===MU.tok)fn();},Math.max(0,sec)*1000);}
   function muSil(d){return Math.min(MUC.SIL_MAX,Math.max(MUC.SIL_MIN,(d||150)*MUC.SIL_K*muRnd(1-MUC.SIL_J,1+MUC.SIL_J)));}   // v3.43 2/3 hiljaisuutta
   // seuraava kappale nykyiselle kontekstille (fi = fade in s); lukossa / puuttuva → odottaa (MU.pend), muTry yrittää uudelleen
   function muStart(fi){var c=MU.ctx,ac=BS.ac;if(!c||MU.cur)return false;MU.pend={fi:fi};if(!ac||ac.state!=='running'||!BS.man)return false;
     if(muType(c)==='dun'&&Date.now()<MU.hold){muLater((MU.hold-Date.now())/1000,function(){muStart(fi);});return false;}
-    var key=muPick(c);if(!key){MU.pend=null;var t0=muType(c);if(t0==='bio'||t0==='dun')muLater(muSil(90),function(){muStart(MUC.IN);});return false;}
+    var key=MU.force&&BS.man[MU.force]?MU.force:muPick(c);MU.force=null;if(!key){MU.pend=null;var t0=muType(c);if(t0==='bio'||t0==='dun')muLater(muSil(90),function(){muStart(MUC.IN);});return false;}
     var e=BS.man[key];MU.last.unshift(key);MU.last.length=Math.min(MU.last.length,2);
     if(c==='valikko'&&!MU.m1&&key.indexOf('mu/valikko/teema_')===0)MU.m1=true;
-    var el=new Audio();el.preload='auto';el.src='sounds/'+e.f+'?h='+e.h;var h={el:el,key:key,ctx:c,done:false,dur:e.dur||0};
-    try{h.s=ac.createMediaElementSource(el);h.g=ac.createGain();h.g.gain.value=0;h.s.connect(h.g);h.g.connect(ac.destination);}catch(er){return false;}
-    MU.pend=null;MU.cur=h;var v=muVol();muFade(h,v,fi||.05);
-    el.onended=function(){if(MU.cur!==h)return;MU.cur=null;h.done=true;try{h.s.disconnect();h.g.disconnect();}catch(er){}muAfter(c,h.dur||el.duration);};
-    el.onerror=function(){if(MU.cur!==h)return;MU.cur=null;h.done=true;muAfter(c,0);};
+    /* v3.44 KORJAUKSET 109: crossOrigin aina – jos palvelin (raw.githack) ohjaa mp3:n toiseen osoitteeseen, MediaElementSource ilman CORSia antaa pelkkää hiljaisuutta.
+       Jos CORS-lataus epäonnistuu, sama kappale soitetaan tavallisena elementtinä (MU.plain, äänenvoimakkuus el.volume). */
+    var url='sounds/'+e.f+'?h='+e.h,el=new Audio(),h={el:el,key:key,ctx:c,done:false,dur:e.dur||0,plain:!!MU.plain};if(!h.plain)el.crossOrigin='anonymous';el.preload='auto';el.src=url;
+    if(!h.plain){try{h.s=ac.createMediaElementSource(el);h.g=ac.createGain();h.g.gain.value=0;h.s.connect(h.g);h.g.connect(ac.destination);}catch(er){h.plain=true;}}
+    if(h.plain){h.s=h.g=null;el.volume=0;}
+    for(var di=0;di<MU.live.length;di++){var o=MU.live[di];if(o!==h&&!o.done){o.done=true;clearInterval(o.fi);try{o.el.pause();}catch(er){}}}MU.live=MU.live.filter(function(o){return o.done&&!o.el.paused;});MU.live.push(h);   // turva: vain yksi elävä kappale (häipyvä saa soida loppuun, enintään OVL)
+    MU.pend=null;MU.cur=h;var v=muVol();muFade(h,h.plain?Math.min(1,v):v,fi||.05);
+    el.onended=function(){if(MU.cur!==h)return;MU.cur=null;h.done=true;try{if(h.s){h.s.disconnect();h.g.disconnect();}}catch(er){}muAfter(c,h.dur||el.duration);};
+    el.onerror=function(){if(MU.cur!==h)return;MU.cur=null;h.done=true;try{if(h.s){h.s.disconnect();h.g.disconnect();}}catch(er){}
+      if(!h.plain&&!(el.currentTime>0)){MU.plain=true;MU.force=key;muStart(fi);return;}muAfter(c,0);};   // CORS-lataus estetty → varatapa heti
     var pr=el.play();if(pr&&pr.catch)pr.catch(function(){if(MU.cur===h){MU.cur=null;h.done=true;MU.pend={fi:fi};}});return true;}
   // kappale loppui luonnollisesti
   function muAfter(c,d){if(MU.ctx!==c)return;var t=muType(c);
@@ -101,7 +109,8 @@ window.__BJV='3.43';
     else if(t==='once')return;   // voittotunnus / ennätyskala: kerran
     else muLater(muSil(d),function(){muStart(MUC.IN);});}
   // vanha ulos (out s), sitten uusi sisään (fi s)
-  function muSwap(fi,out,xf){var h=MU.cur;MU.cur=null;muClear();if(h)muKill(h,out);if(xf){muLater(.25,function(){muStart(fi);});return;}if(h)muLater(out,function(){muStart(fi);});else muLater(.3,function(){muStart(fi);});}   // xf = ristihäivytys (tapahtumat, portaali): uusi alkaa heti vanhan hiljetessä
+  /* v3.44 käyttäjä: vain YKSI kappale kerrallaan – vanha häivytetään (out s) ja pysäytetään; uusi saa alkaa enintään MUC.OVL (0,5 s) ennen vanhan häivytyksen loppua. */
+  function muSwap(fi,out){var h=MU.cur;MU.cur=null;muClear();if(h){muKill(h,out);muLater(Math.max(.1,out-MUC.OVL),function(){muStart(fi);});}else muLater(.25,function(){muStart(fi);});}   // v3.44 käyttäjä: päällekkäin enintään OVL 0,5 s häivytyksen lopussa
   function muSet(c,f){var o=MU.ctx;if(c===o)return;MU.ctx=c;var to=muType(c),fo=muType(o);
     if(!c){muClear();if(MU.cur){muKill(MU.cur,f==null?MUC.OUT:f);MU.cur=null;}return;}
     if(to==='menu'){muClear();muSwap(.05,MUC.OUT);return;}
@@ -109,14 +118,14 @@ window.__BJV='3.43';
     if(to==='bio'){
       if(fo==='bio')return;   // v3.43 biomin vaihto: kappale soi loppuun / hiljaisuus jatkuu (seuraava valitaan sen hetken biomin mukaan)
       muClear();if(MU.cur){muKill(MU.cur,port?MUC.PORT:MUC.OUT);MU.cur=null;}muLater(muRnd(MUC.JOIN_MIN,MUC.JOIN_MAX),function(){muStart(MUC.IN);});return;}
-    if(to==='dun'){muSwap(MUC.IN,port?MUC.PORT:MUC.OUT,true);return;}   // ulottuvuus / Hautakumpu: heti (saapumisääni voi viivästyttää, __mus.hold)
-    if(to==='boss'){muSwap(1.5,c==='vboss'?MUC.OUT:MUC.EV_OUT,true);return;}
-    muSwap(.3,c==='vend'?MUC.EV_OUT:MUC.REC,true);}   // voittotunnus, ennätyskala
+    if(to==='dun'){muSwap(MUC.IN,port?MUC.PORT:MUC.OUT);return;}   // ulottuvuus / Hautakumpu: heti (saapumisääni voi viivästyttää, __mus.hold)
+    if(to==='boss'){muSwap(1.5,c==='vboss'?MUC.OUT:MUC.EV_OUT);return;}
+    muSwap(.3,c==='vend'?MUC.EV_OUT:MUC.REC);}   // voittotunnus, ennätyskala
   function muTry(){if(MU.pend&&!MU.cur&&!MU.tm)muStart(MU.pend.fi);}
   /* v3.43 kick: maailmassa hiljaisuuden aikana tapahtumaan liittyvä kappale (yön uhka, kalastus) saa alkaa heti */
   function muKick(){if(muType(MU.ctx)!=='bio'||MU.cur)return false;muClear();return muStart(MUC.IN);}
   window.__mus={set:muSet,kick:muKick,want:function(c){muSet(c);},stop:function(f){muSet(null,f);},hold:function(ms){MU.hold=Math.max(MU.hold,Date.now()+ms);},
-    apply:function(){var h=MU.cur;if(h&&!h.done)muFade(h,muVol(),.08);},
+    apply:function(){var h=MU.cur;if(h&&!h.done)muFade(h,h.plain?Math.min(1,muVol()):muVol(),.08);},
     has:function(p){if(!BS.man)return false;for(var k in BS.man)if(k.indexOf(p)===0)return true;return false;},   // v2.86
     get state(){return {ctx:MU.ctx,want:MU.ctx,playing:!!MU.cur,track:MU.cur&&MU.cur.key,gap:!!MU.tm,pend:!!MU.pend};},pick:muPick,
     C:MUC,_mu:MU,_bs:BS};
