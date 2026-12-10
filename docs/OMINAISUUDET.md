@@ -886,12 +886,20 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.59 – väsytys: kävele taaksepäin ja odota
+- Koukussa oleva kala tuodaan rantaan **kävelemällä taaksepäin**. Muuta ohjausta ei ole (ei kalaa kohti kävelyä, ei katseen suuntaa, nappi ei tee mitään).
+- **Tavallinen kala** seuraa rauhassa eikä katkaise siimaa. Tähtäimen alla näkyy vain kaksi vihreää nuolta alas (= kävele taaksepäin).
+- **Haastava kala** = paino ja koko lajinsa parhaat 15 % (sama arvio kuin kalakirjan luokissa). Se vetää välillä ja vie siimaa:
+  - **tauko-merkki ‖** (oranssi) tähtäimen alla = kala vetää → **pysähdy ja odota**; odottaminen on aina turvallista;
+  - **nuolet alas** (vihreä) = kala lepää → kävele taaksepäin;
+  - jos kävelet kalan vetäessä tai juokset tuoreen ison kalan kanssa, kireyskaari muuttuu punaiseksi ja siima katkeaa (tai koukku repeää irti).
+  Kireyskaari ja sisempi voimakaari näkyvät vain haastavalla kalalla. Vedot heikkenevät kalan väsyessä; väsynyt kala kääntää kyljen ja seuraa helposti. Kelan jarru antaa siimaa itsestään.
+- Aloitusjakso puhelimella: tekijänoikeusteksti ei mene studionimien päälle myöskään Safarissa palkkien kanssa, Hiidenmaa-logo on hieman pienempi, varoitusruudun otsikko on "Mobiiliversio".
+
 ## v3.58 – vastaisku ja väsytys kävellen
 - Kun koho on vedessä, kalastusnappi on **vastaisku** (puhelimella teksti "Vastaisku", tietokoneella vasen hiiri): terävä nosto, joka kiinnittää tärpänneen kalan.
   Liian aikaisin kala ei tartu, myöhässä koukku on syvällä. Ilman tärppiä nosto vetää siiman tyhjänä ylös.
-- **Kun kala on koukussa, nappi ei tee mitään.** Kala tuodaan rantaan kävelemällä: kireällä (punainen kaari) kävele kalaa kohti, jolloin siima löystyy;
-  löysällä tai kalan väsyttyä kävele poispäin rannalle, jolloin kala tulee perässä. Vapa on katseen suunnassa: käännä katse kalan syöksyn vastakkaiselle puolelle
-  (nuoli vihreä), niin kala kääntyy ja väsyy. Kelallisen vavan jarru antaa siimaa itsestään.
+- **Kun kala on koukussa, nappi ei tee mitään.** Kala tuodaan rantaan kävelemällä (v3.59: vain taaksepäin, haastavalla kalalla odotus vedon ajan).
 - Rannalle vedetty kala vedetään luokse ja nousee käteen itsestään; vasen ottaa sen.
 - Pitkän intron puhelinilmoitus neuvoo lisäämään pelin aloitusnäytölle puhelimen ja selaimen mukaan: iPhone (Jaa › Lisää Koti-valikkoon), Android Chrome
   (kolmen pisteen valikko › Asenna sovellus tai Lisää aloitusnäytölle), Samsung Internet (kolmen viivan valikko › Lisää sivu › Aloitusnäyttö), Firefox. Aloitusnäytöltä avattuna ohjetta ei näytetä.

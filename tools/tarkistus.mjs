@@ -1883,6 +1883,25 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       finally{Math.random=sv;Object.assign(FS,fs);FS.deepK=1;}}
     {const r=ripple(0,0,1,.5);ck('rengas',r&&r.m&&RIP.a.length>=1);if(r)r.t=r.T;}
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.59 väsytys "kävele taaksepäin ja odota": vain haastava kala (lajinsa parhaat 15 %) voi katkaista siiman; syöksyn aikana kävely katkaisee, odotus ei; tavallinen kala ei koskaan; ei katseen puolta',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('vakiot',FPX.HARD_P===.85&&FPX.GIVE>0&&typeof fpHard==='function'&&typeof fpFxWait==='function'&&/fpHard\(\)/.test(fpPullStart.toString())&&/fishValue/.test(fpHard.toString()));
+    ck('ei katsetta',!/I\.look|\.side|GOOD/.test(fpFxStep.toString())&&!/camYaw/.test(fpPull.toString())&&/bv/.test(fpPull.toString()));
+    const sim=(hard,pol,kg)=>{let k=11;const R=()=>{k=(k*16807)%2147483647;return k/2147483647;};const F=fpFxNew(kg,.8,0,14,0,0,hard);let L=14,pz=0,ev='',t=0,Tm=0;
+      for(let i=0;i<30*60&&!ev;i++){const v=pol==='walk'?4.6:pol==='wait'?0:fpFxWait(F)?0:4.6;pz-=v/30;const r=fpFxStep(F,{tx:0,tz:pz,L,bv:v,virv:false,give:14+FPX.GIVE-L,lineKg:3,keep:false},1/30,R);L+=r.dL;ev=r.ev;Tm=Math.max(Tm,F.T);t=i/30;if(F.z-pz<.5&&F.z<.5)break;}
+      return {ev,Tm:+Tm.toFixed(2),t:+t.toFixed(1),z:+F.z.toFixed(1)};};
+    {const a=sim(true,'walk',6),b=sim(true,'smart',6),c=sim(false,'walk',6),d=sim(true,'wait',6);
+      ck('kävely syöksyssä katkaisee '+JSON.stringify(a),!!a.ev);ck('odota syöksyssä '+JSON.stringify(b),!b.ev&&b.z<.6);ck('tavallinen '+JSON.stringify(c),!c.ev&&c.Tm<.6&&c.z<.6);ck('pelkkä odotus turvallinen '+JSON.stringify(d),!d.ev&&d.Tm<1);}
+    {const F=fpFxNew(1,.5,0,10,0,0,true);ck('alkaa varoituksella',F.mode==='pre'&&fpFxWait(F));const G=fpFxNew(1,.5,0,10,0,0,false);ck('tavallinen ei odota',!fpFxWait(G));}
+    {const el=fpArcEl();const F=fpFxNew(1,.5,0,10,0,0,false),sf=FS.st,sx=FS.fx,ss=FS.sp,st=state;FS.st='pull';FS.fx=F;FS.sp=Object.keys(FISH_B)[0];state='play';fpArcTick(.1);const ez=el.classList.contains('easy')&&!el.classList.contains('wait');
+      F.hard=true;F.mode='run';fpArcTick(.1);const wt=el.classList.contains('wait')&&!el.classList.contains('easy');FS.st=sf;FS.fx=sx;FS.sp=ss;state=st;fpArcTick(.1);ck('merkit '+ez+wt,ez&&wt);}
+    ck('teksti',/taaksepäin/.test(ITEMS.onki.d));
+    return e.length?'virhe '+e.join(' | '):true;});
+  t('v3.59 aloitusjakso Safarissa: tekijänoikeusteksti ei mene nimien päälle (virtauksessa), mobiilissa svh-koot, logo pienempi, otsikko Mobiiliversio',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
+    const css=g('css/style.css'),bj=g('js/boot.js'),ih=g('index.html'),e=[];
+    if(!/#splash \.spStudio::before\{content:'';flex:1 1 0/.test(css)||!/#splash \.spStudio \.spCopy\{position:static;flex:1 1 0/.test(css))e.push('virtaus');
+    if(!/html\.mobB #splash \.spStudioN\{[^}]*11svh/.test(css)||!/html\.mobB #splash #spLogo\{[^}]*min\(820px,76vw,196svh\)/.test(css))e.push('svh/logo');
+    if(!/<b>Mobiiliversio<\/b>/.test(bj)||/Puhelinversio/.test(bj))e.push('otsikko');if(!/<div class="spCopy"><div>/.test(ih))e.push('html');
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.58 aloitusnäytön ohje puhelimen mukaan (iPhone Jaa, Android Chrome Asenna sovellus, Samsung Lisää sivu, kotinäytöltä avattuna ei ohjetta)',()=>{const h=window.__homeTip;if(typeof h!=='function')return 'homeTip puuttuu';
     const A='Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) ',ip=h('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',false,5,false),an=h(A+'Chrome/131.0 Mobile Safari/537.36',false,5,false),
       sm=h(A+'SamsungBrowser/26.0 Chrome/122.0 Mobile Safari/537.36',false,5,false),sa=h(A+'Chrome/131.0',true,5,false),pc=h('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0',false,0,false);
@@ -1914,15 +1933,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('siima',/FS\.slS/.test(fishMeshUpd.toString())&&/playTime\*57/.test(fishMeshUpd.toString()));
     ck('punainen',FPX.STRAIN_MAX>0&&FPX.STRAIN_MAX<=2&&/STRAIN_MAX/.test(fpFxStep.toString()));
     return e.length?'virhe '+e.join(','):true;});
-  t('v3.54 väsytys "vapa vastaan kala": kireys, jarru luistaa, vapa kalan syöksyä vastaan kääntää kalan, väärä puoli rasittaa siimaa, kireyskaari, ei fight-tilaa, kela kelaa myös kohon kanssa, rantaan vedetty kala käsin',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+  t('v3.54 väsytys (v3.59 malli): kireys, jarru luistaa, kireyskaari, ei fight-tilaa, rantaan vedetty kala käsin',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('vakiot',typeof FPX==='object'&&FPX.DRAG_T>0&&FPX.HAND_V>0&&FPX.STRAIN_K>0&&typeof fpFxStep==='function'&&typeof fpFxNew==='function');
     ck('ei fight',typeof fishFight==='undefined'&&!/'fight'/.test(fishTick.toString())&&!/'fight'/.test(fishHook.toString())&&/fpPullStart/.test(fishHook.toString()));
     ck('kytkentä',/fpFxStep\(/.test(fpPull.toString())&&/fpFightEnd/.test(fpPull.toString())&&/FS\.rod\.reel/.test(fpPull.toString())&&/HAND_V/.test(fpPull.toString())&&/fpArcTick/.test(fpTick.toString()));
-    {/* sama kala, sama satunnaisuus: oikea puoli kääntää ja väsyttää, väärä puoli kiristää */const run=pol=>{let k=7;const R=()=>{k=(k*16807)%2147483647;return k/2147483647;};const F=fpFxNew(6,.75,0,14,0,0);let ev='',Tm=0,t=0;
-      for(let i=0;i<30*30&&!ev;i++){const out=Math.atan2(F.x,F.z);const look=F.mode==='run'&&F.lat?out+pol*F.lat*.7:out;const r=fpFxStep(F,{tx:0,tz:0,L:Math.hypot(F.x,F.z)-.02,hold:true,virv:false,reelV:0,lineKg:3,keep:false,look},1/30,R);ev=r.ev;Tm=Math.max(Tm,F.T);t=i/30;}
-      return {ev,Tm,sta:F.sta,t};};const g=run(-1),b=run(1);ck('oikea puoli '+JSON.stringify(g),g.sta<b.sta||(!g.ev&&b.ev));ck('väärä puoli '+JSON.stringify(b),b.Tm>1);}
-    {const F=fpFxNew(4,.6,0,10,0,0);F.mode='run';F.mt=5;F.h=0;let sl=0,dl=0;for(let i=0;i<30;i++){const r=fpFxStep(F,{tx:0,tz:0,L:10,hold:true,virv:true,reelV:2,lineKg:3,keep:false,look:0},1/30,()=>.5);sl+=F.slip;dl+=r.dL;}ck('jarru '+sl+'/'+dl.toFixed(2),sl>0&&dl>0);}
-    {const el=fpArcEl();ck('kaari',el&&el.id==='fightArc'&&el.querySelector('.faT')&&el.querySelector('.faS')&&el.querySelector('.faL')&&el.querySelector('.faR'));}
+    {const F=fpFxNew(4,.6,0,10,0,0,true);F.mode='run';F.mt=5;F.h=0;let sl=0,dl=0;for(let i=0;i<30;i++){const r=fpFxStep(F,{tx:0,tz:-i*4.6/30,L:10+i*4.6/30-dl,bv:4.6,virv:true,lineKg:3,keep:false},1/30,()=>.5);sl+=F.slip;dl+=r.dL;}ck('jarru '+sl+'/'+dl.toFixed(2),sl>0&&dl>0);}
+    {const el=fpArcEl();ck('kaari',el&&el.id==='fightArc'&&el.querySelector('.faT')&&el.querySelector('.faS')&&el.querySelector('.faB')&&el.querySelector('.faW'));}
     ck('vain ei-kaloja',/Täällä ei näytä olevan kaloja/.test(fishHud.toString())&&!/Vasen/.test(fishHud.toString()));
     ck('lyhyet',!/solmiaksesi/.test(fishCast.toString())&&/E solmii/.test(fishCast.toString())&&!/ikuisuuden/.test(tkFieldLine.toString()));
     return e.length?'virhe '+e.join(','):true;});

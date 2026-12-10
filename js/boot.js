@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.58';
+window.__BJV='3.59';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -218,7 +218,7 @@ window.__BJV='3.58';
   if(MB.on&&S){var Wn=S.querySelector('.spWarn');if(Wn)Wn.innerHTML='<svg class="spDev spPh" viewBox="0 0 120 60" aria-hidden="true"><rect x="14" y="8" width="92" height="44" rx="9" fill="none" stroke="currentColor" stroke-width="3"/>'+
     '<circle cx="34" cy="38" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="34" cy="38" r="3" fill="currentColor"/><circle cx="88" cy="40" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="76" cy="30" r="4" fill="none" stroke="currentColor" stroke-width="2.5"/>'+
     '<path d="M98 22h0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'+
-    '<b>Puhelinversio</b><p>Pelaa <em>vaaka-asennossa</em>. Vasen peukalo liikuttaa,<br>oikealla vedolla käännät katsetta ja napautus käyttää kohdetta.</p>'+
+    '<b>Mobiiliversio</b><p>Pelaa <em>vaaka-asennossa</em>. Vasen peukalo liikuttaa,<br>oikealla vedolla käännät katsetta ja napautus käyttää kohdetta.</p>'+
     (function(t){return t?'<p class="spEsc">'+t+'</p>':'';})(homeTip(navigator.userAgent||'',homeStand(),navigator.maxTouchPoints|0,MB.ios));}
   if(!needSplash&&!needPerf&&!needTitle){startGame();window.__boot={needSplash:false,needPerf:false,needTitle:false,PERF_T:PERF_T,perfLevel:perfLevel};return;}
   loadThree(function(){});

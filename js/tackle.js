@@ -292,7 +292,7 @@ function tkHud(el){if(TKA.on){el.hidden=false;el.className='wait';el.innerHTML=`
 /* ---------------- ENSIMMÄINEN ONKI (wow-ilmoitus) ---------------- */
 function tkWowTick(){const F=fishF();if(F.rod1)return;if(!inv.some(s=>s&&ITEMS[s.id].cat==='rod'))return;F.rod1=1;if(fishTotal(F)>0)return;
   /* v3.29 käyttäjä: ei enää ruudun keskelle – sama vasemmalta kurkistava lappu kuin saaliissa */
-  lappu(icon('onki'),`<b class="mW" style="font-size:15px">Ensimmäinen onkesi!</b><br><span class="mG">Vasen heittää veteen (noin 35° ylös pisin) · E laittaa madon koukkuun · kun koho painuu, vasen iskee (vastaisku) · koukussa oleva kala tuodaan rantaan kävellen.<br>Kalastajan pöydällä vaihdat siiman, koukun, kelan, kohon ja vieheen.</span><br><b style="color:#e8c070">Kireitä siimoja!</b>`,{t:9});tkSnd('eka_onki');}
+  lappu(icon('onki'),`<b class="mW" style="font-size:15px">Ensimmäinen onkesi!</b><br><span class="mG">Vasen heittää veteen (noin 35° ylös pisin) · E laittaa madon koukkuun · kun koho painuu, vasen iskee (vastaisku) · kala rantaan kävelemällä taaksepäin, isolla kalalla odota vedon ajan.<br>Kalastajan pöydällä vaihdat siiman, koukun, kelan, kohon ja vieheen.</span><br><b style="color:#e8c070">Kireitä siimoja!</b>`,{t:9});tkSnd('eka_onki');}
 /* ---------------- KUVAKKEET (items.js icon → tkIcon) ---------------- */
 function tkIcon(g,id,d,circ,line,poly){const hx=n=>'#'+n.toString(16).padStart(6,'0'),T=d.tk;g.lineCap='round';
   if(T==='line'){const c=hx(TK_LINE[id].col);circ(24,24,15,'#6a4a2a','#2a1a0c');circ(24,24,11,c);for(let i=0;i<5;i++){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.beginPath();g.arc(24,24,4+i*1.6,0,TAU);g.stroke();}circ(24,24,3.2,'#3a2614');

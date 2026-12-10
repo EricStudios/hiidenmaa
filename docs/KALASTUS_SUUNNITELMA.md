@@ -321,6 +321,12 @@ ja siksi raahaaminen rantaan). Smoothia myös animaatioiden osalta. Kalan väsyt
   Kala tuodaan kävelemällä (raahaus/löysäys) ja vapa käännetään katseella; kelan jarru luistaa itsestään. Rannalla kala vedetään luokse ja nousee käteen itsestään.
 - Simulaation pelaajat päivitetty: hyvä = katse syöksyä vastaan + kävely kalaa kohti kireällä + raahaus löysällä; huono = katse suoraan + raahaa koko ajan.
 
+### v3.59 – "kävele taaksepäin ja odota" (käyttäjä 10.12., korvaa v3.54:n vapa vastaan kala -mallin)
+- Ainoa ohjaus: kävely taaksepäin. Ei kalaa kohti kävelyä, ei katseen puolta, ei löysän siiman irtoamista.
+- Peli vain **haastavalla kalalla** = paino + koko lajinsa parhaat 15 % (`fishValue` pct ≥ 0,85). Tavallinen kala ei voi katkaista siimaa.
+- Haastava kala: varoitus (kääntyy poispäin, tauko-merkki) → veto vie siimaa (odota; onki antaa enintään 5 m) → lepo (nuolet alas, kävele). Kävely vedon aikana tai juoksu tuoreen ison kalan kanssa = punainen → siima katkeaa.
+- Merkki tähtäimen alla: nuolet alas = kävele, tauko = odota. Kaaret vain haastavalla kalalla.
+
 ### Tarkistus ja simulaatio
 - `docs/testit/vasytys_sim.mjs`: väsytyksen laskentamalli ilman selainta – hyvä pelaaja (oikea puoli, hellittää punaisella) vs. huono pelaaja (pitää koko ajan, väärä puoli)
   eri painoille ja vavoille: kesto, katkeamiset. Tavoite: hyvä pelaaja saa kalat (pienet 2–6 s, 1 kg 8–20 s, iso 25–70 s), huono menettää isot.
