@@ -1914,8 +1914,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     let roles=0;for(const [,gs] of CREDITS)for(const g of gs)for(const [r] of g)if(r)roles++;if(roles>215||roles<170)e.push('tehtäviä '+roles);
     if(!(END_T.roll>=230&&END_T.roll<=290))e.push('roll '+END_T.roll);if(END_MU[0]!=='mu/tapahtumat/lopputekstit_0'||END_MU.length<3)e.push('END_MU');
     const M=window.__mus;if(!M||typeof M.queue!=='function'||!M.C||!(M.C.SEQ_GAP>0))e.push('__mus.queue');
-    {const D1=END.D,q=endCredMu();const D=END.D,me=END.muEnd;END.D=D1;window.__mus.stop(.05);if(!(D>=END_T.roll+11-.01)||!(me<=D-END_T.extra+.01)||!(me>=D-END_T.extra-60))e.push('kesto D '+D+' musiikki '+me);
-     if(q.some(k=>!END_MU.includes(k)))e.push('jono');}
+    {const D1=END.D,q=endCredMu();const D=END.D,me=END.muEnd;END.D=D1;window.__mus.stop(.05);const F=END.fin;if(!(D>=END_T.roll+11-.01)||!F||F.k!=='mu/maailma/herkka_0'||Math.abs((F.at+endManDur(F.k,0))-(D-9+END_T.finLeft))>.01||END_T.finLeft!==9||Math.abs(me-D)>.01)e.push('kesto D '+D+' musiikki '+me);   /* v3.72 Enkel Melodista 9 s jäljellä, kun teksti pysähtyy */
+     if(q.some(k=>!END_MU.includes(k))||q.includes('mu/maailma/herkka_0'))e.push('jono');if(!/M\.play\(F\.k/.test(endTick.toString()))e.push('ajoitus');}
     {const r=new XMLHttpRequest();r.open('GET','js/boot.js',false);r.send();const bs=r.responseText;if(!/MU\.q=null/.test(bs)||!/muLater\(MUC\.SEQ_GAP/.test(bs))e.push('boot jono');}
     if(!/M\.endSoon\(4\)/.test(endPh.toString()))e.push('vaihe 4 häivytys');
     if(!/MUS_FB\.alt=playTime/.test(useAltar.toString())||typeof musVartija!=='function'||!/musVartija\(\)/.test(musicCtx.toString()))e.push('alttarin musiikki');

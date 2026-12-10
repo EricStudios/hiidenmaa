@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.71';
+window.__BJV='3.72';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -229,6 +229,7 @@ window.__BJV='3.71';
     if(MU.cur&&!MU.cur.done&&MU.cur.key&&MU.cur.key.indexOf('mu/valikko/teema_')===0)return true;   // v3.65 käyttäjä: pitkän intron teema soi valikossa loppuun, sitten päävalikon kappale (menuF)
     muSwap(.8,MUC.OUT);return true;}
   window.__mus={set:muSet,menu:muMenu,soon:muSoon,gate:function(f){MU.gate=f;},kick:muKick,endSoon:muEndSoon,now:muNow,title:muTitle,want:function(c){muSet(c);},stop:function(f){muSet(null,f);},hold:function(ms){MU.hold=Math.max(MU.hold,Date.now()+ms);},
+    play:function(k,fi){if(!BS.man||!BS.man[k]||!MU.ctx)return false;muClear();if(MU.cur){muKill(MU.cur,1);MU.cur=null;}MU.force=k;MU.forceT=0;return muStart(fi==null?.05:fi);},   // v3.72 tietty kappale heti (lopputekstien ajoitettu loppukappale)
     queue:function(l){MU.q=l&&l.length?l.filter(function(k){return BS.man&&BS.man[k];}):null;},   // v3.70 kerran soitettavan kontekstin (lopputekstit) seuraavat kappaleet järjestyksessä
     apply:function(){try{window.__acMaster();}catch(e){}var h=MU.cur;if(h&&!h.done)muFade(h,h.plain?Math.min(1,muVol()):muVol(),.08);},
     has:function(p){if(!BS.man)return false;for(var k in BS.man)if(k.indexOf(p)===0)return true;return false;},   // v2.86

@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.71, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.72, 10.12.2026)
+
+- **Versio 3.72 – Enkel Melodi ajoitettu** (käyttäjä 10.12.: "Enkel Melodiaa 9 s jäljellä, kun Suurimmat kiitokset -ruutu pysähtyy"). Samassa PR:ssä #70.
 
 - **Versio 3.71 – alkukappale hitaasti, valo pomosta** (käyttäjä 10.12.: "lopputekstien alkukappale 3 × hitaammin ja sen jälkeen pehmeästi nykyiseen nopeuteen";
   "kirkastuminen, kun pomo on ilmassa ja menee osiin: valo tulee pomosta pikkuhiljaa, sitten yhtäkkiä kaikki valkoista, 30 s:n häivytys; 40 s:n häivytyksellä
@@ -589,6 +591,12 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.72 (käyttäjä 10.12.: Enkel Melodi ajoitettu loppukorttiin)
+- Lopputekstien viimeinen kappale (Enkel Melodi = herkka, 39,7 s) ei ole enää jonossa, vaan alkaa lopputekstien kellon mukaan (`END.fin`, `END_T.finLeft` 9,
+  boot.js `__mus.play`): alku 240,7 s, loppu 280,3 s; teksti pysähtyy 271,3 s, jolloin kappaletta on 9 s jäljellä. Kappale loppuu samalla, kun lopputekstit häipyvät.
+- Musiikki: lopputekstit 0,3–104,4 s, tauko 1,5 s, The Turning Wheel 105,9–224,2 s, **hiljaista 16,5 s**, Enkel Melodi 240,7–280,3 s. Ei enää hiljaista loppukorttia.
+- Vaihe 4 häivyttää soivan kappaleen vain, jos siitä on yli 3 s jäljellä (loppuaan soivaa ei katkaista).
 
 ### v3.71 (käyttäjä 10.12.: alkukappale hitaasti, valo pomosta, pitkä parantuminen)
 - **Alkukappale** rullaa 1/3 nopeudella (`END_T.introK` 3), kunnes sen alareuna on ruudun yläneljänneksessä (`END.sA`), sitten nopeus kasvaa 6 s:ssa pehmeästi
