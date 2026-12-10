@@ -3,7 +3,12 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.66, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.67, 10.12.2026)
+
+- **Versio 3.67 – päävalikon kappaleen katkot korjattu** (käyttäjä 10.12.: "päävalikon uudessa kappaleessa useita pätkimis- ja lagikohtia … nauhoitettu
+  näytöntallennuksella, kone rasituksessa … 6–11 s ja myöhemmin lisää"; "hidastempoista musiikkia, viuluja, jousisoittimia, ehkä puhallin"). 7 hiljaista 10/20 ms:n aukkoa
+  6 kohdassa (pelin ajassa 9,77 / 9,86 / 90,39 / 110,27–110,33 / 171,15 / 194,83 s) → täytetty kappaleen omalla äänellä, uusi työkalu `tools/korjaa_katkot.py`
+  (KORJAUKSET 138). Alkuperäinen talteen `music/odottaa/paavalikko_alkuperainen.mp3`. PR #67 (v3.66) yhdistetty; v3.67 uusi PR.
 
 - **Versio 3.66 – käynnistysmusiikin ajoitus** (käyttäjä 10.12.: "pitkässä introssa vanhempi kappale alkaa juuri ennen kuin Hiidenmaa-logo ilmestyy, kestää menuun asti eikä sammu,
   lyhyen intron jälkeen uusi biisi"; tarkennus: "aloita uusi menumusiikki jo lyhyessä introssa heti ennen logon esiintuloa"): lyhyessä introssa päävalikon kappale alkaa
@@ -564,6 +569,19 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.67 (käyttäjä 10.12.: päävalikon kappaleen pätkiminen)
+- **Vikatyyppi:** näytöntallennuksen (selain + Game DVR, kuormittunut kone) puskurikatkot – tasan 10 ms (441 näytettä; 117,34 s:ssa 20 ms) hiljaisuutta, reunoilla naksahdus,
+  kahdessa kohdassa 2–6 ms vääristymää perässä. Kaikki samassa 10 ms:n puskuriruudukossa (raw-alku 431 + 441·n). Ei toistuvia pätkiä, ei "huutavaa" ääntä, ei tempohyppyjä:
+  sointujen vaihe jatkuu aukon jälkeen kuin aikaa olisi kulunut → ääni KADONNUT (ei viivettä) → aukkoa ei leikata pois vaan täytetään.
+- **Kohdat** (pelin aika = raw − 7,066 s): 9,774 + 9,864 (kaksi peräkkäistä, käyttäjän "6–11 s"), 90,394, 110,274 (20 ms) + 110,324, 171,154, 194,834 s.
+- **Korjaus:** jokaiselle aukolle haetaan kappaleesta ±6 s:n sisältä kohta, jonka ympäristö (12 ms ennen + jälkeen, molemmat kanavat) vastaa parhaiten (jousisoinnut:
+  löytyi yleensä 55–100 ms:n päästä = pohjasävelen jaksojen monikerta), liitetään 2 ms:n kosinihäivytyksin, taso kanavittain. Alle 40 ms:n välein olevat aukot yhdeksi korjaukseksi
+  (110,27–110,33 s: väliin jäi MP3:n diskanttiaukko 7–14 kHz). Valinta testattiin keinotekoisilla aukoilla ehjissä kohdissa: spektriero alkuperäiseen kopio 4,2 dB,
+  AR-interpolointi (LSAR) 6,0 dB (tylsentää jousien kirkkautta), yhdistelmä 7,2 dB, korjaamaton aukko 15,2 dB; häivytys 1–3 ms ei tuota naksahdusta (jyrkkyys = aito ääni).
+- **Tarkistus:** korjatussa ei yhtään ruudukkoaukkoa / kaistan aukkoa; saumojen jyrkkyys 30–182 → 3,7–7,9 (normaali musiikki 99,99 % ≈ 15); muualla ero vain MP3-uudelleenkoodausta.
+  `process_sounds.py`: paavalikko_0 206,08 s ennallaan, vahvistus −4,3 dB, lopetuskohdat samat; AANILISTA_MENU.xlsx sai samalla puuttuneet v3.61-rivit. Peli soittaa uuden (h 386341e898).
+- Muiden kappaleiden tarkistus samalla työkalulla: ks. KORJAUKSET 138. Tarkistusrivi v3.67.
 
 ### v3.66 (käyttäjä 10.12.: käynnistysmusiikin ajoitus)
 - **Lyhyt intro:** päävalikon kappale alkaa spTitle-vaiheen alussa, 0,5 s ennen logoa (`--tw` 500 ms; boot.js `next()` → `__mus.menu()`, käyttäjän tarkennus).

@@ -899,3 +899,15 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 - **Palkit:** `#floaters` (olentojen palkit, lentävät tekstit; koordinaatit koko näytön pikseleinä) on `#hud`in sisällä; mobiilissa `#hud` on turva-alueen verran sisennetty →
   kaikki maailmaan sidottu siirtyi loven leveyden (iPhone ~59 px) oikealle. **Korjaus:** `html.mob #floaters{left:calc(-1 * var(--sal));right:calc(-1 * var(--sar))}`.
 - Tarkistusrivi v3.66 (puhelin) – testi scratchpad `rot/hk4.mjs` (iPhone-emulaatio, --sal 59 px, vaaka + pysty).
+
+## 138. Näytöntallennuksella nauhoitetun kappaleen pätkiminen (paavalikko, v3.67)
+- **Oire:** kappaleessa lyhyitä katkoja/naksahduksia ("pätkii, lagaa"). **Syy:** kappale nauhoitettu näytöntallennuksella (raw-metatiedot: "Create | Suno - Google Chrome",
+  "Microsoft Game DVR") kuormittuneella koneella → selaimen äänipuskuri jäi välillä toimittamatta: tasan 10 ms (441 näytettä) tai 20 ms hiljaisuutta, reunoilla naksahdus.
+  Ääni on kadonnut (vaihe jatkuu), ei viivästynyt.
+- **Tunnistus ja korjaus:** `python3 tools/korjaa_katkot.py music/raw/<ryhmä>/<nimi>.mp3` (raportti) ja `… SYÖTE TULOS.mp3` (korjaus). Työkalu etsii puskuriruudukon vaiheen
+  itse, löytää hiljaiset puskurit, jatkaa korjausalueen aukon jälkeisen vääristymän yli, yhdistää alle 40 ms:n välein olevat ja täyttää kunkin kappaleen omalla, ympäristöltään
+  parhaiten sopivalla kohdalla (±6 s, 2 ms:n häivytys). **Älä leikkaa aukkoja pois** (ääni on kadonnut → rytmi nykäisisi) **äläkä käytä AR-interpolointia** (tylsentää).
+- **Työnkulku:** alkuperäinen raw talteen `music/odottaa/<nimi>_alkuperainen.mp3` (ei raw-kansioon – työkalu ottaa kaikki raw-tiedostot), korjattu samalla nimellä raw-kansioon,
+  `python3 tools/process_sounds.py`. Tulos on MP3 VBR ~245 kb/s, jottei jatkokäsittely heikennä laatua.
+- **Muut kappaleet (v3.67 tarkistus):** ajossa – tulos kirjataan tähän.
+- Tarkistusrivi v3.67: manifestin paavalikko ei saa olla vanha viallinen raw (src `d5941114d8d8`).

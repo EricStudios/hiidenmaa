@@ -1910,6 +1910,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!/teema_/.test(window.__mus.menu.toString()))e.push('teema ei jatku');
     const L=b.split('\n').find(l=>l.indexOf("'riimusiirtyma'")>=0)||'';const c=L.indexOf('//');if(!L||(c>=0&&c<L.indexOf("'riimusiirtyma'")))e.push('riimusiirtyma kommentissa');
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.67 päävalikon kappale: näytöntallennuksen katkot korjattu (ei vanhaa viallista raakaa), korjaustyökalu olemassa',()=>{
+    const g=u=>{const r=new XMLHttpRequest();r.open('GET',u+'?x='+Date.now(),false);r.send();return [r.status,r.responseText];};const e=[];
+    const [s1,m]=g('sounds/manifest.json');const p=s1===200&&JSON.parse(m).sounds['mu/valikko/paavalikko_0'];if(!p)e.push('paavalikko puuttuu');else if(p.src==='d5941114d8d8')e.push('vanha viallinen raaka');
+    const [s2,tk]=g('tools/korjaa_katkot.py');if(s2!==200||!/def find_gaps/.test(tk))e.push('tools/korjaa_katkot.py puuttuu');
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.66 puhelin: kierrossa / mobiilissa ei selaimen zoomia (HUD ei tuplaannu), #floaters kumoaa turva-alueen siirtymän',()=>{const e=[];
     if(!/__rot&&window\.__rot\.a\)\|\|\(typeof MOB!=='undefined'&&MOB\.on\)\)return 1/.test(browserZoom.toString()))e.push('browserZoom ei ohita kiertoa/mobiilia');
     let ok=false;for(const sh of document.styleSheets){let R;try{R=sh.cssRules;}catch(er){continue;}for(const r of R)if(r.selectorText==='html.mob #floaters'&&/--sal/.test(r.style.left))ok=true;}
