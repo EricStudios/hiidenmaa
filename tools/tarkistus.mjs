@@ -1883,6 +1883,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       finally{Math.random=sv;Object.assign(FS,fs);FS.deepK=1;}}
     {const r=ripple(0,0,1,.5);ck('rengas',r&&r.m&&RIP.a.length>=1);if(r)r.t=r.T;}
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.58 aloitusnäytön ohje puhelimen mukaan (iPhone Jaa, Android Chrome Asenna sovellus, Samsung Lisää sivu, kotinäytöltä avattuna ei ohjetta)',()=>{const h=window.__homeTip;if(typeof h!=='function')return 'homeTip puuttuu';
+    const A='Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) ',ip=h('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',false,5,false),an=h(A+'Chrome/131.0 Mobile Safari/537.36',false,5,false),
+      sm=h(A+'SamsungBrowser/26.0 Chrome/122.0 Mobile Safari/537.36',false,5,false),sa=h(A+'Chrome/131.0',true,5,false),pc=h('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0',false,0,false);
+    return /Jaa › Lisää Koti-valikkoon/.test(ip)&&/Asenna sovellus/.test(an)&&/vaaka-asentoon/.test(an)&&/Lisää sivu › Aloitusnäyttö/.test(sm)&&sa===''&&pc===''||JSON.stringify({ip,an,sm,sa,pc});});
   t('v3.58 kalastus: koho vedessä nappi = vastaisku (mobiilissa teksti Vastaisku), koukussa olevaan kalaan nappi ei vaikuta – rantaan kävellen, rannalla kala nousee itsestään',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('nappi pois',FPX.BTN===0&&/!!FPX\.BTN&&mouseL/.test(fpPull.toString())&&/!!FPX\.BTN/.test(virvReeling.toString()));
     ck('ranta itsestään',/!wet&&FS\.pt>\.6&&h2<4\)\)fishLift/.test(fpPull.toString())&&/fish&&!wet0&&FS\.pt>\.6\)\{FS\.L=/.test(fpPull.toString()));

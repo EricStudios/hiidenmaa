@@ -893,6 +893,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   löysällä tai kalan väsyttyä kävele poispäin rannalle, jolloin kala tulee perässä. Vapa on katseen suunnassa: käännä katse kalan syöksyn vastakkaiselle puolelle
   (nuoli vihreä), niin kala kääntyy ja väsyy. Kelallisen vavan jarru antaa siimaa itsestään.
 - Rannalle vedetty kala vedetään luokse ja nousee käteen itsestään; vasen ottaa sen.
+- Pitkän intron puhelinilmoitus neuvoo lisäämään pelin aloitusnäytölle puhelimen ja selaimen mukaan: iPhone (Jaa › Lisää Koti-valikkoon), Android Chrome
+  (kolmen pisteen valikko › Asenna sovellus tai Lisää aloitusnäytölle), Samsung Internet (kolmen viivan valikko › Lisää sivu › Aloitusnäyttö), Firefox. Aloitusnäytöltä avattuna ohjetta ei näytetä.
 
 ## v3.57 – mobiili: kartta, HUD, napit
 - Puhelimella iso kartta aukeaa lähes koko ruudun kokoisena, ja sen tekstit ovat 15 % isompia. Zoom nipistämällä, kaksoisnapautus keskittää.

@@ -8,6 +8,7 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 - **Versio 3.58 – vastaisku ja väsytys kävellen** (käyttäjä 10.12.: "kalastusnappi muuttuu vastaisku … sitten nappi ei tee mitään enää, vain kävellen raahaaminen rantaan"; v3.57 = PR #62 yhdistetty).
   Koho vedessä: vasen / puhelimen nappi "Vastaisku" = terävä nosto, joka kiinnittää kalan. Koukussa nappi ei tee mitään (`FPX.BTN` 0): kala tuodaan rantaan kävelemällä,
   vapa käännetään katseella syöksyä vastaan, kelan jarru antaa siimaa itsestään. Rannalla kala vedetään luokse ja nousee käteen itsestään; vasen ottaa sen.
+  Lisäksi pitkän intron aloitusnäyttöohje puhelimen ja selaimen mukaan (iPhone, Android Chrome, Samsung Internet, Firefox).
 
 - **Versio 3.57 – mobiilin käytettävyys** (käyttäjän iPhone-testi kotinäyttöversiolla; v3.53–v3.56 = PR #61 yhdistetty): iso kartta lähes koko ruudulle, kartan tekstit +15 %,
   pelin HUD +5 %, yläreunan napit isommat ja kosketus valitsee lähimmän napin, DEV-pikaonkinappi (U:n vastine) Lisää › DEV-riviin. Vain puhelimella, fysiikka ennallaan.
@@ -534,7 +535,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - **Simulaatio** (`docs/testit/vasytys_sim.mjs`, uudet pelaajat: hyvä = katse syöksyä vastaan, kävely kalaa kohti kireällä, raahaus löysällä/väsyneellä; huono = katse suoraan, raahaa koko ajan):
   onki + pellava hyvä 100 % (ahven 7 s, hauki 8 kg 17 s, lohi 19 s), huono menettää isot (hauki 8 kg 3 %, lohi 0 %); virveli + kupari hyvä 100 %, huono lohi 32 %; hiidenvapa hyvä 100 % (7–8 s).
   Selaintesti: ahven, lahna 1,4 kg ja hauki 6 kg käteen 10–15 s, nappi ei vaikuttanut.
-- Tarkistus: rivi v3.58.
+- **Aloitusnäytön ohje puhelimen mukaan** (käyttäjä 10.12.: "ohje taitaa koskea vain iphonea"): pitkän intron puhelinilmoitus (`.spWarn .spEsc`, boot.js `homeTip`/`homeStand`,
+  testattava `window.__homeTip(ua, kotinäytöllä, kosketuspisteet, ios)`) – iPhone/iPad "Jaa › Lisää Koti-valikkoon"; Android Chrome "kolmen pisteen valikko › Asenna sovellus tai Lisää aloitusnäytölle";
+  Samsung Internet "kolmen viivan valikko › Lisää sivu › Aloitusnäyttö"; Firefox "kolmen pisteen valikko › Lisää aloitusnäytölle"; muut Android-selaimet "selaimen valikko › …".
+  Androidilla lisäksi "ja vaaka-asentoon". Ei näy, kun peli on jo avattu aloitusnäytöltä (standalone/fullscreen). Ennen Androidilla ei ollut ohjetta lainkaan.
+- Tarkistus: rivit v3.58 (kalastus, aloitusnäytön ohje).
 
 ### v3.57 (käyttäjä 10.12., iPhone kotinäytöllä: kartta isommaksi, HUD +5 %, pikakalastus DEV-napista, "3 nappia ylhäällä vaikea painaa")
 - **Iso kartta** puhelimella lähes koko ruudun korkuinen (`html.mob #bigmap` `--mapS`: näkymän korkeus − turva-alueet − 58 px, leveys − Sulje-sarake; paneelin zoom `--mobK` huomioitu),
