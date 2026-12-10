@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='3.69';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='3.70';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -119,7 +119,9 @@ function musBiomeEnter(b){const M=window.__mus;if(M&&M.soon)M.soon(15+Math.rando
 /* v2.86 VIIMEISEN POMON MUSIIKKI (Kalmanvartija, tyyppi 'vartija'): alle puolet terveydestä → 'vboss' (vartija_puolivali) kuolemaan asti tai kunnes
    taistelu keskeytyy (pomopalkki poistuu, pelaaja kuolee); kun pomo alkaa kuolla → 'vend' (vartija_kuolema) soi kerran loppuun (enintään 10 min;
    jos kappale ei ala 8 s:ssa, palataan normaaliin). Puuttuva kappale = vanha käytös (pomotaistelu). */
-const MUS_FB={m:null,vd:null,rec:null};
+const MUS_FB={m:null,vd:null,rec:null,alt:null};
+/* v3.70 käyttäjä: Kalmanvartijan musiikki alkaa jo, kun sirpaleet asetetaan alttarille (MUS_FB.alt, actions.js useAltar), ja soi herätyksen (rise) läpi */
+function musVartija(){if(P.dead)return false;if(MUS_FB.alt!=null&&playTime-MUS_FB.alt<4)return true;return typeof boss!=='undefined'&&!!boss&&!boss.dead&&boss.type==='vartija'&&(boss.state==='rise'||boss.state==='intro');}
 function musicCtx(dt){const M=window.__mus,has=p=>!!(M&&M.has&&M.has(p));
   if(typeof BB!=='undefined'&&BB.m&&BB.m.type==='vartija')MUS_FB.m=BB.m;
   {const fb=MUS_FB.m;if(fb&&fb.dead){MUS_FB.m=null;if(!MUS_FB.vd&&has('mu/pomot/vartijan_voitto_'))MUS_FB.vd={t:playTime,seen:false};}else if(fb&&!mobs.includes(fb))MUS_FB.m=null;}
@@ -127,6 +129,7 @@ function musicCtx(dt){const M=window.__mus,has=p=>!!(M&&M.has&&M.has(p));
     if(!V.done&&playTime-V.t<180&&(V.seen||playTime-V.t<8))return 'rec';MUS_FB.rec=null;}
   if(MUS_FB.vd){const V=MUS_FB.vd,st=M.state;if(st.track&&st.track.indexOf('vartijan_voitto')>=0)V.seen=true;else if(V.seen&&!st.playing)V.done=true;
     if(!V.done&&playTime-V.t<600&&(V.seen||playTime-V.t<8))return 'vend';MUS_FB.vd=null;}
+  if(musVartija())return 'boss';
   if(typeof BB!=='undefined'&&BB.m&&!BB.m.dead&&!P.dead&&BB.m.state!=='rise')return BB.m.type==='vartija'&&BB.m.hp<=BB.m.maxHp*.5&&has('mu/pomot/vartija_puolivali_')?'vboss':'boss';
   if(P.inDun)return 'd:'+(P.realm?MUS_REALM[P.realm]||'hautakumpu':'hautakumpu');return 'w:'+musicBiome(dt);}
 /* v3.43 SOITTOLISTAT (boot.js arpoo painotetusti, kun kappale alkaa; lisäversiot <nimi>_1 … jakavat painon).
@@ -144,7 +147,7 @@ function musThreat(){if(P.inDun||P.dead||!isNight())return false;let n=0;for(con
 function musFishing(){return typeof FS!=='undefined'&&FS.st&&FS.st!=='idle';}
 function musWarm(){return !!(fireCache||shelterCache||(HOME.inside&&HOME.lvl>0));}
 window.__musPool=function(c){
-  if(c==='boss'){const v=typeof BB!=='undefined'&&BB.m&&BB.m.type==='vartija';return v?[['mu/pomot/vartijan_legenda_',3]]:[['mu/pomot/syvyyksien_valtiaat_',3]];}
+  if(c==='boss'){const v=(typeof BB!=='undefined'&&BB.m&&BB.m.type==='vartija')||musVartija();return v?[['mu/pomot/vartijan_legenda_',3]]:[['mu/pomot/syvyyksien_valtiaat_',3]];}
   const d=c.charAt(0)==='d',T=Object.assign({},(d?MUS_DUN[c.slice(2)]:MUS_BIO[c.slice(2)])||(d?MUS_DUN.hautakumpu:{herkka:2,lepohetki:1}));
   if(d&&window.__mus&&window.__mus._mu&&Date.now()-(window.__mus._mu.winAt||0)<180000)delete T.kammo_rauha;   // v3.47 käyttäjä: ei hiljaista kammoa pomon voiton jälkeen
   if(!d&&MUSB.at!=null&&playTime-MUSB.at<MUS_SIG_T&&c.slice(2)===MUSB.cur){let bk=null,bw=0;for(const k in T)if(T[k]>bw){bw=T[k];bk=k;}if(bk)T[bk]*=MUS_SIG_K;}   // v3.46 juuri saavuttu: tyypillisin painavammaksi

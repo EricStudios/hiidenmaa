@@ -3,7 +3,12 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.69, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.70, 10.12.2026)
+
+- **Versio 3.70 – lopputekstit hitaammin ja lyhyempinä, Kalmanvartijan loppu** (käyttäjä 10.12.: "lopputekstit vierivät liian nopeasti, 3 × hitaammin, ja kerro miten musiikki
+  riittäisi"; "karsi 30 %, turhimmat ja toistot pois, teknisen ja aidon vaikutelman pitää jäädä"; "sumu puoleen parantumisen jälkeen"; "viimeisessä vaiheessa myrsky, kuollessa
+  selkeä ja nopea kelaus keskipäivään (enintään ~10 s, iso häivytys alussa ja lopussa, vain kellonaika)"; "pomomusiikki alkaa jo, kun sirpaleet asetetaan kivelle; voittotunnus,
+  kun ruumis nousee ja kirkastuu; silloin koko maailma valkoiseksi ja 15 s:ssa takaisin, sen aikana sumu ja harmaus pois, maa vihreäksi ja kukat"). PR #69 yhdistetty; v3.70 = uusi PR.
 
 - **Versio 3.69 – lopputekstien lisäykset** (käyttäjä 10.12.: "varmista, että lopputeksteissä on näitä asioita" + lista 32 tehtävästä: ääni ja musiikki, ohjaus ja tuotanto,
   kamera ja valaisu, visuaaliset tehosteet ja grafiikka, pelituotanto; "ennen credittejä pieni kiitos pelaajalle ja lyhyt virke pelin tarinan keksimisestä ja toteutumisesta
@@ -580,6 +585,24 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.70 (käyttäjä 10.12.: lopputekstit 3 × hitaammin ja ~30 % lyhyemmät, Kalmanvartijan loppu)
+- **Lopputekstit karsittu:** 287 → 196 tehtävää (−32 %), 92 → 75 ryhmää; pois toistuvat alatehtävät (sama henkilö heti uudelleen, esim. "Osumaikkunat", "Nälkä, kylmä ja lepo",
+  "Riimukivien tekstit" + "Kylttien tekstit" yhdistetty) ja täytteet (toimiston kasvien kastelu, sprinttisuunnittelu …). Kaikki 32 v3.69:n tehtävää, tekninen sanasto (LOD, varjokartat,
+  käänteinen kinematiikka, LUFS, konvoluutiokaiku …) ja 8 kirjoitusjärjestelmää jäivät; Elia 13 kertaa (ennen 20). Rullattava matka 720p:llä 32 886 → 25 979 px (−21 %, otsikot,
+  alkukappale ja loppukortti ennallaan).
+- **3 × hitaampi:** nopeus 304 → 96,5 px/s (720p). Rullauksen vähimmäiskesto `END_T.roll` 256 s; kesto `END.D` = max(roll + 11, musiikin loppu + 15 s) = **280 s (4 min 40 s)**.
+- **Musiikki riittää ketjulla** (`END_MU`/`endCredMu`, boot.js `__mus.queue` + `MUC.SEQ_GAP` 1,5 s): lopputekstit (104 s) → The Turning Wheel (vuoristo, 118 s) → Enkel Melodi
+  (herkka, 40 s) = 265 s; jatkokappale otetaan vain, jos se ehtii soida kokonaan (ei katkaisua; lepohetki 216 s on ensimmäinen ehdokas, jos lista pitenee). Lopussa 15 s hiljainen
+  loppukortti (kiitokset + tekijänoikeudet), sitten 3 s häivytys ja logo omalla äänellään. Varmistus: jos musiikki myöhästyy, vaihe 4 häivyttää sen lopetuskohdassa (`endSoon(4)`).
+  Pidempi oma lopputekstikappale (`music/raw/tapahtumat/lopputekstit.mp3`, esim. ~4,5 min) korvaa ketjun itsestään.
+- **Kalmanvartijan musiikki** alkaa jo, kun sirpaleet asetetaan alttarille (`MUS_FB.alt`, `musVartija`, soi herätyksen läpi). Voittotunnus alkaa kuoleman hetkellä, kun ruumis nousee.
+- **Viimeinen vaihe (alle 50 %) → myrsky** (ai.js `bossAI`, `weather.until` +30 s – taistelun keskeytyessä normaali sää palaa). **Kuolema → selkeä sää heti.**
+- **Valkoinen sokaisu** (`END_WH`, `#endWhite`): 0,5–2,8 s nousee 97 %:iin, pito 4 s:iin, paluu normaaliksi 15 s:ssa. Valkoisen alla nummi paranee 3,5 s:ssa (`END_T.heal` 20 → 3,5):
+  harmaus pois, maa vihreäksi, kukat. Kellonaika kelautuu keskipäivään (`endTl`, alkaa 3,2 s, kesto 3,5–10 s matkan mukaan, nopeus smootherstep: pehmeä alku ja loppu; illalla
+  yön yli seuraavaan päivään; jos kello on jo 12–14, ei kelausta). Vain kellonaika muuttuu, muu peli normaalisti.
+- **Parantuneen nummen usva puoleen** (environment.js `moorFK`, `MOOR_HEAL_FOG` 0,5): harmaus (`moorK`) pois kokonaan, usva puolittuu.
+- Tarkistus: rivi v3.70; v3.61 (kesto `endCredMu`) ja v2.49 (`moorFK`) päivitetty.
 
 ### v3.69 (käyttäjä 10.12.: lopputekstien tehtävät, alkukappale ja tekijänoikeudet)
 - **Tehtävät (32, käyttäjän lista):** suomenkielinen nimike + standardilyhenne pienellä harmaalla (`endRole`: tehtävän lopun "(…)" → `<span class="enAb">`; koskee myös vanhoja

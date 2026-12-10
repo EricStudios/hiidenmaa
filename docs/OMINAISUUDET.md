@@ -1220,6 +1220,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.70 muutokset:** Kalmanvartijan musiikki alkaa sirpaleiden asettamisesta alttarille; viimeisessä vaiheessa (alle 50 %) myrsky; kuollessa selkeä sää, ruumiin noustessa maailma
+  sokaistuu lähes täysin valkoiseksi (97 %, 0,5–2,8 s) ja palaa normaaliksi 15 s:ssa; valkoisen alla nummi paranee 3,5 s:ssa ja kellonaika kelautuu keskipäivään (3,5–10 s, pehmeä
+  nopeuskäyrä, vain kellonaika). Parantuneella nummella harmaus on poissa ja usva puolet entisestä. Lopputekstit: 196 tehtävää / 75 ryhmää (karsittu ~30 %), nopeus 1/3 (96,5 px/s
+  720p:llä), kesto 280 s; musiikki lopputekstit → The Turning Wheel → Enkel Melodi (265 s, vain kokonaan ehtivät), sitten 15 s hiljainen loppukortti.
 - **Pelin loppu:** Kalmanvartijan ensimmäinen kaatuminen Kalmankehällä (ei DEV-luotu). Heti kun pomon terveys loppuu: pelaaja kuolematon (`ENDG.god`, myös putoaminen ja nälkä), eikä mikään
   valikko, paneeli, tauko, Esc, E-toiminto, ilmoitus, aluebanneri tai vinkki aukea; peliä ei tallenneta (poistuminen → pomo on latauksessa taas maan alla).
   Ilmoitukset jonossa ja näytetään pelin jatkuessa (ei keräysviestejä).
