@@ -3,7 +3,10 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.61, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.62, 10.12.2026)
+
+- **Versio 3.62 – lopputekstien välit** (käyttäjä 10.12.: "isommat välit eri credits henkilöiden väliin jopa 4 riviä jokaisen pienempiin väleihin ja sen mukaan"): roolien väli
+  n. 4 riviä (84 px), otsikon ja 1. roolin väli 48 px, osastojen väli 270 px. Kesto ennallaan → rullaus 126 → 202 px/s (1100 × 620). Sama PR.
 
 - **Versio 3.61 – loppujakso, lopputekstit, Kalmanummen parantuminen, uusi päävalikon musiikki** (käyttäjä 10.12.: kaksi uutta kappaletta + "kun voittaa sen viimeisen bossin …
   credits … ei voi skipata … autotallennus … suurimmat kiitokset … Hiidenmaa logo … kuolemattomuus"; tarkennukset: "kuolemattomuus alkaa heti kun boss alkaa kuolla", "credit lista ja toimenpiteet
@@ -543,6 +546,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.62 (käyttäjä 10.12.: lopputekstien välit)
+- `#endS .enR` margin-top `min(84px, 13 vh)` (n. 4 nimiriviä, ennen 26 px), `.enH` margin-bottom `min(48px, 7,5 vh)` (ennen 26 px), `.enSec` `min(270px, 42 vh)` (ennen 150 px),
+  `.enSm` margin-top `min(26px, 4 vh)`. Saman roolin nimet pysyvät tiiviisti allekkain. Rullan korkeus 13 305 → 21 602 px; kesto ei muutu (kappale + 15 s), joten vieritys nopeutuu.
 
 ### v3.61 (käyttäjä 10.12.: loppujakso ja lopputekstit, Kalmanummen parantuminen, uudet kappaleet)
 - **Musiikki:** `lopputekstit` (tapahtumat, 104,1 s, kerran, konteksti `cred`), uusi `vartijan_voitto` (~53,6 s; raakatiedoston 6,5 s tyhjä alku poistui käsittelyssä, alkaa 0,7 s kohdalla;
