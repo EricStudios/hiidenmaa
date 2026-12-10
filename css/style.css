@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.56';
+:root{--css-v:'3.57';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1243,10 +1243,10 @@ html.mob #hotbar .slot.mbTap{filter:brightness(1.35);transform:scale(.94)}
 #mb_crouch{right:158px;bottom:6px;width:46px;height:46px}
 #mb_run{right:150px;bottom:62px;width:46px;height:46px}
 /* yläreuna keskellä (tavoitteen ja minikartan välissä): palkki, ⋯-valikko, DEV, rakentaminen */
-#mobTop{zoom:var(--mbK,1);position:absolute;left:50%;transform:translateX(-50%);top:4px;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;max-width:46vw}
-#mobTop .mobG{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;pointer-events:none}
+#mobTop{zoom:var(--mbK,1);position:absolute;left:50%;transform:translateX(-50%);top:4px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;max-width:calc(56vw / var(--mbK,1))}   /* v3.57 isommat napit: rivi mahtuu myös kapeaan puhelimeen */
+#mobTop .mobG{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
 /* yläreunan napit: tiiviit pyöristetyt neliöt rivissä (Reppu, Rakenna, Lisää, Valikko; alla Lisää-rivi, DEV ja rakentaminen) */
-#mobTop .mb{width:36px;height:36px;border-radius:8px;border-width:1px;background:rgba(14,12,10,.55)}#mobTop .mb i{font-size:16px}#mobTop .mb s{font-size:6.5px;margin-top:2px}
+#mobTop .mb{width:42px;height:42px;border-radius:9px;border-width:1px;background:rgba(14,12,10,.55)}#mobTop .mb i{font-size:18px}#mobTop .mb s{font-size:7.5px;margin-top:2px}   /* v3.57 isommat (ennen 36) */
 #mobTop .mb.mbT i{font-weight:800;font-size:15px}   /* DEV-kirjaimet Ä Ö Å */
 #mobD .mb{border-style:dashed}
 /* joystick: lepoasento vasemmalla alhaalla, ilmestyy kosketuskohtaan */
@@ -1351,3 +1351,7 @@ html.mobB #splash .ppPanel{max-width:calc(100vw - 32px - var(--sal) - var(--sar)
 #fightArc polyline.ok{stroke:#7ad87a}
 #fightArc .faL.on{--fx:-3px}#fightArc .faR.on{--fx:3px}
 @keyframes faNudge{from{transform:translateX(0)}to{transform:translateX(var(--fx,0))}}
+/* v3.57 käyttäjä (iPhone): iso kartta lähes koko ruudun kokoiseksi (saa peittää HUDin), selite 15 % isompana. Paneelin zoom = --mobK, joten px jaetaan sillä. */
+html.mob #mapP.panel{padding:8px;max-width:none;max-height:none}
+html.mob #bigmap{--mapS:min(calc((100vh - var(--sat,0px) - var(--sab,0px)) / var(--mobK,1) - 58px),calc((100vw - var(--sal,0px) - var(--sar,0px)) / var(--mobK,1) - 150px));width:var(--mapS);height:var(--mapS)}
+html.mob #mapP .legend{font-size:13.8px;margin-top:5px}

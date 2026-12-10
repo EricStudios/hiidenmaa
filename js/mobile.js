@@ -40,8 +40,9 @@ function mobArea(){const s=MOB.on?mobSafe():{l:0,r:0,t:0,b:0},W=Math.max(200,inn
 /* vakaa näkymän korkeus: puhelimen näppäimistö pienentää ikkunaa tekstikenttään kirjoittaessa → koot eivät saa hyppiä */
 function mobTyping(){const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName);}
 function mobVH(){if(!MOB.vh||!mobTyping())MOB.vh=innerHeight;return MOB.vh;}
+const MOB_HUD_UP=1.05;
 function mobMenuK(){const A=mobArea();return clamp(Math.min(A.Hr/540,A.W/980),.56,1);}
-function mobHudK(){if(!MOB.on)return 1;const A=mobArea();return clamp(Math.min(A.Hr/560,A.W/1000),.55,1);}
+function mobHudK(){if(!MOB.on)return 1;const A=mobArea();return clamp(Math.min(A.Hr/560,A.W/1000)*MOB_HUD_UP,.55,1.05);}   // v3.57 käyttäjä: pelin HUD puhelimella +5 %
 function mobApply(){const on=mobWant(),R=document.documentElement;
   if(!on)R.classList.remove('mobB','iosB');   // käynnistyksen (boot.js) mobiilimerkintä pois, jos mobiiliversio on asetuksista pois
   {const io=mobIosWant(on);MOB.ios=io;R.classList.toggle('mobIos',io);R.classList.toggle('mobPwa',on&&MOB.pwa);R.classList.toggle('mobFull',on&&mobFull());}
@@ -56,6 +57,8 @@ function mobKd(a){if(!MOB.on)return false;const j=Math.hypot(MOB.jx,MOB.jy);
   switch(a){case 'fwd':return MOB.jy<-.38;case 'back':return MOB.jy>.38;case 'left':return MOB.jx<-.38;case 'right':return MOB.jx>.38;
     case 'run':return MOB.run&&j>.2||j>=MOB_RUN_K;case 'jump':return MOB.jump;case 'crouch':return MOB.crouch;}return false;}
 /* yksittäinen näppäin: sama käsittely kuin näppäimistöllä (input.js) */
+/* v3.57 pikakalastus (DEV) puhelimella: sama kuin tietokoneella U (input.js), toimii vain kun Ä › Kalastus › Pikakalastus käytössä */
+function mobFishFast(){if(!DEV||!DEVF.fishFastOK||openPanel)return;DEVF.fishFast=DEVF.fishFast?0:1;saveDevF();msg(`DEV: pikakalastus ${DEVF.fishFast?'PÄÄLLÄ (tärppi ~3 s)':'pois'}.`,'loot');}
 function mobKey(code,shift){const o={code,key:'',bubbles:true,cancelable:true,shiftKey:!!shift};dispatchEvent(new KeyboardEvent('keydown',o));dispatchEvent(new KeyboardEvent('keyup',o));}
 function mobAudio(){try{if(typeof audio==='function')audio();if(typeof actx!=='undefined'&&actx&&actx.state!=='running')actx.resume();}catch(e){}}
 /* v3.50 tärinä: vain navigator.vibrate (Android). v3.51: iPhonen kytkinhaptiikka poistettu (ei toiminut käyttäjän iPhonessa, käyttäjä: "en tarvi") → iPhonella ei tärinää eikä tärinäasetuksia. */
@@ -138,6 +141,7 @@ const MOB_BTNS=[
   ['dAa','Å','Esineet','d',{tap:()=>mobKey('BracketLeft')}],
   ['dV','bolt','10× nopeus','d',{down:()=>{keys.KeyV=true;},up:()=>{keys.KeyV=false;}}],
   ['dDn','fly','Lennä alas','d',{down:()=>{keys.ShiftLeft=true;},up:()=>{keys.ShiftLeft=false;}}],
+  ['dFish','rod','Pikaonki','d',{tap:()=>mobFishFast()}],   // v3.57 käyttäjä: U-näppäimen vastine (näkyy, kun Ä › Kalastus › Pikakalastus käytössä)
 ];
 const MOB_BY={};for(const b of MOB_BTNS)MOB_BY[b[0]]=b;
 /* näppäinopasteet → nappien kuvakkeet (toiminnon mukaan, sidonnat huomioiden) */
@@ -145,7 +149,7 @@ const MOB_ACT={interact:['hand','Käytä'],inv:['pack','Reppu'],build:['hammer',
   up:['drop','Pudota'],down:['down','Laske'],rot:['rot','Käännä'],snap:['grid','Kohdistus'],vsnap:['vert','Pysty'],remove:['x','Pura'],repair:['lens','Tutki'],crouch:['crouch','Kyykky'],jump:['jump','Hyppy'],run:['run','Juoksu'],minizoom:['ring','Minikartta']};
 function mobKeyAct(lbl){lbl=String(lbl||'').trim();if(!lbl)return null;   // näppäinopaste → [symboli, napin nimi] (sidonnat huomioiden)
   for(const a in MOB_ACT)if(BIND[a]&&keyLabel(BIND[a])===lbl)return MOB_ACT[a];
-  return lbl==='I'?MOB_ACT.inv:null;}
+  return lbl==='I'?MOB_ACT.inv:lbl==='U'?['rod','Pikaonki']:null;}
 const MOB_TXT=[[/hiiren vasemmalla/g,'lyöntinapilla'],[/hiiren oikealla/g,'Toinen-napilla'],[/hiiren vasenta/g,'lyöntinappia'],[/hiiren oikeaa/g,'Toinen-nappia'],
   [/[Hh]iiren vasen(?:\s+napsautus)?/g,'lyöntinappi'],[/[Hh]iiren oikea(?:\s+napsautus)?/g,'Toinen-nappi'],[/[Hh]iiren rulla/g,'nipistys kahdella sormella'],[/[Rr]ulla = zoom/g,'nipistys = zoom'],
   [/\s*[·,–-]?\s*tai paina (?:Enter|Esc|[A-ZÄÖÅ])\b/g,''],[/Enter = jatka/g,'napauta jatkaaksesi'],[/Napsauta/g,'Napauta'],[/napsauta/g,'napauta'],[/Napsautus/g,'Napautus'],[/napsautus/g,'napautus'],[/[Hh]iirellä/g,'sormella'],
@@ -217,7 +221,7 @@ function mobMapTouch(){const c=$('#bigmap');if(!c)return;let A=null,lastTap=0;
    piirretään uudelleen), tapahtumat eivät enää kulje ylemmäs → kuuntelijat kiinnitetään suoraan alkukohteeseen (muuten nappi jäisi pohjaan). */
 function mobTgt(tg,mv,end){if(!tg||tg._mobL)return;tg._mobL=1;if(mv)tg.addEventListener('touchmove',mv,{passive:false});tg.addEventListener('touchend',end,{passive:false});tg.addEventListener('touchcancel',end,{passive:false});}
 function mobTouchStart(e){if(!MOB.on)return;e.preventDefault();mobAudio();mobFs();mobTgt(e.target,mobTouchMove,mobTouchEnd);
-  for(const t of e.changedTouches){const el=document.elementFromPoint(t.clientX,t.clientY),b=el&&el.closest&&el.closest('#mobUI .mb');
+  for(const t of e.changedTouches){const b=mobBtnAt(t.clientX,t.clientY,t);
     if(b){const id=b.dataset.b,B=MOB_BY[id];if(!B)continue;const A=B[4];MOB.T[t.identifier]={k:'b',id,el:b,x:t.clientX,y:t.clientY,lg:false};b.classList.add('on');mobBuzz();
       if(A.down)A.down();if(A.long)MOB.T[t.identifier].lt=setTimeout(()=>{const T=MOB.T[t.identifier];if(T&&T.id===id){T.lg=true;mobBuzz(25);A.long();}},MOB_LONG_T);continue;}
     if(state!=='play')continue;
@@ -225,6 +229,14 @@ function mobTouchStart(e){if(!MOB.on)return;e.preventDefault();mobAudio();mobFs(
     if(lx<ur.width*MOB_JOY_ZONE&&ly>ur.height*MOB_JOY_TOP&&MOB.T.joy==null){MOB.T[t.identifier]={k:'j',x0:t.clientX,y0:t.clientY,rl:ur.left,rt:ur.top};MOB.T.joy=t.identifier;
       MOB.joy.classList.remove('home');MOB.joy.style.left=lx+'px';MOB.joy.style.top=ly+'px';MOB.joy.classList.add('on');mobJoySet(0,0);}
     else{MOB.T[t.identifier]={k:'l',x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,t0:mobEvT(e),mv:0};mobPinchStart();}}}
+/* v3.57 käyttäjä: "napit ylhäällä vaikea painaa". Sormen kosketus on alue, ei piste: ehdokkaiksi kaikki näkyvät napit, joiden reuna on sormen säteellä
+   (MOB_HIT_R px, yläreunan napit MOB_HIT_RT), ja valitaan se, jonka keskipiste on lähimpänä (suhteessa napin kokoon) – välissä tai reunalla osuu silti lähimpään. */
+const MOB_HIT_R=8,MOB_HIT_RT=14;
+function mobBtnAt(x,y,t){let best=null,bd=1e9;const rr=Math.min(22,Math.max(0,(t&&t.radiusX)||0));
+  for(const b of MOB.ui.querySelectorAll('.mb')){if(!b.offsetParent)continue;const r=b.getBoundingClientRect();if(r.width<2)continue;const R=Math.max(rr,b.closest('#mobTop')?MOB_HIT_RT:MOB_HIT_R);
+    const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom);if(dx>R||dy>R||Math.hypot(dx,dy)>R)continue;
+    const d=Math.hypot((x-(r.left+r.right)/2)/r.width,(y-(r.top+r.bottom)/2)/r.height);if(d<bd){bd=d;best=b;}}
+  return best;}
 /* v3.52 kosketuksen aika tapahtuman omasta aikaleimasta (ei käsittelyhetkestä): hidas ruutu (nykäys, lataus) ei saa venyttää napautusta pitkäksi */
 function mobEvT(e){const t=e&&e.timeStamp;return t>0&&t<performance.now()+1000?t:performance.now();}
 function mobLookTouches(){const L=[];for(const id in MOB.T){const T=MOB.T[id];if(T&&T.k==='l')L.push(T);}return L;}
@@ -283,9 +295,10 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
   if(!play)return;
   {const n=performance.now();if(n-(MOB.posT||0)>250){MOB.posT=n;mobMsgPos();mobHudPos();}}
   const w=equipped('weapon'),hammer=(curWeapon()||{}).cat==='hammer',bld=typeof isBuilding==='function'&&isBuilding();
-  const V={mobB:bld,mobX:MOB.more,mobD:!!DEV&&MOB.more,mb_build:hammer,mb_book:invCount('kalakirja')>0,mb_dDn:!!P.flying,mb_drop:!bld,mb_insp:!hammer};
+  const V={mobB:bld,mobX:MOB.more,mobD:!!DEV&&MOB.more,mb_build:hammer,mb_book:invCount('kalakirja')>0,mb_dDn:!!P.flying,mb_dFish:!!DEV&&!!DEVF.fishFastOK,mb_drop:!bld,mb_insp:!hammer};
   for(const id in V)if(MOB.vis[id]!==V[id]){MOB.vis[id]=V[id];const el=document.getElementById(id);if(el)el.hidden=!V[id];
     if(id==='mobX'){$('#mb_more').classList.toggle('lit',MOB.more);try{localStorage.setItem('hiidenmaa_mobmore',MOB.more?'1':'0');}catch(e){}}}
+  {const f=!!(DEV&&DEVF.fishFast);if(MOB.ffLit!==f){MOB.ffLit=f;const b=$('#mb_dFish');if(b)b.classList.toggle('lit',f);}}
   const cw=curWeapon()||{},sc=cw.cat,wid=String(w&&w.id||'');
   const lab=sc==='bow'?['bow','Jousi']:sc==='hammer'?['hammer','Rakenna']:sc==='rod'?['rod','Onki']:sc==='fish'?['fish','Kala']:sc==='shovel'?['pick','Kaiva']:
     /kirves/.test(wid)?['axe','Kaada']:/hakku/.test(wid)?['pick','Hakkaa']:['sword','Lyö'];
@@ -310,8 +323,9 @@ function mobPanelFit(){const cl=MOB.close&&!MOB.close.hidden?MOB.close.getBoundi
     if(Math.abs(dx-(el._mobDx||0))<1&&Math.abs(s-(el._mobS||1))<.005)continue;el._mobDx=dx;el._mobS=s<1?s:0;
     el.style.translate=dx?dx.toFixed(0)+'px 0':'';el.style.scale=s<1?s.toFixed(3):'';el.style.transformOrigin=s<1?'left center':'';}}
 /* vasen sarake: tavoite → paino + taso (yhtenä ruutuna) → tilavaikutukset; kaikki #hud:n sisällä, joten offset-arvot ovat samassa mittakaavassa */
-function mobHudPos(){const g=$('#goal'),w=$('#weight'),l=$('#lvlbox'),st=$('#status');if(!g||!w||!l)return;
-  const y0=(g.offsetHeight?g.offsetTop+g.offsetHeight:6)+6,y1=y0+(w.offsetHeight||20),y2=y1+(l.offsetHeight||20)+6,k=y0+'|'+y1+'|'+y2;
+function mobHudPos(){const g=$('#goal'),w=$('#weight'),l=$('#lvlbox'),st=$('#status'),hh=$('#hudHint');if(!g||!w||!l)return;
+  const hb=hh&&hh.offsetHeight&&!hh.classList.contains('below')?hh.offsetTop+hh.offsetHeight:0;   // v3.57 piilotetun tavoitteen ohje ei saa jäädä painolaatikon alle
+  const y0=Math.max(g.offsetHeight?g.offsetTop+g.offsetHeight:6,hb)+6,y1=y0+(w.offsetHeight||20),y2=y1+(l.offsetHeight||20)+6,k=y0+'|'+y1+'|'+y2;
   if(MOB.hudP===k)return;MOB.hudP=k;w.style.top=y0+'px';l.style.top=y1+'px';if(st)st.style.top=y2+'px';}
 /* viestit yläreunan nappien alle (Lisää-rivi, DEV ja rakentaminen vaihtavat korkeutta); #msgs on skaalattu (zoom), joten px muunnetaan sen omaan mittakaavaan */
 function mobMsgPos(){const m=$('#msgs'),t=$('#mobTop');if(!m||!t)return;let b=t.getBoundingClientRect().bottom;

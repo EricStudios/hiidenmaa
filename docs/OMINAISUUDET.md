@@ -886,6 +886,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.57 – mobiili: kartta, HUD, napit
+- Puhelimella iso kartta aukeaa lähes koko ruudun kokoisena, ja sen tekstit ovat 15 % isompia. Zoom nipistämällä, kaksoisnapautus keskittää.
+- Pelin HUD on puhelimella 5 % isompi (ei päällekkäisyyksiä).
+- Yläreunan napit (Reppu, Lisää, Valikko ja Lisää-rivi) ovat isompia, ja niiden välissä on enemmän tilaa. Jos sormi osuu nappien väliin tai hieman ohi, valitaan lähin nappi.
+- DEV-tilassa Lisää-valikon DEV-rivillä on Pikaonki-nappi (sama kuin tietokoneen U), kun pikakalastus on sallittu DEV-valikossa.
+
 ## v3.56 – lyhyet ilmoitukset
 - Pelin chat-ilmoitukset ovat lyhyitä ja ytimekkäitä (enintään noin 90 merkkiä); pitkät selostukset poistettu (soihtu, syvä vesi, pihka, pata, alttari ym.).
 

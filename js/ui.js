@@ -718,6 +718,8 @@ const FOGTMP=document.createElement('canvas');FOGTMP.width=FOGTMP.height=640;
 const MAP_ZMIN=.8;   // v3.08 käyttäjä: avattu kartta zoomautuu hieman enemmän ulos
 let mapZ=1,mapCX=0,mapCZ=0,mapRAF=0,mapDrag=null,mapMouse=null,mapWindA=.9;
 function mapView(){const sw=MAPW/mapZ;if(sw>=MAPW){const o=(MAPW-sw)/2;return{sw,x0:o,y0:o};}   /* v3.08 ulos zoomattuna kartta keskellä */return{sw,x0:clamp(mapCX+HALF-sw/2,0,MAPW-sw),y0:clamp(mapCZ+HALF-sw/2,0,MAPW-sw)};}
+/* v3.57 käyttäjä: puhelimella ison kartan tekstit 15 % isompina (MAPFK; minikartta ennallaan) */
+let MAPFK=1;const mapFs=n=>+(n*MAPFK).toFixed(1);
 function mapLoop(){if(openPanel!=='map'){mapRAF=0;return;}drawBigMap();mapRAF=requestAnimationFrame(mapLoop);}
 // Onko kohta paljastettu kartalla (pelaaja on käynyt ~12 m säteellä). Löydetyn paikan merkki näkyy vain paljastetulla alueella,
 // vaikka riimukivi tai tavoite olisi jo kertonut paikan (suunta näkyy silloin tehtävässä) – pilviverhon takana ei näy merkkejä.
@@ -725,7 +727,7 @@ function isExplored(x,z){const cx=Math.floor((x+HALF)/4),cz=Math.floor((z+HALF)/
 function mapMarkers(g,sx,ox,oz){
   const pt=(x,z)=>[(x+ox)*sx,(z+oz)*sx];
   for(const k in flags.disc){const L=LOC[k];if(!L||!isExplored(L.x,L.z))continue;const [x,y]=pt(L.x,L.z);g.fillStyle='#8fd8cf';g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillRect(-4,-4,8,8);g.restore();if(sx>1&&L.name){g.save();g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3;g.shadowOffsetX=1;g.shadowOffsetY=1;   /* v1.20 (kohta 11): pehmeä varjo, erottuu lumisilla vuorilla */
-    g.fillStyle='#eee5d3';g.font='600 12px Alegreya Sans, sans-serif';g.fillText(L.name,x+8,y+4);g.restore();}}
+    g.fillStyle='#eee5d3';g.font=`600 ${mapFs(12)}px Alegreya Sans, sans-serif`;g.fillText(L.name,x+8,y+4);g.restore();}}
   fishMapLabels(g,pt,sx);   // v3.06 vesien nimet
   for(const p of pieces)if(p.t==='tyopenkki'||p.t==='sanky'){const [x,y]=pt(p.x,p.z);g.fillStyle='#e8893b';g.fillRect(x-3,y-3,6,6);}
   // Pääkallo näkyy kunnes hautakasan tavarat on kerätty.
@@ -742,19 +744,19 @@ function windArrow(g,x,y,L,col){g.save();g.translate(x,y);g.rotate(Math.atan2(WI
 // v1.04 selkeämpi tuulinäyttö: isompi kompassi (r 46), paksu nuoli, "Tuuli lounaasta" + iso nopeus "6 m/s", voimakkuuspalkki (0–22 m/s)
 function drawWindCompass(g,x,y,r){g.save();g.fillStyle='rgba(19,17,14,.42)';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.strokeStyle='rgba(232,164,74,.9)';g.lineWidth=2;g.stroke();
   g.strokeStyle='rgba(238,229,211,.25)';g.lineWidth=1;for(let i=0;i<16;i++){const a=i/16*TAU,l=i%4?5:9;g.beginPath();g.moveTo(x+Math.cos(a)*(r-2),y+Math.sin(a)*(r-2));g.lineTo(x+Math.cos(a)*(r-2-l),y+Math.sin(a)*(r-2-l));g.stroke();}
-  g.fillStyle='#eee5d3';g.font='800 13px Alegreya Sans, sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#eee5d3';g.font=`800 ${mapFs(13)}px Alegreya Sans, sans-serif`;g.textAlign='center';g.textBaseline='middle';
   for(const [t,dx,dy] of [['P',0,-1],['I',1,0],['E',0,1],['L',-1,0]])g.fillText(t,x+dx*(r-17),y+dy*(r-17));
   windArrow(g,x,y,r*1.35,'#8fd8cf');g.textBaseline='alphabetic';
   const W=150,top=y+r+8;g.fillStyle='rgba(19,17,14,.5)';g.fillRect(x-W/2,top,W,50);g.strokeStyle='rgba(232,164,74,.6)';g.strokeRect(x-W/2+.5,top+.5,W-1,49);
-  g.fillStyle='#d8cdb6';g.font='700 12px Alegreya Sans, sans-serif';g.fillText(`Tuuli ${windFromText()}`,x,top+15);
-  g.fillStyle='#8fd8cf';g.font='800 18px Alegreya Sans, sans-serif';g.fillText(`${WIND.spd.toFixed(1).replace('.',',')} m/s`,x,top+35);
+  g.fillStyle='#d8cdb6';g.font=`700 ${mapFs(12)}px Alegreya Sans, sans-serif`;g.fillText(`Tuuli ${windFromText()}`,x,top+15);
+  g.fillStyle='#8fd8cf';g.font=`800 ${mapFs(18)}px Alegreya Sans, sans-serif`;g.fillText(`${WIND.spd.toFixed(1).replace('.',',')} m/s`,x,top+35);
   const k=Math.min(1,WIND.spd/22);g.fillStyle='rgba(238,229,211,.15)';g.fillRect(x-W/2+10,top+41,W-20,4);g.fillStyle=k>.65?'#e0614f':k>.35?'#e8a44a':'#8fd8cf';g.fillRect(x-W/2+10,top+41,(W-20)*k,4);g.restore();}
 // v1.04 tuuliviirut isolla kartalla: lyhyitä vaaleita viiruja, jotka liukuvat tuulen suuntaan (nopeus ja pituus tuulen voimakkuuden mukaan)
 function drawWindStreaks(g,W){const t=performance.now()/1000,sp=12+WIND.spd*6,len=10+WIND.spd*2.2;g.save();g.lineCap='round';
   for(let i=0;i<34;i++){const h1=grassHash(i,7),h2=grassHash(3,i),ph=(t*sp/W+h1)%1,px=(h2*W+WIND.x*ph*W*1.3+W*2)%W,py=(grassHash(i,i+1)*W+WIND.z*ph*W*1.3+W*2)%W,al=Math.sin(ph*Math.PI)*.35;
     g.strokeStyle=`rgba(230,240,245,${al.toFixed(3)})`;g.lineWidth=1.6;g.beginPath();g.moveTo(px,py);g.lineTo(px-WIND.x*len,py-WIND.z*len);g.stroke();}g.restore();}
 function drawPlayerArrow(g,x,y,s){g.save();g.translate(x,y);g.rotate(-camYaw);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-s);g.lineTo(s*.7,s*.8);g.lineTo(0,s*.4);g.lineTo(-s*.7,s*.8);g.closePath();g.fill();g.stroke();g.restore();}
-function drawBigMap(){const c=$('#bigmap'),g=c.getContext('2d'),W=c.width,v=mapView(),S=W/v.sw;
+function drawBigMap(){MAPFK=typeof MOB!=='undefined'&&MOB.on?1.15:1;const c=$('#bigmap'),g=c.getContext('2d'),W=c.width,v=mapView(),S=W/v.sw;
   /* v3.33 käyttäjä: ulos zoomattuna kartan ympärille jäi edellisten ruutujen tuuliviiruja ja pilviä (reunusta ei tyhjennetty) → reunus tyhjennetään
      joka ruutu, pilvet ja viirut rajataan kartan alueelle (mapClip) ja kartan ympärille piirretään kehys */
   const out=v.sw>MAPW,mx0=-v.x0*S,mx1=(MAPW-v.x0)*S,mapClip=()=>{if(out){g.beginPath();g.rect(mx0,mx0,mx1-mx0,mx1-mx0);g.clip();}};
@@ -775,7 +777,7 @@ function drawBigMap(){const c=$('#bigmap'),g=c.getContext('2d'),W=c.width,v=mapV
      on sen kohdalla, ja kartan merkit + pelaajan nuoli piirretään sen PÄÄLLE (ennen v1.06 kompassi peitti ne) */
   {const hov=mapMouse&&mapMouse.x>W-175&&mapMouse.y<180;mapWindA+=((hov?.12:.9)-mapWindA)*.25;g.save();g.globalAlpha=mapWindA;drawWindCompass(g,W-90,62,46);g.restore();}
   mapMarkers(g,S,HALF-v.x0,HALF-v.y0);if(!P.inDun)drawPlayerArrow(g,(P.pos.x+HALF-v.x0)*S,(P.pos.z+HALF-v.y0)*S,9);
-  g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3;g.shadowOffsetX=1;g.shadowOffsetY=1;g.fillStyle='rgba(238,229,211,.8)';g.font='700 12px Alegreya Sans, sans-serif';g.textAlign='left';g.fillText(mapZ>1?`Zoom ×${mapZ.toFixed(1)} · vedä siirtääksesi · kaksoisnapsautus keskittää`:'Rulla = zoom',10,630);}
+  g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3;g.shadowOffsetX=1;g.shadowOffsetY=1;g.fillStyle='rgba(238,229,211,.8)';g.font=`700 ${mapFs(12)}px Alegreya Sans, sans-serif`;g.textAlign='left';{const mb=MAPFK>1;g.fillText(mapZ>1?`Zoom ×${mapZ.toFixed(1)} · vedä siirtääksesi · ${mb?'kaksoisnapautus':'kaksoisnapsautus'} keskittää`:mb?'Nipistys = zoom':'Rulla = zoom',10,630);}}
 // Kartan zoom (rulla) ja siirto (vetäminen)
 (function(){const c=$('#bigmap');
   c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect(),W=c.width,v=mapView(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,wx=v.x0+fx*v.sw-HALF,wz=v.y0+fy*v.sw-HALF;
@@ -791,7 +793,7 @@ const MINI_R=[60,35,110];let miniZ=0;
 function cycleMiniZoom(){miniZ=(miniZ+1)%MINI_R.length;msg(`Minikartta: ${MINI_R[miniZ]} m säde (${keyLabel(BIND.minizoom)} vaihtaa)`);}
 // Minikartan napsautus vaihtaa myös zoomia (toimii kun hiiri on vapaana, esim. Esc)
 $('#mini').addEventListener('click',e=>{e.stopPropagation();cycleMiniZoom();});
-function drawMinimap(){const c=$('#mini'),g=c.getContext('2d'),W=c.width,R=MINI_R[miniZ],S=W/(R*2);g.save();g.clearRect(0,0,W,W);g.beginPath();g.arc(W/2,W/2,W/2,0,TAU);g.clip();g.fillStyle='#1d1a16';g.fillRect(0,0,W,W);
+function drawMinimap(){MAPFK=1;const c=$('#mini'),g=c.getContext('2d'),W=c.width,R=MINI_R[miniZ],S=W/(R*2);g.save();g.clearRect(0,0,W,W);g.beginPath();g.arc(W/2,W/2,W/2,0,TAU);g.clip();g.fillStyle='#1d1a16';g.fillRect(0,0,W,W);
   if(!P.inDun){const sx=P.pos.x+HALF-R,sz=P.pos.z+HALF-R;g.drawImage(MAPC,sx,sz,R*2,R*2,0,0,W,W);if(bldDirty)drawBld();g.imageSmoothingEnabled=false;g.drawImage(BLDC,sx,sz,R*2,R*2,0,0,W,W);g.imageSmoothingEnabled=true;g.drawImage(FOGC,sx*FOGK,sz*FOGK,R*2*FOGK,R*2*FOGK,0,0,W,W);mapMarkers(g,S,-(P.pos.x-R),-(P.pos.z-R));
     for(const m of mobs){if(m.dead||m.dun)continue;const x=(m.pos.x-P.pos.x+R)*S,y=(m.pos.z-P.pos.z+R)*S;if(m.state==='chase'||m===boss){g.fillStyle=m===boss?'#8fd8cf':'#c8463b';g.beginPath();g.arc(x,y,m===boss?5:2.5,0,TAU);g.fill();}}}
   else{g.fillStyle='#a99d89';g.font='700 12px Alegreya Sans, sans-serif';g.textAlign='center';g.fillText('Hautakumpu',W/2,W/2+30);}
