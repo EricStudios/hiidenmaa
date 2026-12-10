@@ -3,7 +3,17 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.57, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.59, 10.12.2026)
+
+- **Versio 3.59 – väsytys "kävele taaksepäin ja odota"** (käyttäjä 10.12.: "kohta 3 peli on outo ja epäselvä … tee vaan että kävele taaksepäin ja odota … vain haastavimmissa kaloissa,
+  paino ja koko top 15 %"). Korvaa v3.54:n "vapa vastaan kala" -mallin: ei kalaa kohti kävelyä eikä katseen puolta. Tavallinen kala (85 %) tulee kävelemällä taaksepäin ilman vaaraa;
+  **haastava kala** (lajinsa parhaat 15 % painon ja koon yhteispisteillä, `fishValue` pct ≥ 0,85) vetää välillä: tauko-merkki = odota, nuolet alas = kävele taaksepäin.
+  Lisäksi aloitusjakso iPhonen Safarissa: tekijänoikeusteksti ei mene nimien päälle, Hiidenmaa-logo pienempi, otsikko "Mobiiliversio". Sama PR kuin v3.58.
+
+- **Versio 3.58 – vastaisku ja väsytys kävellen** (käyttäjä 10.12.: "kalastusnappi muuttuu vastaisku … sitten nappi ei tee mitään enää, vain kävellen raahaaminen rantaan"; v3.57 = PR #62 yhdistetty).
+  Koho vedessä: vasen / puhelimen nappi "Vastaisku" = terävä nosto, joka kiinnittää kalan. Koukussa nappi ei tee mitään (`FPX.BTN` 0): kala tuodaan rantaan kävelemällä,
+  vapa käännetään katseella syöksyä vastaan, kelan jarru antaa siimaa itsestään. Rannalla kala vedetään luokse ja nousee käteen itsestään; vasen ottaa sen.
+  Lisäksi pitkän intron aloitusnäyttöohje puhelimen ja selaimen mukaan (iPhone, Android Chrome, Samsung Internet, Firefox).
 
 - **Versio 3.57 – mobiilin käytettävyys** (käyttäjän iPhone-testi kotinäyttöversiolla; v3.53–v3.56 = PR #61 yhdistetty): iso kartta lähes koko ruudulle, kartan tekstit +15 %,
   pelin HUD +5 %, yläreunan napit isommat ja kosketus valitsee lähimmän napin, DEV-pikaonkinappi (U:n vastine) Lisää › DEV-riviin. Vain puhelimella, fysiikka ennallaan.
@@ -519,6 +529,42 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.59 (käyttäjä 10.12.: väsytys selkeäksi – "kävele taaksepäin ja odota", peli vain haastavimmilla kaloilla; Safarin aloitusjakso)
+- **Uusi väsytysmalli** (`fpFxStep` fishphys.js, korvaa v3.54:n): ainoa ohjaus on **kävely taaksepäin** (pelaajan nopeus poispäin kalasta `bv`, fpPull mittaa `P.pos`-muutoksesta).
+  Poistettu: kalaa kohti kävely (löysäys), katseen puoli (`I.look`, `GOOD`/`SIDE_*`/`TURN_*`/`DRAIN_*`/`STRAIGHT_K`), löysän siiman irtoaminen (`SLACK_T`/`ESC_P`), raahauksen vastus `RES`/`TOW`.
+- **Peli vain haastavalla kalalla** (`fpHard`, `FS.hard`/`F.hard`): paino + koko lajinsa parhaat 15 % = kalakirjan yhteispisteet `fishValue(sp,kg,cm).pct` ≥ `FPX.HARD_P` 0,85
+  (sama laskenta kuin luokissa Harvinainen 75 % / Ennätysluokka 90 %). **Tavallinen kala** lepää ja ravistelee, kireys enintään 0,55, ei rasitusta → ei koskaan katkea; kävely tuo sen (2–3 s / 12 m).
+- **Haastava kala:** alkaa varoituksella `pre` (`PRE_T0` 1 s, kääntyy poispäin) → syöksy `run` vie siimaa (onki enintään `GIVE` 5 m hookkauspituuden yli `FS.Lmax`, kela jarrun kautta) →
+  lepo/ravistus (kävele) → uusi varoitus (`PRE_T` 0,55 s). Kireys: odotus syöksyssä (0,45 + 0,3k)(0,55 + 0,45 voimat) ≤ 0,75 = aina turvallinen; kävely syöksyssä lisää (0,55 + 0,3k) × kävely
+  → yli 1 → rasitus → katkeaa (30 % koukku repeää). Levossa kävely (0,2 + 0,45k × voimat) × kävely → tuoreella isolla kalalla juoksu (×1,74) punaiselle (käyttäjä: "liian lujaa → poikki").
+  k = (0,2 + kg)^0,65 / siiman kg, rajattu 0,3–1. Voimat kuluvat syöksyissä (`RUN_DR` 0,085) → väsynyt kala (roll) seuraa.
+- **Merkki tähtäimen alla** (`#fightArc`): kaksi nuolta alas (vihreä, liikkuu) = kävele taaksepäin; tauko ‖ (oranssi, sykkii; punainen ylikuormassa) = kala vetää, odota (`fpFxWait`).
+  Kaaret (kireys, voimat) vain haastavalla kalalla (`.easy` piilottaa), katseen nuolet ‹ › poistettu. Ei näy, kun kala on jo rannalla (`F.land`).
+- Simulaatio (`docs/testit/vasytys_sim.mjs`, pelitavat hyvä / huono = kävelee koko ajan / juoksija): tavallinen kala 100 % kaikilla tavoilla (2,5 s);
+  haastava onki + pellava: hyvä 100 % (7–10 s), huono 0–51 %, juoksija 80–100 %; virveli: hyvä 100 % (7–15 s), huono 9–100 % (jarru auttaa); hiidenvapa: hyvä 100 %, huono 0–55 %.
+  Selaintesti: hauki 6 kg haastava – hyvä tapa käteen 13 s, jatkuva kävely katkaisi 1,6 s:ssa; tavalliset kalat käteen 6–7 s, nappi ei vaikuttanut.
+- Tekstit: onki-kuvaus ja ensimmäisen vavan vinkki (taaksepäin, isolla kalalla odota vedon ajan).
+- **Aloitusjakso iPhonen Safarissa** (käyttäjän kuvakaappaus: tekijänoikeusteksti KSPK-TECH-logon päällä): iOS Safarin `vh` = korkeus ilman palkkeja → mobiilin koot `svh`:lla
+  (vh varalla; kotinäytöllä svh = vh, ei muutosta). `.spCopy` virtaukseen (`::before`-väli ja tekstilaatikko jakavat tilan tasan → nimet keskellä kuten ennen, tietokoneella sama paikka;
+  ahtaassa tila otetaan ylävälistä). Hiidenmaa-logo mobiilissa `min(820px,76vw,196svh)` (kotinäytöllä 14 % pienempi, Safarissa mahtuu). Varoitusruudun otsikko "Mobiiliversio".
+- Tarkistus: rivit v3.59 (väsytys, aloitusjakso), v3.54-rivi päivitetty uuteen malliin.
+
+### v3.58 (käyttäjä 10.12.: vastaisku, "sitten nappi ei tee mitään enää, vain kävellen raahaaminen rantaan" + "selitä nykyinen taistelu")
+- **Vastaisku:** kun koho on vedessä (`wait`/`bite`, ei viehe), puhelimen lyöntinapin teksti on **Vastaisku** (`mobTick`; tietokoneella vasen kuten ennen). Tärpin aikana = `fpStrike`
+  (ajoitus ennallaan: liian aikaisin ei tartu, myöhässä koukku syvällä), muuten tyhjä nosto. Napin välimuisti avaimella kuvake+teksti (`MOB.vis.atkL`), muuten sama kuvake ei päivittänyt tekstiä.
+- **Koukussa nappi ei tee mitään** (`FPX.BTN` 0; 1 palauttaa vanhan noston/kelauksen): `fpPull` `hold=!!FPX.BTN&&mouseL…`. Kala tuodaan **kävelemällä** (raahaus taaksepäin,
+  löysäys kalaa kohti), vapa käännetään **katseella** syöksyn vastakkaiselle puolelle, kelallisella vavalla jarru luistaa itsestään. Virvelin kampi ei pyöri väsytyksessä (`virvReeling`).
+- **Rannalla:** maalle vedetty kala (`!wet0`, `FS.pt` > 0,6) vedetään käsin luokse (`HAND_V` 2,4 m/s) myös kelalla, ja se nousee käteen itsestään (alle 2 m, `fishLift`); vasen ottaa (`hang` → `fishTake`).
+- Tekstit: onki-esineen kuvaus ja ensimmäisen vavan vinkki (vastaisku, kala rantaan kävellen); `MOB_TXT` tuntee verbit "iskee"/"ottaa" (→ "lyöntinappi iskee").
+- **Simulaatio** (`docs/testit/vasytys_sim.mjs`, uudet pelaajat: hyvä = katse syöksyä vastaan, kävely kalaa kohti kireällä, raahaus löysällä/väsyneellä; huono = katse suoraan, raahaa koko ajan):
+  onki + pellava hyvä 100 % (ahven 7 s, hauki 8 kg 17 s, lohi 19 s), huono menettää isot (hauki 8 kg 3 %, lohi 0 %); virveli + kupari hyvä 100 %, huono lohi 32 %; hiidenvapa hyvä 100 % (7–8 s).
+  Selaintesti: ahven, lahna 1,4 kg ja hauki 6 kg käteen 10–15 s, nappi ei vaikuttanut.
+- **Aloitusnäytön ohje puhelimen mukaan** (käyttäjä 10.12.: "ohje taitaa koskea vain iphonea"): pitkän intron puhelinilmoitus (`.spWarn .spEsc`, boot.js `homeTip`/`homeStand`,
+  testattava `window.__homeTip(ua, kotinäytöllä, kosketuspisteet, ios)`) – iPhone/iPad "Jaa › Lisää Koti-valikkoon"; Android Chrome "kolmen pisteen valikko › Asenna sovellus tai Lisää aloitusnäytölle";
+  Samsung Internet "kolmen viivan valikko › Lisää sivu › Aloitusnäyttö"; Firefox "kolmen pisteen valikko › Lisää aloitusnäytölle"; muut Android-selaimet "selaimen valikko › …".
+  Androidilla lisäksi "ja vaaka-asentoon". Ei näy, kun peli on jo avattu aloitusnäytöltä (standalone/fullscreen). Ennen Androidilla ei ollut ohjetta lainkaan.
+- Tarkistus: rivit v3.58 (kalastus, aloitusnäytön ohje).
 
 ### v3.57 (käyttäjä 10.12., iPhone kotinäytöllä: kartta isommaksi, HUD +5 %, pikakalastus DEV-napista, "3 nappia ylhäällä vaikea painaa")
 - **Iso kartta** puhelimella lähes koko ruudun korkuinen (`html.mob #bigmap` `--mapS`: näkymän korkeus − turva-alueet − 58 px, leveys − Sulje-sarake; paneelin zoom `--mobK` huomioitu),
