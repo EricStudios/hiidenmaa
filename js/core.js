@@ -1,7 +1,7 @@
 /* Hiidenmaa – core.js
    Apuvälineet: matematiikka, kohina, satunnaisluvut */
 'use strict';
-window.__JSV='3.60';   // v1.58: versiotarkistus (index.html vertaa window.HV:hen; eroaa → välimuisti antoi vanhoja tiedostoja)
+window.__JSV='3.61';   // v1.58: versiotarkistus (index.html vertaa window.HV:hen; eroaa → välimuisti antoi vanhoja tiedostoja)
 // KEHITYSTILA (v0.74; v1.82: oletus POIS, päälle Asetukset › Ohjaus ja ääni › alin rivi, localStorage hiidenmaa_devon, ?dev=1): DEV → kestävyys ei kulu, korkein taso (kaikki ohjeet auki), ei painorajaa,
 // V pohjassa liikkuu 10× nopeammin (v0.77; ennen Alt/Ö), Ä avaa DEV-valikon (sää, aika, terveys, kylläisyys), vasemmassa alakulmassa merkki "DEV-tila". Poista käytöstä: DEV=false.
 const DEV=(()=>{try{if(/[?&]dev=1/.test(location.search))localStorage.setItem('hiidenmaa_devon','1');return localStorage.getItem('hiidenmaa_devon')==='1';}catch(e){return false;}})();
@@ -15,6 +15,12 @@ function devFree(){return DEV&&!!DEVF.free;}
 function hasReq(req){return devFree()||Object.entries(req).every(([id,n])=>invCount(id)>=n);}
 function payReq(req){if(devFree())return;for(const [id,n] of Object.entries(req))invRemove(id,n);}
 function devOn(k){return DEV&&!!DEVF[k];}
+/* v3.61 LOPPUJAKSO (ending.js): ENDG.god = kuolemattomuus Kalmanvartijan kuolemasta peliin paluuseen, lock = valikot/paneelit/tauko estetty,
+   noSave = ei tallennusta (poistuminen → pomo palaa maahan), mute = ei ilmoituksia. godOn() korvaa devOn('god'):n kaikissa vahinkopoluissa. */
+const ENDG={god:0,lock:0,noSave:0,mute:0,q:[]};
+// v3.61 loppujakson ilmoitusjono: keräysviestit (+) ja Kalmanvartijan kaatuminen pois, muut (taso, nimike …) näytetään voittoruudun jälkeen
+function endMsgQ(t,cls){if(!/^\s*\+/.test(t)&&!/Kalmanvartija/.test(t)&&ENDG.q.length<8&&!ENDG.q.some(e=>e[0]===t))ENDG.q.push([t,cls]);}
+function godOn(){return devOn('god')||!!ENDG.god;}
 function saveDevF(){try{localStorage.setItem('hiidenmaa_dev',JSON.stringify(DEVF));}catch(e){}}
 
 /* =========================================================

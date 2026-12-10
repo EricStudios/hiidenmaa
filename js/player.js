@@ -56,7 +56,7 @@ function updatePlayer(dt){
     if(!flags.first.swim){flags.first.swim=1;msg('Syvä vesi – pidä välilyönti pohjassa.','warn');}}
   else P.swJk=false;
   {const head=P.pos.y+1.62,surf=wy+(P.inDun?0:waveAt(P.pos.x,P.pos.z));const under=!P.inDun&&!P.dead&&head<surf-.05;P.subm=!P.inDun&&P.pos.y+1.82<surf;   /* v2.18: koko pelaaja pinnan alla → kameran zoomi */
-   if(under){P.underT=(P.underT||0)+dt;if(P.underT>1){P.drownT=(P.drownT||0)+dt;if(!devOn('god')){P.hp-=10*dt;P.deathCause='drown';if(P.hp<=0){P.hp=0;playerDie();}}}}
+   if(under){P.underT=(P.underT||0)+dt;if(P.underT>1){P.drownT=(P.drownT||0)+dt;if(!godOn()){P.hp-=10*dt;P.deathCause='drown';if(P.hp<=0){P.hp=0;playerDie();}}}}
    else{P.underT=0;P.drownT=Math.max(0,(P.drownT||0)-dt*2);}}
   // stamina regen
   if(over&&!P.dead){P.stam=Math.max(0,P.stam-OVER_STAM*dt);P.stamDelay=Math.max(P.stamDelay,.3);}   /* v2.67 ylikuorma: kestävyys laskee 5/s ja pysyy 0:ssa, ei palaudu ennen kuin kuorma on alle rajan */
@@ -95,7 +95,7 @@ function updatePlayer(dt){
   P.pos.y+=P.vy*dt+gH;
   const ceil=nc?1e9:ceilingAt(P.pos.x,P.pos.z,.38,feet+1.8);if(P.vy>0&&P.pos.y+1.8>ceil){P.pos.y=ceil-1.8;P.vy=0;}
   const g=nc?(P.inDun?DUN.y:terrainH(P.pos.x,P.pos.z)):groundAt(P.pos.x,P.pos.z,.38,feet);
-  if(P.pos.y<=g+.02&&P.vy<=0){if(!P.onGround&&P.vy<-4)P.landT=.25;if(!P.onGround&&P.vy<-15&&!P.flying){const fd=(-P.vy-15)*6;P.hp-=fd;P.fallT=playTime;floatText('-'+Math.round(fd),P.pos.x,P.pos.y+2,P.pos.z,'#e0614f');if(P.hp<=0)playerDie();}P.pos.y=g;P.vy=0;P.onGround=true;}
+  if(P.pos.y<=g+.02&&P.vy<=0){if(!P.onGround&&P.vy<-4)P.landT=.25;if(!P.onGround&&P.vy<-15&&!P.flying&&!ENDG.god){const fd=(-P.vy-15)*6;P.hp-=fd;P.fallT=playTime;floatText('-'+Math.round(fd),P.pos.x,P.pos.y+2,P.pos.z,'#e0614f');if(P.hp<=0)playerDie();}P.pos.y=g;P.vy=0;P.onGround=true;}
   else if(P.pos.y>g+.3)P.onGround=false;
   if(P.pos.y<g&&P.vy<=0)P.pos.y=g;
   voidTick(dt);if(P.dead)return;   // v2.73 tyhjyys
@@ -418,7 +418,7 @@ function voidTick(dt){if(P.flying||devOn('noclip')){P.voidT=0;return;}
   P.safe={x:P.pos.x,y:P.pos.y,z:P.pos.z,dim:curDim()};}
 function lerpAngle(a,b,t){let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*t;}
 function playerDie(){if((state==='paused'&&!pauseRun)||state==='intro'){P.hp=Math.max(P.hp,1);return;}
-  if(devOn('god')&&!P.voidDeath){P.hp=Math.max(1,P.hp);return;}   // DEV: kuolemattomuus (tyhjyys tappaa silti)
+  if(godOn()&&!P.voidDeath){P.hp=Math.max(1,P.hp);return;}   // DEV: kuolemattomuus (tyhjyys tappaa silti)
   if(P.dead)return;P.dead=true;P.deaths++;P.hp=0;sfx('die');
   /* v1.81: pomokuolemat. Tappaja = lähin elossa oleva pomo ≤ 45 m (sama tila: maailma/ulottuvuus). flags.bossDeaths[tyyppi] tallentuu pelin
      mukana; 3. kuolemasta alkaen se pomo ei enää palauta terveyttään (bossTired, ai.js). */

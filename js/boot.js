@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.60';
+window.__BJV='3.61';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -115,23 +115,27 @@ window.__BJV='3.60';
   var MUC={OVL:.5,OUT:2.5,PAUSE_OUT:1.2,WIN_SIL:20,CUT_W:10,CUT_FO:1,MINI_MIN:3,MINI_MAX:6,IN:2.5,PORT:.9,EV_OUT:1,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:.6,VB_GAP:.6,REC:2};   // ajat (s); testit voivat lyhentää
   var MU={ctx:null,cur:null,tm:0,tok:0,last:[],m1:false,hold:0,pend:null,plain:false,force:null,live:[]};
   var muRnd=function(a,b){return a+Math.random()*(b-a);};
-  var MU_MENU={valikko:[['mu/valikko/lepohetki_',3],['mu/valikko/tauko_',2],['mu/valikko/teema_',1]],tauko:[['mu/valikko/tauko_',3],['mu/valikko/lepohetki_',2],['mu/maailma/toivo_',.6]]};
-  function muType(c){return !c?null:c==='valikko'||c==='tauko'?'menu':c==='boss'||c==='vboss'?'boss':c==='vend'||c==='rec'?'once':c.charAt(0)==='w'?'bio':'dun';}
-  function muPool(c){if(c==='valikko')return MU.m1?MU_MENU.valikko:[['mu/valikko/teema_',1]];if(c==='tauko')return MU_MENU.tauko;
-    if(c==='rec')return [['mu/tapahtumat/ennatyskala_',1]];if(c==='vend')return [['mu/pomot/vartijan_voitto_',1]];if(c==='vboss')return [['mu/pomot/vartija_puolivali_',1]];
+  var MU_MENU={valikko:[['mu/valikko/paavalikko_',3],['mu/valikko/lepohetki_',3],['mu/valikko/tauko_',2],['mu/valikko/teema_',1]],tauko:[['mu/valikko/tauko_',3],['mu/valikko/lepohetki_',2],['mu/maailma/toivo_',.6]]};
+  function muType(c){return !c?null:c==='valikko'||c==='tauko'?'menu':c==='boss'||c==='vboss'?'boss':c==='vend'||c==='rec'||c==='cred'?'once':c.charAt(0)==='w'?'bio':'dun';}
+  function muPool(c){if(c==='valikko'){if(MU.menuF){MU.menuF=0;return [['mu/valikko/paavalikko_',1]];}return MU.m1?MU_MENU.valikko:[['mu/valikko/teema_',1]];}if(c==='tauko')return MU_MENU.tauko;
+    if(c==='rec')return [['mu/tapahtumat/ennatyskala_',1]];if(c==='cred')return [['mu/tapahtumat/lopputekstit_',1]];if(c==='vend')return [['mu/pomot/vartijan_voitto_',1]];if(c==='vboss')return [['mu/pomot/vartija_puolivali_',1]];
     var P=null;try{P=window.__musPool&&window.__musPool(c);}catch(e){P=null;}
     return P&&P.length?P:c==='boss'?[['mu/pomot/vartijan_legenda_',1],['mu/pomot/syvyyksien_valtiaat_',1]]:muType(c)==='dun'?[['mu/ulottuvuudet/',1]]:[['mu/maailma/herkka_',1]];}
   // painotettu arvonta: paino jaetaan kappaleen versioille; kaksi viimeksi soitettua vältetään, jos muuta on
+  /* v3.61 JÄÄHDYTYS: äskettäin soinut kappale arvotaan harvemmin (alle 10 min sitten ×0,12, alle 25 min ×0,45, alle 45 min ×0,8); lisäksi kaksi viimeisintä
+     ohitetaan aina, jos muita on (MU.last). Ajat MU.hist (avain → Date.now()), tallessa istunnon ajan. */
+  function muRecentK(k){var t=MU.hist&&MU.hist[k];if(!t)return 1;var m=(Date.now()-t)/60000;return m<10?.12:m<25?.45:m<45?.8:1;}
   function muPick(c){if(!BS.man)return null;var P=muPool(c),it=[],k,i;
     for(i=0;i<P.length;i++){var L=[];for(k in BS.man)if(k.indexOf(P[i][0])===0)L.push(k);for(var j=0;j<L.length;j++)it.push([L[j],P[i][1]/L.length]);}
     if(!it.length&&c==='valikko'&&!MU.m1){MU.m1=true;return muPick(c);}
+    {var ty=muType(c);if(ty==='bio'||ty==='dun'||ty==='menu')it=it.map(function(x){return [x[0],x[1]*muRecentK(x[0])];});}   // v3.61 käyttäjä: vähemmän saman kappaleen toistoa
     var f=it.filter(function(x){return MU.last.indexOf(x[0])<0&&x[1]>0;});if(f.length)it=f;var W=0;for(i=0;i<it.length;i++)W+=Math.max(0,it[i][1]);if(!(W>0))return null;
     var r=Math.random()*W;for(i=0;i<it.length;i++){r-=Math.max(0,it[i][1]);if(r<=0)return it[i][0];}return it[it.length-1][0];}
   function muVol(){return bsVolK('music');}
   /* v3.45 selaimen soittopalkki (Media Session): kappaleen nimi näkyy erikseen; tuntematon nimi → muotoiltu tiedostonimi */
   var MU_TITLE={teema:'Hiidenmaan teema',lepohetki:'Lepohetki',tauko:'Tauko',toivo:'Toivo',aurinko:'Aurinkoinen päivä',herkka:'Herkkä hetki',yon_rauha:'Yön rauha',yon_uhka:'Yön uhka',
     vuoristo:'Vuoristo',kalmanummi:'Kalmanummi',kalavesi:'Kalavesi',syvyys:'Syvyys',kammo:'Kammo',kammo_rauha:'Hiljainen kammo',syvyyksien_valtiaat:'Syvyyksien valtiaat',
-    vartijan_legenda:'Kalmanvartijan legenda',vartija_puolivali:'Vartijan viimeinen taistelu',vartijan_voitto:'Vartijan voitto',ennatyskala:'Ennätyskala'};
+    vartijan_legenda:'Kalmanvartijan legenda',vartija_puolivali:'Vartijan viimeinen taistelu',vartijan_voitto:'Vartijan voitto',ennatyskala:'Ennätyskala',lopputekstit:'Lopputekstit'};
   function muTitle(key){var b=String(key||'').split('/').pop().replace(/_\d+$/,'');var n=MU_TITLE[b];if(!n){n=b.replace(/_/g,' ');n=n.charAt(0).toUpperCase()+n.slice(1);}var v=/_(\d+)$/.exec(key||'');return n+(v&&+v[1]>0?' '+(+v[1]+1):'');}
   function muMeta(h){try{if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;navigator.mediaSession.metadata=h?new MediaMetadata({title:muTitle(h.key),artist:'Hiidenmaa',album:'Hiidenmaa – ääniraita'}):null;}catch(e){}}
   /* v3.44 tavallinen elementti (h.plain, varatapa): häivytys el.volume-arvolla ajastimella */
@@ -147,7 +151,7 @@ window.__BJV='3.60';
     if(MU.gate&&MU.gate(c)){muLater(1,function(){muStart(fi);});return false;}   // v3.46 taukovalikko auki: maailman/ulottuvuuden kappale ei ala (odottaa)
     if(muType(c)==='dun'&&Date.now()<MU.hold){muLater((MU.hold-Date.now())/1000,function(){muStart(fi);});return false;}
     var key=MU.force&&BS.man[MU.force]?MU.force:muPick(c),ft=MU.force===key?MU.forceT||0:0;MU.force=null;MU.forceT=0;if(!key){MU.pend=null;var t0=muType(c);if(t0==='bio'||t0==='dun')muLater(muSil(90),function(){muStart(MUC.IN);});return false;}
-    var e=BS.man[key];MU.last.unshift(key);MU.last.length=Math.min(MU.last.length,2);
+    var e=BS.man[key];MU.last.unshift(key);MU.last.length=Math.min(MU.last.length,2);(MU.hist||(MU.hist={}))[key]=Date.now();
     if(c==='valikko'&&!MU.m1&&key.indexOf('mu/valikko/teema_')===0)MU.m1=true;
     /* v3.44 KORJAUKSET 109: crossOrigin aina – jos palvelin (raw.githack) ohjaa mp3:n toiseen osoitteeseen, MediaElementSource ilman CORSia antaa pelkkää hiljaisuutta.
        Jos CORS-lataus epäonnistuu, sama kappale soitetaan tavallisena elementtinä (MU.plain, äänenvoimakkuus el.volume). */
@@ -182,7 +186,7 @@ window.__BJV='3.60';
     else if((to==='boss'||to==='once')&&(fo==='bio'||fo==='dun'))MU.svE=muSave();
     MU.ctx=c;
     if(o==='tauko'&&c&&c!=='valikko'){var P=MU.svP;MU.svP=null;if(P&&(P.ctx===c||(muType(P.ctx)===to&&(to==='bio'||to==='dun')))){muClear();if(MU.cur){muKill(MU.cur,MUC.PAUSE_OUT);MU.cur=null;}muResume(P,MUC.PAUSE_OUT+.2);return;}}
-    if((to==='bio'||to==='dun')&&(fo==='boss'||fo==='once')){var E=MU.svE,win=fo==='boss'||o==='vend',dl=win?MUC.WIN_SIL:3;MU.svE=null;if(win)MU.winAt=Date.now();muClear();if(MU.cur){muKill(MU.cur,MUC.OUT);MU.cur=null;}
+    if((to==='bio'||to==='dun')&&(fo==='boss'||fo==='once')){var E=MU.svE,win=fo==='boss'||o==='vend'||o==='cred',dl=win?MUC.WIN_SIL:3;MU.svE=null;if(win)MU.winAt=Date.now();muClear();if(MU.cur){muKill(MU.cur,MUC.OUT);MU.cur=null;}
       if(E&&muType(E.ctx)===to)muResume(E,dl);else muLater(win?MUC.WIN_SIL+muSil(120):muRnd(MUC.JOIN_MIN,MUC.JOIN_MAX),function(){muStart(MUC.IN);});return;}   // v3.47 voiton jälkeen ei uutta kappaletta heti: normaali hiljaisuus
     if(o==='tauko'&&MU.cur&&c!=='valikko'){muClear();muKill(MU.cur,MUC.PAUSE_OUT);MU.cur=null;}   // v3.45 taukovalikosta peliin: nopeampi häivytys
     if(!c){MU.svP=MU.svE=null;muClear();if(MU.cur){muKill(MU.cur,f==null?MUC.OUT:f);MU.cur=null;}return;}
@@ -193,7 +197,7 @@ window.__BJV='3.60';
       muClear();if(MU.cur){muKill(MU.cur,port?MUC.PORT:MUC.OUT);MU.cur=null;}muLater(muRnd(MUC.JOIN_MIN,MUC.JOIN_MAX),function(){muStart(MUC.IN);});return;}
     if(to==='dun'){muSwap(MUC.IN,port?MUC.PORT:MUC.OUT);return;}   // ulottuvuus / Hautakumpu: heti (saapumisääni voi viivästyttää, __mus.hold)
     if(to==='boss'){muSwap(1.5,c==='vboss'?MUC.OUT:MUC.EV_OUT);return;}
-    muSwap(.3,c==='vend'?MUC.EV_OUT:MUC.REC);}   // voittotunnus, ennätyskala
+    muSwap(.3,c==='vend'?MUC.EV_OUT:c==='cred'?MUC.OUT:MUC.REC);}   // voittotunnus, ennätyskala, v3.61 lopputekstit (edellinen häipyy 2,5 s)
   /* v3.45 hallittu lopetus: odotetaan enintään maxW s seuraavaan lopetuskohtaan (manifestin cut = työkalun löytämät notkot/fraasien rajat),
      häivytetään siinä CUT_FO s (alkaa 0,5 s ennen kohtaa); ei kohtaa → häivytys 3 s heti. Sen jälkeen minitauko MINI_MIN–MAX s ja uusi kappale (sen hetken soittolista). */
   function muEndSoon(maxW){var h=MU.cur;if(!h||h.done||h.ending)return false;var t=h.el.currentTime||0,C=(BS.man&&BS.man[h.key]&&BS.man[h.key].cut)||[],tg=null;maxW=maxW==null?MUC.CUT_W:maxW;
@@ -208,7 +212,9 @@ window.__BJV='3.60';
   function muTry(){if(MU.pend&&!MU.cur&&!MU.tm)muStart(MU.pend.fi);}
   /* v3.43 kick: maailmassa hiljaisuuden aikana tapahtumaan liittyvä kappale (yön uhka, kalastus) saa alkaa heti */
   function muKick(){if(muType(MU.ctx)!=='bio'||MU.cur)return false;muClear();return muStart(MUC.IN);}
-  window.__mus={set:muSet,soon:muSoon,gate:function(f){MU.gate=f;},kick:muKick,endSoon:muEndSoon,now:muNow,title:muTitle,want:function(c){muSet(c);},stop:function(f){muSet(null,f);},hold:function(ms){MU.hold=Math.max(MU.hold,Date.now()+ms);},
+  /* v3.61 käyttäjä: päävalikon oma kappale (paavalikko) alkaa, kun käynnistyksen latausnäyttö päättyy (index.html __ldDone); pitkän intron teema häivytetään pois */
+  function muMenu(){if(MU.ctx&&MU.ctx!=='valikko')return false;MU.m1=true;MU.menuF=1;if(MU.ctx!=='valikko'){muSet('valikko');return true;}muSwap(.8,MUC.OUT);return true;}
+  window.__mus={set:muSet,menu:muMenu,soon:muSoon,gate:function(f){MU.gate=f;},kick:muKick,endSoon:muEndSoon,now:muNow,title:muTitle,want:function(c){muSet(c);},stop:function(f){muSet(null,f);},hold:function(ms){MU.hold=Math.max(MU.hold,Date.now()+ms);},
     apply:function(){var h=MU.cur;if(h&&!h.done)muFade(h,h.plain?Math.min(1,muVol()):muVol(),.08);},
     has:function(p){if(!BS.man)return false;for(var k in BS.man)if(k.indexOf(p)===0)return true;return false;},   // v2.86
     get state(){return {ctx:MU.ctx,want:MU.ctx,playing:!!MU.cur,track:MU.cur&&MU.cur.key,ending:!!(MU.cur&&MU.cur.ending),t:MU.cur?MU.cur.el.currentTime:0,gap:!!MU.tm,pend:!!MU.pend};},pick:muPick,
@@ -261,6 +267,14 @@ window.__BJV='3.60';
     '<path d="M98 22h0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'+
     '<b>Mobiiliversio</b><p>Pelaa <em>vaaka-asennossa</em>. Vasen peukalo liikuttaa,<br>oikealla vedolla käännät katsetta ja napautus käyttää kohdetta.</p>'+
     (function(t){return t?'<p class="spEsc">'+t+'</p>':'';})(homeTip(navigator.userAgent||'',homeStand(),navigator.maxTouchPoints|0,MB.ios));}
+  /* v3.61 kivilogon SVG (aloitusjakso #spLogo ja lopputekstien logo, ending.js): sf = tunnusten pääte, jotta kaksi logoa eivät jaa suodattimia */
+  window.__logoSvg=function(sf){sf=sf||'';var TX='<text x="500" y="176" text-anchor="middle" font-family="\'Cinzel Decorative\',\'Uncial Antiqua\',serif" font-weight="900" font-size="172" textLength="968" lengthAdjust="spacingAndGlyphs">HIIDENMAA</text>',ck='';
+    for(var c=0;c<16;c++){var x=40+Math.random()*920,y=Math.random()<.5?30:200,d='M'+x.toFixed(0)+','+y;for(var k=0;k<8;k++){x+=(Math.random()-.5)*34;y+=(y<120?1:-1)*(10+Math.random()*14);d+=' L'+x.toFixed(0)+','+y.toFixed(0);}
+      ck+='<path d="'+d+'" transform="translate(1.4,1.6)" stroke="rgba(255,235,200,.3)" stroke-width="1.5" fill="none"/><path d="'+d+'" stroke="#0e0804" stroke-width="'+(1.8+Math.random()*1.6).toFixed(1)+'" fill="none"/>';}
+    return '<defs><linearGradient id="spSt'+sf+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8c2b6"/><stop offset=".5" stop-color="#8e887d"/><stop offset="1" stop-color="#4a463f"/></linearGradient><clipPath id="spClip'+sf+'">'+TX+'</clipPath>'+
+      '<filter id="spGr'+sf+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .17  0 0 0 0 .14  0 0 0 -1.6 1.15"/></filter>'+
+      '<filter id="spCv'+sf+'" x="-3%" y="-8%" width="106%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.8" result="b"/><feSpecularLighting in="b" surfaceScale="3.5" specularConstant=".9" specularExponent="20" lighting-color="#fff1d8" result="s"><feDistantLight azimuth="235" elevation="42"/></feSpecularLighting><feComposite in="s" in2="d" operator="in" result="s2"/><feComposite in="d" in2="s2" operator="arithmetic" k2="1" k3=".6"/></filter></defs>'+
+      '<g filter="url(#spCv'+sf+')"><g clip-path="url(#spClip'+sf+')"><rect width="1000" height="230" fill="url(#spSt'+sf+')"/><rect width="1000" height="230" filter="url(#spGr'+sf+')"/>'+ck+'</g></g>';};
   if(!needSplash&&!needPerf&&!needTitle){startGame();window.__boot={needSplash:false,needPerf:false,needTitle:false,PERF_T:PERF_T,perfLevel:perfLevel};return;}
   loadThree(function(){});
   window.__splashOn=true;S.hidden=false;S.classList.toggle('noIntro',!needSplash);S.classList.toggle('first',needSplash);   // v1.66: ensikäynnillä ei ohitustekstiä (ohitus toimii silti)
@@ -268,13 +282,7 @@ window.__BJV='3.60';
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',spV);else spV();
 
   /* ---------- HIIDENMAA-logo: kivi, satunnaiset halkeamat, viistovalo ---------- */
-  if(needSplash||needTitle){var L=document.getElementById('spLogo'),TX='<text x="500" y="176" text-anchor="middle" font-family="\'Cinzel Decorative\',\'Uncial Antiqua\',serif" font-weight="900" font-size="172" textLength="968" lengthAdjust="spacingAndGlyphs">HIIDENMAA</text>',ck='';
-    for(var c=0;c<16;c++){var x=40+Math.random()*920,y=Math.random()<.5?30:200,d='M'+x.toFixed(0)+','+y;for(var k=0;k<8;k++){x+=(Math.random()-.5)*34;y+=(y<120?1:-1)*(10+Math.random()*14);d+=' L'+x.toFixed(0)+','+y.toFixed(0);}
-      ck+='<path d="'+d+'" transform="translate(1.4,1.6)" stroke="rgba(255,235,200,.3)" stroke-width="1.5" fill="none"/><path d="'+d+'" stroke="#0e0804" stroke-width="'+(1.8+Math.random()*1.6).toFixed(1)+'" fill="none"/>';}
-    L.innerHTML='<defs><linearGradient id="spSt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8c2b6"/><stop offset=".5" stop-color="#8e887d"/><stop offset="1" stop-color="#4a463f"/></linearGradient><clipPath id="spClip">'+TX+'</clipPath>'+
-      '<filter id="spGr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .17  0 0 0 0 .14  0 0 0 -1.6 1.15"/></filter>'+
-      '<filter id="spCv" x="-3%" y="-8%" width="106%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.8" result="b"/><feSpecularLighting in="b" surfaceScale="3.5" specularConstant=".9" specularExponent="20" lighting-color="#fff1d8" result="s"><feDistantLight azimuth="235" elevation="42"/></feSpecularLighting><feComposite in="s" in2="d" operator="in" result="s2"/><feComposite in="d" in2="s2" operator="arithmetic" k2="1" k3=".6"/></filter></defs>'+
-      '<g filter="url(#spCv)"><g clip-path="url(#spClip)"><rect width="1000" height="230" fill="url(#spSt)"/><rect width="1000" height="230" filter="url(#spGr)"/>'+ck+'</g></g>';}
+  if(needSplash||needTitle)document.getElementById('spLogo').innerHTML=window.__logoSvg('');
 
   /* ---------- suorituskykytesti: oma pieni metsänäkymä (puita, kiviä, ruohoa, varjot, sumu), kuormaltaan pelin Medium-tason luokkaa.
      0,8 s lämmittely (varjostimien käännös), sitten 5 s mittaus. ≥ 50 FPS → Medium, 35–50 → Medium-, 22–35 → Low+, < 22 → Low.
@@ -350,11 +358,12 @@ window.__BJV='3.60';
       pf.finish=perfFinish;});}
 
   /* ---------- jakson ohjaus ---------- */
-  var ST=[];if(needSplash)ST.push(['spStudio',3500],['spTitle',6200],['spWarn',9000]);if(needPerf)ST.push(['spPerf',0]);if(needSplash||needPerf)ST.push(['spTrans',3500]);else ST.push(['spTitle',4100]);
+  var ST=[];if(needSplash)ST.push(['spStudio',3500],['spTitle',8200],['spWarn',9000]);if(needPerf)ST.push(['spPerf',0]);if(needSplash||needPerf)ST.push(['spTrans',3500]);else ST.push(['spTitle',6100]);
   var i=-1,tm=0,st=performance.now(),over=false;
   function show(n){var all=S.querySelectorAll('.spStage');for(var j=0;j<all.length;j++)all[j].classList.remove('on');var el=S.querySelector('.'+n);if(n==='spTitle'){el.style.setProperty('--td',ST[i][1]+'ms');el.style.setProperty('--tw',(needSplash?1500:500)+'ms');}void el.offsetWidth;el.classList.add('on');S.classList.toggle('trans',n==='spTrans');}
   function next(){clearTimeout(tm);if(over)return;i++;if(i>=ST.length){end();return;}var n=ST[i][0];show(n);
-    if(n==='spStudio')window.__bootSnd('aloitus','studio');else if(n==='spTitle'){window.__mus.want('valikko');if(needSplash)window.__bootSnd('aloitus','otsikko');}else if(n==='spTrans')window.__bootSnd('aloitus','riimusiirtyma');   // v2.52
+    if(n==='spStudio'){window.__bootSnd('aloitus','studio');setTimeout(function(){if(!over)window.__mus.want('valikko');},Math.max(0,ST[i][1]-1000));}   // v3.61 käyttäjä: teema 1 s ennen logoa, vain pitkässä introssa
+    else if(n==='spTitle'){if(needSplash){window.__mus.want('valikko');window.__bootSnd('aloitus','otsikko');}}   // v3.61 lyhyessä introssa ei musiikkia (päävalikon kappale latauksen jälkeen)else if(n==='spTrans')window.__bootSnd('aloitus','riimusiirtyma');   // v2.52
     if(n==='spPerf')setTimeout(function(){if(!over)perfRun(function(){next();});},700);else tm=setTimeout(next,ST[i][1]);}
   function end(){if(over)return;over=true;clearTimeout(tm);S.classList.add('out');if(needSplash)lsSet('hiidenmaa_intro','1');
     removeEventListener('keydown',skip,true);removeEventListener('mousedown',skip,true);removeEventListener('touchstart',skip,true);

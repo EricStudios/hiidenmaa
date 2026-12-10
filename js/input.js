@@ -49,7 +49,7 @@ addEventListener('keydown',e=>{if(!inReady()){e.preventDefault();return;}if(ldBu
   else if(c===BIND.log)togglePanel('log');
   else if(c===BIND.hud){SET.hudMode=((SET.hudMode|0)+1)%4;saveSet();applyHudMode();}   // v1.18 (lista 2, kohta 8)
   else if(c===BIND.build){const w=equipped('weapon');if(w&&w.id==='vasara')togglePanel('build');else msg('Ota vasara käteen rakentaaksesi.','warn');}
-  else if(c===BIND.menu){e.preventDefault();if(openPanel)closePanels(false);else if(state==='play'){pauseGame();releaseLock();}}
+  else if(c===BIND.menu){e.preventDefault();if(openPanel)closePanels(false);else if(state==='play'&&!ENDG.lock){pauseGame();releaseLock();}}   // v3.61 loppujaksossa Esc ei avaa taukoa
   else if(state==='play'){
     if(c===BIND.interact)interact();
     else if(c===BIND.rot){if(isBuilding()){if(e.shiftKey)cyclePose();else buildRot=(buildRot+(JK.tgt&&JFAM(buildSel)==='stair'?2:1))%8;   /* v2.13: portaiden jatkossa 90° */}}

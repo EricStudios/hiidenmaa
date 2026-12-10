@@ -951,13 +951,14 @@ BIO_FI = [('meadow', 'rantaniitty', 'Rantaniitty'), ('koivu', 'koivulehto', 'Koi
           ('kangas', 'jakalakangas', 'Jäkäläkangas'), ('aarni', 'aarnimetsa', 'Aarnimetsä'), ('moor', 'kalmanummi', 'Kalmanummi'), ('tunturi', 'tunturikangas', 'Tunturikangas'),
           ('rakka', 'rakka', 'Rakka'), ('mountain', 'kivivuori', 'Kivivuori'), ('peak', 'routahuiput', 'Routahuiput'), ('beach', 'hietaranta', 'Hietaranta'), ('sea', 'meri', 'Meri')]
 REALM_FI = [('portal1', 'routaluola', 'Routaluola'), ('portal2', 'kalmankammio', 'Kalmankammio'), ('portal3', 'aarnihauta', 'Aarnihauta')]
-MUSIC_EV = {'teema', 'lepohetki', 'tauko', 'toivo', 'aurinko', 'herkka', 'yon_rauha', 'yon_uhka', 'vuoristo', 'kalmanummi', 'kalavesi', 'syvyys', 'kammo', 'kammo_rauha', 'syvyyksien_valtiaat', 'vartijan_legenda', 'vartija_puolivali', 'vartijan_voitto', 'ennatyskala'}   # v3.43 käyttäjän kappaleet (stereo, parempi laatu)
+MUSIC_EV = {'teema', 'paavalikko', 'lepohetki', 'tauko', 'toivo', 'aurinko', 'herkka', 'yon_rauha', 'yon_uhka', 'vuoristo', 'kalmanummi', 'kalavesi', 'syvyys', 'kammo', 'kammo_rauha', 'syvyyksien_valtiaat', 'vartijan_legenda', 'vartija_puolivali', 'vartijan_voitto', 'ennatyskala', 'lopputekstit'}   # v3.43 käyttäjän kappaleet (stereo, parempi laatu)
 AMB_PL = REALM_FI + [('barrow', 'hautakumpu', 'Hautakumpu')]
 NAT_BIO = [('korpimetsa', 'Korpimetsä'), ('koivulehto', 'Koivulehto'), ('aarnimetsa', 'Aarnimetsä'), ('upposuo', 'Upposuo'), ('kalmanummi', 'Kalmanummi'), ('rantaniitty', 'Rantaniitty')]   # v2.67 biomien sivuäänet (käyttäjä: metsäiset + niitty)   # v2.61 tunnelmaäänien paikat
 X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
     # v2.66 MUSIIKKI omassa pääkansiossa music/ (ei sounds/): manifestin polku '../music/valmiit/…' (peli hakee sounds/ + f)
     ('../music', 'mu', 'MUSIIKKILISTA.csv', 'Musiikki', [   # v3.43 soittolistat main.js MUS_POOL (lisäversiot <nimi>_1, _2 … liittyvät samaan soittolistaan)
-        ('valikko', 'Valikko ja tauko', '🎵', [('teema', 'Hiidenmaan teema: soi kerran HIIDENMAA-logosta päävalikkoon; myöhemmin päävalikossa harvemmin', 'epic orchestral nordic main theme'),
+        ('valikko', 'Valikko ja tauko', '🎵', [('teema', 'Hiidenmaan teema: v3.61 vain pitkässä introssa (alkaa 1 s ennen HIIDENMAA-logoa); myöhemmin päävalikossa harvemmin', 'epic orchestral nordic main theme'),
+                                              ('paavalikko', 'v3.61 päävalikon oma kappale: alkaa, kun käynnistyksen latausnäyttö päättyy (lyhyt ja pitkä intro); sen jälkeen päävalikon soittolistassa', 'nordic main menu music, warm orchestral'),
                                               ('lepohetki', 'päävalikko teeman jälkeen (yleisin) ja taukovalikko; maailmassa joskus metsissä ja niityillä', 'calm nordic folk ambient'),
                                               ('tauko', 'taukovalikko (15 s jälkeen, yleisin) ja päävalikko', 'calm pause menu music, soft nordic')]),
         ('maailma', 'Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)', '🗺️', [
@@ -977,8 +978,9 @@ X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
             ('syvyyksien_valtiaat', 'ulottuvuuksien pomot (Jäätär, Kalmaherra, Aarnihirviö): alkaa pomon herätessä, toistuu taistelun ajan (v3.48: entinen Vartijan taistelu)', 'epic boss battle music, nordic drums'),
             ('vartijan_legenda', 'Kalmanvartija: alkaa pomon herätessä, toistuu taistelun ajan (v3.48 käyttäjän uusi kappale)', 'legendary epic final boss battle music'),
             ('vartija_puolivali', 'Kalmanvartija alle puolet terveydestä (puuttuessa vartijan_legenda jatkuu)', 'epic final boss battle music, climax'),
-            ('vartijan_voitto', 'Kalmanvartija kaatuu: voittotunnus soi kerran', 'triumphant victory fanfare')]),
-        ('tapahtumat', 'Tapahtumat', '🏆', [('ennatyskala', 'uusi ennätyskala (saalislappu): lyhyt teema soi kerran loppuun (ei pomotaistelun aikana)', 'short triumphant fishing fanfare, nordic folk, joyful')])]),
+            ('vartijan_voitto', 'Kalmanvartija kaatuu: voittokappale soi kerran (v3.61 käyttäjän uusi ~52 s kappale, tyhjä alku pois); sen päätyttyä lopputekstit', 'epic triumphant victory theme, final boss defeated')]),
+        ('tapahtumat', 'Tapahtumat', '🏆', [('ennatyskala', 'uusi ennätyskala (saalislappu): lyhyt teema soi kerran loppuun (ei pomotaistelun aikana)', 'short triumphant fishing fanfare, nordic folk, joyful'),
+                                        ('lopputekstit', 'v3.61 lopputekstit Kalmanvartijan kaatumisen jälkeen: soi kerran koko kappaleen (lista kestää kappale + 15 s)', 'emotional ending credits music, nordic orchestral, heartfelt')])]),
     ('ilmoitukset', 'i', 'AANILISTA_ILMOITUKSET.csv', 'Ilmoitukset ja löydöt', [
         ('ilmoitukset', 'Ilmoitukset', '💬', [('ilmoitus', 'viesti tai ilmoitus ruudulle (vasen reuna); enintään 0,35 s välein', 'ui notification soft, message pop')]),
         ('biomit', 'Uusi alue löydetty', '🗺️', [('biomi_yhteinen', 'uusi alue löydetty (aluebanneri) – soi, jos alueella ei ole omaa ääntä', 'discovery chime, new area found, mystical reveal')]

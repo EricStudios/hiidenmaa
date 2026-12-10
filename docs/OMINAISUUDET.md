@@ -1219,6 +1219,24 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 ## v3.09 – maailmalista
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
+## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **Pelin loppu:** Kalmanvartijan ensimmäinen kaatuminen Kalmankehällä (ei DEV-luotu). Heti kun pomon terveys loppuu: pelaaja kuolematon (`ENDG.god`, myös putoaminen ja nälkä), eikä mikään
+  valikko, paneeli, tauko, Esc, E-toiminto, ilmoitus, aluebanneri tai vinkki aukea; peliä ei tallenneta (poistuminen → pomo on latauksessa taas maan alla).
+  Ilmoitukset jonossa ja näytetään pelin jatkuessa (ei keräysviestejä).
+- **Voittokappale** (~53,6 s) soi pelissä; pelaaja voi kerätä saaliit. Samalla Kalmanummi paranee 20 s: usva ja harmaus häviävät, maa vaalenee tummanvihreäksi, ruoho vihertyy
+  ja alttarin ympärille kasvaa 950 kirjavaa kukkaa (2–21 m, alttarilta ulospäin). Pysyvä (`flags.moorHeal`).
+- Kappaleen loputtua: hallinta pois, maailma pysähtyy ja häipyy mustaan (3 s). **Lopputekstit** = lopputekstien kappale (104 s) + 15 s, ei ohitettavissa: mustavalkoinen kuva, valokiilat ja pöly
+  koko ruudulla, pieni HIIDENMAA-logo listan yläpäässä, keskellä pieni suomenkielinen teksti (otsikot Cinzel, nimet EB Garamond, otsikko 2 px nimiä isompi), isot välit osastojen välissä.
+  19 osastoa, yli 80 roolia, keksityt kansainväliset nimet (kiinalaiset muodossa “Kutsumanimi” merkit (pinyin)). Sivuilla 23 mustavalkoista pelikuvaa + pelaajan 3 omaa kuvaa nousevat
+  hitaammin kuin teksti. Lopussa "Suurimmat kiitokset:" + seikkailijan nimi (tai "Sinulle"). Automaattitallennus 4 s ennen loppua.
+- Sitten musta 2,5 s → HIIDENMAA-logo esiin 4,5 s, näkyvissä 3 s, häipyy 6,5 s → häivytys takaisin peliin 3,5 s → kuolemattomuus pois → voittoruutu "Hiidenmaa on vapaa" → jonon ilmoitukset.
+  10 s pelin jatkumisesta muistutus, jos pomon saaliita on yhä keräämättä.
+- **Kuvakaappaukset:** peli ottaa itse 3 kuvaa / maailma (selaimen IndexedDB): 4 min pelin jälkeen ja 9 min välein, sitten vanhin vaihtuu 30 min välein. Vain päivällä ulkona, ei paneelia
+  eikä vihollisia 20 m sisällä. Puuttuvat korvataan valmiilla kuvilla.
+- **Musiikki:** päävalikon oma kappale alkaa, kun käynnistyksen latausnäyttö häipyy. Intron teema vain pitkässä introssa (1 s ennen logoa); lyhyessä introssa ei musiikkia. Intron logo
+  näkyy 1 s pidempään ja häipyy 1 s hitaammin (pehmeät käyrät). Satunnaisesti soivat kappaleet: alle 10 min sitten soinut ×0,12 todennäköisyys, alle 25 min ×0,45, alle 45 min ×0,8.
+- DEV Ö › Kalmanvartija: Lopputekstit (esikatselu) ja Paranna nummi / Nummi harmaaksi.
+
 ## DEV-työkalut (vain DEV-tilassa)
 - Ä = DEV-valikko. Isot napit alussa (v1.92): Kuolemattomuus, Lento (alkaa heti), Seinien läpi, Lukitse aika ja sää, Näkymätön (v2.15: olennot eivät huomaa sinua, lyönti suututtaa), Pysäytä maailma
   (vain pelaaja liikkuu), Terveys täyteen. Lisäksi sää, aika, terveys, kylläisyys, pienet täpät, esinehaku, kartta.

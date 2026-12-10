@@ -3,7 +3,15 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.60, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.61, 10.12.2026)
+
+- **Versio 3.61 – loppujakso, lopputekstit, Kalmanummen parantuminen, uusi päävalikon musiikki** (käyttäjä 10.12.: kaksi uutta kappaletta + "kun voittaa sen viimeisen bossin …
+  credits … ei voi skipata … autotallennus … suurimmat kiitokset … Hiidenmaa logo … kuolemattomuus"; tarkennukset: "kuolemattomuus alkaa heti kun boss alkaa kuolla", "credit lista ja toimenpiteet
+  alkaa kun voittobiisi päättyy", "harmaalta biomilta 20 sekunnissa fadeaa pois sumu … maa tummanvihreäksi … alttarin ympärille kukkia", lista "pienifonttinen, keskellä, isot välit,
+  kokonaan suomeksi, kymmeniä rooleja, kansainvälisiä ja kiinalaisia nimiä (“Elia” 艾力尔 (Àilì'ěr) monessa kohtaa), pieni logo ylhäällä, kuvat sivuilla jäävät rullauksesta jälkeen";
+  lisäksi uusi **päävalikon kappale** latauksen jälkeen, teema vain pitkässä introssa 1 s aiemmin, logo 1 s pidempään ja häivytys 1 s pidempi ja pehmeämpi).
+  Uusi tiedosto `js/ending.js`. Vanha 15 s voittotunnus talteen `music/odottaa/voittotunnus_vanha.mp3`. Käyttäjä tuo myöhemmin lisää maailman kappaleita (metsät, niityt) – toistoa
+  vähennetty jo nyt jäähdytyksellä (`muRecentK`). Sama PR kuin v3.60.
 
 - **Versio 3.60 – mobiiliversio aina vaakaan, mykistysnappi** (käyttäjä 10.12.: "pakottaa aina sen vaakaan … ei edes mahdollisuutta pelata pystyssä … mutta voi kääntyä ympäri,
   jos puhelimen kääntää 180 astetta" + tarkennus "jos puhelin kääntää niin kääntyy automaattisesti niinkuin normaalisti, mutta ei pystyasentoja"; nimitys **Mobiiliversio**, ei puhelinversio).
@@ -535,6 +543,38 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.61 (käyttäjä 10.12.: loppujakso ja lopputekstit, Kalmanummen parantuminen, uudet kappaleet)
+- **Musiikki:** `lopputekstit` (tapahtumat, 104,1 s, kerran, konteksti `cred`), uusi `vartijan_voitto` (~53,6 s; raakatiedoston 6,5 s tyhjä alku poistui käsittelyssä, alkaa 0,7 s kohdalla;
+  vanha 15 s tunnus `music/odottaa/voittotunnus_vanha.mp3`) ja `paavalikko` (valikko, 206 s). `process_sounds.py`: `MUSIC_EV` + kuvaukset; xlsx-tiedosto palautettu (aikaleima).
+- **Päävalikko ja intro** (boot.js, index.html): päävalikon kappale alkaa, kun KÄYNNISTYKSEN latausnäyttö häipyy (`__ldDone` → `__mus.menu()` = `muMenu`, vain `state==='menu'`; teema häivytetään `MUC.OUT`).
+  Teema (`teema`) vain pitkässä introssa ja 1 s ennen logoa (`spStudio`-vaiheen lopussa); lyhyessä introssa ei musiikkia ennen valikkoa. Logovaihe 6,2 → 8,2 s (lyhyt 4,1 → 6,1 s), CSS `spLogoIn 2.8s`
+  pehmeä käyrä, `spLogoOut 2.4s` alkaa `td − 2,5 s` (näkyvissä +1 s, häivytys +1 s), logo omalle kerrokselle (`translateZ(0)`). Päävalikon soittolista: paavalikko 3, lepohetki 3, tauko 2, teema 1.
+- **Toiston jäähdytys** (boot.js `muRecentK`, `MU.hist`): maailman/ulottuvuuden/valikon arvonnassa alle 10 min sitten soinut ×0,12, alle 25 min ×0,45, alle 45 min ×0,8 (+ kaksi viimeisintä ohitetaan kuten ennen).
+- **Loppujakso** (`js/ending.js`, ladataan menubg.js:n jälkeen): Kalmanvartijan ENSIMMÄINEN kaatuminen (`killMob`: `!flags.won`, ei DEV-luotu) → `endBegin`: `ENDG` (core.js) god/lock/noSave/mute.
+  `godOn()` korvaa `devOn('god')`:n (hurtPlayer, tuli, hukkuminen, playerDie, puun kaatuminen) + putoamis- ja nälkävahinko estetty. Estetty: `togglePanel`, `pauseGame`, Esc, `interact`,
+  `saveGame` (palauttaa false → poistuminen = pomo palaa maahan, `bossPending`), `msg`/`msgH` (jono `endMsgQ`: ei keräysviestejä eikä Kalmanvartija-viestiä), aluebanneri, vinkit, `peaceTick`.
+  Voittoruutu `winShow(peace)` (ai.js, ennen `bossVictory`:n sisällä) → loppujaksossa `END.peace` talteen. Vaiheet `END.ph`: 1 peli jatkuu, kunnes voittokappale on soinut loppuun
+  (`__mus.state.track`, varalla 12 s + kesto); 2 `state='end'`, hallinta pois, maailma pysähtyy ja häipyy mustaan 3 s; 3 lopputekstit (kesto = kappale + 15 s, autotallennus 4 s ennen loppua:
+  `flags.won`, `flags.endPend`, `flags.moorHeal`); 4 tekstit mustaan 2,5 s; 5 logo 4,5 s esiin + 3 s + 6,5 s pois (otsikkoääni); 6 häivytys peliin 3,5 s; sitten lukot pois, `state='play'` ja
+  voittoruutu. Ruudun sulkemisen jälkeen jonon ilmoitukset ja 10 s kohdalla "Kalmanvartijan saaliit ovat yhä keräämättä Kalmankehällä." (pomon saalis merkitty `d.endL`, effects.js).
+  `flags.endPend` latauksessa → voittoruutu. Pelin äänet hiljenevät tilassa `end` (gameSndTick, ambTick). DEV Ö › Kalmanvartija: Lopputekstit (esikatselu) ja Paranna nummi / Nummi harmaaksi.
+- **Lopputekstit:** mustavalkoinen `#endS` (z 9400): koko ruudun valokiilat + pöly (2D-kanvaasi ½-tarkkuudella), sumennettu taustakuva, vinjetti; keskellä pieni teksti (nimet 13 px, otsikot 15 px,
+  roolit 11 px versaalina), isot välit (osastot ~150 px), ylhäällä pieni harmaa HIIDENMAA-logo (`__logoSvg('R')`). `CREDITS` = [otsikko, [[rooli, [nimet]]], iso, huomautus]: 19 osastoa, yli 80 roolia,
+  keksityt nimet (suomalaiset pelisanoista, kansainväliset harvinaisin yhdistelmin, kiina “kutsumanimi” merkit (pinyin), japani, korea, kyrillinen, kreikka, arabia, hindi …; `EL` = “Elia” 艾力尔 (Àilì'ěr)
+  yli 8 kohdassa). Lopuksi "Suurimmat kiitokset:" + seikkailijan nimi (`pName`) tai "Sinulle". Rullaus tasaisesti, viimeinen lohko pysähtyy keskelle 9 s ennen loppua.
+  Kuvat sivuilla vuorotellen, nousevat alhaalta ylös ~42 % tekstin nopeudesta (`endImgsTick`), 23 pelistä renderöityä kuvaa `img/credits/c01–c23.jpg` (mustavalkoiset 960×540, työkalu
+  `tools/lopputekstikuvat/`) + pelaajan 3 omaa kuvakaappausta kohdissa 2, 9, 16.
+- **Kuvakaappaukset** (`SHOT`, ending.js): 3 / maailma (avain paikka + kartta + seed) IndexedDB:ssä `hiidenmaa_kuvat`; ensimmäinen 4 min pelin jälkeen, sitten 9 min välein, täynnä vanhin vaihtuu
+  30 min välein; vain päivällä, ulkona, ei paneelia, ei veden alla eikä vihollisia 20 m sisällä. `shotGrab` heti `renderer.render`:in jälkeen (main.js) → 640×360 JPEG.
+- **Kalmanummen parantuminen** (voittokappaleen alkaessa 20 s, `flags.moorHeal` pysyvä): `MOOR_HEAL` (environment.js) kertoo usvan/harmauden tavoitteen (1 − heal) ja rajaa `moorK`:n →
+  sumu, taivaan harmaus ja kankaan saturaatiosuodin pois; maaston varjostin (`HEAL_U`: `uHeal` + nummen maski `tMoor` HN × HN, render.js `terrHook`) sekoittaa nummen värin tummanvihreäksi
+  (vec3(.22,.37,.15), hienovaihtelu); nummen ruoho `GRASS_DEF` → `GRASS_MOOR1` (vihreä, tiheämpi); alttarin ympärille 950 kukkaa (2,3–21 m, varsi + 5-terälehtinen kukinto, 8 väriä,
+  instanssit), kasvavat alttarilta ulospäin (easeOutBack).
+- **Fontit:** lopputeksteissä otsikot, roolit ja tekijänoikeusrivi Cinzel (`--font-ch`), nimet EB Garamond (`--font-cr`, uusi Google-fontti; kiina/kyrillinen/kreikka varafonteilla), ladataan
+  `endFonts`-kutsulla jo pomon kaatuessa (ei fontin vaihtoa kesken rullauksen). Viimeinen nimi Uncial Antiqua.
+- **Kivilogo** boot.js `window.__logoSvg(sf)` (tunnusten pääte), määritelty ennen aloitusjakson varhaista paluuta (muuten puuttuisi ilman introa, KORJAUKSET 131).
+- Tarkistus: rivit v3.61 (loppujakso, lopputekstit, parantuminen + kuvakaappaukset, musiikki); v2.49- ja v1.94-rivit päivitetty (`MOOR_HEAL`, `winShow`).
 
 ### v3.60 (käyttäjä 10.12.: mobiiliversio aina vaakaan; mykistysnappi; yläreunan napit 2 px alas)
 - **Aina vaakaan** (`js/boot.js` heti `window.__mobB`:n jälkeen, vain kun `MB.on`): `ROT = window.__rot` (`a` ∈ {0, 90, −90} = CSS-kierto myötäpäivään, `pref` = suunta pystyssä, `gs` = anturin merkki).
@@ -4880,6 +4920,12 @@ kanssa; (3) Ultra-asetuksella jopa ~830 piirtokutsua.
 - Ensimmäinen pelattava versio yhtenä HTML-tiedostona.
 
 ## Ideajono
+
+### 🎵 Musiikki (v3.61)
+- **Käyttäjä tuo lisää maailman kappaleita** (metsät, niityt: liikaa toistoa). Kun tulevat: `music/raw/maailma/<nimi>.mp3` → `MUSIC_EV` + ryhmäkuvaus (`process_sounds.py`) →
+  `MUS_BIO`-soittolistaan (main.js) painoineen. Jäähdytys `muRecentK` on jo käytössä.
+- `pomot/vartija_puolivali.mp3` on yhä 288 tavun paikkamerkki (puolivälin kappaletta ei ole annettu) – `vartijan_legenda` jatkuu sen tilalla.
+- Lopputekstien ideat: oma "kiitos pelaajille" -lista (pelaajan nimi muiden joukossa), lopputekstit uudelleen katsottavissa Edistyminen-paneelista voiton jälkeen.
 
 ### 📱 Mobiili v3.49 jälkeen (ehdotuksia, kysy käyttäjältä)
 - ~~PWA~~ manifesti + kuvakkeet tehty v3.50; puuttuu vielä service worker (pelaaminen ilman verkkoa).

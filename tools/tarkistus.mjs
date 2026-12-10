@@ -1329,7 +1329,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       g.children[1].material.depthTest===false&&g.children[1].material.stencilFunc===THREE.EqualStencilFunc&&Math.abs(terrainH(ex-.25,ez)-y)<.01&&barrowMound(ex-1,ez)===0;
     const pv=dayN,v=[];for(let n=1;n<=300;n++){dayN=n;moorDayN=-1;v.push(moorDay());}dayN=pv;moorDayN=-1;const full=v.filter(x=>x===1).length/300;
     const pk=moorK;moorK=1;moorSatSet();const f1=renderer.domElement.style.filter;moorK=0;moorSatSet();const f0=renderer.domElement.style.filter;moorK=pk;moorSatSet();
-    const b=MOOR_P===.6&&MOOR_LO===.55&&full>.48&&full<.72&&v.every(x=>x===1||x>=.55&&x<=.8)&&/saturate\(0\.58\)/.test(f1)&&f0===''&&/moorK=lerp\(moorK,bh==='moor'\?moorDay\(\):0/.test(updateEnvironment.toString())&&MOOR_FAR===52&&MOOR_GREY===.7&&MOOR_IN===.2&&/moorK\*\.5/.test(updateSky.toString()+updateEnvironment.toString())&&/lerp\(fr,MOOR_FAR,moorK\)/.test(updateEnvironment.toString());
+    const b=MOOR_P===.6&&MOOR_LO===.55&&full>.48&&full<.72&&v.every(x=>x===1||x>=.55&&x<=.8)&&/saturate\(0\.58\)/.test(f1)&&f0===''&&/moorK=lerp\(moorK,bh==='moor'\?moorDay\(\)\*\(1-MOOR_HEAL\):0/.test(updateEnvironment.toString())&&MOOR_FAR===52&&MOOR_GREY===.7&&MOOR_IN===.2&&/moorK\*\.5/.test(updateSky.toString()+updateEnvironment.toString())&&/lerp\(fr,MOOR_FAR,moorK\)/.test(updateEnvironment.toString());
     const sv=Object.assign({},SET);Object.assign(SET,PRESETS[7]);applyGfx();const u=cloudDeck.material===deckSoftMat&&cloudDeck.geometry===deckSoftGeo;
     Object.assign(SET,PRESETS[3]);applyGfx();const lo=cloudDeck.material===deckOld.mat;Object.assign(SET,sv);applyGfx();
     const c=u&&lo&&deckSoftMat.map.wrapS===THREE.RepeatWrapping&&DECK_SOFT_R<1000;
@@ -1833,7 +1833,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v1.94 viimeinen pomo: rauharuutu, 2 s sulkemisesta ilmoitus ja tyhjennetyt maailman arkut täyttyvät 8 esineellä',()=>{const fc=fo('fc'),W=worldChests(),sv=JSON.stringify(fc),pp=flags.peacePend;
     fc[W[0].key]=Array(8).fill(null);fc[W[1].key]=[{id:'kivi',n:1,q:1},...Array(7).fill(null)];delete fc[W[2].key];flags.peacePend=1;peaceRefill();
     const a=fc[W[0].key].filter(Boolean),ok=a.length===8&&new Set(a.map(x=>x.id)).size===8&&fc[W[1].key].filter(Boolean).length===1&&!fc[W[2].key]&&!flags.peacePend;
-    const src=bossVictory.toString()+peaceTick.toString();const ok2=/allBossesDown\(\)/.test(src)&&/setTimeout\(peaceRefill,2000\)/.test(src)&&/winS'\)\.hidden/.test(src)&&/rauhallinen/.test(src);
+    const src=bossVictory.toString()+peaceTick.toString()+winShow.toString();   /* v3.61 ruutu winShow:ssa */const ok2=/allBossesDown\(\)/.test(src)&&/setTimeout\(peaceRefill,2000\)/.test(src)&&/winS'\)\.hidden/.test(src)&&/rauhallinen/.test(src);
     const fc2=JSON.parse(sv);for(const k in fc)delete fc[k];Object.assign(fc,fc2);flags.peacePend=pp;return ok&&ok2||`virhe ${ok}${ok2}`;});
   t('v3.49 mobiiliversio: tietokoneella pois (ei luokkaa, ei nappeja), asetus päälle → kosketusohjaus, näppäinopasteet kuvakkeiksi, pois → ennallaan',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('funktiot',typeof mobApply==='function'&&typeof mobKd==='function'&&typeof mobTick==='function'&&typeof mobTapAct==='function'&&typeof mobFix==='function');
@@ -1896,6 +1896,35 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       F.hard=true;F.mode='run';fpArcTick(.1);const wt=el.classList.contains('wait')&&!el.classList.contains('easy');FS.st=sf;FS.fx=sx;FS.sp=ss;state=st;fpArcTick(.1);ck('merkit '+ez+wt,ez&&wt);}
     ck('teksti',/taaksepäin/.test(ITEMS.onki.d));
     return e.length?'virhe '+e.join(' | '):true;});
+  t('v3.61 loppujakso: Kalmanvartijan kaatuessa kuolemattomuus, valikot/tauko/tallennus/ilmoitukset estetty; lopuksi kaikki palautuu',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('kytkentä',typeof endBegin==='function'&&/endBegin\(m\)/.test(killMob.toString())&&/godOn\(\)/.test(hurtPlayer.toString())&&/godOn\(\)/.test(playerDie.toString())&&/ENDG\.noSave/.test(saveGame.toString())&&/ENDG\.lock/.test(togglePanel.toString())&&/ENDG\.lock/.test(pauseGame.toString())&&/ENDG\.mute/.test(msg.toString())&&/ENDG\.lock/.test(interact.toString()));
+    ck('voittoruutu',typeof winShow==='function'&&/END\.ph/.test(bossVictory.toString())&&/ENDG\.lock/.test(peaceTick.toString()));
+    const st=state,op=openPanel;if(op)closePanels(true);endBegin({});ck('lukot',ENDG.god&&ENDG.lock&&ENDG.noSave&&ENDG.mute&&godOn());ck('ei tallennusta',saveGame(true)===false);
+    togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
+    END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.61 lopputekstit: kokonaan suomeksi, kymmeniä rooleja, kansainväliset ja kiinalaiset nimet ("Elia" 艾力尔 (Àilì\'ěr) monessa kohtaa), pieni logo ylhäällä, kesto kappale + 15 s, kuvat sivuilla hitaammin',()=>{const e=[];
+    let roles=0,el=0;for(const [h,rows] of CREDITS){if(/[A-Za-z]/.test(h)&&!/^[A-ZÄÖÅa-zäöå ,–-]+$/.test(h))e.push('otsikko '+h);for(const [r,ns] of rows){if(r)roles++;for(const x of ns)if(x===EL)el++;}}
+    if(roles<80)e.push('rooleja '+roles);if(el<8)e.push('Elia '+el);if(EL!=='“Elia” 艾力尔 (Àilì\'ěr)')e.push('Elia-merkintä');
+    const html=endRollHtml();if(!/enLogoS/.test(html)||!/Suurimmat kiitokset:/.test(html)||!/class="enPy"/.test(html)||!/[一-鿿]/.test(html))e.push('html');
+    if(!(END_IMG_N>=20))e.push('kuvia '+END_IMG_N);for(let i=1;i<=END_IMG_N;i++){const r=new XMLHttpRequest();r.open('HEAD','img/credits/c'+String(i).padStart(2,'0')+'.jpg',false);r.send();if(r.status!==200)e.push('kuva '+i);}
+    if(!/vT\*\.42/.test(endImgsTick.toString()))e.push('parallaksi');if(END_T.extra!==15||!/lopputekstit_0/.test(endPh.toString()))e.push('kesto');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.61 Kalmanummi paranee (usva ja harmaus pois, maa tummanvihreäksi, kukat alttarilla) ja kuvakaappaukset (3/maailma, IndexedDB)',()=>{const e=[];
+    if(!HEAL_U||!HEAL_U.tMoor.value||!/uHeal/.test(terrHook(true).toString()+'')&&!/uHeal/.test(String(terrHook)))e.push('varjostin');
+    if(!/MOOR_HEAL/.test(updateEnvironment.toString()))e.push('usva');const mh=flags.moorHeal;flags.moorHeal=1;healTick(0);if(HEAL_U.uHeal.value!==1||MOOR_HEAL!==1||!FLOWER.n||FLOWER.n<300)e.push('parannus '+FLOWER.n);
+    if(GRASS_DEF[GRASS_BIOMES.indexOf('moor')]!==GRASS_MOOR1)e.push('ruoho');flags.moorHeal=mh;healTick(0);if(HEAL_U.uHeal.value!==(mh?1:0))e.push('palautus');
+    if(typeof shotGrab!=='function'||!/SHOT\.want\)shotGrab\(\)/.test(frame.toString())||!/indexedDB/.test(shotDb.toString()))e.push('kuvakaappaus');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.61 musiikki: voittokappale → lopputekstit (kerran), päävalikon kappale latauksen jälkeen, teema vain pitkässä introssa 1 s aiemmin, logo pidempään ja pehmeämmin, toiston jäähdytys',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
+    const e=[],bs=g('js/boot.js'),css=g('css/style.css'),ix=g('index.html'),man=JSON.parse(g('sounds/manifest.json')).sounds;
+    for(const k of ['mu/tapahtumat/lopputekstit_0','mu/pomot/vartijan_voitto_0','mu/valikko/paavalikko_0'])if(!man[k])e.push('manifesti '+k);
+    if(!(man['mu/pomot/vartijan_voitto_0']&&man['mu/pomot/vartijan_voitto_0'].dur>45))e.push('voitto ~53 s');
+    if(!/c==='cred'\?'once'/.test(bs.replace(/c==='vend'\|\|c==='rec'\|\|/,''))||!/lopputekstit_/.test(bs))e.push('cred');
+    if(!/function muMenu/.test(bs)||!/__mus\.menu\(\)/.test(ix))e.push('päävalikko');if(!/paavalikko_',3\]/.test(bs))e.push('soittolista');
+    if(!/\['spTitle',8200\]/.test(bs)||!/\['spTitle',6100\]/.test(bs)||!/ST\[i\]\[1\]-1000/.test(bs))e.push('intro');
+    if(!/spLogoIn 2\.8s[^;]*spLogoOut 2\.4s[^;]*- 2\.5s/.test(css))e.push('logo');if(!/function muRecentK/.test(bs)||!/MU\.hist/.test(bs))e.push('jäähdytys');
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.60 mykistysnappi Poistu-ruksin yläpuolella kaikilla alustoilla: master 0 % ja takaisin edelliseen, toisto ennallaan; mobiilin yläreunan napit 2 px alempana',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
     const css=g('css/style.css'),e=[];const b=$('#bMute');if(!b||!b.closest('#menu'))return '#bMute puuttuu valikosta';if(typeof muteToggle!=='function'||typeof muteSync!=='function')return 'muteToggle puuttuu';
     const v0=SET.volMaster,m0=SET.muteV;try{SET.volMaster=.7;SET.muteV=undefined;muteSync();if(b.classList.contains('on'))e.push('tila alussa');

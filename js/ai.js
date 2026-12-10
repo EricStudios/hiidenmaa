@@ -531,15 +531,17 @@ function bossDefeated(){
 function allBossesDown(){const rb=fo('rb');return !!flags.boss&&REALM_IDS.every(id=>rb[id]);}
 function bossVictory(kind){const peace=allBossesDown()&&!flags.peace;if(peace){flags.peace=1;flags.peacePend=1;}
   if(!peace&&(kind!=='vartija'||flags.won))return;
-  const show=()=>{if(P.dead||state==='dead'||state==='menu'||state==='intro'){setTimeout(show,1000);return;}flags.won=1;if(openPanel)closePanels(true);state='win';releaseLock();$('#hud').hidden=true;const mm=Math.round(playTime/60);
+  if(typeof END!=='undefined'&&END.ph){END.peace=peace;return;}   // v3.61 loppujakso: voittoruutu vasta lopputekstien ja logon jälkeen (winShow ending.js:stä)
+  setTimeout(()=>winShow(peace),13000);}
+function winShow(peace){const show=()=>{if(P.dead||state==='dead'||state==='menu'||state==='intro'||state==='end'){setTimeout(show,1000);return;}flags.won=1;flags.endPend=0;if(openPanel)closePanels(true);state='win';releaseLock();$('#hud').hidden=true;const mm=Math.round(playTime/60);
     $('#winT').innerHTML=peace?'<small>Viimeinen mahti on kukistettu</small>Hiidenmaa on rauhallinen':'<small>Kalmanvartija on kaatunut</small>Hiidenmaa on vapaa';
     $('#winStats').textContent=peace?`Kalmanvartija, Jäätär, Kalmaherra ja Aarnihirviö ovat kaatuneet. Selvisit ${dayN} päivää (${mm} min), kaatoit ${P.kills} vihollista ja kaaduit itse ${P.deaths} kertaa. Maa lepää nyt – mutta saaren vanhat arkut eivät pysy tyhjinä kauaa.`:
       `Selvisit ${dayN} päivää (${mm} min). Kaatoit ${P.kills} vihollista ja kaaduit itse ${P.deaths} kertaa. Saari on nyt sinun – jatka rakentamista ja tutkimista.`;
     $('#winS').hidden=false;saveGame(true);};
-  setTimeout(show,13000);}
+  show();}
 // rauhan ilmoitus: 2 s sen jälkeen, kun rauharuutu on suljettu (myös latauksen jälkeen, jos ruutu jäi sulkematta)
 let peaceTimer=0;
-function peaceTick(){if(flags.peacePend&&!peaceTimer&&state==='play'&&$('#winS').hidden)peaceTimer=setTimeout(peaceRefill,2000);}
+function peaceTick(){if(ENDG.lock)return;if(flags.peacePend&&!peaceTimer&&state==='play'&&$('#winS').hidden)peaceTimer=setTimeout(peaceRefill,2000);}
 // maailman tyhjennetyt arkut (avattu ja kaikki otettu) täyttyvät: 8 eri tavaraa satunnaisin määrin, harvinaisia pienellä todennäköisyydellä
 const PEACE_LOOT=[['kupari',3,8],['rauta',2,5],['nuolet',10,25],['sulkanuolet',6,14],['tulinuolet',4,10],['liha',2,5],['nahka',2,5],['luu',3,8],['pihka',2,6],
   ['hiili',3,8],['rautamalmi',2,6],['kivi',5,12],['piikivi',2,6],['sulka',2,6],['karhuntalja',1,1,.3]];   // v2.62 hiidenkivi pois (tasan 9 kätkettyä)

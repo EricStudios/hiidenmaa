@@ -852,3 +852,7 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   `calc(var(--vh,1vh)*N)` (boot.js asettaa näennäiset arvot), mediakyselyt leveys/korkeus aina peilattuina (`:where(html:not(.rot))` + `:where(html.rot)` vaihdettuna), turva-alueet `var(--saX,env(…))`.
   Tarkistusrivi v3.60 huomaa raa'an yksikön. Tarkistuksen CSS-haut kirjoitetaan uudelle muodolle (computed `cssText` säilyttää var()-lausekkeen kirjoitusasun, välilyönnit voivat puuttua).
 
+## 131. Funktio puuttui, kun aloitusjakso ohitettiin (v3.61)
+- boot.js palaa varhain (`if(!needSplash&&!needPerf&&!needTitle){startGame();…return;}`), kun introa ei näytetä. Sen jälkeen määritelty `window.__logoSvg` olisi puuttunut
+  lopputeksteistä juuri näillä pelaajilla. **Sääntö:** kaikkien käynnistyspolkujen tarvitsemat funktiot (`window.__*`) määritellään boot.js:ssä ENNEN varhaista paluuta;
+  käyttäjä tarkistaa silti `typeof … === 'function'`. Tarkistusrivi v3.61 (lopputekstit) varmistaa järjestyksen.

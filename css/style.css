@@ -1,9 +1,11 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.60';
+:root{--css-v:'3.61';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
   --font-b:'Alegreya Sans', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --font-cr:'EB Garamond', Garamond, 'Palatino Linotype', Georgia, 'Noto Serif', 'Noto Serif CJK SC', 'Songti SC', SimSun, serif;   /* v3.61 lopputekstien nimet */
+  --font-ch:'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif;   /* v3.61 lopputekstien otsikot ja roolit */
   color-scheme:dark;
 }
 [hidden]{display:none!important}
@@ -656,10 +658,10 @@ button:focus,select:focus{outline:none}
 #splash .ppPanel .pRow{display:flex;justify-content:space-between;font:700 13px var(--font-b);color:#b8a888}#splash .ppPanel #ppF{color:#ffb35a}
 #splash .ppPanel .pRec{font:700 18px var(--font-b);color:#f2e6cc}
 /* v1.63: HIIDENMAA-otsikko: vain häivytys sisään (1,6 s) ja ulos (1,3 s) – ei pyyhkäisyvarjoa, skaalausta eikä vaiheen omaa häivytystä
-   (ennen otsikko "paljastui monta kertaa"). Kesto --td asetetaan boot.js:ssä (7,2 s ensikäynnillä, 4,6 s palaavalla). */
+   (ennen otsikko "paljastui monta kertaa"). Kesto --td asetetaan boot.js:ssä (v3.61: 8,2 s ensikäynnillä, 6,1 s palaavalla). */
 #splash .spTitle{transition:none}
 #splash .spShade{display:none}
-#splash #spLogo{transform:none;transition:none;opacity:0}
+#splash #spLogo{transform:translateZ(0);backface-visibility:hidden;transition:none;opacity:0}   /* v3.61 oma kerros: häivytys ei nyi */
 @keyframes spLogoIn{from{opacity:0}to{opacity:1}}@keyframes spLogoOut{from{opacity:1}to{opacity:0}}
 /* v1.64: varoitusruudun alaosaan Windows-yhteensopivuus (valkoinen Windows 11 -tyylinen ikoni tekstin vieressä) */
 #splash .spWin{position:absolute;left:0;right:0;bottom:56px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px var(--font-b);color:#e8e2d4;letter-spacing:.04em;opacity:0;transition:opacity 1s ease .6s}
@@ -671,7 +673,7 @@ button:focus,select:focus{outline:none}
    (0,5 s ruudun mustana), musta savu (8 pehmeää läiskää) väistyy ulospäin ja reunojen varjo (.spVig) avautuu keskeltä; lopussa varjo
    tummenee reunoilta ensin, savu valuu takaisin keskelle ja lopuksi täysi musta. Vain opacity/transform → kevyt. */
 #splash .spStudio{z-index:2}
-#splash .spTitle.on #spLogo{animation:spLogoIn 2.4s ease-out var(--tw,1500ms) both,spLogoOut 1.4s ease-in calc(var(--td,6200ms) - 1.5s) forwards}
+#splash .spTitle.on #spLogo{animation:spLogoIn 2.8s cubic-bezier(.37,0,.25,1) var(--tw,1500ms) both,spLogoOut 2.4s cubic-bezier(.45,0,.55,1) calc(var(--td,8200ms) - 2.5s) forwards}   /* v3.61 käyttäjä: pehmeä sisään ja ulos, näkyvissä 1 s ja häivytys 1 s pidempään */
 #splash .spTitle .spFull,#splash .spTitle .spVig{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}
 #splash .spTitle .spFull{background:#000}
 #splash .spTitle .spVig{background:radial-gradient(ellipse 62% 58% at 50% 50%,transparent 18%,rgba(0,0,0,.75) 55%,#000 82%)}
@@ -1393,3 +1395,30 @@ html.mobB #splash .ppPanel{max-width:calc(calc(var(--vw,1vw)*100) - 32px - var(-
 html.mob #mapP.panel{padding:8px;max-width:none;max-height:none}
 html.mob #bigmap{--mapS:min(calc((calc(var(--vh,1vh)*100) - var(--sat,0px) - var(--sab,0px)) / var(--mobK,1) - 58px),calc((calc(var(--vw,1vw)*100) - var(--sal,0px) - var(--sar,0px)) / var(--mobK,1) - 150px));width:var(--mapS);height:var(--mapS)}
 html.mob #mapP .legend{font-size:13.8px;margin-top:5px}
+/* v3.61 LOPPUTEKSTIT (ending.js): mustavalkoinen ruutu, valokiilat ja pöly (kanvaasi), taustalla valuvat kuvat, rullaava lista, lopuksi HIIDENMAA-logo */
+#endS{position:fixed;inset:0;z-index:9400;background:#000;opacity:0;overflow:hidden;cursor:none;color:#ececec;font-family:var(--font-cr);-webkit-user-select:none;user-select:none;touch-action:none}
+#endS[hidden]{display:none}
+#endS .enCt{position:absolute;inset:0;opacity:0;will-change:opacity}
+#endS .enBack{position:absolute;inset:-8%;background:center/cover no-repeat;filter:grayscale(1) blur(18px) brightness(.5);opacity:0;transition:opacity 3.5s ease;will-change:opacity}
+#endS .enPhs{position:absolute;inset:0;overflow:hidden}
+#endS .enPh{position:absolute;left:0;top:0;overflow:hidden;opacity:0;will-change:transform,opacity;box-shadow:0 0 50px 10px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.12)}
+#endS .enPh img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05) brightness(.95);will-change:transform}
+#endS .enPh::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6))}
+#endS .enFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#endS .enVig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 72% at 50% 50%,transparent 35%,rgba(0,0,0,.8) 100%)}
+#endS .enRoll{position:absolute;left:50%;top:0;width:min(520px,calc(var(--vw,1vw)*36));text-align:center;will-change:transform;text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9);line-height:1.5}   /* v3.61 käyttäjä: pieni keskitetty teksti, isot välit */
+#endS .enLogoS{display:block;width:min(240px,calc(var(--vw,1vw)*20));height:auto;margin:0 auto;filter:grayscale(1) drop-shadow(0 4px 10px rgba(0,0,0,.9))}
+#endS .enPre{margin-top:10px;font-family:var(--font-ch);font-weight:600;font-size:min(11px,calc(var(--vh,1vh)*2.2));letter-spacing:.24em;text-transform:uppercase;color:#9a9a9a}
+#endS .enSec{margin-top:min(150px,calc(var(--vh,1vh)*26))}
+#endS .enH{font-family:var(--font-ch);font-size:clamp(13px,calc(var(--vh,1vh)*3.1),16px);font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#f2f2f2;margin-bottom:min(26px,calc(var(--vh,1vh)*4.6))}
+#endS .enR{margin-top:min(26px,calc(var(--vh,1vh)*4.6))}
+#endS .enH+.enR{margin-top:0}
+#endS .enRole{font-family:var(--font-ch);font-weight:600;font-size:clamp(9px,calc(var(--vh,1vh)*2.1),10.5px);letter-spacing:.16em;text-transform:uppercase;color:#8e8e8e;margin-bottom:3px}
+#endS .enN{font-size:clamp(11.5px,calc(var(--vh,1vh)*2.7),14px);font-weight:500;letter-spacing:.02em;color:#e2e2e2}
+#endS .enN.big{font-family:var(--font-ch);font-size:clamp(13px,calc(var(--vh,1vh)*3.1),16px);font-weight:800;letter-spacing:.08em;color:#fff}
+#endS .enPy{font-size:.86em;color:#9a9a9a}
+#endS .enSm{margin-top:8px;font-size:min(11px,calc(var(--vh,1vh)*2.2));color:#8c8c8c;font-style:italic}
+#endS .enCopy{font-family:var(--font-ch);font-size:min(11px,calc(var(--vh,1vh)*2.2));color:#7d7d7d;letter-spacing:.1em}
+#endS .enFin .enH{font-size:min(16px,calc(var(--vh,1vh)*3.1));color:#d0d0d0}
+#endS .enN.fin{font-family:var(--font-d);font-size:min(34px,calc(var(--vh,1vh)*6.5));color:#fff;line-height:1.25;text-shadow:0 0 24px rgba(255,255,255,.4),0 3px 14px #000}
+#endS .enLogo{position:absolute;left:50%;top:50%;width:min(820px,calc(var(--vw,1vw)*80));height:auto;opacity:0;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,140,50,.12));will-change:opacity,transform;backface-visibility:hidden}
