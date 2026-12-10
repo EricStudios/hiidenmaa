@@ -1903,6 +1903,19 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.66 käynnistysmusiikki: päävalikon kappale latauksen puolivälissä, muMenu kerran, teema jatkuu, riimusiirtymän ääni ei kommentissa',()=>{const e=[];
+    const g=u=>{const r=new XMLHttpRequest();r.open('GET',u+'?x='+Date.now(),false);r.send();return r.responseText;};const b=g('js/boot.js'),h=g('index.html');
+    if(!/function ldMu\(k\)\{if\(window\.__ldMuDone\|\|k<\.5/.test(h))e.push('ldMu 50 % puuttuu');if(!/ldMu\(k\);\};/.test(h))e.push('__ldSet ei kutsu ldMu');
+    if(!/hiidenmaa_pending/.test(h))e.push('suoraan peliin -ehto');if(!/else window\.__mus\.menu\(\);\}/.test(b))e.push('lyhyt intro ei aloita kappaletta ennen logoa');if(!/MU\.menuDone\)return true/.test(b))e.push('muMenu ei ole kertakäyttöinen');
+    if(!/teema_/.test(window.__mus.menu.toString()))e.push('teema ei jatku');
+    const L=b.split('\n').find(l=>l.indexOf("'riimusiirtyma'")>=0)||'';const c=L.indexOf('//');if(!L||(c>=0&&c<L.indexOf("'riimusiirtyma'")))e.push('riimusiirtyma kommentissa');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.66 mykistys: kaikki äänet yhteisen pääsolmun kautta (__acOut), master 0 → pääsolmu 0',()=>{const e=[];if(typeof window.__acOut!=='function'||typeof window.__acMaster!=='function')return 'virhe __acOut puuttuu';
+    const g=u=>{const r=new XMLHttpRequest();r.open('GET',u+'?x='+Date.now(),false);r.send();return r.responseText;};
+    for(const f of ['js/boot.js','js/audio.js','js/ending.js','js/main.js','js/fishphys.js','js/tackle.js']){const L=g(f).split('\n').filter(l=>/connect\([^)]*\.destination\)/.test(l)&&!/__acOut|mobPrime/.test(l));if(L.length)e.push(f+' liittyy suoraan destinationiin');}
+    const ac=window.__AC;if(ac){const m=SET.volMaster;SET.volMaster=0;window.__acMaster();SET.volMaster=m;
+      const gn=window.__acOut(ac);if(!gn||gn.context!==ac)e.push('pääsolmu');window.__acMaster();}
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.65 iPhone-musiikki: pitkän intron teema jatkuu valikkoon, avatut soittimet kierrätetään, estetty kappale / taustaääni alkaa seuraavasta kosketuksesta',()=>{const e=[];
     if(!/teema_/.test(window.__mus.menu.toString()))e.push('muMenu ei jatka teemaa');if(!Array.isArray(window.__mus._mu.pool))e.push('MU.pool puuttuu');
     const r=new XMLHttpRequest();r.open('GET','js/boot.js?x='+Date.now(),false);r.send();const b=r.responseText;

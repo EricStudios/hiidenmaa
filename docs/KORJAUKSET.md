@@ -878,3 +878,15 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   eleestä (`SND_RT_EV`). Lisäksi pitkän intron teema jatkuu valikkoon (`muMenu`), päävalikon kappale sen jälkeen.
 - **Testaus:** scratchpad `ios/ios.mjs` – iPhone 13 -emulaatio, `play()` estetty ilman kosketusta (myös `touchstart` kelpaa kuten WebKitissä), AudioContext lukossa kunnes napautus,
   `navigator.webdriver` piilotettu (muuten boot.js ohittaa äänten lukituksen: `wd`). Vanhalla koodilla paavalikko + maailman kappale estettiin, uudella soivat.
+
+## 135. Riimusiirtymän ääni ei soinut (v3.61–v3.65)
+- boot.js `next()`: v3.61:ssä spTitle-rivin perään lisätty `// …`-kommentti nieli samalla rivillä olleen `else if(n==='spTrans')window.__bootSnd('aloitus','riimusiirtyma')`.
+  Ei virhettä konsolissa – ääni vain puuttui pitkän intron riimusiirtymästä.
+- **Korjaus:** kommentti `/* */`-muotoon ja spTrans omalle rivilleen. Sääntö (49): rivin keskellä vain `/* */`; kun lisäät `//`-kommentin, tarkista ettei sen perässä ole koodia.
+- Tarkistusrivi v3.66 lukee boot.js:n ja varmistaa, että `riimusiirtyma`-rivi ei ole kommentin sisällä.
+
+## 136. Mykistys ei hiljentänyt jo soivia taustaääniä (v3.60–v3.65)
+- Mykistysnappi asettaa `SET.volMaster` 0, mutta äänen taso (`volK`) laskettiin vain soiton alussa → jo soivat silmukat (2D-valikkotaustojen äänet `mbgLong`, suoratoistot)
+  jäivät soimaan; vain musiikki (`__mus.apply`) ja uudet äänet hiljenivät.
+- **Korjaus:** yksi pääsolmu kaikille Web Audio -äänille: boot.js `window.__acOut(ac)` (GainNode → `ac.destination`), `__acMaster()` asettaa sen 0/1 (`volMaster` 0 tai `SET.sound` pois → 0).
+  **Uusi ääni liitetään aina `__acOut(a)`:han, ei `a.destination`:iin.** Tarkistusrivi v3.66 varmistaa, ettei `.destination`-liitoksia ole muualla (paitsi mobPrime-hiljaisuus).
