@@ -1903,9 +1903,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
-  t('v3.64 voittokappale käynnistyy aina Kalmanvartijan kaatuessa (myös ilman pomopalkkia) ja kiinalainen nimi eri kuin kutsumanimi',()=>{const e=[];
+  t('v3.64 voittokappale käynnistyy aina Kalmanvartijan kaatuessa (myös ilman pomopalkkia), pomon saalis ei hukkaannu loppujakson aikana, kiinalainen nimi eri kuin kutsumanimi',()=>{const e=[];
     if(!/MUS_FB\.vd=\{t:playTime/.test(endBegin.toString()))e.push('endBegin ei käynnistä voittokappaletta');
     if(/米若岚|凯文峰|诺晓雪/.test(Object.values(CR_N).join(' ')))e.push('vanhat äänteelliset nimet');
+    if(!/d\.endL&&typeof END!=='undefined'&&\(END\.ph\|\|END\.post\)\)d\.lost=0/.test(updateDrops.toString()))e.push('pomon saalis voi hukkua loppujakson aikana');
     return e.length?'virhe '+e.join(','):true;});
   t('v3.63 lopputekstit: 1–4 nimeä / tehtävä, tarkat tehtävät ryhmissä (iso väli ryhmien välissä), nimiä Aasiasta vähintään 6 kirjoitusjärjestelmällä',()=>{const e=[];let roles=0,el=0,grp=0;const all=[];
     for(const [h,groups] of CREDITS){if(!Array.isArray(groups)||!groups.every(g=>Array.isArray(g)&&g.every(r=>Array.isArray(r)&&Array.isArray(r[1]))))e.push('rakenne '+h);

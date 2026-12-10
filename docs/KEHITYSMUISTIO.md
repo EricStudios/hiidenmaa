@@ -3,7 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.63, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.64, 10.12.2026)
+
+- **Versio 3.64 – loppujakson lopputestaus ja korjaukset** (käyttäjä 10.12.: "aja testit ja katso, että kaikki toimii … feidit asialliset … peli pysähtyy … ajoitukset oikein";
+  "kiinalaisten nimi ei tarvi olla sama kuin kansainvälinen kutsumanimi"). Reaaliaikainen koko loppujakson testi oikeassa pelisilmukassa (28 tarkistusta OK) löysi 2 vikaa:
+  voittokappale ei soinut nopeassa kaadossa (KORJAUKSET 132) ja Vartijan sydän saattoi hukkua arkkuun jakson aikana (KORJAUKSET 133). PR #64 (v3.60–v3.63) yhdistettiin; v3.64 uusi PR.
 
 - **Versio 3.63 – lopputekstien sisältö uusiksi** (käyttäjä 10.12.: "monta nimeä yhden tehtävän alle 1–4", "tosi yksityiskohtaisia tehtäviä … ammattisanastoa", "samaan aiheeseen liittyvät
   vierekkäin, sitten iso väli eri ryhmään", "paljon nimiä … Aasian maista vaikka 6 eri maasta, eri kirjoitusjärjestelmiä, suuri osa ruotsalaisia, suomalaisia ja amerikkalaisia").
@@ -550,6 +554,16 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.64 (käyttäjä 10.12.: loppujakson lopputestaus, kiinalaiset nimet)
+- **Kiinalaiset nimet** (`CR_N`): merkit ja pinyin eivät enää jäljittele kutsumanimen ääntämistä (esim. “Mira” 韩霁岚 (Hán Jìlán), “Leo” 邵临川 (Shào Línchuān), Taiwan “Vivian” 鄭霧嵐 (Zhèng Wùlán)).
+  Käyttäjän omat mallit “Elia” 艾力尔 (Àilì'ěr) ja “Emily” 过艾米来 (Guò Àimǐlái) ennallaan.
+- **Voittokappale aina** (`endBegin` asettaa `MUS_FB.vd`): ennen vain, jos pomopalkki oli rekisteröinyt pomon (KORJAUKSET 132).
+- **Pomon saalis pysyy** (`updateDrops`: `d.endL` + `END.ph`/`END.post` → `d.lost=0`; KORJAUKSET 133).
+- **Reaaliaikainen testi** (scratchpad `fin/full.mjs` + `anal.mjs`, 960 × 540, näytteet 0,25 s): vaihe 1 = 54,1 s (voittokappale 53,5 s), parantuminen 19,4 s ja usva 0;
+  häivytys mustaan 3 s, tekstit esiin 2,5 s, rullaus 119,0 s tasaisesti 258–260 px/s, tekstit pois 2,5 s, logo 4,5 + 3 + 6,5 s, paluu 3,5 s – kaikki käyrät monotonisia (sstep, ei hyppyjä).
+  Vaiheet 2–6: vuorokaudenaika, pelaaja ja olennot eivät liiku, HUD piilossa, kuolemattomuus + lukot päällä; terveys ei laske; tallennus estetty kunnes automaattitallennus
+  (won, moorHeal = 1); voittoruutu → lukot pois, jonon ilmoitukset ja muistutus keräämättömästä saaliista 10 s kohdalla.
 
 ### v3.63 (käyttäjä 10.12.: lopputekstien tehtävät, ryhmät ja nimet)
 - `CREDITS`-rakenne: [osasto, [ryhmä, …], iso, huomautus], ryhmä = [[tehtävä, [1–4 nimeä]], …]. HTML `.enG` (ryhmä) > `.enR` (tehtävä). Välit: ryhmien välissä `min(84px, 13 vh)` (n. 4 riviä),
