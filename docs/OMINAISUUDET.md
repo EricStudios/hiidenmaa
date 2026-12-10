@@ -1227,8 +1227,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   ja alttarin ympärille kasvaa 950 kirjavaa kukkaa (2–21 m, alttarilta ulospäin). Pysyvä (`flags.moorHeal`).
 - Kappaleen loputtua: hallinta pois, maailma pysähtyy ja häipyy mustaan (3 s). **Lopputekstit** = lopputekstien kappale (104 s) + 15 s, ei ohitettavissa: mustavalkoinen kuva, valokiilat ja pöly
   koko ruudulla, pieni HIIDENMAA-logo listan yläpäässä, keskellä pieni suomenkielinen teksti (otsikot Cinzel, nimet EB Garamond, otsikko 2 px nimiä isompi), isot välit (osastojen välissä n. 12 riviä; saman tehtävän nimet allekkain).
-  21 osastoa, 85 ryhmää ja 259 tarkkaa tehtävää (v3.63; 1–4 nimeä tehtävää kohden, samaan aiheeseen liittyvät tehtävät tiiviisti peräkkäin, ryhmien välissä n. 4 riviä), 184 nimeä, keksityt kansainväliset nimet (kiinalaiset muodossa “Kutsumanimi” merkit (pinyin)). Sivuilla 23 mustavalkoista pelikuvaa + pelaajan 3 omaa kuvaa nousevat
+  22 osastoa, 92 ryhmää ja 287 tarkkaa tehtävää (v3.69; v3.63: 1–4 nimeä tehtävää kohden, samaan aiheeseen liittyvät tehtävät tiiviisti peräkkäin, ryhmien välissä n. 4 riviä), 192 nimeä, keksityt kansainväliset nimet (kiinalaiset muodossa “Kutsumanimi” merkit (pinyin)). Sivuilla 23 mustavalkoista pelikuvaa + pelaajan 3 omaa kuvaa nousevat
   hitaammin kuin teksti. Lopussa "Suurimmat kiitokset:" + seikkailijan nimi (tai "Sinulle"). Automaattitallennus 4 s ennen loppua.
+  v3.69: logon alla ennen tekijöitä kappale (kiitos pelaajalle + yksi virke tarinan synnystä); tehtävien perässä pieni lyhenne (SFX, ADR, AD, DP, DIT, VFX, UI, QA …); osasto
+  Kamera ja valaisu; elokuvatuotannon tehtävät (apulaisohjaajat, kamera-assistentit, jälkiäänitys, M&E-miksaus …). Viimeisenä kiitosten alla tekijänoikeudet: © 2026 EricStudios ja
+  KSPK-Tech, kaikki oikeudet pidätetään, luvaton kopiointi kielletty, fiktiolauseke ja kolmannen osapuolen lisenssit (three.js, fontit); rulla pysähtyy niin, että molemmat näkyvät.
 - Sitten musta 2,5 s → HIIDENMAA-logo esiin 4,5 s, näkyvissä 3 s, häipyy 6,5 s → häivytys takaisin peliin 3,5 s → kuolemattomuus pois → voittoruutu "Hiidenmaa on vapaa" → jonon ilmoitukset.
   10 s pelin jatkumisesta muistutus, jos pomon saaliita on yhä keräämättä. Pomon saaliit pysyvät Kalmankehällä loppujakson ja muistutuksen ajan (v3.64; arvoesineiden
   tavallinen 60 s hukkasääntö alkaa vasta sen jälkeen). Voittokappale alkaa aina pomon kaatuessa (v3.64).

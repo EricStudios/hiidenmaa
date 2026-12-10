@@ -3,13 +3,18 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.68, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.69, 10.12.2026)
+
+- **Versio 3.69 – lopputekstien lisäykset** (käyttäjä 10.12.: "varmista, että lopputeksteissä on näitä asioita" + lista 32 tehtävästä: ääni ja musiikki, ohjaus ja tuotanto,
+  kamera ja valaisu, visuaaliset tehosteet ja grafiikka, pelituotanto; "ennen credittejä pieni kiitos pelaajalle ja lyhyt virke pelin tarinan keksimisestä ja toteutumisesta
+  kappaleena alussa; lopussa copyrightit, vuosiluku ja oikeudet"). Kaikki 32 tehtävää lisätty suomeksi (lyhenne pienellä perässä, esim. SFX, AD, DIT), uusi osasto
+  **Kamera ja valaisu**, alkukappale `END_INTRO`, loppuun tekijänoikeudet `END_COPY` (kiitosten alle, pysähtyy ruutuun). PR #68 (v3.67–v3.68) yhdistetty; v3.69 = uusi PR.
 
 - **Versio 3.68 – kaikkien Game DVR -kappaleiden katkot korjattu** (käyttäjä 10.12.: "aika hyvä, tee korjaukset samalla tavalla myös kappaleisiin, joiden raw-alkuperä on
   Game DVR -näytöntallenne … lopuksi kaikki korjatut audiot peliin ja PR"). Game DVR -tallenteita (metatieto `artist=Microsoft Game DVR`) oli 4: paavalikko (v3.67),
   **vartijan_legenda** (pomotaistelu, 5 katkoa 4 kohdassa), **vartijan_voitto** (3 katkoa 2 kohdassa), **lopputekstit** (6 katkoa 3 kohdassa). Muut 17 kappaletta ovat Sunon
   latauksia – niihin ei koskettu. Työkalu parani (näytetaajuus 48 kHz, taso energian mukaan, särinän jatko) → paavalikko ajettiin samalla uudelleen. Alkuperäiset `music/odottaa/`.
-  v3.67 (PR #68, ei vielä yhdistetty) + v3.68 samassa PR:ssä.
+  v3.67 + v3.68 = PR #68 (yhdistetty).
 
 - **Versio 3.67 – päävalikon kappaleen katkot korjattu** (käyttäjä 10.12.: "päävalikon uudessa kappaleessa useita pätkimis- ja lagikohtia … nauhoitettu
   näytöntallennuksella, kone rasituksessa … 6–11 s ja myöhemmin lisää"; "hidastempoista musiikkia, viuluja, jousisoittimia, ehkä puhallin"). 7 hiljaista 10/20 ms:n aukkoa
@@ -575,6 +580,27 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.69 (käyttäjä 10.12.: lopputekstien tehtävät, alkukappale ja tekijänoikeudet)
+- **Tehtävät (32, käyttäjän lista):** suomenkielinen nimike + standardilyhenne pienellä harmaalla (`endRole`: tehtävän lopun "(…)" → `<span class="enAb">`; koskee myös vanhoja
+  "(LOD)", "(EQ)", "(LUFS)", "(UI SFX)"). Englanninkieliset aukikirjoitukset jätetty pois (lopputekstit kokonaan suomeksi, v3.61).
+  - Ääni: äänitehosteiden leikkaaja / suunnittelija (SFX), jälkiäänittäjä / -miksaaja (ADR), ääninäyttelijä / -ohjaaja (VO), dialogileikkaaja (DX), taustaäänien leikkaaja (BG),
+    musiikki- ja tehostemiksaaja (M&E), ääniassistentti (PA); Musiikki: musiikkileikkaaja / -koordinaattori (MX).
+  - Ohjaus: 1. apulaisohjaaja (AD) (ent. "Apulaisohjaaja"), 2. apulaisohjaaja (AD); Tuotanto: vastaava tuottaja (EP), tuotantopäällikkö (UPM), tuotantoassistentti (PA), projektipäällikkö (PM).
+  - **Uusi osasto Kamera ja valaisu** (Grafiikan jälkeen): pääkuvaaja (DP), 1. kamera-assistentti / tarkentaja (AC), 2. kamera-assistentti (AC), digitaalisen kuvan teknikko (DIT),
+    kakkoskameran operaattori (B-Cam) + pelin omat kameratyöt (intron kameralento, valikon kamerakierros, kuolinkamera) + valaistusryhmä siirretty Grafiikasta.
+  - Visuaaliset tehosteet: visuaalisten tehosteiden johtaja / artisti (VFX) (ent. "Tehosteiden johtaja"), fyysisten erikoistehosteiden tekijä (SPFX), tietokonegrafiikka-artisti (CG),
+    liikkeenkaappausteknikko / -animaattori (Mocap), digitaalisen jälkikäsittelyn värimäärittelijä (DI).
+  - Pelituotanto hajautettu osastoihin: käyttöliittymäartisti (UI) ja käyttäjäkokemussuunnittelija (UX) → Käyttöliittymä; pelitestaajat (QA) (ent. "Testaajat") → Laadunvarmistus;
+    tekoälyohjelmoijat (AI) (ent. "Tekoäly") → Ohjelmointi; ei-pelattavien hahmojen suunnittelija (NPC) → Pelisuunnittelu; ympäristöartisti, tekninen artisti → Grafiikka;
+    lokalisointitestaaja (Loc QA) → Lokalisointi. Uudet keksityt nimet: Kielo Vuorenlumme, Quinn Ashwhistle, Leif Dimvägen, Brody Larkspurne, Reino Tuulenkaato,
+    Maj-Britt Ljungfrost, Rowan Mistbrook, Nooa Kaikulampi. Yhteensä 22 osastoa, 92 ryhmää, 287 tehtävää, 192 nimeä (ennen 21/85/259/184) → rulla ~10 % nopeampi (sama kesto).
+- **Alkukappale** (`END_INTRO`, `.enIntro` logon ja "esittävät"-rivin alla, ennen Pääosissa): "Kiitos, että lähdit kanssamme matkaan. Hiidenmaan tarina sai alkunsa yhdestä
+  ajatuksesta – saaresta, jonka muinaiset kalmat eivät saaneet levätä – ja kasvoi luonnos luonnokselta, riimu riimulta siksi maailmaksi, jonka juuri kuljit läpi."
+- **Tekijänoikeudet** (`END_COPY`, `END_YEAR` 2026, `#enCopy`): siirretty "Suurimmat kiitokset" -kortin ALLE; rulla pysähtyy niin, että kiitokset + oikeudet ovat yhdessä
+  ruudun keskellä (`endRollStart`: keskikohta `#enFin`in yläreunasta `#enCopy`n alareunaan). Rivit: © 2026 EricStudios ja KSPK-Tech, kaikki oikeudet pidätetään;
+  nimi, logo, tarina, hahmot, kuvat, musiikki ja äänet tekijöidensä omaisuutta, luvaton kopiointi kielletty; fiktiolauseke; kolmannen osapuolen lisenssit (three.js MIT, fontit SIL OFL).
+- Kehityksessä sattui KORJAUKSET 49 -virhe (rivin keskellä `//` → `END.y1` jäi asettamatta, rulla ei liikkunut) – korjattu `/* */`:llä; tarkistusrivi v3.69 vahtii tätä.
 
 ### v3.68 (käyttäjä 10.12.: muiden Game DVR -kappaleiden pätkiminen)
 - **Tunnistus:** raw-tiedoston metatieto `artist=Microsoft Game DVR` (otsikko "Create/Library | Suno - Google Chrome"): `pomot/vartijan_legenda` (48 kHz), `pomot/vartijan_voitto`,
