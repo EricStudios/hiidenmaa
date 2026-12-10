@@ -92,14 +92,14 @@ function flowerTick(ht){if(ht<0){if(FLOWER.im&&FLOWER.im.visible){FLOWER.im.visi
    v3.63 käyttäjä: 1–4 nimeä / tehtävä, tarkat ammattitehtävät, samaan aiheeseen liittyvät tehtävät vierekkäin ryhmässä, iso väli ryhmien välissä,
    paljon nimiä eri maista – Aasiasta useita kirjoitusjärjestelmiä, suurin osa ruotsalaisia, suomalaisia ja amerikkalaisia) ----------------
    Nimet ovat keksittyjä (pelin sanoista kootut tai harvinaiset yhdistelmät), jotta ne eivät vahingossa ole oikeita henkilöitä.
-   Kiinalaiset nimet: “kutsumanimi” merkit (pinyin) – käyttäjän malli “Elia” 艾力尔 (Àilì'ěr); muut kirjoitusjärjestelmät: alkuperäinen (latinointi).
+   Kiinalaiset nimet: “kutsumanimi” merkit (pinyin) – käyttäjän malli “Elia” 艾力尔 (Àilì'ěr); v3.64 käyttäjä: kiinalainen nimi saa olla eri kuin kutsumanimi (ei äänteellistä vastinetta); muut kirjoitusjärjestelmät: alkuperäinen (latinointi).
    Rakenne: [osaston otsikko, [ryhmä, ryhmä, …], iso, huomautus]; ryhmä = [[tehtävä, [1–4 nimeä]], …]. */
 const EL='“Elia” 艾力尔 (Àilì\'ěr)';
 const CR_N={   // toistuvat kansainväliset nimet (kirjoitusasu yhdessä paikassa)
-  mira:'“Mira” 米若岚 (Mǐ Ruòlán)',kai:'“Kai” 凯文峰 (Kǎi Wénfēng)',ivy:'“Ivy” 艾薇青 (Àiwēi Qīng)',leo:'“Leo” 林逸辰 (Lín Yìchén)',nora:'“Nora” 诺晓雪 (Nuò Xiǎoxuě)',
-  sam:'“Sam” 沈山木 (Shěn Shānmù)',luna:'“Luna” 陆月娜 (Lù Yuènà)',jade:'“Jade” 江玉澜 (Jiāng Yùlán)',ann:'“Ann” 安若溪 (Ān Ruòxī)',zoe:'“Zoe” 左雾晴 (Zuǒ Wùqíng)',
-  ben:'“Ben” 贝松岩 (Bèi Sōngyán)',emily:'“Emily” 过艾米来 (Guò Àimǐlái)',ray:'“Ray” 雷远舟 (Léi Yuǎnzhōu)',lily:'“Lily” 黎莉雾 (Lí Lìwù)',tom:'“Tom” 唐墨松 (Táng Mòsōng)',
-  wei:'“Wei” 魏霧嵐 (Wèi Wùlán)',ian:'“Ian” 殷澗舟 (Yīn Jiànzhōu)',                                   // Taiwan (perinteiset merkit)
+  mira:'“Mira” 韩霁岚 (Hán Jìlán)',kai:'“Kai” 宋砚秋 (Sòng Yànqiū)',ivy:'“Ivy” 程芷汀 (Chéng Zhǐtīng)',leo:'“Leo” 邵临川 (Shào Línchuān)',nora:'“Nora” 方晚汐 (Fāng Wǎnxī)',
+  sam:'“Sam” 霍知远 (Huò Zhīyuǎn)',luna:'“Luna” 苏星芜 (Sū Xīngwú)',jade:'“Jade” 叶清漪 (Yè Qīngyī)',ann:'“Ann” 顾南汀 (Gù Nántīng)',zoe:'“Zoe” 柏苒 (Bǎi Rǎn)',
+  ben:'“Ben” 祁峻屹 (Qí Jùnyì)',emily:'“Emily” 过艾米来 (Guò Àimǐlái)',ray:'“Ray” 卓怀瑾 (Zhuó Huáijǐn)',lily:'“Lily” 温霜序 (Wēn Shuāngxù)',tom:'“Tom” 邱野渡 (Qiū Yědù)',
+  wei:'“Vivian” 鄭霧嵐 (Zhèng Wùlán)',ian:'“Ian” 彭澗舟 (Péng Jiànzhōu)',                                   // Taiwan (perinteiset merkit)
   sumi:'苔川 澄 (Kokegawa Sumi)',minato:'灯森 湊 (Hitomori Minato)',ruri:'雪見坂 瑠璃 (Yukimizaka Ruri)',sota:'篝野 颯太 (Kagarino Sōta)',haruka:'苔庭 遥 (Kokeniwa Haruka)',   // Japani
   yun:'윤바람결 (Yun Baramgyeol)',han:'한별솔 (Han Byeolsol)',seo:'서안개 (Seo An-gae)',do_:'도하늘빛 (Do Haneulbit)',                                        // Korea
   chon:'ชลธิชา หมอกวารี (Chonthicha Mokwari)',krit:'กฤติน ไฟป่าแสง (Krittin Faipasaeng)',                                                                   // Thaimaa
