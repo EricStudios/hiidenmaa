@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='3.59';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='3.60';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -37,7 +37,7 @@ addEventListener('pointerup',e=>{const b=e.target&&e.target.closest&&e.target.cl
 function lastWorld(m){let b=-1,t=-1;m.forEach((w,i)=>{if(w&&(w.at||0)>t){t=w.at||0;b=i;}});return b;}
 /* v1.46: valikon näkymät. 'main' = päänäkymä ilman vieritystä; 'worlds' ja 'settings' (Asetukset/Näppäimet) korvaavat sen leveällä
    näkymällä tyhjään tilaan. Takaisin-painike tai P palaa. #settings-paneelin hidden-tila ohjaa settings-näkymää (MutationObserver). */
-function setMenuView(v){const M=$('#menu');if(!M||M.dataset.view===v)return;M.dataset.view=v;
+function setMenuView(v){const M=$('#menu');if(!M||M.dataset.view===v)return;M.dataset.view=v;if(v==='main')muteSync();   /* v3.60 liukuri on voinut muuttaa masteria */
   if(v==='worlds')$('#mvTitle').textContent='Maailmat';else if(v==='settings')$('#mvTitle').textContent=setTab==='keys'?'Näppäimet':'Asetukset';
   else{M.classList.remove('anim');void M.offsetWidth;M.classList.add('anim');}
   if(typeof sfx==='function')sfx('pickup',v==='main'?.8:1.2,.25);}
@@ -522,3 +522,11 @@ const QUIT_HOLD=1;
   b.addEventListener('pointerdown',start);b.addEventListener('mousedown',start);b.addEventListener('touchstart',start,{passive:false});
   for(const ev of ['pointerup','mouseup','mouseleave','pointerleave','touchend','touchcancel','blur'])b.addEventListener(ev,()=>{if(t0)stop();saved=false;});
   b.onclick=e=>e.preventDefault();})();
+/* v3.60 käyttäjä: mykistysnappi Poistu-ruksin yläpuolella kaikilla alustoilla. Kaikkien äänten voimakkuus (master, SET.volMaster) 0 % ja takaisin
+   edelliseen (SET.muteV). Ääniä ei pysäytetä eikä niiden toisto muutu, vain voimakkuus; tila tallentuu asetuksiin ja näkyy Asetukset › Äänet-liukurissa. */
+function muteOn(){return !(+(SET.volMaster??1)>0);}
+function muteToggle(){if(muteOn())SET.volMaster=+SET.muteV>0?+SET.muteV:1;else{SET.muteV=+(SET.volMaster??1);SET.volMaster=0;}
+  saveSet();if(window.__mus)window.__mus.apply();muteSync();if(!muteOn()&&typeof mSnd==='function')mSnd('valikko','klikkaus');}
+function muteSync(){const b=$('#bMute');if(!b)return;const m=muteOn(),t=m?'Äänet päälle':'Mykistä äänet';b.classList.toggle('on',m);b.setAttribute('aria-pressed',m?'true':'false');
+  b.setAttribute('aria-label',t);const x=b.querySelector('.qTxt');if(x)x.textContent=t;}
+(function(){const b=$('#bMute');if(!b)return;b.addEventListener('click',e=>{e.preventDefault();muteToggle();});muteSync();})();

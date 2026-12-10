@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.59, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.60, 10.12.2026)
+
+- **Versio 3.60 – mobiiliversio aina vaakaan, mykistysnappi** (käyttäjä 10.12.: "pakottaa aina sen vaakaan … ei edes mahdollisuutta pelata pystyssä … mutta voi kääntyä ympäri,
+  jos puhelimen kääntää 180 astetta" + tarkennus "jos puhelin kääntää niin kääntyy automaattisesti niinkuin normaalisti, mutta ei pystyasentoja"; nimitys **Mobiiliversio**, ei puhelinversio).
+  Pystyssä koko sivu kierretään 90° (näennäinen vaakanäkymä `window.__rot`, boot.js) → peli näyttää täsmälleen samalta kuin vaakaan käännettynä. 180° kääntö: selain itse
+  (kierto vapaana, Androidilla lisäksi natiivi vaakalukitus) tai liikeanturi (iPhonen pystylukitus päällä; iPhone kysyy kerran liikeluvan). Lisäksi **mykistysnappi** Poistu-ruksin
+  yläpuolella kaikilla alustoilla (master 0 % ja takaisin) ja mobiilin yläreunan napit 2 px alempana (osuma-alueet testattu). Sama PR kuin v3.58–v3.59.
 
 - **Versio 3.59 – väsytys "kävele taaksepäin ja odota"** (käyttäjä 10.12.: "kohta 3 peli on outo ja epäselvä … tee vaan että kävele taaksepäin ja odota … vain haastavimmissa kaloissa,
   paino ja koko top 15 %"). Korvaa v3.54:n "vapa vastaan kala" -mallin: ei kalaa kohti kävelyä eikä katseen puolta. Tavallinen kala (85 %) tulee kävelemällä taaksepäin ilman vaaraa;
@@ -529,6 +535,27 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.60 (käyttäjä 10.12.: mobiiliversio aina vaakaan; mykistysnappi; yläreunan napit 2 px alas)
+- **Aina vaakaan** (`js/boot.js` heti `window.__mobB`:n jälkeen, vain kun `MB.on`): `ROT = window.__rot` (`a` ∈ {0, 90, −90} = CSS-kierto myötäpäivään, `pref` = suunta pystyssä, `gs` = anturin merkki).
+  Kun näkymä on pysty (korkeus > 1,05 × leveys), `html.rot` + `rot90`/`rotm`: `body` kiinteä `--rH` × `--rW` ja kierretty (`translateX(var(--rW)) rotate(90deg)` / `translateY(var(--rH)) rotate(-90deg)`).
+  **Näennäinen vaakanäkymä:** `innerWidth`/`innerHeight` vaihdetaan päittäin, `Touch`/`MouseEvent` `clientX`/`clientY` muunnetaan, `getBoundingClientRect` ja `elementFromPoint(s)` muunnetaan
+  → pelin koodi (mobile.js, ui.js, renderer) näkee vaakanäkymän eikä tarvitse muutoksia. Muunnokset: rot90 näennäinen (x, y) = (cy, rW − cx), todellinen = (rW − y, x); rot −90 näennäinen = (rH − cy, cx), todellinen = (y, rH − x).
+- **Suunta:** vaakanäkymässä muistetaan puoli `screen.orientation.angle` (90 → 90, 270 → −90), jolloin pystyyn käännettäessä sisältö pysyy laitteessa samassa asennossa. Pystylukituksella
+  (iPhone) suunta vaihtuu liikeanturista: `deviceorientation` gamma |g| > 55° 350 ms → puoli; merkki kalibroidaan vaakanäkymässä (`hiidenmaa_rotgs`), puoli muistiin `hiidenmaa_rotpref`.
+  iPhone: `DeviceOrientationEvent.requestPermission` kerran ensimmäisestä kosketuksesta kierrettynä. Android: manifestin `orientation: landscape` + koko näytön `screen.orientation.lock('landscape')` (ennallaan).
+- **CSS (sääntö):** näkymäyksiköt aina muodossa `calc(var(--vw,1vw)*N)` / `calc(var(--vh,1vh)*N)` (114 kohtaa muunnettu + index.html:n 121 inline-tyyliä; `--vw`/`--vh` = näennäinen 1 %,
+  mobiilissa myös ilman kiertoa = näkyvä korkeus, joten v3.59:n `svh`-kaksoismäärittelyt poistettu). Leveys/korkeus-mediakyselyt peilattu: alkuperäinen `:where(html:not(.rot))` ja kopio
+  `:where(html.rot)` leveys ↔ korkeus vaihdettuna (21 lohkoa). Turva-alueet vain `var(--saX,env(…))`; kierrettynä `--sal`… vaihdetaan reunoittain (`html.mob.rot90`/`rotm`).
+- Asetus Mobiiliversio pois → kierto loppuu heti (`mobApply` asettaa `__rot.on`). `#mobRot` "Käännä puhelin vaakaan" jää vain varalle (mobiiliversio pakotettu päälle tietokoneella).
+- **Mykistysnappi** (käyttäjä: "sulkemisnapin yläpuolelle mute nappi … master volume 0 % toggle ja takaisin … kaikissa käyttöjärjestelmissä … toisto ei muutu"): `#bMute` valikossa `#bQuit`:n
+  yläpuolella (bottom 62 px, mobiilissa turva-alueen mukaan), oma SVG-kaiutin (yliviivattu mykistettynä, ei emojia), `muteToggle`/`muteSync`/`muteOn` (main.js): `SET.volMaster` 0 ↔ edellinen
+  (`SET.muteV`, 0 → 100 %), tallentuu asetuksiin (myös boot.js:n äänet lukevat sen), musiikki `__mus.apply()`. Liukuri Asetukset › Äänet näyttää saman arvon, `setMenuView('main')` päivittää napin.
+- **Mobiilin yläreunan napit 2 px alas** (käyttäjä: "varmista … yläreunan napit pelissä ja niiden hitbox ja ota yläreunasta irti 2 pikseliä"): `#mobTop` top `calc(4px + 2px / var(--mbK,1))` = tarkalleen +2 px
+  zoomista riippumatta (852×393: 4 → 6 px, 667×375: 3,1 → 5,1 px). Testattu kosketuksin: Reppu, Lisää, Valikko, Kartta, Taso keskeltä ja ruudun yläreunasta (y = 1 px), jokainen napin sisäpiste osuu omaan nappiinsa.
+- Testit (emulaatio, iPhone-UA): kierretty pysty 393×852 = vaaka 852×393 pikselilleen (valikko, peli, aloitusjakso; erot vain animaatioissa), joystick/katse/napit samat tulokset, 180° kääntö anturilla,
+  kierto pois/päälle asetuksesta, tietokoneen asettelu 1280×720 ja 1024×600 ennallaan. Oikealla puhelimella testaamatta.
+- Tarkistus: rivit v3.60 (aina vaakaan, mykistys + yläreunan napit); v3.59- ja v3.23-rivien CSS-haut päivitetty uuteen yksikkömuotoon.
 
 ### v3.59 (käyttäjä 10.12.: väsytys selkeäksi – "kävele taaksepäin ja odota", peli vain haastavimmilla kaloilla; Safarin aloitusjakso)
 - **Uusi väsytysmalli** (`fpFxStep` fishphys.js, korvaa v3.54:n): ainoa ohjaus on **kävely taaksepäin** (pelaajan nopeus poispäin kalasta `bv`, fpPull mittaa `P.pos`-muutoksesta).

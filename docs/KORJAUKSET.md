@@ -843,3 +843,12 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 - Kun tavoite piilotetaan (Tehtävä-nappi), `#hudHint` näkyy tavoitteen paikalla, mutta `mobHudPos` siirsi painon ja tason ylös tavoitteen puuttuessa → päällekkäin.
   Korjaus: `mobHudPos` laskee alkukorkeuden myös `#hudHint`:n alareunasta (ei `.below`-tilassa).
 
+## 129. Kierretty mobiilinäkymä 8 px sivussa (v3.60)
+- Pystyasennon kierrossa (`html.rot body` kiinteä + `rotate`) kaikki oli (+8, −8) px väärässä paikassa: selaimen oletusmarginaali `body{margin:8px}` siirsi kierrettyä runkoa.
+  Korjaus: `html.rot body{…margin:0…}`. **Sääntö:** kun elementti kierretään `transform`illa koko näytön kokoisena, nollaa marginaali ja aseta `transform-origin:0 0`.
+
+## 130. Näkymäyksiköt ja kierto (v3.60)
+- Kierretyssä tilassa selaimen `vw`/`vh` viittaavat todelliseen (pysty)näkymään, joten `50vw` olisi väärä. **Sääntö:** CSS:ssä ja inline-tyyleissä vain `calc(var(--vw,1vw)*N)` /
+  `calc(var(--vh,1vh)*N)` (boot.js asettaa näennäiset arvot), mediakyselyt leveys/korkeus aina peilattuina (`:where(html:not(.rot))` + `:where(html.rot)` vaihdettuna), turva-alueet `var(--saX,env(…))`.
+  Tarkistusrivi v3.60 huomaa raa'an yksikön. Tarkistuksen CSS-haut kirjoitetaan uudelle muodolle (computed `cssText` säilyttää var()-lausekkeen kirjoitusasun, välilyönnit voivat puuttua).
+

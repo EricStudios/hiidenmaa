@@ -886,6 +886,16 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.60 – mobiiliversio aina vaakaan, mykistysnappi
+- **Mobiiliversio on aina vaakanäkymässä.** Jos puhelinta pidetään pystyssä, peli piirretään silti vaakaan (sivuttain), täsmälleen samannäköisenä kuin vaakaan käännettynä.
+  Pystynäkymää ei ole.
+- **Kääntyy automaattisesti kuten tavallisesti:** kun puhelimen kääntää 180° (vaaka toisin päin), peli kääntyy mukana – selain hoitaa sen, kun automaattinen kierto on päällä
+  (Androidilla koko näytön tilassa ja kotinäytöltä avattuna järjestelmän vaakalukitus). iPhonen pystylukituksen ollessa päällä kääntö tulee liikeanturista; iPhone kysyy kerran luvan liikkeen ja suunnan käyttöön.
+- Kun mobiiliversio on asetuksista pois, sivua ei kierretä.
+- **Mykistysnappi** valikon oikeassa alakulmassa Poistu-ruksin yläpuolella (kaikilla alustoilla): kaiutin = äänet päällä, yliviivattu kaiutin = mykistetty. Painallus asettaa kaikkien äänten
+  voimakkuuden (master) 0 %:iin ja seuraava palauttaa edellisen arvon (jos se oli 0 %, 100 %). Äänet soivat kuten ennenkin, vain hiljaa. Tila säilyy ja näkyy Asetukset › Äänet ja musiikki -liukurissa.
+- Mobiilin yläreunan napit (Reppu, Lisää, Valikko ja Lisää-rivi) ovat 2 px irti yläreunasta. Kosketus napin yläpuolelta ruudun reunasta osuu yhä nappiin.
+
 ## v3.59 – väsytys: kävele taaksepäin ja odota
 - Koukussa oleva kala tuodaan rantaan **kävelemällä taaksepäin**. Muuta ohjausta ei ole (ei kalaa kohti kävelyä, ei katseen suuntaa, nappi ei tee mitään).
 - **Tavallinen kala** seuraa rauhassa eikä katkaise siimaa. Tähtäimen alla näkyy vain kaksi vihreää nuolta alas (= kävele taaksepäin).

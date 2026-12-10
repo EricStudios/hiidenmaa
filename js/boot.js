@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.59';
+window.__BJV='3.60';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -19,6 +19,47 @@ window.__BJV='3.59';
     return {on:on,ios:ios};})();
   if(MB.on&&/^https?:/.test(location.protocol))try{var mf=document.createElement('link');mf.rel='manifest';mf.href='manifest.webmanifest';document.head.appendChild(mf);}catch(e){}   // v3.50 kotinäyttö: koko näyttö + vaaka (Android)
   window.__mobB=MB;if(MB.on)document.documentElement.classList.add('mobB');if(MB.ios)document.documentElement.classList.add('iosB');
+  /* v3.60 käyttäjä 10.12.: PAKOTETTU VAAKA mobiiliversiossa. Pystyssä (tai iPhonen pystylukituksella) koko sivu piirretään 90° käännettynä, joten peli on aina vaaka-asennossa;
+     180° käännös vaihtaa puolta (vaaka-asennossa selain itse, pystylukituksella liikeanturi). Sivu näkee "virtuaalisen" vaakanäkymän: innerWidth/innerHeight vaihtavat paikkaa,
+     kosketuksen ja hiiren clientX/Y, getBoundingClientRect ja elementFromPoint muunnetaan, CSS:n vw/vh = muuttujat --vw/--vh (style.css: calc(var(--vw,1vw)*N)),
+     turva-alueet (--sal…) kierretään ja leveys/korkeus-mediakyselyt on peilattu (html.rot). Tietokoneella ei mitään (MB.on). ROT.a = 0 / 90 / -90 (CSS-kierto myötäpäivään). */
+  var ROT=window.__rot={a:0,pref:90,gs:1,on:!!MB.on};
+  (function(){var de=document.documentElement;if(!MB.on){return;}
+    try{var gs=+localStorage.getItem('hiidenmaa_rotgs');if(gs===-1)ROT.gs=-1;var pf=+localStorage.getItem('hiidenmaa_rotpref');if(pf===-90)ROT.pref=-90;}catch(e){}
+    function dsc(o,n){var d;while(o&&!(d=Object.getOwnPropertyDescriptor(o,n)))o=Object.getPrototypeOf(o);return d;}
+    var dW=dsc(window,'innerWidth'),dH=dsc(window,'innerHeight');if(!dW||!dH||!dW.get||!dH.get){ROT.on=false;return;}
+    function rW(){return dW.get.call(window);}function rH(){return dH.get.call(window);}ROT.rW=rW;ROT.rH=rH;
+    try{Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return ROT.a?rH():rW();}});Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return ROT.a?rW():rH();}});}catch(e){ROT.on=false;return;}
+    // näkymän (virtuaali) ↔ todelliset koordinaatit
+    ROT.v2r=function(x,y){return ROT.a===90?[rW()-y,x]:ROT.a===-90?[y,rH()-x]:[x,y];};
+    function patchXY(P){if(!P)return;var dx=dsc(P,'clientX'),dy=dsc(P,'clientY');if(!dx||!dy||!dx.get||!dy.get)return;
+      Object.defineProperty(P,'clientX',{configurable:true,enumerable:true,get:function(){var x=dx.get.call(this);if(!ROT.a)return x;var y=dy.get.call(this);return ROT.a===90?y:rH()-y;}});
+      Object.defineProperty(P,'clientY',{configurable:true,enumerable:true,get:function(){var y=dy.get.call(this);if(!ROT.a)return y;var x=dx.get.call(this);return ROT.a===90?rW()-x:x;}});}
+    try{if(window.Touch)patchXY(Touch.prototype);patchXY(MouseEvent.prototype);}catch(e){}
+    var gb=Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect=function(){var r=gb.call(this);if(!ROT.a)return r;var L=r.left,T=r.top,R=r.right,B=r.bottom,W=rW(),H=rH(),x0,x1,y0,y1;
+      if(ROT.a===90){x0=T;x1=B;y0=W-R;y1=W-L;}else{x0=H-B;x1=H-T;y0=L;y1=R;}return new DOMRect(x0,y0,x1-x0,y1-y0);};
+    var efp=Document.prototype.elementFromPoint,esp=Document.prototype.elementsFromPoint;
+    Document.prototype.elementFromPoint=function(x,y){var q=ROT.v2r(x,y);return efp.call(this,q[0],q[1]);};
+    if(esp)Document.prototype.elementsFromPoint=function(x,y){var q=ROT.v2r(x,y);return esp.call(this,q[0],q[1]);};
+    function oAng(){var a=null;try{if(screen.orientation&&typeof screen.orientation.angle==='number')a=screen.orientation.angle;else if(typeof window.orientation==='number')a=window.orientation;}catch(e){}return a;}
+    function want(){var W=rW(),H=rH();return ROT.on&&H>W*1.05?ROT.pref:0;}   // pysty → käännetään
+    function vars(){de.style.setProperty('--rW',rW()+'px');de.style.setProperty('--rH',rH()+'px');de.style.setProperty('--vw',(innerWidth/100)+'px');de.style.setProperty('--vh',(innerHeight/100)+'px');}
+    ROT.apply=function(){var W=rW(),H=rH();if(W>H){var o=oAng();if(o===90)ROT.pref=90;else if(o===270||o===-90)ROT.pref=-90;}   // vaaka: muistetaan puoli
+      var a=want(),ch=a!==ROT.a;ROT.a=a;de.classList.toggle('rot',!!a);de.classList.toggle('rot90',a===90);de.classList.toggle('rotm',a===-90);vars();return ch;};
+    ROT.apply();
+    addEventListener('resize',function(){ROT.apply();},true);
+    addEventListener('orientationchange',function(){setTimeout(function(){if(ROT.apply())dispatchEvent(new Event('resize'));},120);});
+    /* pystylukitus: 180° käännös liikeanturilla (gamma = kallistus sivulle; vasen reuna alas → näkymä myötäpäivään). Merkki kalibroidaan, kun selain itse on vaaka-asennossa. */
+    var gT=0,gW=0;function onOri(e){var g=e.gamma;if(g==null)return;var W=rW(),H=rH(),now=performance.now();
+      if(W>H){var o=oAng();if(Math.abs(g)>55&&(o===90||o===270||o===-90)){var sg=((o===90)===(g<0))?1:-1;if(sg!==ROT.gs){ROT.gs=sg;try{localStorage.setItem('hiidenmaa_rotgs',String(sg));}catch(er){}}}return;}
+      if(Math.abs(g)<55){gW=0;return;}var w=(g*ROT.gs<0)?90:-90;if(w===ROT.pref){gW=0;return;}if(gW!==w){gW=w;gT=now;return;}
+      if(now-gT>350){gW=0;ROT.pref=w;try{localStorage.setItem('hiidenmaa_rotpref',String(w));}catch(er){}if(ROT.apply())dispatchEvent(new Event('resize'));}}
+    addEventListener('deviceorientation',onOri);ROT.onOri=onOri;
+    // iPhone: anturin lupa kysytään kerran, kun näkymä on käännetty ja käyttäjä koskettaa (vaatii eleen)
+    var asked=false;addEventListener('touchend',function(){if(asked||!ROT.a)return;var D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function'){asked=true;return;}asked=true;
+      try{D.requestPermission().catch(function(){});}catch(e){}},{capture:true,passive:true});
+  })();
   /* v1.62: aloitusjakso + testi VAIN ensimmäisellä käynnillä: merkintä localStorage 'hiidenmaa_intro' tallennetaan jakson lopussa (v1.71),
      ja jos se löytyy, mennään suoraan latausnäyttöön ja valikkoon (F5 ei tyhjennä sitä). Maailman käynnistys/karttavaihto (sivun
      uudelleenlataus, sessionStorage hiidenmaa_pending) ei koskaan näytä jaksoa – ei edes ?splash=1-testilinkillä. */

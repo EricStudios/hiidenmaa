@@ -778,7 +778,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
     ck('ääni',FB_TURN_V===.7&&/'kartta',\{v:FB_TURN_V\}/.test(fbTurn.toString()));
     const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules].map(r=>r.cssText);}catch(er){return [];}}).join('\n');
-    ck('kirja',/\.fbBook \{[^}]*height: min\(70vh, 640px\)/.test(css)&&/\.fbLeaf \{[^}]*box-sizing: border-box/.test(css)&&/#fishP\.fbPanel \{[^}]*overflow: hidden/.test(css));
+    ck('kirja',/\.fbBook \{[^}]*height: min\((70vh|calc\(var\(--vh, ?1vh\) ?\* ?70\)), ?640px\)/.test(css)&&/\.fbLeaf \{[^}]*box-sizing: border-box/.test(css)&&/#fishP\.fbPanel \{[^}]*overflow: hidden/.test(css));
     ck('tietoikkuna',BINFO_DELAY===.6&&BINFO_HIDE===10&&BINFO_FADE>0&&/biFade/.test(binfoHideSoon.toString())&&/if\(t\)\{clearTimeout/.test(binfoHover.toString()));
     ck('koko',/#build \{[^}]*min-height: min\(560px/.test(css));
     return e.length?'virhe: '+e.join(', '):true;});
@@ -1896,10 +1896,33 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       F.hard=true;F.mode='run';fpArcTick(.1);const wt=el.classList.contains('wait')&&!el.classList.contains('easy');FS.st=sf;FS.fx=sx;FS.sp=ss;state=st;fpArcTick(.1);ck('merkit '+ez+wt,ez&&wt);}
     ck('teksti',/taaksepäin/.test(ITEMS.onki.d));
     return e.length?'virhe '+e.join(' | '):true;});
-  t('v3.59 aloitusjakso Safarissa: tekijänoikeusteksti ei mene nimien päälle (virtauksessa), mobiilissa svh-koot, logo pienempi, otsikko Mobiiliversio',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
+  t('v3.60 mykistysnappi Poistu-ruksin yläpuolella kaikilla alustoilla: master 0 % ja takaisin edelliseen, toisto ennallaan; mobiilin yläreunan napit 2 px alempana',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
+    const css=g('css/style.css'),e=[];const b=$('#bMute');if(!b||!b.closest('#menu'))return '#bMute puuttuu valikosta';if(typeof muteToggle!=='function'||typeof muteSync!=='function')return 'muteToggle puuttuu';
+    const v0=SET.volMaster,m0=SET.muteV;try{SET.volMaster=.7;SET.muteV=undefined;muteSync();if(b.classList.contains('on'))e.push('tila alussa');
+      muteToggle();if(SET.volMaster!==0||SET.muteV!==.7||!b.classList.contains('on')||volK('music')!==0||volK('ui')!==0||b.getAttribute('aria-pressed')!=='true')e.push('mykistys');
+      muteToggle();if(SET.volMaster!==.7||b.classList.contains('on')||!(volK('music')>0))e.push('palautus');
+      SET.volMaster=0;SET.muteV=0;muteToggle();if(SET.volMaster!==1)e.push('palautus 0 → 100 %');}finally{SET.volMaster=v0;SET.muteV=m0;saveSet();muteSync();}
+    if(!/#bMute\.muteX\{position:fixed;right:18px;bottom:62px/.test(css)||!/html\.mob #bMute\.muteX\{right:calc\(18px \+ var\(--sar\) \/ var\(--mobK,1\)\);bottom:calc\(62px/.test(css)||!/#menu:not\(\[data-view="main"\]\) #bMute\{display:none\}/.test(css))e.push('css');
+    if(!/<svg[^>]*>[\s\S]*class="mN"/.test(b.innerHTML))e.push('kuvake (svg, ei emoji)');
+    if(!/#mobTop\{[^}]*top:calc\(4px \+ 2px \/ var\(--mbK,1\)\)/.test(css))e.push('yläreunan napit 2 px');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.60 mobiiliversio aina vaakaan: pystyssä sivu kierretään 90° (näennäinen vaakanäkymä, kosketus ja mitat muunnettu), 180° kääntö selaimen tai liikeanturin mukaan, työpöytä ennallaan',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
+    const css=g('css/style.css'),bj=g('js/boot.js'),ih=g('index.html'),e=[];const R=window.__rot;
+    if(!R||typeof R.a!=='number')return '__rot puuttuu';if(!(window.__mobB&&window.__mobB.on)&&(R.a!==0||document.documentElement.classList.contains('rot')))e.push('työpöytä kierretty');
+    for(const k of ['Touch.prototype','MouseEvent.prototype','getBoundingClientRect','elementFromPoint','elementsFromPoint','deviceorientation','requestPermission','hiidenmaa_rotpref','hiidenmaa_rotgs','orientationchange'])if(bj.indexOf(k)<0)e.push('boot '+k);
+    if(!/const Q=window\.__rot;if\(Q&&Q\.apply&&Q\.on!==on\)/.test(mobApply.toString()))e.push('asetus pois → ei kiertoa');
+    if(!/ROT\.v2r=function/.test(bj)||!/ROT\.on&&H>W\*1\.05\?ROT\.pref:0/.test(bj))e.push('boot v2r/want');
+    if(!/html\.rot body\{position:fixed;left:0;top:0;margin:0;width:var\(--rH\);height:var\(--rW\)/.test(css))e.push('css body');
+    if(!/html\.rot90 body\{transform:translateX\(var\(--rW\)\) rotate\(90deg\)\}/.test(css)||!/html\.rotm body\{transform:translateY\(var\(--rH\)\) rotate\(-90deg\)\}/.test(css))e.push('css kierto');
+    if(!/html\.mob\.rot90\{--sal:env\(safe-area-inset-top/.test(css)||!/html\.mob\.rotm\{--sal:env\(safe-area-inset-bottom/.test(css))e.push('turva-alueet');
+    const a=(css.match(/:where\(html:not\(\.rot\)\)/g)||[]).length,b=(css.match(/:where\(html\.rot\)/g)||[]).length;if(a<20||a!==b)e.push('media-peilaus '+a+'/'+b);
+    for(const [f,s] of [['css',css],['index',ih]]){const m=s.replace(/var\(--v[wh],1v[wh]\)/g,'').match(/\d(vw|vh|svh|dvh|lvh|vmin|vmax)\b/g);if(m)e.push(f+' raaka yksikkö '+m.slice(0,3).join(' '));}
+    if(/env\(safe-area/.test(css.replace(/var\(--sa[lrtb],env\(safe-area-inset-[a-z]+,0px\)\)/g,'').replace(/--sa[lrtb]:env\(safe-area-inset-[a-z]+,0px\)/g,'')))e.push('suora env (käytä var(--saX,env(…)))');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.59 aloitusjakso Safarissa: tekijänoikeusteksti ei mene nimien päälle (virtauksessa), mobiilissa svh-koot, logo pienempi, otsikko Mobiiliversio (v3.60 koot --vh)',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
     const css=g('css/style.css'),bj=g('js/boot.js'),ih=g('index.html'),e=[];
     if(!/#splash \.spStudio::before\{content:'';flex:1 1 0/.test(css)||!/#splash \.spStudio \.spCopy\{position:static;flex:1 1 0/.test(css))e.push('virtaus');
-    if(!/html\.mobB #splash \.spStudioN\{[^}]*11svh/.test(css)||!/html\.mobB #splash #spLogo\{[^}]*min\(820px,76vw,196svh\)/.test(css))e.push('svh/logo');
+    if(!/html\.mobB #splash \.spStudioN\{[^}]*calc\(var\(--vh,1vh\)\*11\)/.test(css)||!/html\.mobB #splash #spLogo\{[^}]*min\(820px,calc\(var\(--vw,1vw\)\*76\),calc\(var\(--vh,1vh\)\*196\)\)/.test(css))e.push('vh/logo');   // v3.60: svh → --vh (näkyvä korkeus)
     if(!/<b>Mobiiliversio<\/b>/.test(bj)||/Puhelinversio/.test(bj))e.push('otsikko');if(!/<div class="spCopy"><div>/.test(ih))e.push('html');
     return e.length?'virhe '+e.join(','):true;});
   t('v3.58 aloitusnäytön ohje puhelimen mukaan (iPhone Jaa, Android Chrome Asenna sovellus, Samsung Lisää sivu, kotinäytöltä avattuna ei ohjetta)',()=>{const h=window.__homeTip;if(typeof h!=='function')return 'homeTip puuttuu';
