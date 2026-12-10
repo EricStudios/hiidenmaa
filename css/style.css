@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.65';
+:root{--css-v:'3.66';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1339,6 +1339,7 @@ html.mobB.rot90,html.mob.rot90{--sal:env(safe-area-inset-top,0px);--sar:env(safe
 html.mobB.rotm,html.mob.rotm{--sal:env(safe-area-inset-bottom,0px);--sar:env(safe-area-inset-top,0px);--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-right,0px)}
 /* HUD ja valikot loven ja pyöristettyjen kulmien sisäpuolelle (zoomattu elementti skaalaa omat reunansa → jaetaan kertoimella) */
 html.mob #hud{left:calc(var(--sal) / var(--hudK,1));right:calc(var(--sar) / var(--hudK,1))}
+html.mob #floaters{left:calc(-1 * var(--sal,0px));right:calc(-1 * var(--sar,0px))}   /* v3.66 KORJAUKSET 137: maailmaan sidotut palkit/tekstit koko näytön koordinaatteihin (ei turva-alueen siirtymää) */
 html.mob .screen{padding-left:calc(clamp(16px,calc(var(--vw,1vw)*7),110px) + var(--sal) / var(--mobK,1));padding-right:calc(clamp(16px,calc(var(--vw,1vw)*7),110px) + var(--sar) / var(--mobK,1))}
 html.mob #menu .mView{left:calc(clamp(16px,calc(var(--vw,1vw)*6),100px) + var(--sal) / var(--mobK,1));right:calc(clamp(16px,calc(var(--vw,1vw)*5),90px) + var(--sar) / var(--mobK,1));top:calc(clamp(14px,calc(var(--vh,1vh)*4),40px) + var(--sat) / var(--mobK,1));bottom:calc(clamp(14px,calc(var(--vh,1vh)*4),40px) + var(--sab) / var(--mobK,1))}   /* v3.52 alivalikot turva-alueen sisään */
 html.mob .wTut{display:none!important}   /* v3.52 opastus ohitetaan mobiilissa → valinta pois */

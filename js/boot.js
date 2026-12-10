@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.65';
+window.__BJV='3.66';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -96,13 +96,19 @@ window.__BJV='3.65';
   var VB={ui:.7,music:1},VK={ui:'uiVol',music:'musicVol'};
   function bsVolK(c){var st=(typeof SET!=='undefined'&&SET)||bsSet();   /* pelin SET (myös liukusäädintä vedettäessä), muuten tallenne */if(st.sound===false||(c==='music'?st.musicOn===false:st.sfxOn===false))return 0;
     var v=st[VK[c]];if(v==null)v=1;else if(!(st._sv>=1))v=v/VB[c];var m=st.volMaster;if(m==null)m=1;return +m*v*VB[c];}
+  /* v3.66 käyttäjä ("mykistysnappi pitäisi ottaa kaikki äänet 0 %, mutta 2D-taustan meteli jää"): KAIKKI Web Audio -äänet kulkevat yhden pääsolmun kautta
+     (window.__acOut(ac) → ac.destination). Kun master (SET.volMaster) on 0 %, pääsolmu on 0 → myös jo soivat silmukat (valikon taustat, tunnelma, suoratoistot) hiljenevät heti,
+     vaikka niiden oma taso laskettiin soiton alussa. Uusi ääni: liitä aina __acOut(a):han, ei a.destination:iin. */
+  function bsMasterOn(){var st=(typeof SET!=='undefined'&&SET)||bsSet();if(st.sound===false)return false;var m=st.volMaster;return !(m!=null&&!(+m>0));}   // myös Asetukset › Äänet pois
+  window.__acOut=function(ac){ac=ac||BS.ac;if(!ac)return null;if(!ac.__mg){var g=ac.createGain();g.gain.value=bsMasterOn()?1:0;g.connect(ac.destination);ac.__mg=g;}return ac.__mg;};
+  window.__acMaster=function(){var ac=BS.ac;if(!ac)return;var g=window.__acOut(ac),k=bsMasterOn()?1:0;try{var t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(k,t+.06);}catch(e){g.gain.value=k;}};
   try{fetch('sounds/manifest.json?v='+(window.HV||'')).then(function(r){return r.ok?r.json():null;}).then(function(j){BS.man=(j&&j.sounds)||{};
     for(var k in BS.man)if(/^m\/(aloitus|lataus)\//.test(k))(function(k){var e=BS.man[k];fetch('sounds/'+e.f+'?h='+e.h).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();})
       .then(function(b){return BS.ac.decodeAudioData(b);}).then(function(B){BS.buf[k]=B;}).catch(function(){});})(k);muTry();}).catch(function(){});}catch(e){}   // v2.66 musiikkia ei pureta muistiin (suoratoisto, ks. alla)
   var BS_EVK={lataus_valmis:.64,riimusiirtyma:.6};   // v2.89 käyttäjä: latausnäytön ääni −20 %; v3.20 vielä −20 % (0,64) ja riimuvilinä (riimusiirtymä) −40 %
   window.__bootSnd=function(g,ev){var ac=BS.ac;if(!ac||ac.state!=='running')return false;var v=bsVolK('ui')*(BS_EVK[ev]||1);if(!(v>0))return false;
     var L=[];for(var k in BS.buf)if(k.indexOf('m/'+g+'/'+ev+'_')===0)L.push(k);if(!L.length)return false;
-    var src=ac.createBufferSource(),gn=ac.createGain();src.buffer=BS.buf[L[Math.random()*L.length|0]];gn.gain.value=v;src.connect(gn);gn.connect(ac.destination);src.start();return true;};
+    var src=ac.createBufferSource(),gn=ac.createGain();src.buffer=BS.buf[L[Math.random()*L.length|0]];gn.gain.value=v;src.connect(gn);gn.connect(window.__acOut(ac));src.start();return true;};
   /* v3.43 MUSIIKKI (pääkansio music/, avaimet mu/<valikko|maailma|ulottuvuudet|pomot|tapahtumat>/<kappale>_<n>, manifestin polku sounds/ + f = ../music/valmiit/…).
      Suoratoisto (<audio> → MediaElementSource → GainNode). Konteksti __mus.set(c); kappale valitaan SOITTOLISTASTA painotetusti, kun se alkaa:
        valikko: aloitusjakson HIIDENMAA-tekstistä Hiidenmaan teema (pitkä ja lyhyt intro), sen jälkeen lepohetki/tauko/teema (MU_MENU), välissä GAP_MIN–MAX s;
@@ -161,7 +167,7 @@ window.__BJV='3.65';
     var url='sounds/'+e.f+'?h='+e.h,el=(MU.prime&&!MU.plain)?MU.prime:(!MU.plain&&MU.pool.length?MU.pool.shift():new Audio()),h={el:el,key:key,ctx:c,done:false,dur:e.dur||0,plain:!!MU.plain};MU.prime=null;if(!h.plain)el.crossOrigin='anonymous';el.preload='auto';el.src=url;
     if(ft>1){el.addEventListener('loadedmetadata',function(){try{if(!el.duration||ft<el.duration-3)el.currentTime=ft;}catch(er){}},{once:true});h.from=ft;}   // v3.47 jatko tallennetusta kohdasta
     if(!h.plain){try{if(el.__s){h.s=el.__s;h.g=el.__g;try{h.s.disconnect();h.g.disconnect();h.g.gain.cancelScheduledValues(0);}catch(er){}}else{h.s=ac.createMediaElementSource(el);h.g=ac.createGain();el.__s=h.s;el.__g=h.g;}
-      h.g.gain.value=0;h.s.connect(h.g);h.g.connect(ac.destination);}catch(er){h.plain=true;}}
+      h.g.gain.value=0;h.s.connect(h.g);h.g.connect(window.__acOut(ac));}catch(er){h.plain=true;}}
     el.onplaying=function(){el.__ok=true;};   // v3.65 soitin soi → kelpaa kierrätykseen
     if(h.plain){h.s=h.g=null;el.volume=0;}
     for(var di=0;di<MU.live.length;di++){var o=MU.live[di];if(o!==h&&!o.done){o.done=true;clearInterval(o.fi);try{o.el.pause();}catch(er){}}}MU.live=MU.live.filter(function(o){return o.done&&!o.el.paused;});MU.live.push(h);   // turva: vain yksi elävä kappale (häipyvä saa soida loppuun, enintään OVL)
@@ -218,11 +224,11 @@ window.__BJV='3.65';
   /* v3.43 kick: maailmassa hiljaisuuden aikana tapahtumaan liittyvä kappale (yön uhka, kalastus) saa alkaa heti */
   function muKick(){if(muType(MU.ctx)!=='bio'||MU.cur)return false;muClear();return muStart(MUC.IN);}
   /* v3.61 käyttäjä: päävalikon oma kappale (paavalikko) alkaa, kun käynnistyksen latausnäyttö päättyy (index.html __ldDone); pitkän intron teema häivytetään pois */
-  function muMenu(){if(MU.ctx&&MU.ctx!=='valikko')return false;MU.m1=true;MU.menuF=1;if(MU.ctx!=='valikko'){muSet('valikko');return true;}
+  function muMenu(){if(MU.menuDone)return true;if(MU.ctx&&MU.ctx!=='valikko')return false;MU.menuDone=true;MU.m1=true;   /* v3.66 kerran: latauksen puolivälissä tai lopussa */MU.menuF=1;if(MU.ctx!=='valikko'){muSet('valikko');return true;}
     if(MU.cur&&!MU.cur.done&&MU.cur.key&&MU.cur.key.indexOf('mu/valikko/teema_')===0)return true;   // v3.65 käyttäjä: pitkän intron teema soi valikossa loppuun, sitten päävalikon kappale (menuF)
     muSwap(.8,MUC.OUT);return true;}
   window.__mus={set:muSet,menu:muMenu,soon:muSoon,gate:function(f){MU.gate=f;},kick:muKick,endSoon:muEndSoon,now:muNow,title:muTitle,want:function(c){muSet(c);},stop:function(f){muSet(null,f);},hold:function(ms){MU.hold=Math.max(MU.hold,Date.now()+ms);},
-    apply:function(){var h=MU.cur;if(h&&!h.done)muFade(h,h.plain?Math.min(1,muVol()):muVol(),.08);},
+    apply:function(){try{window.__acMaster();}catch(e){}var h=MU.cur;if(h&&!h.done)muFade(h,h.plain?Math.min(1,muVol()):muVol(),.08);},
     has:function(p){if(!BS.man)return false;for(var k in BS.man)if(k.indexOf(p)===0)return true;return false;},   // v2.86
     get state(){return {ctx:MU.ctx,want:MU.ctx,playing:!!MU.cur,track:MU.cur&&MU.cur.key,ending:!!(MU.cur&&MU.cur.ending),t:MU.cur?MU.cur.el.currentTime:0,gap:!!MU.tm,pend:!!MU.pend};},pick:muPick,
     C:MUC,_mu:MU,_bs:BS};
@@ -373,7 +379,8 @@ window.__BJV='3.65';
   function show(n){var all=S.querySelectorAll('.spStage');for(var j=0;j<all.length;j++)all[j].classList.remove('on');var el=S.querySelector('.'+n);if(n==='spTitle'){el.style.setProperty('--td',ST[i][1]+'ms');el.style.setProperty('--tw',(needSplash?1500:500)+'ms');}void el.offsetWidth;el.classList.add('on');S.classList.toggle('trans',n==='spTrans');}
   function next(){clearTimeout(tm);if(over)return;i++;if(i>=ST.length){end();return;}var n=ST[i][0];show(n);
     if(n==='spStudio'){window.__bootSnd('aloitus','studio');setTimeout(function(){if(!over)window.__mus.want('valikko');},Math.max(0,ST[i][1]-1000));}   // v3.61 käyttäjä: teema 1 s ennen logoa, vain pitkässä introssa
-    else if(n==='spTitle'){if(needSplash){window.__mus.want('valikko');window.__bootSnd('aloitus','otsikko');}}   // v3.61 lyhyessä introssa ei musiikkia (päävalikon kappale latauksen jälkeen)else if(n==='spTrans')window.__bootSnd('aloitus','riimusiirtyma');   // v2.52
+    else if(n==='spTitle'){if(needSplash){window.__mus.want('valikko');window.__bootSnd('aloitus','otsikko');}else window.__mus.menu();}   /* v3.66 käyttäjä: lyhyessä introssa päävalikon kappale alkaa heti ennen logoa (logo 0,5 s:n päästä, --tw) */
+    else if(n==='spTrans')window.__bootSnd('aloitus','riimusiirtyma');   // v2.52 (v3.66 KORJAUKSET 135: oli jäänyt //-kommentin sisään v3.61:ssä)
     if(n==='spPerf')setTimeout(function(){if(!over)perfRun(function(){next();});},700);else tm=setTimeout(next,ST[i][1]);}
   function end(){if(over)return;over=true;clearTimeout(tm);S.classList.add('out');if(needSplash)lsSet('hiidenmaa_intro','1');
     removeEventListener('keydown',skip,true);removeEventListener('mousedown',skip,true);removeEventListener('touchstart',skip,true);

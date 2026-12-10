@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.65, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.66, 10.12.2026)
+
+- **Versio 3.66 – käynnistysmusiikin ajoitus** (käyttäjä 10.12.: "pitkässä introssa vanhempi kappale alkaa juuri ennen kuin Hiidenmaa-logo ilmestyy, kestää menuun asti eikä sammu,
+  lyhyen intron jälkeen uusi biisi"; tarkennus: "aloita uusi menumusiikki jo lyhyessä introssa heti ennen logon esiintuloa"): lyhyessä introssa päävalikon kappale alkaa
+  0,5 s ennen logoa (varmistus latauksen 50 %:ssa); pitkän intron teema 1 s ennen logoa → valikkoon asti. Mykistys (nappi + Asetukset › Äänet pois) hiljentää nyt KAIKKI äänet
+  yhteisellä pääsolmulla `__acOut` (2D-valikkotaustojen silmukat jäivät soimaan, KORJAUKSET 136). Riimusiirtymän ääni palautettu (KORJAUKSET 135).
+  Puhelin: pystyasennossa HUD ei enää tuplaannu, ja eläinten terveyspalkit ovat eläimen kohdalla eivätkä loven verran sivussa (KORJAUKSET 137). PR #66 yhdistetty; v3.66 = PR #67.
 
 - **Versio 3.65 – iPhone-musiikki** (käyttäjä 10.12.: "miksi pitkässä introssa kun loading screen päättyy se musa loppuu, sen pitää soida myös menussakin"):
   pitkän intron teema soi valikossa loppuun, sitten päävalikon kappale. Syy hiljaisuuteen: iPhone esti uuden soittimen ilman kosketusta → avattujen soittimien kierrätys (KORJAUKSET 134).
@@ -558,6 +564,23 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.66 (käyttäjä 10.12.: käynnistysmusiikin ajoitus)
+- **Lyhyt intro:** päävalikon kappale alkaa spTitle-vaiheen alussa, 0,5 s ennen logoa (`--tw` 500 ms; boot.js `next()` → `__mus.menu()`, käyttäjän tarkennus).
+  Varmistus: jos se ei vielä alkanut, käynnistyksen latausnäytössä riimukivien puolivälissä (`index.html` `__ldSet` → `ldMu`, kerran `window.__ldMuDone`;
+  ei aloitusjakson aikana `__splashOn`, ei myöhemmissä latauksissa `dataset.later`, ei kun käynnistys jatkuu suoraan peliin `sessionStorage.hiidenmaa_pending`).
+- **Mykistys = kaikki äänet** (käyttäjä: "mykistysnappi pitäisi ottaa kaikki äänet 0 %, mutta esim. 2D-taustan meteli jää"): boot.js pääsolmu `window.__acOut(ac)` (GainNode → destination),
+  `__acMaster()` (0, kun `SET.volMaster` 0 tai `SET.sound` pois; kutsutaan `__mus.apply`:sta). Kaikki `a.destination`-liitokset (boot.js, audio.js `mbgOut`/`mSnd`/`sndBus`) → `__acOut`. KORJAUKSET 136.
+- **Pitkä intro:** teema alkaa 1 s ennen HIIDENMAA-logoa (spStudio-vaiheen lopussa) ja soi latausnäytön läpi valikkoon; `muMenu` ei katkaise sitä, päävalikon kappale teeman jälkeen.
+- `muMenu` vain kerran (`MU.menuDone`): latauksen lopun kutsu ei vaihda/aloita uudelleen jo soivaa kappaletta.
+- **Puhelin pystyssä (kierto) – HUD tuplaantui** (käyttäjä: "kun puhelimen laittaa pystyyn, peli pysyy oikein vaakasuunnassa, mutta HUD-koko sovittuu uudelleen"): `browserZoom()` = outerWidth / innerWidth,
+  kierrossa outerWidth kiertämätön (393) ja innerWidth kierretty (~760) → 0,517 ≈ selaimen zoom 50 % → `hudK` × 2. Nyt `browserZoom` = 1 puhelimessa (`MOB.on`) ja kierrossa (`__rot.a`). KORJAUKSET 137.
+- **Eläinten terveyspalkit väärässä kohdassa puhelimessa** (käyttäjä: "miksi eläinten healthbar on väärässä kohtaa"): `#floaters` on `#hud`in sisällä, ja mobiilissa `#hud` siirretään
+  turva-alueen (loven) verran (`html.mob #hud{left:var(--sal)…}`) → palkit ja lentävät tekstit siirtyivät samalla. Nyt `html.mob #floaters` kumoaa siirtymän. Testi: --sal 59 px,
+  palkin keskikohta = projisoitu kohta (vaaka ja pysty), HUD-skaala sama molemmissa asennoissa (0,566).
+- **Korjaus:** riimusiirtymän ääni (`spTrans`) ei soinut v3.61:stä lähtien – rivi oli jäänyt `//`-kommentin perään (KORJAUKSET 135, sama virhetyyppi kuin 49).
+- Testi (iPhone-emulaatio): pitkä intro teema 2,5 s:sta (1 s ennen logoa) valikkoon katkeamatta, teeman loputtua paavalikko 26 s tauon jälkeen; lyhyt intro paavalikko
+  alkaa ennen logoa. Mykistys: destinationiin liittyy vain pääsolmu, nappi/Äänet pois → 0, säilyy uudelleenlatauksessa. Tarkistusrivit v3.66 (2 kpl).
 
 ### v3.65 (käyttäjä 10.12.: musiikki loppui pitkän intron jälkeen – iPhone)
 - **Teema jatkuu valikkoon** (`muMenu`): jos pitkän intron teema soi latauksen päättyessä, se soi loppuun; `MU.menuF` → seuraavaksi päävalikon kappale (valikon tauko 20–40 s).

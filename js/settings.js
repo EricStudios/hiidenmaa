@@ -104,7 +104,8 @@ const HUD_MIN_W=1000,HUD_MIN_H=620;
    kehys ±6 %). HUD (--hudK), reppu (--invK) ja piirtoresoluutio (applyGfx) kompensoidaan zoomilla → sama koko ja sama suorituskyky. Ctrl + rulla ja Ctrl + / − / 0
    estetään pelissä (input.js). */
 const ZOOM_LV=[.25,.33,.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5];
-function browserZoom(){const r=outerWidth&&innerWidth?outerWidth/innerWidth:1;if(!isFinite(r)||r<.2||r>5.5)return 1;let b=1,bd=9;for(const z of ZOOM_LV){const d=Math.abs(z-r)/z;if(d<bd){bd=d;b=z;}}return bd<.06?b:1;}
+function browserZoom(){if((window.__rot&&window.__rot.a)||(typeof MOB!=='undefined'&&MOB.on))return 1;   // v3.66 KORJAUKSET 137: puhelimessa ei selaimen zoomia; kierrossa outerWidth on kiertämätön → HUD tuplaantui
+  const r=outerWidth&&innerWidth?outerWidth/innerWidth:1;if(!isFinite(r)||r<.2||r>5.5)return 1;let b=1,bd=9;for(const z of ZOOM_LV){const d=Math.abs(z-r)/z;if(d<bd){bd=d;b=z;}}return bd<.06?b:1;}
 function hudK(){const z=browserZoom(),k0=clamp(+SET.hudScale||1,.6,1.5),k=k0>1?Math.max(1,Math.min(k0,innerWidth*z/HUD_MIN_W,innerHeight*z/HUD_MIN_H)):k0;return k/z*(typeof mobHudK==='function'?mobHudK():1);}   // v3.49 mobiilissa HUD pienemmäksi
 function hudScaleApply(){const k=hudK();document.documentElement.style.setProperty('--hudK',String(+k.toFixed(3)));document.documentElement.style.setProperty('--chatK',String(clamp(+SET.chatScale||1,.6,1.6)));}   // v2.99 --chatK: viestit (chat) ja ilmoitukset
 let zoomLast=1;addEventListener('resize',()=>{hudScaleApply();const z=browserZoom();if(z!==zoomLast){zoomLast=z;if(typeof renderer!=='undefined'&&started)applyGfx();}});   // v3.29 zoomin muutos → resoluutio
