@@ -1220,6 +1220,22 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.78:** punainen virheruutu piiloon napauttamalla/klikkaamalla sitä 4 kertaa 2 s:n sisällä (uusi virhe tuo sen takaisin); "Peli ei käynnistynyt" vasta, kun lataus on ollut 25 s jumissa, ja se poistuu itsestään pelin käynnistyessä. Valikossa Early Access 1.4.
+- **v3.77:** ulottuvuuden kertavinkki tulee 15 s portista tulon jälkeen; kuolinruudun pomon armosääntö (n/3) näytetään vasta, kun samalle pomolle on kaaduttu 2 kertaa.
+- **v3.76:** Kalmanvartijan kaaduttua sää selkenee täysin (pilvet, sade, pilvipäivä, pilvimatto) samaan tahtiin kuin kello kelautuu keskipäivään; selkeää keskipäivällä.
+- **v3.75:** rakennusvalikossa I lukitsee tietoikkunan vain, kun hakukenttä on tyhjä eikä aktiivinen ja hiiri on kortin päällä; muuten I kirjoittaa hakuun.
+- **v3.74:** välisoitto (6,6 s, ~6 dB hiljempi, fadet 0,8/1,5 s) päättyy suoraan Enkel Melodin alkuun ilman taukoa; lopputekstien kappaleiden väli 3 s; ennen välisoittoa 11,4 s hiljaisuutta; kokonaiskesto 4:43.
+- **v3.73:** lopputekstien välisoitto (`music/raw/tapahtumat/valisoitto.mp3`, enintään ~15,7 s) soi The Turning Wheelin ja Enkel Melodin välisen 16,5 s:n tauon keskellä
+  (15 s:n kappaleella 0,75 s taukoa kummallakin puolella); ilman kappaletta tauko on hiljainen.
+- **v3.72:** lopputekstien musiikki: lopputekstit (0:00–1:44), tauko 1,5 s, The Turning Wheel (1:46–3:44), hiljaista 16,5 s, Enkel Melodi (4:01–4:40) ajoitettuna niin,
+  että siitä on 9 s jäljellä, kun kiitokset ja tekijänoikeudet pysähtyvät (4:31). Kokonaiskesto 4 min 40 s.
+- **v3.71:** lopputekstien alkukappale rullaa 1/3 nopeudella ja kiihtyy sitten 6 s:ssa pehmeästi (kokonaiskesto 280 s ennallaan). Kalmanvartijan kuolemassa valo
+  kasvaa pomosta 1,6 s:sta alkaen, ja kun ruumis repeää ilmassa (5,6 s), kaikki on hetkessä valkoista; valkoinen häipyy 30 s:ssa. Samasta hetkestä nummi paranee
+  40 s:n häivytyksellä (usva puolittuu, harmaus pois, maa vihreäksi) ja kukat nousevat 30 s:ssa. Kelaus keskipäivään alkaa 6 s:n kohdalla.
+- **v3.70 muutokset:** Kalmanvartijan musiikki alkaa sirpaleiden asettamisesta alttarille; viimeisessä vaiheessa (alle 50 %) myrsky; kuollessa selkeä sää, ruumiin noustessa maailma
+  sokaistuu lähes täysin valkoiseksi (97 %, 0,5–2,8 s) ja palaa normaaliksi 15 s:ssa; valkoisen alla nummi paranee 3,5 s:ssa ja kellonaika kelautuu keskipäivään (3,5–10 s, pehmeä
+  nopeuskäyrä, vain kellonaika). Parantuneella nummella harmaus on poissa ja usva puolet entisestä. Lopputekstit: 196 tehtävää / 75 ryhmää (karsittu ~30 %), nopeus 1/3 (96,5 px/s
+  720p:llä), kesto 280 s; musiikki lopputekstit → The Turning Wheel → Enkel Melodi (265 s, vain kokonaan ehtivät), sitten 15 s hiljainen loppukortti.
 - **Pelin loppu:** Kalmanvartijan ensimmäinen kaatuminen Kalmankehällä (ei DEV-luotu). Heti kun pomon terveys loppuu: pelaaja kuolematon (`ENDG.god`, myös putoaminen ja nälkä), eikä mikään
   valikko, paneeli, tauko, Esc, E-toiminto, ilmoitus, aluebanneri tai vinkki aukea; peliä ei tallenneta (poistuminen → pomo on latauksessa taas maan alla).
   Ilmoitukset jonossa ja näytetään pelin jatkuessa (ei keräysviestejä).

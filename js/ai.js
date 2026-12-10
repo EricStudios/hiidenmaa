@@ -489,6 +489,7 @@ function bossAI(m,dt,dx,dz,dist){
   if(m.state==='intro'){m.t+=dt;m.yaw=Math.atan2(dx,dz);m.f.g.position.copy(m.pos);m.f.g.rotation.y=m.yaw;m.f.armL.rotation.x=m.f.armR.rotation.x=-2.8*Math.min(1,m.t);if(m.t>2.2){m.state='chase';sfx('roar');shake(.5);}return;}
   if(m.phase2&&m.state==='chase'&&!(m.act&&m.act.k==='charge'))bossEyes(m,.5);   // v2.55 raivon hehkuvat silmät
   if(!m.phase2&&m.hp<m.maxHp*.5){m.phase2=true;vartijaRage(m);sfx('roar');msg('Kalmanvartija raivostuu ja kutsuu kalmoja!','warn');for(let i=0;i<3;i++){const a=i/3*TAU;spawnMob('kalmo',m.pos.x+Math.cos(a)*5,m.pos.z+Math.sin(a)*5);}shockwave(m.pos.x,m.pos.y,m.pos.z,8);}
+  if(m.phase2&&!m.dead&&!P.inDun&&typeof weather!=='undefined'){weather.cur='myrsky';weather.until=Math.max(weather.until,playTime+30);}   // v3.70 käyttäjä: viimeinen vaihe → myrsky (taistelun loputtua normaali sää 30 s:n päästä)
   const spd=(m.phase2?1.2:1);
   // v0.89 (kohta 6): kaikkien hyökkäysten ajoitus +10 % (kiviä heittävä pomo: a.t etenee dt/1,1), huitaisun ja maahaniskun ennakko +40 %
   // (0,8 → 1,12 s ja 1,1 → 1,54 s), iskujen väli +20 %, ryntäys puolet harvemmin (25 %, vähintään 8 s välein).

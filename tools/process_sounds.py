@@ -390,6 +390,7 @@ def process(ff, src, dst, fmt, ai='hostile', kind='idle', prof=None, big=False, 
     pr = prof or PROFIILI.get(kind, PROFIILI['idle'])
     cap_n, cap_b, fade, target = pr[:4]
     fcurve = pr[4] if len(pr) > 4 else 'tri'   # v2.57 häivytyksen käyrä (esin = pehmeä alku ja loppu)
+    fin = pr[5] if len(pr) > 5 else None   # v3.73 oma alkuhäivytys (s), esim. lopputekstien välisoitto
     AC, BR = ('2', '160k') if kind in MUSIC_EV else ('1', '96k')   # v2.53 musiikki stereona ja paremmalla laadulla
     boss = ai in BOSS_DB or big
     cap = cap_b if boss else cap_n
@@ -474,7 +475,7 @@ def process(ff, src, dst, fmt, ai='hostile', kind='idle', prof=None, big=False, 
         f = min(max(fade, 0.6) if cut and L > cap else fade, L * 0.5)
         if not loop:
             r = run([ff, '-hide_banner', '-loglevel', 'error', '-y', '-i', w1, '-af',
-                     f'atrim=duration={L:.3f},afade=t=in:d={0.003 if quick else 0.006},afade=t=out:st={max(L - f, 0):.3f}:d={f:.3f}:curve={fcurve}', '-c:a', 'pcm_s16le', w2])
+                     f'atrim=duration={L:.3f},afade=t=in:d={fin if fin else (0.003 if quick else 0.006)}{":curve=" + fcurve if fin else ""},afade=t=out:st={max(L - f, 0):.3f}:d={f:.3f}:curve={fcurve}', '-c:a', 'pcm_s16le', w2])
             if r.returncode != 0:
                 return r.stderr.strip()[-300:], None
         # 3) äänekkyyden mittaus → vahvistus tavoitteeseen (−24…+24 dB) + alimiter (katto −1 dBFS)
@@ -736,8 +737,8 @@ T_DEF = (1.5, 1.5, .15, -22)
 F_PROF = {'puu_tomahdys_0': (2.4, 2.4, 1.1, -17, 'esin'), 'puu_tomahdys_1': (.8, .8, .22, -17, 'esin'), 'puu_tomahdys_2': (5.2, 5.2, 3.4, -17, 'esin')}   # v2.57 pidempi ja pehmeämpi häivytys
 def t_prof(ev, big):
     k = 'kahlaus' if ev == 'askel_kahlaus' else 'uinti' if ev == 'askel_uinti' else 'pusikko' if ev == 'askel_pusikko' else ev if ev in T_PROF else ev.split('_')[0]
-    a, b, f, t = T_PROF.get(k, T_DEF)
-    return (a, b, f, t + (2 if big else 0))
+    a, b, f, t, *x = T_PROF.get(k, T_DEF)   # v3.73 lisäkentät (käyrä, alkuhäivytys) mukaan
+    return (a, b, f, t + (2 if big else 0), *x)
 T_SLOTS = 2   # paikkamerkkejä per ääni (_1, _2); lisää _3, _4 … vapaasti
 EV_FI = {   # kuvaus ja oletushakusanat (englanniksi)
     'oksa': ('oksa rasahtaa jalan alla (Aarnimetsä, välillä; soi hiljaa, enintään 2 s välein)', 'twig snap, branch crack footstep'),
@@ -951,7 +952,7 @@ BIO_FI = [('meadow', 'rantaniitty', 'Rantaniitty'), ('koivu', 'koivulehto', 'Koi
           ('kangas', 'jakalakangas', 'Jäkäläkangas'), ('aarni', 'aarnimetsa', 'Aarnimetsä'), ('moor', 'kalmanummi', 'Kalmanummi'), ('tunturi', 'tunturikangas', 'Tunturikangas'),
           ('rakka', 'rakka', 'Rakka'), ('mountain', 'kivivuori', 'Kivivuori'), ('peak', 'routahuiput', 'Routahuiput'), ('beach', 'hietaranta', 'Hietaranta'), ('sea', 'meri', 'Meri')]
 REALM_FI = [('portal1', 'routaluola', 'Routaluola'), ('portal2', 'kalmankammio', 'Kalmankammio'), ('portal3', 'aarnihauta', 'Aarnihauta')]
-MUSIC_EV = {'teema', 'paavalikko', 'lepohetki', 'tauko', 'toivo', 'aurinko', 'herkka', 'yon_rauha', 'yon_uhka', 'vuoristo', 'kalmanummi', 'kalavesi', 'syvyys', 'kammo', 'kammo_rauha', 'syvyyksien_valtiaat', 'vartijan_legenda', 'vartija_puolivali', 'vartijan_voitto', 'ennatyskala', 'lopputekstit'}   # v3.43 käyttäjän kappaleet (stereo, parempi laatu)
+MUSIC_EV = {'teema', 'paavalikko', 'lepohetki', 'tauko', 'toivo', 'aurinko', 'herkka', 'yon_rauha', 'yon_uhka', 'vuoristo', 'kalmanummi', 'kalavesi', 'syvyys', 'kammo', 'kammo_rauha', 'syvyyksien_valtiaat', 'vartijan_legenda', 'vartija_puolivali', 'vartijan_voitto', 'ennatyskala', 'lopputekstit', 'valisoitto'}   # v3.43 käyttäjän kappaleet (stereo, parempi laatu)
 AMB_PL = REALM_FI + [('barrow', 'hautakumpu', 'Hautakumpu')]
 NAT_BIO = [('korpimetsa', 'Korpimetsä'), ('koivulehto', 'Koivulehto'), ('aarnimetsa', 'Aarnimetsä'), ('upposuo', 'Upposuo'), ('kalmanummi', 'Kalmanummi'), ('rantaniitty', 'Rantaniitty')]   # v2.67 biomien sivuäänet (käyttäjä: metsäiset + niitty)   # v2.61 tunnelmaäänien paikat
 X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
@@ -980,7 +981,8 @@ X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
             ('vartija_puolivali', 'Kalmanvartija alle puolet terveydestä (puuttuessa vartijan_legenda jatkuu)', 'epic final boss battle music, climax'),
             ('vartijan_voitto', 'Kalmanvartija kaatuu: voittokappale soi kerran (v3.61 käyttäjän uusi ~52 s kappale, tyhjä alku pois); sen päätyttyä lopputekstit', 'epic triumphant victory theme, final boss defeated')]),
         ('tapahtumat', 'Tapahtumat', '🏆', [('ennatyskala', 'uusi ennätyskala (saalislappu): lyhyt teema soi kerran loppuun (ei pomotaistelun aikana)', 'short triumphant fishing fanfare, nordic folk, joyful'),
-                                        ('lopputekstit', 'v3.61 lopputekstit Kalmanvartijan kaatumisen jälkeen: soi kerran koko kappaleen (lista kestää kappale + 15 s)', 'emotional ending credits music, nordic orchestral, heartfelt')])]),
+                                        ('lopputekstit', 'v3.61 lopputekstit Kalmanvartijan kaatumisen jälkeen: soi kerran koko kappaleen (lista kestää kappale + 15 s)', 'emotional ending credits music, nordic orchestral, heartfelt'),
+                                        ('valisoitto', 'v3.73 lopputekstien välisoitto (enintään ~15 s): The Turning Wheelin ja Enkel Melodin välisen tauon keskelle, taukoa kummallekin puolelle', 'short ambient interlude, nordic, soft sounds')])]),
     ('ilmoitukset', 'i', 'AANILISTA_ILMOITUKSET.csv', 'Ilmoitukset ja löydöt', [
         ('ilmoitukset', 'Ilmoitukset', '💬', [('ilmoitus', 'viesti tai ilmoitus ruudulle (vasen reuna); enintään 0,35 s välein', 'ui notification soft, message pop')]),
         ('biomit', 'Uusi alue löydetty', '🗺️', [('biomi_yhteinen', 'uusi alue löydetty (aluebanneri) – soi, jos alueella ei ole omaa ääntä', 'discovery chime, new area found, mystical reveal')]
@@ -1024,6 +1026,7 @@ for _proj, _pre, _list, _tit, _grs in X_PARTS:
                    'pre': _pre, 'proj': _proj, 'single': True, 'act': X_ACT.get(_proj, set()), 'list': os.path.join(SND, _proj, _list),
                    'allowed': (lambda by: (lambda g: list(by[g][4])))(_by), 'xlsx': 'menu'})
 T_PROF.update({e: (900.0, 900.0, 1.5, -20) for e in MUSIC_EV})   # v2.66 musiikki
+T_PROF['valisoitto'] = (900.0, 900.0, 1.5, -26, 'qsin', 0.8)   # v3.73 käyttäjä: välisoitto hiljaisempi (−6 dB) ja häivytykset molempiin päihin (alku 0,8 s, loppu 1,5 s; ääntä ~6,6 s)
 T_PROF.update({'ilmoitus': (.8, .8, .1, -25),
                'tausta_leiri': (900.0, 900.0, 1.0, -28), 'tausta_myrsky': (900.0, 900.0, .05, -26), 'tausta_ahjo': (3.0, 3.0, .4, -28)})   # v2.86 leiri kokonaisena (suoratoisto), myrsky ilman leikkausta
 T_PROF.update({e: (3.0, 3.0, .5, -21) for e in ['biomi_yhteinen'] + [f'biomi_{fi}' for _, fi, _ in BIO_FI]})

@@ -20,3 +20,4 @@
 19,⚔️ Pomotaistelut,vartijan_voitto,✅ valmis (1),vartijan_voitto,"Kalmanvartija kaatuu: voittokappale soi kerran (v3.61 käyttäjän uusi ~52 s kappale, tyhjä alku pois); sen päätyttyä lopputekstit","epic triumphant victory theme, final boss defeated"
 20,🏆 Tapahtumat,ennatyskala,✅ valmis (1),ennatyskala,uusi ennätyskala (saalislappu): lyhyt teema soi kerran loppuun (ei pomotaistelun aikana),"short triumphant fishing fanfare, nordic folk, joyful"
 21,🏆 Tapahtumat,lopputekstit,✅ valmis (1),lopputekstit,v3.61 lopputekstit Kalmanvartijan kaatumisen jälkeen: soi kerran koko kappaleen (lista kestää kappale + 15 s),"emotional ending credits music, nordic orchestral, heartfelt"
+22,🏆 Tapahtumat,valisoitto,✅ valmis (1),valisoitto,"v3.73 lopputekstien välisoitto (enintään ~15 s): The Turning Wheelin ja Enkel Melodin välisen tauon keskelle, taukoa kummallekin puolelle","short ambient interlude, nordic, soft sounds"

@@ -1892,6 +1892,17 @@
    ],
    "cutv": 1
   },
+  "mu/tapahtumat/valisoitto_0": {
+   "h": "35cd3bab09",
+   "src": "fa8602b2b804",
+   "dur": 6.58,
+   "pv": 9,
+   "gain": -14.5,
+   "raw": 6.61,
+   "f": "../music/valmiit/tapahtumat_valmis/valisoitto_0.mp3",
+   "cut": [],
+   "cutv": 1
+  },
   "mu/ulottuvuudet/kammo_0": {
    "h": "4c69c8b393",
    "src": "8ae1a6fc9582",

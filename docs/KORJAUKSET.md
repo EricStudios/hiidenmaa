@@ -918,3 +918,12 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   kaistaenergia (2,5 ms:n ikkuna) ympäristöön verrattuna – ei piikkejä; jäljelle jäävät alle 3 ms:n kuopat ~60 dB pääsisällön alla eivät kuulu.
 - Tarkistusrivi v3.67: manifestin neljä kappaletta eivät saa olla vanhoja viallisia raakoja (src paavalikko `d5941114d8d8`, vartijan_legenda `6270091037ab`,
   vartijan_voitto `82d5de81bfb2`, lopputekstit `780c4f6b331e`).
+
+## 139. Hidas lataus näytti punaisen virheruudun, joka jäi peittämään peliä (v3.78)
+- **Oire:** hitaalla yhteydellä/puhelimella latausruutu kesti pitkään ja tuli punainen ruutu "Peli ei käynnistynyt". Ruutu jäi näkyviin, vaikka peli lopulta käynnistyi, eikä sitä saanut pois.
+- **Syy:** käynnistysvahti (index.html) näytti ilmoituksen kiinteästi 20 s:n kohdalla, vaikka lataus vielä eteni; `#bootErr`:llä ei ollut sulkutapaa.
+- **Korjaus:** `__ldSet` kirjaa `window.__ldLast`; vahti ilmoittaa vasta, kun palkki ei ole edennyt 25 s:iin (tai 3 min kokonaan), kerran (`w.shown`), ja poistaa oman ilmoituksensa, kun `window.__game` ilmestyy. Ruutu piiloon 4 napautuksella/klikkauksella 2 s:n sisällä (`pointerdown`, toimii kosketuksella); uusi eri virhe tuo sen takaisin, sama virhe ei monistu.
+```js
+if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.shown=1;box(MSG);}}
+```
+

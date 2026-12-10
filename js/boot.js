@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.69';
+window.__BJV='3.78';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -115,10 +115,11 @@ window.__BJV='3.69';
        tauko:   taukovalikko 15 s jälkeen: tauko/lepohetki, harvoin toivo;
        w:<biomi> ja d:<paikka>: soittolista main.js window.__musPool(c) (biomi, vuorokausi, lämpö, viholliset, kalastus) – hetkellä, jolloin kappale alkaa;
        boss/vboss/vend/rec: pomon taistelu, Kalmanvartijan puoliväli, voittotunnus, ennätyskala.
+       cred: lopputekstit; v3.70 kerran soitettavalle kontekstille voi antaa jonon (__mus.queue) – seuraava alkaa SEQ_GAP s:n tauon jälkeen (ending.js END_MU).
      Hiljaisuus (käyttäjä v3.43): satunnaisten kappaleiden välissä 2 × kappaleen pituus (± 25 %) → noin 1/3 musiikkia, 2/3 hiljaisuutta.
      Biomin vaihtuessa kappale soi loppuun (ei vaihda kesken). Kesken vaihtuessa aina häivytys molempiin päihin: tapahtuma (pomo, ennätys) OUT/IN,
      portaali (maailma ↔ ulottuvuus) nopea PORT. Puuttuva kappale = hiljaisuus. Taso bsVolK('music') (__mus.apply). */
-  var MUC={OVL:.5,OUT:2.5,PAUSE_OUT:1.2,WIN_SIL:20,CUT_W:10,CUT_FO:1,MINI_MIN:3,MINI_MAX:6,IN:2.5,PORT:.9,EV_OUT:1,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:.6,VB_GAP:.6,REC:2};   // ajat (s); testit voivat lyhentää
+  var MUC={OVL:.5,OUT:2.5,PAUSE_OUT:1.2,WIN_SIL:20,CUT_W:10,CUT_FO:1,MINI_MIN:3,MINI_MAX:6,IN:2.5,PORT:.9,EV_OUT:1,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:.6,VB_GAP:.6,REC:2,SEQ_GAP:3,SEQ_IN:.8};   /* v3.73 käyttäjä: lopputekstien kappaleiden väli 1,5 → 3 s */   // ajat (s); testit voivat lyhentää
   var MU={ctx:null,cur:null,tm:0,tok:0,last:[],m1:false,hold:0,pend:null,plain:false,force:null,live:[],pool:[]};
   /* v3.65 KORJAUKSET 134: iPhone sallii soiton vain soittimelle, joka on avattu kosketuksella → avatut soittimet kierrätetään (MU.pool, enintään 3);
      MediaElementSource luodaan kerran soitinta kohden (el.__s/el.__g). Uusi soitin ilman kosketusta jäi iPhonella mykäksi (pitkän intron jälkeen hiljaista). */
@@ -144,7 +145,7 @@ window.__BJV='3.69';
   /* v3.45 selaimen soittopalkki (Media Session): kappaleen nimi näkyy erikseen; tuntematon nimi → muotoiltu tiedostonimi */
   var MU_TITLE={teema:'Hiidenmaan teema',lepohetki:'Lepohetki',tauko:'Tauko',toivo:'Toivo',aurinko:'Aurinkoinen päivä',herkka:'Herkkä hetki',yon_rauha:'Yön rauha',yon_uhka:'Yön uhka',
     vuoristo:'Vuoristo',kalmanummi:'Kalmanummi',kalavesi:'Kalavesi',syvyys:'Syvyys',kammo:'Kammo',kammo_rauha:'Hiljainen kammo',syvyyksien_valtiaat:'Syvyyksien valtiaat',
-    vartijan_legenda:'Kalmanvartijan legenda',vartija_puolivali:'Vartijan viimeinen taistelu',vartijan_voitto:'Vartijan voitto',ennatyskala:'Ennätyskala',lopputekstit:'Lopputekstit'};
+    vartijan_legenda:'Kalmanvartijan legenda',vartija_puolivali:'Vartijan viimeinen taistelu',vartijan_voitto:'Vartijan voitto',ennatyskala:'Ennätyskala',lopputekstit:'Lopputekstit',valisoitto:'Välisoitto'};
   function muTitle(key){var b=String(key||'').split('/').pop().replace(/_\d+$/,'');var n=MU_TITLE[b];if(!n){n=b.replace(/_/g,' ');n=n.charAt(0).toUpperCase()+n.slice(1);}var v=/_(\d+)$/.exec(key||'');return n+(v&&+v[1]>0?' '+(+v[1]+1):'');}
   function muMeta(h){try{if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;navigator.mediaSession.metadata=h?new MediaMetadata({title:muTitle(h.key),artist:'Hiidenmaa',album:'Hiidenmaa – ääniraita'}):null;}catch(e){}}
   /* v3.44 tavallinen elementti (h.plain, varatapa): häivytys el.volume-arvolla ajastimella */
@@ -180,7 +181,7 @@ window.__BJV='3.69';
   function muAfter(c,d,key){if(MU.ctx!==c)return;var t=muType(c);
     if(t==='menu')muLater(muRnd(MUC.GAP_MIN,MUC.GAP_MAX),function(){muStart(.05);});
     else if(t==='boss')muLater(c==='vboss'?MUC.VB_GAP:MUC.BOSS_GAP,function(){if(key){MU.force=key;MU.forceT=0;}muStart(.05);});   // v3.47 käyttäjä: taistelumusiikki looppaa – SAMA kappale alusta (ei arvontaa)
-    else if(t==='once')return;   // voittotunnus / ennätyskala: kerran
+    else if(t==='once'){if(MU.q&&MU.q.length)muLater(MUC.SEQ_GAP,function(){var nk=MU.q&&MU.q.shift();if(nk&&BS.man&&BS.man[nk]&&MU.ctx===c&&!MU.cur){MU.force=nk;MU.forceT=0;muStart(MUC.SEQ_IN);}});return;}   // voittotunnus / ennätyskala: kerran; v3.70 lopputekstit: jonon seuraava (MU.q)
     else muLater(muSil(d),function(){muStart(MUC.IN);});}
   // vanha ulos (out s), sitten uusi sisään (fi s)
   /* v3.44 käyttäjä: vain YKSI kappale kerrallaan – vanha häivytetään (out s) ja pysäytetään; uusi saa alkaa enintään MUC.OVL (0,5 s) ennen vanhan häivytyksen loppua. */
@@ -195,7 +196,7 @@ window.__BJV='3.69';
   function muSet(c,f){var o=MU.ctx;if(c===o)return;var to=muType(c),fo=muType(o);
     if(c==='tauko'&&o&&fo!=='menu')MU.svP=muSave();
     else if((to==='boss'||to==='once')&&(fo==='bio'||fo==='dun'))MU.svE=muSave();
-    MU.ctx=c;
+    MU.ctx=c;MU.q=null;   // v3.70 jono kuuluu vain kontekstille, jolle se annettiin (__mus.queue)
     if(o==='tauko'&&c&&c!=='valikko'){var P=MU.svP;MU.svP=null;if(P&&(P.ctx===c||(muType(P.ctx)===to&&(to==='bio'||to==='dun')))){muClear();if(MU.cur){muKill(MU.cur,MUC.PAUSE_OUT);MU.cur=null;}muResume(P,MUC.PAUSE_OUT+.2);return;}}
     if((to==='bio'||to==='dun')&&(fo==='boss'||fo==='once')){var E=MU.svE,win=fo==='boss'||o==='vend'||o==='cred',dl=win?MUC.WIN_SIL:3;MU.svE=null;if(win)MU.winAt=Date.now();muClear();if(MU.cur){muKill(MU.cur,MUC.OUT);MU.cur=null;}
       if(E&&muType(E.ctx)===to)muResume(E,dl);else muLater(win?MUC.WIN_SIL+muSil(120):muRnd(MUC.JOIN_MIN,MUC.JOIN_MAX),function(){muStart(MUC.IN);});return;}   // v3.47 voiton jälkeen ei uutta kappaletta heti: normaali hiljaisuus
@@ -228,9 +229,11 @@ window.__BJV='3.69';
     if(MU.cur&&!MU.cur.done&&MU.cur.key&&MU.cur.key.indexOf('mu/valikko/teema_')===0)return true;   // v3.65 käyttäjä: pitkän intron teema soi valikossa loppuun, sitten päävalikon kappale (menuF)
     muSwap(.8,MUC.OUT);return true;}
   window.__mus={set:muSet,menu:muMenu,soon:muSoon,gate:function(f){MU.gate=f;},kick:muKick,endSoon:muEndSoon,now:muNow,title:muTitle,want:function(c){muSet(c);},stop:function(f){muSet(null,f);},hold:function(ms){MU.hold=Math.max(MU.hold,Date.now()+ms);},
+    play:function(k,fi){if(!BS.man||!BS.man[k]||!MU.ctx)return false;muClear();if(MU.cur){muKill(MU.cur,1);MU.cur=null;}MU.force=k;MU.forceT=0;return muStart(fi==null?.05:fi);},   // v3.72 tietty kappale heti (lopputekstien ajoitettu loppukappale)
+    queue:function(l){MU.q=l&&l.length?l.filter(function(k){return BS.man&&BS.man[k];}):null;},   // v3.70 kerran soitettavan kontekstin (lopputekstit) seuraavat kappaleet järjestyksessä
     apply:function(){try{window.__acMaster();}catch(e){}var h=MU.cur;if(h&&!h.done)muFade(h,h.plain?Math.min(1,muVol()):muVol(),.08);},
     has:function(p){if(!BS.man)return false;for(var k in BS.man)if(k.indexOf(p)===0)return true;return false;},   // v2.86
-    get state(){return {ctx:MU.ctx,want:MU.ctx,playing:!!MU.cur,track:MU.cur&&MU.cur.key,ending:!!(MU.cur&&MU.cur.ending),t:MU.cur?MU.cur.el.currentTime:0,gap:!!MU.tm,pend:!!MU.pend};},pick:muPick,
+    get state(){return {ctx:MU.ctx,want:MU.ctx,playing:!!MU.cur,track:MU.cur&&MU.cur.key,ending:!!(MU.cur&&MU.cur.ending),t:MU.cur?MU.cur.el.currentTime:0,gap:!!MU.tm,pend:!!MU.pend,q:MU.q?MU.q.slice():[]};},pick:muPick,
     C:MUC,_mu:MU,_bs:BS};
   function hintIco(on){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>'+(on?'<path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>')+'</svg>';}
   /* v2.73: merkki häipyy 2 s:n (SND_HINT_MIN) jälkeen, jos ei napautettu (äänet aukeavat silti myöhemmästä painalluksesta); napautus: "Äänet päällä"

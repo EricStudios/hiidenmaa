@@ -36,7 +36,9 @@ function binfoHover(t){if(t){clearTimeout(BI.hide);binfoUnfade();}   /* v3.22: h
   if(BI.cur===t&&!binfoEl().hidden)return;if(BI.pin&&BI.cur)return;if(BI.cur&&!binfoEl().hidden){binfoShow(t);return;}   /* v3.07 käyttäjä: ikkuna jo auki → vaihtuu heti toiseen korttiin */BI.show=setTimeout(()=>{if(openPanel==='build'&&BI.hovT===t)binfoShow(t);},BINFO_DELAY*1000);}
 {const bc=document.getElementById('buildCards');if(bc){const cardOf=e=>{const c=e.target&&e.target.closest&&e.target.closest('.card[data-piece]');return c?c.dataset.piece:null;};
   bc.addEventListener('mouseover',e=>binfoHover(cardOf(e)));bc.addEventListener('mousemove',e=>binfoHover(cardOf(e)));bc.addEventListener('mouseleave',()=>binfoHover(null));}}
-addEventListener('keydown',e=>{if(e.code!=='KeyI'||openPanel!=='build'||e.repeat)return;const t=BI.cur||BI.hovT;if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+/* v3.75 käyttäjä: I lukitsee vain, kun hakukenttä on tyhjä eikä aktiivinen ja lukittavaa on – muuten I kirjoittaa hakuun */
+function binfoPinOk(){if(openPanel!=='build'||!(BI.cur||BI.hovT))return false;const bs=document.getElementById('buildSearch');return !(bs&&(bs.value||document.activeElement===bs));}
+addEventListener('keydown',e=>{if(e.code!=='KeyI'||openPanel!=='build'||e.repeat||!binfoPinOk())return;const t=BI.cur||BI.hovT;e.preventDefault();e.stopImmediatePropagation();
   if(BI.pin&&BI.cur===t){BI.pin=false;binfoPinUi();if(BI.hovT!==t)binfoHideSoon();return;}if(BI.cur!==t||binfoEl().hidden)binfoShow(t);BI.pin=true;binfoPinUi();$('#biMore').open=true;},true);
 function binfoPinUi(){const h=$('#biPin');if(h){h.textContent=BI.pin?'Lukittu – I vapauttaa':'Paina I – pidä auki ja lue';h.classList.toggle('on',BI.pin);}}
 function binfoHideSoon(){if(BI.pin)return;clearTimeout(BI.hide);BI.hide=setTimeout(()=>{const el=document.getElementById('binfo');if(!el||el.hidden)return;el.classList.add('biFade');BI.hide=setTimeout(()=>binfoHide(),BINFO_FADE*1000);},BINFO_HIDE*1000);}

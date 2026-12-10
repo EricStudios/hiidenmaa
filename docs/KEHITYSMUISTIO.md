@@ -3,7 +3,32 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.69, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.78, 10.12.2026)
+
+- **Versio 3.78 – vakaustestit, virheruudun sulku, Early Access 1.4** (käyttäjä 10.12.): punainen virheruutu (`#bootErr`, index.html) piiloon 4 napautuksella/klikkauksella 2 s:n sisällä; käynnistysvahti ilmoittaa vasta, kun latauspalkki ei ole edennyt 25 s:iin, ja poistaa ilmoituksen itse, kun peli käynnistyy (KORJAUKSET 139). Valikon merkintä Early Access 1.3 → **1.4** (käyttäjä). Testit: full157 kaikilla 6 kartalla (0 virhettä), syvätesti (hyppy 1,12 m sama 20–144 fps, kävely 4,6 / juoksu 8,0 m/s tasamaalla, putoaminen 1 m 0 / 6 m 10 / 25 m 59 vahinkoa, uinti + hukkuminen, kuolema + hautakasa, rakennukset + tallennus, nuolen lentorata sama 30/120 fps ja pudotus 3,5 m/s tarkasti, viljely, Routaluola, 60 olennon stressi 120 s ilman NaN:ia, loppujakso alusta loppuun), puhelin (iPhone + Android vaaka, iPhone pysty = kierto): uudet ruudut (virheruutu, kuolinruudun vinkki, lopputekstit) asettuvat oikein.
+
+- **Versio 3.77 – vinkkien ajoitus** (käyttäjä 10.12.): ulottuvuusvinkki (`TIPS` 'ulottuvuus') näkyy vasta 15 s ulottuvuudessa olon jälkeen (`TIP_REALM_DELAY`/`tipRealmT`, tutorial.js). Kuolinruudun pomon armosääntö ("X kaatoi sinut (n/3) …") paljastetaan vasta 2. kaatumisesta samalle pomolle (`BOSS_TIP_MIN` 2, player.js).
+
+- **Versio 3.76 – sää selkenee kelauksen tahdissa** (käyttäjä 10.12.: "kun boss voitettu, sää selkeäksi samalla kun time warppaa päivään"): ennen sää vaihtui selkeäksi heti, mutta pilvet, pilvipäivä (`cloudDayK` 0,05/s) ja pilvimatto jäivät näkyviin keskipäivään asti. Nyt `endWxStart`/`endWxTick` (ending.js) liukuvat tummuuden, sateen, lumen, pilvet, sumun ja tuulen selkeän arvoihin samalla käyrällä kuin kello (`endS5`); pilvipäivä ja pilvimatto pois. Jos kelausta ei tarvita, selkeneminen kestää `END_WX_T` 4 s.
+
+- **Versio 3.75 – I kirjoittaa rakennusvalikon hakuun** (käyttäjä 10.12.): I lukitsee tietoikkunan vain, kun hakukenttä on tyhjä, ei aktiivinen ja hiiri on kortin päällä (`binfoPinOk`, buildinfo.js). Muuten I kirjoittaa hakuun (input.js); aiemmin se avasi repun tai ei tehnyt mitään.
+
+- **Versio 3.74 – välisoitto paikallaan** (käyttäjä 10.12.: "lisää tää siihen väliin, ihan kiinni Enkel Melodiin, fadet päihin, volumea pienemmälle; 1:44–1:46 tauko 1,5 s → 3 s"): käyttäjän hyräily `music/raw/tapahtumat/valisoitto.mp3` (12,3 s, alussa 5 s digitaalista hiljaisuutta → sisältö 6,6 s, ei katkoja). Profiili `T_PROF['valisoitto']` −26 LUFS (~6 dB muita hiljempi), fade in 0,8 s / out 1,5 s (process_sounds.py: profiilin 6. kenttä = fade in). `END.mid` päättyy täsmälleen `END.fin.at`:iin (ei väliä Enkel Melodiin). Kappaleväli `MUC.SEQ_GAP` 1,5 → 3 s; `END_T.roll` 256 → 258, jotta Enkel Melodi mahtuu. Aikajana: Lopputekstit 0:00–1:44, tauko 3 s, The Turning Wheel 1:47–3:46, hiljaista 11,4 s, Välisoitto 3:57–4:04, Enkel Melodi 4:04–4:43; teksti pysähtyy 4:34 (Enkel 9 s jäljellä).
+
+- **Versio 3.73 – paikka lopputekstien välisoitolle** (käyttäjä 10.12.: "annan kappaleen, jonka käsittelet ja otat lagit pois, ja laita se 16 s:n hiljaiseen kohtaan
+  niin, että kummallakin puolella on tauko – teen 15 s:n kappaleen väliin"). Paikkamerkki `music/raw/tapahtumat/valisoitto.mp3` odottaa käyttäjän kappaletta.
+  **Kun kappale tulee:** tarkista katkot `python3 tools/korjaa_katkot.py` (Game DVR → korjaus, alkuperäinen `music/odottaa/`), aja `process_sounds.py`, tarkista kesto ≤ 15,7 s.
+
+- **Versio 3.72 – Enkel Melodi ajoitettu** (käyttäjä 10.12.: "Enkel Melodiaa 9 s jäljellä, kun Suurimmat kiitokset -ruutu pysähtyy"). Samassa PR:ssä #70.
+
+- **Versio 3.71 – alkukappale hitaasti, valo pomosta** (käyttäjä 10.12.: "lopputekstien alkukappale 3 × hitaammin ja sen jälkeen pehmeästi nykyiseen nopeuteen";
+  "kirkastuminen, kun pomo on ilmassa ja menee osiin: valo tulee pomosta pikkuhiljaa, sitten yhtäkkiä kaikki valkoista, 30 s:n häivytys; 40 s:n häivytyksellä
+  sumut himmenevät ja harmaus katoaa, kukat 30 s:ssa"). Samassa PR:ssä #70 kuin v3.70.
+
+- **Versio 3.70 – lopputekstit hitaammin ja lyhyempinä, Kalmanvartijan loppu** (käyttäjä 10.12.: "lopputekstit vierivät liian nopeasti, 3 × hitaammin, ja kerro miten musiikki
+  riittäisi"; "karsi 30 %, turhimmat ja toistot pois, teknisen ja aidon vaikutelman pitää jäädä"; "sumu puoleen parantumisen jälkeen"; "viimeisessä vaiheessa myrsky, kuollessa
+  selkeä ja nopea kelaus keskipäivään (enintään ~10 s, iso häivytys alussa ja lopussa, vain kellonaika)"; "pomomusiikki alkaa jo, kun sirpaleet asetetaan kivelle; voittotunnus,
+  kun ruumis nousee ja kirkastuu; silloin koko maailma valkoiseksi ja 15 s:ssa takaisin, sen aikana sumu ja harmaus pois, maa vihreäksi ja kukat"). PR #69 yhdistetty; v3.70 = uusi PR.
 
 - **Versio 3.69 – lopputekstien lisäykset** (käyttäjä 10.12.: "varmista, että lopputeksteissä on näitä asioita" + lista 32 tehtävästä: ääni ja musiikki, ohjaus ja tuotanto,
   kamera ja valaisu, visuaaliset tehosteet ja grafiikka, pelituotanto; "ennen credittejä pieni kiitos pelaajalle ja lyhyt virke pelin tarinan keksimisestä ja toteutumisesta
@@ -580,6 +605,59 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.78 (käyttäjä 10.12.: vakaus ja virheruutu)
+- Virheruudun sulku 4× / 2 s, latausvahti etenemisen mukaan (KORJAUKSET 139); Early Access 1.4; laajat testit (ks. TÄRKEINTÄ NYT). Tarkistusrivi v3.78.
+
+### v3.77 (käyttäjä 10.12.: vinkkien ajoitus)
+- Ulottuvuusvinkki 15 s viiveellä (`TIP_REALM_DELAY`); armosääntövinkki vasta 2. pomokuolemasta (`BOSS_TIP_MIN`). Tarkistusrivi v3.77.
+
+### v3.76 (käyttäjä 10.12.: sää selkeäksi kelauksen aikana)
+- `endWxStart`/`endWxTick`: säämuuttujat selkeiksi kelauksen tahdissa, `cloudDayOn`=false, `deckDayP`=null; tarkistusrivi v3.76.
+
+### v3.75 (käyttäjä 10.12.: I hakukenttään)
+- `binfoPinOk`: lukitus vain tyhjällä, ei-aktiivisella haulla ja kortin kohdalla; muuten I = kirjain hakuun. Tarkistusrivi v3.75.
+
+### v3.74 (käyttäjä 10.12.: välisoitto kiinni Enkel Melodiin)
+- Välisoitto 6,6 s, −26 LUFS, fadet 0,8/1,5 s, päättyy Enkel Melodin alkuun; `SEQ_GAP` 3 s; `END_T.roll` 258; tarkistusrivi v3.70 laajennettu.
+
+### v3.73 (käyttäjä 10.12.: välisoiton paikka)
+- `END_MID` = `mu/tapahtumat/valisoitto_0`: jos manifestissa, alkaa lopputekstien kellon mukaan The Turning Wheelin lopun (224,2 s) ja Enkel Melodin alun (240,7 s)
+  välisen 16,5 s:n tauon keskellä (`END.mid`, `__mus.play`); 15 s:n kappaleella taukoa 0,75 s kummallakin puolella. Mahtuu, jos kesto ≤ 16,5 − 2 × `midPad` (0,4) = 15,7 s.
+- process_sounds.py: uusi rivi `valisoitto` (tapahtumat); paikkamerkki tehty `--init`:llä. Soittopalkin nimi "Välisoitto" (`MU_TITLE`).
+
+### v3.72 (käyttäjä 10.12.: Enkel Melodi ajoitettu loppukorttiin)
+- Lopputekstien viimeinen kappale (Enkel Melodi = herkka, 39,7 s) ei ole enää jonossa, vaan alkaa lopputekstien kellon mukaan (`END.fin`, `END_T.finLeft` 9,
+  boot.js `__mus.play`): alku 240,7 s, loppu 280,3 s; teksti pysähtyy 271,3 s, jolloin kappaletta on 9 s jäljellä. Kappale loppuu samalla, kun lopputekstit häipyvät.
+- Musiikki: lopputekstit 0,3–104,4 s, tauko 1,5 s, The Turning Wheel 105,9–224,2 s, **hiljaista 16,5 s**, Enkel Melodi 240,7–280,3 s. Ei enää hiljaista loppukorttia.
+- Vaihe 4 häivyttää soivan kappaleen vain, jos siitä on yli 3 s jäljellä (loppuaan soivaa ei katkaista).
+
+### v3.71 (käyttäjä 10.12.: alkukappale hitaasti, valo pomosta, pitkä parantuminen)
+- **Alkukappale** rullaa 1/3 nopeudella (`END_T.introK` 3), kunnes sen alareuna on ruudun yläneljänneksessä (`END.sA`), sitten nopeus kasvaa 6 s:ssa pehmeästi
+  (`accel`, smoothstep) tasaiseen nopeuteen (`endRollS`). Kokonaiskesto ennallaan (280 s, musiikki riittää), joten muu lista rullaa ~7 % nopeammin kuin v3.70
+  (720p: alku 34,5 px/s noin 24 s, sitten 103 px/s).
+- **Valo pomosta:** 1,6 s kuolemasta alkaen säteittäinen hehku pomon kohdalla ruudulla (`endBossScr`, `endLight`), ensin hitaasti, sitten kiihtyen (potenssi 2,6);
+  kun ruumis repeää ilmassa (`BD.brk` 5,6 s), koko ruutu on hetkessä valkoinen (97 %) ja häipyy 30 s:ssa (`END_WH.out`).
+- **Parantuminen** alkaa välähdyksestä: 40 s:n häivytys (`END_T.heal` 3,5 → 40; usva puolittuu, harmaus pois, maa vihreäksi), kukat 30 s:ssa (`END_WH.flower`,
+  `END_FL_SPAN`). Kelaus keskipäivään alkaa 6 s:n kohdalla (valkoisen alla).
+
+### v3.70 (käyttäjä 10.12.: lopputekstit 3 × hitaammin ja ~30 % lyhyemmät, Kalmanvartijan loppu)
+- **Lopputekstit karsittu:** 287 → 196 tehtävää (−32 %), 92 → 75 ryhmää; pois toistuvat alatehtävät (sama henkilö heti uudelleen, esim. "Osumaikkunat", "Nälkä, kylmä ja lepo",
+  "Riimukivien tekstit" + "Kylttien tekstit" yhdistetty) ja täytteet (toimiston kasvien kastelu, sprinttisuunnittelu …). Kaikki 32 v3.69:n tehtävää, tekninen sanasto (LOD, varjokartat,
+  käänteinen kinematiikka, LUFS, konvoluutiokaiku …) ja 8 kirjoitusjärjestelmää jäivät; Elia 13 kertaa (ennen 20). Rullattava matka 720p:llä 32 886 → 25 979 px (−21 %, otsikot,
+  alkukappale ja loppukortti ennallaan).
+- **3 × hitaampi:** nopeus 304 → 96,5 px/s (720p). Rullauksen vähimmäiskesto `END_T.roll` 256 s; kesto `END.D` = max(roll + 11, musiikin loppu + 15 s) = **280 s (4 min 40 s)**.
+- **Musiikki riittää ketjulla** (`END_MU`/`endCredMu`, boot.js `__mus.queue` + `MUC.SEQ_GAP` 1,5 s): lopputekstit (104 s) → The Turning Wheel (vuoristo, 118 s) → Enkel Melodi
+  (herkka, 40 s) = 265 s; jatkokappale otetaan vain, jos se ehtii soida kokonaan (ei katkaisua; lepohetki 216 s on ensimmäinen ehdokas, jos lista pitenee). Lopussa 15 s hiljainen
+  loppukortti (kiitokset + tekijänoikeudet), sitten 3 s häivytys ja logo omalla äänellään. Varmistus: jos musiikki myöhästyy, vaihe 4 häivyttää sen lopetuskohdassa (`endSoon(4)`).
+  Pidempi oma lopputekstikappale (`music/raw/tapahtumat/lopputekstit.mp3`, esim. ~4,5 min) korvaa ketjun itsestään.
+- **Kalmanvartijan musiikki** alkaa jo, kun sirpaleet asetetaan alttarille (`MUS_FB.alt`, `musVartija`, soi herätyksen läpi). Voittotunnus alkaa kuoleman hetkellä, kun ruumis nousee.
+- **Viimeinen vaihe (alle 50 %) → myrsky** (ai.js `bossAI`, `weather.until` +30 s – taistelun keskeytyessä normaali sää palaa). **Kuolema → selkeä sää heti.**
+- **Valkoinen sokaisu** (`END_WH`, `#endWhite`): 0,5–2,8 s nousee 97 %:iin, pito 4 s:iin, paluu normaaliksi 15 s:ssa. Valkoisen alla nummi paranee 3,5 s:ssa (`END_T.heal` 20 → 3,5):
+  harmaus pois, maa vihreäksi, kukat. Kellonaika kelautuu keskipäivään (`endTl`, alkaa 3,2 s, kesto 3,5–10 s matkan mukaan, nopeus smootherstep: pehmeä alku ja loppu; illalla
+  yön yli seuraavaan päivään; jos kello on jo 12–14, ei kelausta). Vain kellonaika muuttuu, muu peli normaalisti.
+- **Parantuneen nummen usva puoleen** (environment.js `moorFK`, `MOOR_HEAL_FOG` 0,5): harmaus (`moorK`) pois kokonaan, usva puolittuu.
+- Tarkistus: rivi v3.70; v3.61 (kesto `endCredMu`) ja v2.49 (`moorFK`) päivitetty.
 
 ### v3.69 (käyttäjä 10.12.: lopputekstien tehtävät, alkukappale ja tekijänoikeudet)
 - **Tehtävät (32, käyttäjän lista):** suomenkielinen nimike + standardilyhenne pienellä harmaalla (`endRole`: tehtävän lopun "(…)" → `<span class="enAb">`; koskee myös vanhoja
