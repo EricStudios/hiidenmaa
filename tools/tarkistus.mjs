@@ -1910,6 +1910,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!/teema_/.test(window.__mus.menu.toString()))e.push('teema ei jatku');
     const L=b.split('\n').find(l=>l.indexOf("'riimusiirtyma'")>=0)||'';const c=L.indexOf('//');if(!L||(c>=0&&c<L.indexOf("'riimusiirtyma'")))e.push('riimusiirtyma kommentissa');
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.66 puhelin: kierrossa / mobiilissa ei selaimen zoomia (HUD ei tuplaannu), #floaters kumoaa turva-alueen siirtymän',()=>{const e=[];
+    if(!/__rot&&window\.__rot\.a\)\|\|\(typeof MOB!=='undefined'&&MOB\.on\)\)return 1/.test(browserZoom.toString()))e.push('browserZoom ei ohita kiertoa/mobiilia');
+    let ok=false;for(const sh of document.styleSheets){let R;try{R=sh.cssRules;}catch(er){continue;}for(const r of R)if(r.selectorText==='html.mob #floaters'&&/--sal/.test(r.style.left))ok=true;}
+    if(!ok)e.push('html.mob #floaters -sääntö puuttuu');return e.length?'virhe '+e.join(','):true;});
   t('v3.66 mykistys: kaikki äänet yhteisen pääsolmun kautta (__acOut), master 0 → pääsolmu 0',()=>{const e=[];if(typeof window.__acOut!=='function'||typeof window.__acMaster!=='function')return 'virhe __acOut puuttuu';
     const g=u=>{const r=new XMLHttpRequest();r.open('GET',u+'?x='+Date.now(),false);r.send();return r.responseText;};
     for(const f of ['js/boot.js','js/audio.js','js/ending.js','js/main.js','js/fishphys.js','js/tackle.js']){const L=g(f).split('\n').filter(l=>/connect\([^)]*\.destination\)/.test(l)&&!/__acOut|mobPrime/.test(l));if(L.length)e.push(f+' liittyy suoraan destinationiin');}
