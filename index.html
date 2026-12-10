@@ -10,7 +10,7 @@
 <title>Hiidenmaa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Uncial+Antiqua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=3.77">
+<link rel="stylesheet" href="css/style.css?v=3.78">
 </head>
 <body>
 
@@ -40,7 +40,7 @@
    Sumu ja kipinät ovat CSS-animaatioita (transform/opacity), joten ne liikkuvat vaikka pääsäie on kiireinen. */
 (function(){var n=0;
   /* v1.52: haetaan elementit joka kutsulla, koska latausnäyttö voidaan näyttää uudelleen (uusi maailma, __ldShow) */
-  window.__ldSet=function(k){var R=document.querySelectorAll('#loadScr .lsR'),bar=document.getElementById('lsBarI');if(!bar)return;k=Math.max(0,Math.min(1,k));var on=Math.round(k*R.length);for(var i=0;i<R.length;i++)R[i].classList.toggle('on',i<on);bar.style.width=(k*100)+'%';ldMu(k);};
+  window.__ldSet=function(k){window.__ldLast=Date.now();var R=document.querySelectorAll('#loadScr .lsR'),bar=document.getElementById('lsBarI');if(!bar)return;k=Math.max(0,Math.min(1,k));var on=Math.round(k*R.length);for(var i=0;i<R.length;i++)R[i].classList.toggle('on',i<on);bar.style.width=(k*100)+'%';ldMu(k);};
   /* v3.66 varmistus: jos päävalikon kappale ei vielä alkanut (lyhyt intro aloittaa sen jo ennen logoa, boot.js), se alkaa käynnistyksen latauksessa, kun riimukivi on puolivälissä; pitkän intron teema jatkuu (muMenu); ei, jos peli jatkuu suoraan peliin (hiidenmaa_pending) */
   function ldMu(k){if(window.__ldMuDone||k<.5||window.__splashOn)return;var s=document.getElementById('loadScr');if(!s||s.dataset.later)return;try{if(sessionStorage.getItem('hiidenmaa_pending'))return;}catch(e){}
     if(!window.__mus||!window.__mus.menu)return;window.__ldMuDone=1;try{window.__mus.menu();}catch(e){}}
@@ -83,49 +83,49 @@
 </div>
 <script>/* v1.60: pelin skriptit (latausjärjestys!) ladataan js/boot.js:ssä vasta aloitusjakson ja testin jälkeen. Ensimmäinen = three.js. */
 window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-  'js/core.js?v=3.77',
-  'js/world.js?v=3.77',
-  'js/render.js?v=3.77',
-  'js/collision.js?v=3.77',
-  'js/items.js?v=3.77',
-  'js/audio.js?v=3.77',
-  'js/models.js?v=3.77',
-  'js/bossmodels.js?v=3.77',
-  'js/resources.js?v=3.77',
-  'js/landmarks.js?v=3.77',
-  'js/pieces.js?v=3.77',
-  'js/mobs.js?v=3.77',
-  'js/dungeons.js?v=3.77',
-  'js/story.js?v=3.77',
-  'js/state.js?v=3.77',
-  'js/effects.js?v=3.77',
-  'js/settings.js?v=3.77',
-  'js/input.js?v=3.77',
-  'js/actions.js?v=3.77',
-  'js/resin.js?v=3.77',
-  'js/pot.js?v=3.77',
-  'js/farm.js?v=3.77',
-  'js/smelt.js?v=3.77',
-  'js/fish.js?v=3.77',
-  'js/tackle.js?v=3.77',
-  'js/fishbook.js?v=3.77',
-  'js/fishphys.js?v=3.77',
-  'js/inspect.js?v=3.77',
-  'js/building.js?v=3.77',
-  'js/environment.js?v=3.77',
-  'js/player.js?v=3.77',
-  'js/ai.js?v=3.77',
-  'js/camera.js?v=3.77',
-  'js/ui.js?v=3.77',
-  'js/buildinfo.js?v=3.77',
-  'js/progress.js?v=3.77',
-  'js/tutorial.js?v=3.77',
-  'js/save.js?v=3.77',
-  'js/menubg.js?v=3.77',
-  'js/ending.js?v=3.77',
-  'js/mobile.js?v=3.77',
-  'js/main.js?v=3.77'];</script>
-<script src="js/boot.js?v=3.77"></script>
+  'js/core.js?v=3.78',
+  'js/world.js?v=3.78',
+  'js/render.js?v=3.78',
+  'js/collision.js?v=3.78',
+  'js/items.js?v=3.78',
+  'js/audio.js?v=3.78',
+  'js/models.js?v=3.78',
+  'js/bossmodels.js?v=3.78',
+  'js/resources.js?v=3.78',
+  'js/landmarks.js?v=3.78',
+  'js/pieces.js?v=3.78',
+  'js/mobs.js?v=3.78',
+  'js/dungeons.js?v=3.78',
+  'js/story.js?v=3.78',
+  'js/state.js?v=3.78',
+  'js/effects.js?v=3.78',
+  'js/settings.js?v=3.78',
+  'js/input.js?v=3.78',
+  'js/actions.js?v=3.78',
+  'js/resin.js?v=3.78',
+  'js/pot.js?v=3.78',
+  'js/farm.js?v=3.78',
+  'js/smelt.js?v=3.78',
+  'js/fish.js?v=3.78',
+  'js/tackle.js?v=3.78',
+  'js/fishbook.js?v=3.78',
+  'js/fishphys.js?v=3.78',
+  'js/inspect.js?v=3.78',
+  'js/building.js?v=3.78',
+  'js/environment.js?v=3.78',
+  'js/player.js?v=3.78',
+  'js/ai.js?v=3.78',
+  'js/camera.js?v=3.78',
+  'js/ui.js?v=3.78',
+  'js/buildinfo.js?v=3.78',
+  'js/progress.js?v=3.78',
+  'js/tutorial.js?v=3.78',
+  'js/save.js?v=3.78',
+  'js/menubg.js?v=3.78',
+  'js/ending.js?v=3.78',
+  'js/mobile.js?v=3.78',
+  'js/main.js?v=3.78'];</script>
+<script src="js/boot.js?v=3.78"></script>
 <div id="game"></div>
 <div id="uwTint"></div><div id="drownV"></div><div id="hurt"></div>
 <div id="introT" hidden><b>Hiidenmaa</b><i></i><small id="introMap"></small><span class="skip">Ohita: napsauta hiirellä</span></div>
@@ -255,7 +255,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
   <canvas id="menuFx"></canvas>
   <!-- v1.46: päänäkymä (ei vieritystä) ja vaihtuva leveä näkymä (Maailmat / Näppäimet / Asetukset), Takaisin-painike tai P -->
   <div class="inner mHome">
-    <h1 class="title mTitle"><small>Selviytymispeli · versio 3.77 <span class="eaTag">Early Access 1.3</span></small><span class="tWord" data-text="Hiidenmaa">Hiidenmaa</span><span class="tRunes" aria-hidden="true">ᚺᛁᛁᛞᛖᚾᛗᚨᚨ</span></h1>
+    <h1 class="title mTitle"><small>Selviytymispeli · versio 3.78 <span class="eaTag">Early Access 1.4</span></small><span class="tWord" data-text="Hiidenmaa">Hiidenmaa</span><span class="tRunes" aria-hidden="true">ᚺᛁᛁᛞᛖᚾᛗᚨᚨ</span></h1>
     <p class="lede">Haaksirikko jätti sinut saarelle, jota yhdeksän talven ajan on hallinnut kivinen Kalmanvartija. Kaada puita, rakenna suoja ennen yötä, tao kuparista ase ja herätä vartija kivikehässä.</p>
     <div class="menuBtns">
       <p class="note" id="mapName" style="margin:0 0 6px"></p>
@@ -309,11 +309,18 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
 <script>
 /* v1.26 käynnistysvahti: näyttää virheet ruudulla (versio mukana) ja ohjeen, jos peli ei käynnisty 20 s:ssa.
    Syy: v1.23:ssa peli kaatui käynnistyksessä hiljaa (musta ruutu); raw.githack/selain voi myös näyttää vanhaa versiota välimuistista. */
-window.HV='3.77';(function(){function box(t){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;max-width:min(calc(var(--vw,1vw)*92),720px);padding:10px 14px;background:rgba(60,12,10,.94);border:1px solid #e0614f;border-radius:4px;color:#f3e6d8;font:600 13px/1.4 sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);}
-  b.dataset.m=(b.dataset.m?b.dataset.m+'\n':'')+t;b.textContent=b.dataset.m+'\n(Hiidenmaa versio '+window.HV+'. Jos versio on vanha, paina Ctrl+F5 tai käytä commit-linkkiä.)';}
+window.HV='3.78';(function(){function box(t){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;max-width:min(calc(var(--vw,1vw)*92),720px);padding:10px 14px;background:rgba(60,12,10,.94);border:1px solid #e0614f;border-radius:4px;color:#f3e6d8;font:600 13px/1.4 sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);
+    /* v3.78 käyttäjä: 4 napautusta / klikkausta 2 s:n sisällä piilottaa ruudun (ettei se peitä peliä); uusi virhe tuo sen takaisin */
+    var tp=[];b.addEventListener('pointerdown',function(ev){ev.stopPropagation();var n0=Date.now();tp.push(n0);while(tp.length&&n0-tp[0]>2000)tp.shift();if(tp.length>=4){tp=[];b.hidden=true;b.dataset.m='';}},true);
+    b.addEventListener('click',function(ev){ev.stopPropagation();},true);}
+  if(b.dataset.m&&b.dataset.m.split('\n').indexOf(t)>=0)return;b.hidden=false;b.dataset.m=(b.dataset.m?b.dataset.m+'\n':'')+t;b.textContent=b.dataset.m+'\n(Hiidenmaa versio '+window.HV+'. Jos versio on vanha, paina Ctrl+F5 tai käytä commit-linkkiä.)\nPiilota: napauta tätä 4 kertaa.';}
   window.__bootBox=box;var n=0;window.addEventListener('error',function(e){/* v1.38: 'Script error.' ilman tiedostoa = toisen sivuston skripti (yleensä selainlaajennus, esim. kääntäjä); ei näytetä pelaajalle */if(/^Script error\.?$/.test(e.message||'')&&!e.filename){window.__xerr=(window.__xerr||0)+1;return;}if(++n>3)return;box('Virhe: '+(e.message||e)+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''));});
   /* v1.60: ajastin alkaa vasta kun pelin lataus alkaa (aloitusjakso ja testi kestävät pitkään); jos boot.js puuttuu, heti */
-  var w=function(){setTimeout(function(){if(!window.__game)box('Peli ei käynnistynyt. Päivitä sivu (Ctrl+F5).');},20000);};window.__bootWatch=w;if(!window.__BJV)w();})();
+  /* v3.78 käyttäjä: hidas lataus ei ole virhe – ilmoitus vasta, kun latauspalkki ei ole edennyt 25 s:iin (enintään 3 min odotus);
+     jos peli käynnistyy myöhemmin, ilmoitus poistuu itsestään */
+  var MSG='Peli ei käynnistynyt. Päivitä sivu (Ctrl+F5).',w=function(){var t0=Date.now();window.__ldLast=window.__ldLast||t0;var iv=setInterval(function(){var b=document.getElementById('bootErr');
+    if(window.__game){clearInterval(iv);if(b&&b.dataset.m===MSG){b.hidden=true;b.dataset.m='';}return;}var now=Date.now();
+    if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.shown=1;box(MSG);}}},2000);};window.__bootWatch=w;if(!window.__BJV)w();})();
 </script>
 <script>
 /* v1.58: tiedostojen versiotarkistus. Jos välityspalvelin (esim. raw.githack) antaa vanhan main.js/core.js/style.css-tiedoston uuden

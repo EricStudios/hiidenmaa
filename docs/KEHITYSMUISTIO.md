@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.77, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.78, 10.12.2026)
+
+- **Versio 3.78 – vakaustestit, virheruudun sulku, Early Access 1.4** (käyttäjä 10.12.): punainen virheruutu (`#bootErr`, index.html) piiloon 4 napautuksella/klikkauksella 2 s:n sisällä; käynnistysvahti ilmoittaa vasta, kun latauspalkki ei ole edennyt 25 s:iin, ja poistaa ilmoituksen itse, kun peli käynnistyy (KORJAUKSET 139). Valikon merkintä Early Access 1.3 → **1.4** (käyttäjä). Testit: full157 kaikilla 6 kartalla (0 virhettä), syvätesti (hyppy 1,12 m sama 20–144 fps, kävely 4,6 / juoksu 8,0 m/s tasamaalla, putoaminen 1 m 0 / 6 m 10 / 25 m 59 vahinkoa, uinti + hukkuminen, kuolema + hautakasa, rakennukset + tallennus, nuolen lentorata sama 30/120 fps ja pudotus 3,5 m/s tarkasti, viljely, Routaluola, 60 olennon stressi 120 s ilman NaN:ia, loppujakso alusta loppuun), puhelin (iPhone + Android vaaka, iPhone pysty = kierto): uudet ruudut (virheruutu, kuolinruudun vinkki, lopputekstit) asettuvat oikein.
 
 - **Versio 3.77 – vinkkien ajoitus** (käyttäjä 10.12.): ulottuvuusvinkki (`TIPS` 'ulottuvuus') näkyy vasta 15 s ulottuvuudessa olon jälkeen (`TIP_REALM_DELAY`/`tipRealmT`, tutorial.js). Kuolinruudun pomon armosääntö ("X kaatoi sinut (n/3) …") paljastetaan vasta 2. kaatumisesta samalle pomolle (`BOSS_TIP_MIN` 2, player.js).
 
@@ -603,6 +605,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.78 (käyttäjä 10.12.: vakaus ja virheruutu)
+- Virheruudun sulku 4× / 2 s, latausvahti etenemisen mukaan (KORJAUKSET 139); Early Access 1.4; laajat testit (ks. TÄRKEINTÄ NYT). Tarkistusrivi v3.78.
 
 ### v3.77 (käyttäjä 10.12.: vinkkien ajoitus)
 - Ulottuvuusvinkki 15 s viiveellä (`TIP_REALM_DELAY`); armosääntövinkki vasta 2. pomokuolemasta (`BOSS_TIP_MIN`). Tarkistusrivi v3.77.
