@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.64';
+window.__BJV='3.65';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -113,7 +113,10 @@ window.__BJV='3.64';
      Biomin vaihtuessa kappale soi loppuun (ei vaihda kesken). Kesken vaihtuessa aina häivytys molempiin päihin: tapahtuma (pomo, ennätys) OUT/IN,
      portaali (maailma ↔ ulottuvuus) nopea PORT. Puuttuva kappale = hiljaisuus. Taso bsVolK('music') (__mus.apply). */
   var MUC={OVL:.5,OUT:2.5,PAUSE_OUT:1.2,WIN_SIL:20,CUT_W:10,CUT_FO:1,MINI_MIN:3,MINI_MAX:6,IN:2.5,PORT:.9,EV_OUT:1,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:.6,VB_GAP:.6,REC:2};   // ajat (s); testit voivat lyhentää
-  var MU={ctx:null,cur:null,tm:0,tok:0,last:[],m1:false,hold:0,pend:null,plain:false,force:null,live:[]};
+  var MU={ctx:null,cur:null,tm:0,tok:0,last:[],m1:false,hold:0,pend:null,plain:false,force:null,live:[],pool:[]};
+  /* v3.65 KORJAUKSET 134: iPhone sallii soiton vain soittimelle, joka on avattu kosketuksella → avatut soittimet kierrätetään (MU.pool, enintään 3);
+     MediaElementSource luodaan kerran soitinta kohden (el.__s/el.__g). Uusi soitin ilman kosketusta jäi iPhonella mykäksi (pitkän intron jälkeen hiljaista). */
+  function muRecycle(h){var el=h&&h.el;if(!el||h.plain||!el.__ok||!el.__s||MU.pool.indexOf(el)>=0||MU.pool.length>=3)return;el.onended=el.onerror=el.onplaying=null;MU.pool.push(el);}
   var muRnd=function(a,b){return a+Math.random()*(b-a);};
   var MU_MENU={valikko:[['mu/valikko/paavalikko_',3],['mu/valikko/lepohetki_',3],['mu/valikko/tauko_',2],['mu/valikko/teema_',1]],tauko:[['mu/valikko/tauko_',3],['mu/valikko/lepohetki_',2],['mu/maailma/toivo_',.6]]};
   function muType(c){return !c?null:c==='valikko'||c==='tauko'?'menu':c==='boss'||c==='vboss'?'boss':c==='vend'||c==='rec'||c==='cred'?'once':c.charAt(0)==='w'?'bio':'dun';}
@@ -142,7 +145,7 @@ window.__BJV='3.64';
   function muFade(h,to,sec){if(!h)return;if(h.plain){clearInterval(h.fi);var v0=h.el.volume,t0=Date.now(),D=Math.max(20,sec*1000),tv=Math.max(0,Math.min(1,to));
       h.fi=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/D);try{h.el.volume=v0+(tv-v0)*k;}catch(e){}if(k>=1)clearInterval(h.fi);},40);return;}
     if(!BS.ac)return;var t=BS.ac.currentTime,g=h.g.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(to,t+Math.max(.02,sec));}catch(e){}}
-  function muKill(h,sec){if(!h||h.done)return;h.done=true;clearTimeout(h.et);muFade(h,0,sec);setTimeout(function(){clearInterval(h.fi);try{h.el.pause();h.el.removeAttribute('src');h.el.load();}catch(e){}try{if(h.s){h.s.disconnect();h.g.disconnect();}}catch(e){}},sec*1000+60);}
+  function muKill(h,sec){if(!h||h.done)return;h.done=true;clearTimeout(h.et);muFade(h,0,sec);setTimeout(function(){clearInterval(h.fi);try{h.el.pause();h.el.removeAttribute('src');h.el.load();}catch(e){}try{if(h.s){h.s.disconnect();h.g.disconnect();}}catch(e){}muRecycle(h);},sec*1000+60);}
   function muClear(){clearTimeout(MU.tm);MU.tm=0;MU.tok++;MU.pend=null;}
   function muLater(sec,fn){clearTimeout(MU.tm);var tk=++MU.tok;MU.tmAt=Date.now()+Math.max(0,sec)*1000;MU.tm=setTimeout(function(){MU.tm=0;if(tk===MU.tok)fn();},Math.max(0,sec)*1000);}
   function muSil(d){return Math.min(MUC.SIL_MAX,Math.max(MUC.SIL_MIN,(d||150)*MUC.SIL_K*muRnd(1-MUC.SIL_J,1+MUC.SIL_J)));}   // v3.43 2/3 hiljaisuutta
@@ -155,13 +158,15 @@ window.__BJV='3.64';
     if(c==='valikko'&&!MU.m1&&key.indexOf('mu/valikko/teema_')===0)MU.m1=true;
     /* v3.44 KORJAUKSET 109: crossOrigin aina – jos palvelin (raw.githack) ohjaa mp3:n toiseen osoitteeseen, MediaElementSource ilman CORSia antaa pelkkää hiljaisuutta.
        Jos CORS-lataus epäonnistuu, sama kappale soitetaan tavallisena elementtinä (MU.plain, äänenvoimakkuus el.volume). */
-    var url='sounds/'+e.f+'?h='+e.h,el=(MU.prime&&!MU.plain)?MU.prime:new Audio(),h={el:el,key:key,ctx:c,done:false,dur:e.dur||0,plain:!!MU.plain};MU.prime=null;if(!h.plain)el.crossOrigin='anonymous';el.preload='auto';el.src=url;
+    var url='sounds/'+e.f+'?h='+e.h,el=(MU.prime&&!MU.plain)?MU.prime:(!MU.plain&&MU.pool.length?MU.pool.shift():new Audio()),h={el:el,key:key,ctx:c,done:false,dur:e.dur||0,plain:!!MU.plain};MU.prime=null;if(!h.plain)el.crossOrigin='anonymous';el.preload='auto';el.src=url;
     if(ft>1){el.addEventListener('loadedmetadata',function(){try{if(!el.duration||ft<el.duration-3)el.currentTime=ft;}catch(er){}},{once:true});h.from=ft;}   // v3.47 jatko tallennetusta kohdasta
-    if(!h.plain){try{h.s=ac.createMediaElementSource(el);h.g=ac.createGain();h.g.gain.value=0;h.s.connect(h.g);h.g.connect(ac.destination);}catch(er){h.plain=true;}}
+    if(!h.plain){try{if(el.__s){h.s=el.__s;h.g=el.__g;try{h.s.disconnect();h.g.disconnect();h.g.gain.cancelScheduledValues(0);}catch(er){}}else{h.s=ac.createMediaElementSource(el);h.g=ac.createGain();el.__s=h.s;el.__g=h.g;}
+      h.g.gain.value=0;h.s.connect(h.g);h.g.connect(ac.destination);}catch(er){h.plain=true;}}
+    el.onplaying=function(){el.__ok=true;};   // v3.65 soitin soi → kelpaa kierrätykseen
     if(h.plain){h.s=h.g=null;el.volume=0;}
     for(var di=0;di<MU.live.length;di++){var o=MU.live[di];if(o!==h&&!o.done){o.done=true;clearInterval(o.fi);try{o.el.pause();}catch(er){}}}MU.live=MU.live.filter(function(o){return o.done&&!o.el.paused;});MU.live.push(h);   // turva: vain yksi elävä kappale (häipyvä saa soida loppuun, enintään OVL)
     MU.pend=null;MU.cur=h;muMeta(h);var v=muVol();muFade(h,h.plain?Math.min(1,v):v,fi||.05);
-    el.onended=function(){if(MU.cur!==h)return;MU.cur=null;h.done=true;MU.endAt=Date.now();try{if(h.s){h.s.disconnect();h.g.disconnect();}}catch(er){}muAfter(c,h.dur||el.duration,h.key);};
+    el.onended=function(){if(MU.cur!==h)return;MU.cur=null;h.done=true;MU.endAt=Date.now();try{if(h.s){h.s.disconnect();h.g.disconnect();}}catch(er){}muRecycle(h);muAfter(c,h.dur||el.duration,h.key);};
     el.onerror=function(){if(MU.cur!==h)return;MU.cur=null;h.done=true;try{if(h.s){h.s.disconnect();h.g.disconnect();}}catch(er){}
       if(!h.plain&&!(el.currentTime>0)){MU.plain=true;MU.force=key;MU.forceT=ft;muStart(fi);return;}muAfter(c,0);};   // CORS-lataus estetty → varatapa heti
     var pr=el.play();if(pr&&pr.catch)pr.catch(function(){if(MU.cur===h){MU.cur=null;h.done=true;MU.pend={fi:fi};}});return true;}
@@ -213,7 +218,9 @@ window.__BJV='3.64';
   /* v3.43 kick: maailmassa hiljaisuuden aikana tapahtumaan liittyvä kappale (yön uhka, kalastus) saa alkaa heti */
   function muKick(){if(muType(MU.ctx)!=='bio'||MU.cur)return false;muClear();return muStart(MUC.IN);}
   /* v3.61 käyttäjä: päävalikon oma kappale (paavalikko) alkaa, kun käynnistyksen latausnäyttö päättyy (index.html __ldDone); pitkän intron teema häivytetään pois */
-  function muMenu(){if(MU.ctx&&MU.ctx!=='valikko')return false;MU.m1=true;MU.menuF=1;if(MU.ctx!=='valikko'){muSet('valikko');return true;}muSwap(.8,MUC.OUT);return true;}
+  function muMenu(){if(MU.ctx&&MU.ctx!=='valikko')return false;MU.m1=true;MU.menuF=1;if(MU.ctx!=='valikko'){muSet('valikko');return true;}
+    if(MU.cur&&!MU.cur.done&&MU.cur.key&&MU.cur.key.indexOf('mu/valikko/teema_')===0)return true;   // v3.65 käyttäjä: pitkän intron teema soi valikossa loppuun, sitten päävalikon kappale (menuF)
+    muSwap(.8,MUC.OUT);return true;}
   window.__mus={set:muSet,menu:muMenu,soon:muSoon,gate:function(f){MU.gate=f;},kick:muKick,endSoon:muEndSoon,now:muNow,title:muTitle,want:function(c){muSet(c);},stop:function(f){muSet(null,f);},hold:function(ms){MU.hold=Math.max(MU.hold,Date.now()+ms);},
     apply:function(){var h=MU.cur;if(h&&!h.done)muFade(h,h.plain?Math.min(1,muVol()):muVol(),.08);},
     has:function(p){if(!BS.man)return false;for(var k in BS.man)if(k.indexOf(p)===0)return true;return false;},   // v2.86
@@ -231,7 +238,10 @@ window.__BJV='3.64';
   /* iPhone: äänettömällä kytkimellä WebAudio on mykkä, ellei istunto ole 'playback' (iOS 17–) → äänet ja musiikki kuuluvat kuten videoissa */
   function mobSess(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}}if(MB.on)mobSess();
   function mobPrime(){if(!MB.on||!BS.ac)return;mobSess();try{var b=BS.ac.createBuffer(1,1,22050),sr=BS.ac.createBufferSource();sr.buffer=b;sr.connect(BS.ac.destination);sr.start(0);}catch(e){}
-    if(!MU.prime&&!MU.cur)try{var el=new Audio();el.crossOrigin='anonymous';el.src=MU_SIL;el.setAttribute('playsinline','');var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});MU.prime=el;}catch(e){}}
+    function pe(){var el=new Audio();el.crossOrigin='anonymous';el.src=MU_SIL;el.setAttribute('playsinline','');var pr=el.play();if(pr&&pr.then)pr.then(function(){el.__ok=true;},function(){});return el;}
+    try{if(!MU.prime&&!MU.cur)MU.prime=pe();if(MU.pool.length<1)MU.pool.push(pe());}catch(e){}}   // v3.65 toinen avattu soitin vaihtoja varten (vanha häipyy, uusi alkaa)
+  /* v3.65 varmistus: jos selain esti kappaleen (MU.pend), seuraava kosketus / napsautus / näppäin käynnistää sen (soitto eleen sisällä on aina sallittu) */
+  function muRetry(){if(BS.unlocked&&MU.pend&&!MU.cur&&!MU.tm)muTry();}addEventListener('touchend',muRetry,true);addEventListener('mousedown',muRetry,true);addEventListener('keydown',muRetry,true);
   function unlock(e){if(BS.gate)gateHide();if(BS.unlocked||!BS.ac)return;if(MB.on)mobPrime();BS.ac.resume().then(function(){if(BS.ac.state!=='running')return;BS.unlocked=true;muTry();
       removeEventListener('mousedown',unlock,true);removeEventListener('keydown',unlock,true);removeEventListener('touchstart',unlock,true);removeEventListener('touchend',unlock,true);if(BS.onUnlock)BS.onUnlock();clearTimeout(BS.hintT);var h=BS.hint;if(!h)return;BS.hint=null;
       h.innerHTML=hintIco(true)+'<span>Äänet päällä</span>';h.classList.add('onS');hintFade(h,600);}).catch(function(){});

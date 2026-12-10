@@ -1903,6 +1903,13 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.65 iPhone-musiikki: pitkän intron teema jatkuu valikkoon, avatut soittimet kierrätetään, estetty kappale / taustaääni alkaa seuraavasta kosketuksesta',()=>{const e=[];
+    if(!/teema_/.test(window.__mus.menu.toString()))e.push('muMenu ei jatka teemaa');if(!Array.isArray(window.__mus._mu.pool))e.push('MU.pool puuttuu');
+    const r=new XMLHttpRequest();r.open('GET','js/boot.js?x='+Date.now(),false);r.send();const b=r.responseText;
+    if(!/MU\.pool\.length\?MU\.pool\.shift\(\)/.test(b))e.push('muStart ei käytä kierrätettyä soitinta');if(!/el\.__s=h\.s/.test(b))e.push('MediaElementSource ei säily');
+    if(!/function muRecycle/.test(b)||(b.match(/muRecycle\(h\)/g)||[]).length<2)e.push('muRecycle');if(!/addEventListener\('touchend',muRetry,true\)/.test(b))e.push('muRetry');
+    if(!/retry\(\)/.test(sndStream.toString()))e.push('sndStream ei yritä uudelleen');
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.64 voittokappale käynnistyy aina Kalmanvartijan kaatuessa (myös ilman pomopalkkia), pomon saalis ei hukkaannu loppujakson aikana, kiinalainen nimi eri kuin kutsumanimi',()=>{const e=[];
     if(!/MUS_FB\.vd=\{t:playTime/.test(endBegin.toString()))e.push('endBegin ei käynnistä voittokappaletta');
     if(/米若岚|凯文峰|诺晓雪/.test(Object.values(CR_N).join(' ')))e.push('vanhat äänteelliset nimet');

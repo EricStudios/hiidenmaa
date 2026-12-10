@@ -1234,7 +1234,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   tavallinen 60 s hukkasääntö alkaa vasta sen jälkeen). Voittokappale alkaa aina pomon kaatuessa (v3.64).
 - **Kuvakaappaukset:** peli ottaa itse 3 kuvaa / maailma (selaimen IndexedDB): 4 min pelin jälkeen ja 9 min välein, sitten vanhin vaihtuu 30 min välein. Vain päivällä ulkona, ei paneelia
   eikä vihollisia 20 m sisällä. Puuttuvat korvataan valmiilla kuvilla.
-- **Musiikki:** päävalikon oma kappale alkaa, kun käynnistyksen latausnäyttö häipyy. Intron teema vain pitkässä introssa (1 s ennen logoa); lyhyessä introssa ei musiikkia. Intron logo
+- **Musiikki:** päävalikon oma kappale alkaa, kun käynnistyksen latausnäyttö häipyy (v3.65: pitkän intron teema soi ensin valikossa loppuun, päävalikon kappale sen jälkeen;
+  iPhonella kappaleet ja taustaäänet vaihtuvat ilman uutta kosketusta, estetty ääni alkaa seuraavasta kosketuksesta). Intron teema vain pitkässä introssa (1 s ennen logoa); lyhyessä introssa ei musiikkia. Intron logo
   näkyy 1 s pidempään ja häipyy 1 s hitaammin (pehmeät käyrät). Satunnaisesti soivat kappaleet: alle 10 min sitten soinut ×0,12 todennäköisyys, alle 25 min ×0,45, alle 45 min ×0,8.
 - DEV Ö › Kalmanvartija: Lopputekstit (esikatselu) ja Paranna nummi / Nummi harmaaksi.
 
