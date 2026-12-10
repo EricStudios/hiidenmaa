@@ -1220,6 +1220,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.74:** välisoitto (6,6 s, ~6 dB hiljempi, fadet 0,8/1,5 s) päättyy suoraan Enkel Melodin alkuun ilman taukoa; lopputekstien kappaleiden väli 3 s; ennen välisoittoa 11,4 s hiljaisuutta; kokonaiskesto 4:43.
 - **v3.73:** lopputekstien välisoitto (`music/raw/tapahtumat/valisoitto.mp3`, enintään ~15,7 s) soi The Turning Wheelin ja Enkel Melodin välisen 16,5 s:n tauon keskellä
   (15 s:n kappaleella 0,75 s taukoa kummallakin puolella); ilman kappaletta tauko on hiljainen.
 - **v3.72:** lopputekstien musiikki: lopputekstit (0:00–1:44), tauko 1,5 s, The Turning Wheel (1:46–3:44), hiljaista 16,5 s, Enkel Melodi (4:01–4:40) ajoitettuna niin,

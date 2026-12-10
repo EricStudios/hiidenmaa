@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.73, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.74, 10.12.2026)
+
+- **Versio 3.74 – välisoitto paikallaan** (käyttäjä 10.12.: "lisää tää siihen väliin, ihan kiinni Enkel Melodiin, fadet päihin, volumea pienemmälle; 1:44–1:46 tauko 1,5 s → 3 s"): käyttäjän hyräily `music/raw/tapahtumat/valisoitto.mp3` (12,3 s, alussa 5 s digitaalista hiljaisuutta → sisältö 6,6 s, ei katkoja). Profiili `T_PROF['valisoitto']` −26 LUFS (~6 dB muita hiljempi), fade in 0,8 s / out 1,5 s (process_sounds.py: profiilin 6. kenttä = fade in). `END.mid` päättyy täsmälleen `END.fin.at`:iin (ei väliä Enkel Melodiin). Kappaleväli `MUC.SEQ_GAP` 1,5 → 3 s; `END_T.roll` 256 → 258, jotta Enkel Melodi mahtuu. Aikajana: Lopputekstit 0:00–1:44, tauko 3 s, The Turning Wheel 1:47–3:46, hiljaista 11,4 s, Välisoitto 3:57–4:04, Enkel Melodi 4:04–4:43; teksti pysähtyy 4:34 (Enkel 9 s jäljellä).
 
 - **Versio 3.73 – paikka lopputekstien välisoitolle** (käyttäjä 10.12.: "annan kappaleen, jonka käsittelet ja otat lagit pois, ja laita se 16 s:n hiljaiseen kohtaan
   niin, että kummallakin puolella on tauko – teen 15 s:n kappaleen väliin"). Paikkamerkki `music/raw/tapahtumat/valisoitto.mp3` odottaa käyttäjän kappaletta.
@@ -595,6 +597,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.74 (käyttäjä 10.12.: välisoitto kiinni Enkel Melodiin)
+- Välisoitto 6,6 s, −26 LUFS, fadet 0,8/1,5 s, päättyy Enkel Melodin alkuun; `SEQ_GAP` 3 s; `END_T.roll` 258; tarkistusrivi v3.70 laajennettu.
 
 ### v3.73 (käyttäjä 10.12.: välisoiton paikka)
 - `END_MID` = `mu/tapahtumat/valisoitto_0`: jos manifestissa, alkaa lopputekstien kellon mukaan The Turning Wheelin lopun (224,2 s) ja Enkel Melodin alun (240,7 s)

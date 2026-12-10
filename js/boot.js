@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.73';
+window.__BJV='3.74';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -119,7 +119,7 @@ window.__BJV='3.73';
      Hiljaisuus (käyttäjä v3.43): satunnaisten kappaleiden välissä 2 × kappaleen pituus (± 25 %) → noin 1/3 musiikkia, 2/3 hiljaisuutta.
      Biomin vaihtuessa kappale soi loppuun (ei vaihda kesken). Kesken vaihtuessa aina häivytys molempiin päihin: tapahtuma (pomo, ennätys) OUT/IN,
      portaali (maailma ↔ ulottuvuus) nopea PORT. Puuttuva kappale = hiljaisuus. Taso bsVolK('music') (__mus.apply). */
-  var MUC={OVL:.5,OUT:2.5,PAUSE_OUT:1.2,WIN_SIL:20,CUT_W:10,CUT_FO:1,MINI_MIN:3,MINI_MAX:6,IN:2.5,PORT:.9,EV_OUT:1,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:.6,VB_GAP:.6,REC:2,SEQ_GAP:1.5,SEQ_IN:.8};   // ajat (s); testit voivat lyhentää
+  var MUC={OVL:.5,OUT:2.5,PAUSE_OUT:1.2,WIN_SIL:20,CUT_W:10,CUT_FO:1,MINI_MIN:3,MINI_MAX:6,IN:2.5,PORT:.9,EV_OUT:1,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:.6,VB_GAP:.6,REC:2,SEQ_GAP:3,SEQ_IN:.8};   /* v3.73 käyttäjä: lopputekstien kappaleiden väli 1,5 → 3 s */   // ajat (s); testit voivat lyhentää
   var MU={ctx:null,cur:null,tm:0,tok:0,last:[],m1:false,hold:0,pend:null,plain:false,force:null,live:[],pool:[]};
   /* v3.65 KORJAUKSET 134: iPhone sallii soiton vain soittimelle, joka on avattu kosketuksella → avatut soittimet kierrätetään (MU.pool, enintään 3);
      MediaElementSource luodaan kerran soitinta kohden (el.__s/el.__g). Uusi soitin ilman kosketusta jäi iPhonella mykäksi (pitkän intron jälkeen hiljaista). */
