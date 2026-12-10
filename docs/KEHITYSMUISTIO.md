@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.75, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.76, 10.12.2026)
+
+- **Versio 3.76 – sää selkenee kelauksen tahdissa** (käyttäjä 10.12.: "kun boss voitettu, sää selkeäksi samalla kun time warppaa päivään"): ennen sää vaihtui selkeäksi heti, mutta pilvet, pilvipäivä (`cloudDayK` 0,05/s) ja pilvimatto jäivät näkyviin keskipäivään asti. Nyt `endWxStart`/`endWxTick` (ending.js) liukuvat tummuuden, sateen, lumen, pilvet, sumun ja tuulen selkeän arvoihin samalla käyrällä kuin kello (`endS5`); pilvipäivä ja pilvimatto pois. Jos kelausta ei tarvita, selkeneminen kestää `END_WX_T` 4 s.
 
 - **Versio 3.75 – I kirjoittaa rakennusvalikon hakuun** (käyttäjä 10.12.): I lukitsee tietoikkunan vain, kun hakukenttä on tyhjä, ei aktiivinen ja hiiri on kortin päällä (`binfoPinOk`, buildinfo.js). Muuten I kirjoittaa hakuun (input.js); aiemmin se avasi repun tai ei tehnyt mitään.
 
@@ -599,6 +601,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.76 (käyttäjä 10.12.: sää selkeäksi kelauksen aikana)
+- `endWxStart`/`endWxTick`: säämuuttujat selkeiksi kelauksen tahdissa, `cloudDayOn`=false, `deckDayP`=null; tarkistusrivi v3.76.
 
 ### v3.75 (käyttäjä 10.12.: I hakukenttään)
 - `binfoPinOk`: lukitus vain tyhjällä, ei-aktiivisella haulla ja kortin kohdalla; muuten I = kirjain hakuun. Tarkistusrivi v3.75.

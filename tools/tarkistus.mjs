@@ -1903,6 +1903,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.76 loppujakso: sää selkenee kelauksen tahdissa (pilvet, sade, pilvipäivä pois keskipäivään mennessä)',()=>{if(typeof endWxStart!=='function'||typeof endWxTick!=='function')return 'endWx puuttuu';
+    if(!/endTlStart\(\);endWxStart\(\);\}endWxTick\(dt\);endTlTick\(dt\)/.test(endTick.toString()))return 'endTick ei kutsu endWx';
+    const sv={d:wDark,r:wRain,c:wCloud,k:cloudDayK,tl:END.tl,wx:END.wx,w:weather.cur,u:weather.until};const e=[];
+    try{wDark=.9;wRain=1;wCloud=1;cloudDayK=1;END.tl={t:0,T:5,dd:.3};endWxStart();END.tl.t=5;endWxTick(.1);if(wDark>.01||wRain>.01||cloudDayK>.01||cloudDayOn)e.push('ei selkeä kelauksen lopussa');}
+    finally{wDark=sv.d;wRain=sv.r;wCloud=sv.c;cloudDayK=sv.k;END.tl=sv.tl;END.wx=sv.wx;weather.cur=sv.w;weather.until=sv.u;}return e.length?'virhe '+e.join(','):true;});
   t('v3.75 rakennusvalikon I lukitsee vain tyhjällä, ei-aktiivisella haulla – muuten kirjoittaa hakuun',()=>{if(typeof binfoPinOk!=='function')return 'binfoPinOk puuttuu';
     const bs=$('#buildSearch'),op=openPanel,h=BI.hovT,v=bs.value;const e=[];try{openPanel='build';BI.hovT='seina';bs.value='';bs.blur();if(!binfoPinOk())e.push('tyhjä haku ei lukitse');
     bs.value='k';if(binfoPinOk())e.push('teksti haussa lukitsee');bs.value='';BI.hovT=null;if(binfoPinOk())e.push('ei kohdetta lukitsee');}finally{openPanel=op;BI.hovT=h;bs.value=v;}

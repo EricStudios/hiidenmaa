@@ -44,6 +44,13 @@ function endLight(t){const W=END_WH;if(t<W.g0){endWhite(0);return;}
   endWhite(W.max*(1-sstep(W.flash,W.flash+W.out,t)));}
 function endS5(x){x=clamp(x,0,1);return x*x*x*(x*(x*6-15)+10);}   // nopeus 0 → huippu → 0 (iso häivytys molempiin päihin)
 function endTlStart(){const d0=dayT,dd=(END_WH.noon-d0+1)%1;END.tl=(dd>.004&&dd<1-END_WH.skip)?{t:0,T:clamp(END_WH.tlMin+dd*7,END_WH.tlMin,END_WH.tlMax),dd}:null;}
+/* v3.76 käyttäjä: sää selkenee näkyvästi samaan tahtiin kuin kello kelautuu keskipäivään (pilvet, sade, tummuus, pilvipäivä ja pilvimatto pois) */
+const END_WX_T=4;   // jos kelausta ei tarvita (jo keskipäivä), selkeneminen kestää näin kauan
+function endWxStart(){END.wx={d:wDark,c:wCloud,r:wRain,s:wSnow,f:wFog,w:wWind,cd:cloudDayK,t:0,tl:!!END.tl};}
+function endWxTick(dt){const X=END.wx;if(!X)return;X.t+=dt;const L=END.tl,p=X.tl?(L?endS5(L.t/L.T):1):endS5(X.t/END_WX_T),W=WEATHERS.selkea;
+  wDark=lerp(X.d,W.dark,p);wCloud=lerp(X.c,W.cloud||0,p);wRain=lerp(X.r,0,p);wSnow=lerp(X.s,0,p);wFog=lerp(X.f,W.fog,p);wWind=lerp(X.w,W.wind||0,p);
+  cloudDay();cloudDayOn=false;cloudDayK=lerp(X.cd,0,p);deckDay();deckDayP=null;cloudClrK=lerp(cloudClrK,1,p);
+  if(weather.cur!=='selkea'){weather.cur='selkea';weather.until=playTime+240+Math.random()*120;}if(p>=1)END.wx=null;}
 function endTlTick(dt){const L=END.tl;if(!L)return;const k0=endS5(L.t/L.T);L.t=Math.min(L.T,L.t+dt);dayT+=L.dd*(endS5(L.t/L.T)-k0);
   if(dayT>=1){dayT-=1;dayN++;msg(`Päivä ${dayN}`);}if(L.t>=L.T)END.tl=null;}
 function endManDur(k,d){try{const m=window.__mus&&window.__mus._bs&&window.__mus._bs.man;return m&&m[k]&&m[k].dur||d;}catch(e){return d;}}
@@ -51,7 +58,7 @@ function endManDur(k,d){try{const m=window.__mus&&window.__mus._bs&&window.__mus
 /* ---------------- käynnistys ---------------- */
 function endFonts(){try{if(document.fonts&&document.fonts.load){document.fonts.load('500 14px "EB Garamond"');document.fonts.load('800 16px "Cinzel"');document.fonts.load('600 10px "Cinzel"');}}catch(e){}}   // v3.61 fontit ladataan ennen tekstejä (ei vaihtoa kesken rullauksen)
 function endBegin(m){if(END.ph)return;endFonts();END.ph=1;END.t=0;END.healT=-1;END.seen=false;END.tv=0;END.peace=false;END.prev=false;END.saved=false;END.post=null;
-  ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];END.tl=null;END.tlOn=false;END.bm=m||null;
+  ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];END.tl=null;END.wx=null;END.tlOn=false;END.bm=m||null;
   if(typeof weather!=='undefined'){weather.cur='selkea';weather.until=playTime+240+Math.random()*120;}   // v3.70 käyttäjä: kuolema → selkeä sää heti
   if(openPanel)closePanels(true);if(typeof tipDismiss==='function')tipDismiss();P.hp=Math.max(P.hp,1);
   // v3.64 voittokappale käynnistyy aina (ennen vain jos pomopalkki oli ehtinyt rekisteröidä pomon – nopea kaato jätti kappaleen soimatta, KORJAUKSET 132)
@@ -81,10 +88,10 @@ function endTick(raw){const dt=Math.min(.1,raw||0);healTick(dt);shotTick(dt);
     if(tr.indexOf('vartijan_voitto')>=0&&!END.seen){END.seen=true;END.tv=END.t;}
     {const W=END_WH;endLight(END.t);   // v3.70 valo pomosta → valkoinen repeämässä → 30 s paluu
      if(END.healT<0&&END.t>=W.heal0)END.healT=0;   // v3.70 parantuminen valkoisen alla (ennen: voittokappaleen alkaessa, 20 s)
-     if(!END.tlOn&&END.t>=W.tl0){END.tlOn=true;endTlStart();}endTlTick(dt);}
+     if(!END.tlOn&&END.t>=W.tl0){END.tlOn=true;endTlStart();endWxStart();}endWxTick(dt);endTlTick(dt);}
     const done=END.seen?END.t-END.tv>3&&(!st.playing||tr.indexOf('vartijan_voitto')<0):END.t>12+dV;
     if(done||END.t>dV+45)endPh(2);return;}
-  if(END.ph===2){if(END.tl)endTlTick(dt);endWhite(0);END.op=sstep(0,1,END.t/T.fade);END.el.style.opacity=END.op;if(END.t>=T.fade+.6)endPh(3);return;}
+  if(END.ph===2){endWxTick(dt);if(END.tl)endTlTick(dt);endWhite(0);END.op=sstep(0,1,END.t/T.fade);END.el.style.opacity=END.op;if(END.t>=T.fade+.6)endPh(3);return;}
   if(END.ph===3){END.ct.style.opacity=sstep(0,2.5,END.t);endRollTick(dt);
     for(const F of [END.mid,END.fin])if(F&&!F.done&&END.t>=F.at){F.done=true;const M=window.__mus;if(M&&M.play)M.play(F.k,.05);}   // v3.73 ajoitettu välisoitto ja loppukappale
     if(!END.saved&&!END.prev&&END.t>=END.D-T.save){END.saved=true;endAutoSave();}
