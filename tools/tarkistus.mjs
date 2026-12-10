@@ -1903,6 +1903,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.75 rakennusvalikon I lukitsee vain tyhjällä, ei-aktiivisella haulla – muuten kirjoittaa hakuun',()=>{if(typeof binfoPinOk!=='function')return 'binfoPinOk puuttuu';
+    const bs=$('#buildSearch'),op=openPanel,h=BI.hovT,v=bs.value;const e=[];try{openPanel='build';BI.hovT='seina';bs.value='';bs.blur();if(!binfoPinOk())e.push('tyhjä haku ei lukitse');
+    bs.value='k';if(binfoPinOk())e.push('teksti haussa lukitsee');bs.value='';BI.hovT=null;if(binfoPinOk())e.push('ei kohdetta lukitsee');}finally{openPanel=op;BI.hovT=h;bs.value=v;}
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.66 käynnistysmusiikki: päävalikon kappale latauksen puolivälissä, muMenu kerran, teema jatkuu, riimusiirtymän ääni ei kommentissa',()=>{const e=[];
     const g=u=>{const r=new XMLHttpRequest();r.open('GET',u+'?x='+Date.now(),false);r.send();return r.responseText;};const b=g('js/boot.js'),h=g('index.html');
     if(!/function ldMu\(k\)\{if\(window\.__ldMuDone\|\|k<\.5/.test(h))e.push('ldMu 50 % puuttuu');if(!/ldMu\(k\);\};/.test(h))e.push('__ldSet ei kutsu ldMu');

@@ -20,7 +20,8 @@ addEventListener('keydown',e=>{if(!inReady()){e.preventDefault();return;}if(ldBu
   // Paneelissa kirjoittaminen menee suoraan hakukenttään (ei tarvitse napsauttaa sitä ensin); toimintonäppäimet toimivat kuten ennen.
   if(state==='ui'&&openPanel&&e.key.length===1&&e.key!==' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){const sf={inv:'#craftSearch',build:'#buildSearch',devi:'#devQ'}[openPanel],el=sf&&$(sf);
     const skip=[BIND.interact,BIND.inv,'KeyI',BIND.menu,BIND.build,BIND.map,BIND.prog,BIND.log,BIND.hud,'KeyQ','Quote','Semicolon','BracketLeft'];
-    if(el&&!skip.includes(e.code)){e.preventDefault();el.focus();el.value+=e.key;el.dispatchEvent(new Event('input'));setTimeout(()=>{const n=el.value.length;try{el.setSelectionRange(n,n);}catch(err){}},5);return;}}
+    if(el&&(!skip.includes(e.code)||(e.code==='KeyI'&&openPanel==='build'&&!binfoPinOk()))){   /* v3.75 I kirjoittaa hakuun, jos lukitusta ei tehdä */
+    e.preventDefault();el.focus();el.value+=e.key;el.dispatchEvent(new Event('input'));setTimeout(()=>{const n=el.value.length;try{el.setSelectionRange(n,n);}catch(err){}},5);return;}}
   keys[e.code]=true;
   if(e.code==='Tab'){e.preventDefault();}
   // v1.40 (lista 4, kohta 7): Esc ei tee pelissä mitään (selain vapauttaa silti hiiren lukituksen). P = päävalikko ja yleinen sulkunäppäin.
