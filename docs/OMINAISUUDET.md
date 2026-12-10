@@ -1226,8 +1226,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Voittokappale** (~53,6 s) soi pelissä; pelaaja voi kerätä saaliit. Samalla Kalmanummi paranee 20 s: usva ja harmaus häviävät, maa vaalenee tummanvihreäksi, ruoho vihertyy
   ja alttarin ympärille kasvaa 950 kirjavaa kukkaa (2–21 m, alttarilta ulospäin). Pysyvä (`flags.moorHeal`).
 - Kappaleen loputtua: hallinta pois, maailma pysähtyy ja häipyy mustaan (3 s). **Lopputekstit** = lopputekstien kappale (104 s) + 15 s, ei ohitettavissa: mustavalkoinen kuva, valokiilat ja pöly
-  koko ruudulla, pieni HIIDENMAA-logo listan yläpäässä, keskellä pieni suomenkielinen teksti (otsikot Cinzel, nimet EB Garamond, otsikko 2 px nimiä isompi), isot välit (v3.62: roolien välissä n. 4 riviä, osastojen välissä n. 12 riviä; saman roolin nimet allekkain).
-  19 osastoa, yli 80 roolia, keksityt kansainväliset nimet (kiinalaiset muodossa “Kutsumanimi” merkit (pinyin)). Sivuilla 23 mustavalkoista pelikuvaa + pelaajan 3 omaa kuvaa nousevat
+  koko ruudulla, pieni HIIDENMAA-logo listan yläpäässä, keskellä pieni suomenkielinen teksti (otsikot Cinzel, nimet EB Garamond, otsikko 2 px nimiä isompi), isot välit (osastojen välissä n. 12 riviä; saman tehtävän nimet allekkain).
+  21 osastoa, 85 ryhmää ja 259 tarkkaa tehtävää (v3.63; 1–4 nimeä tehtävää kohden, samaan aiheeseen liittyvät tehtävät tiiviisti peräkkäin, ryhmien välissä n. 4 riviä), 184 nimeä, keksityt kansainväliset nimet (kiinalaiset muodossa “Kutsumanimi” merkit (pinyin)). Sivuilla 23 mustavalkoista pelikuvaa + pelaajan 3 omaa kuvaa nousevat
   hitaammin kuin teksti. Lopussa "Suurimmat kiitokset:" + seikkailijan nimi (tai "Sinulle"). Automaattitallennus 4 s ennen loppua.
 - Sitten musta 2,5 s → HIIDENMAA-logo esiin 4,5 s, näkyvissä 3 s, häipyy 6,5 s → häivytys takaisin peliin 3,5 s → kuolemattomuus pois → voittoruutu "Hiidenmaa on vapaa" → jonon ilmoitukset.
   10 s pelin jatkumisesta muistutus, jos pomon saaliita on yhä keräämättä.

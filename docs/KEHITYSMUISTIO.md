@@ -3,7 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.62, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.63, 10.12.2026)
+
+- **Versio 3.63 – lopputekstien sisältö uusiksi** (käyttäjä 10.12.: "monta nimeä yhden tehtävän alle 1–4", "tosi yksityiskohtaisia tehtäviä … ammattisanastoa", "samaan aiheeseen liittyvät
+  vierekkäin, sitten iso väli eri ryhmään", "paljon nimiä … Aasian maista vaikka 6 eri maasta, eri kirjoitusjärjestelmiä, suuri osa ruotsalaisia, suomalaisia ja amerikkalaisia").
+  21 osastoa, 85 ryhmää, 259 tehtävää, 184 eri nimeä, Elia 20 kertaa. Sama PR.
 
 - **Versio 3.62 – lopputekstien välit** (käyttäjä 10.12.: "isommat välit eri credits henkilöiden väliin jopa 4 riviä jokaisen pienempiin väleihin ja sen mukaan"): roolien väli
   n. 4 riviä (84 px), otsikon ja 1. roolin väli 48 px, osastojen väli 270 px. Kesto ennallaan → rullaus 126 → 202 px/s (1100 × 620). Sama PR.
@@ -546,6 +550,18 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.63 (käyttäjä 10.12.: lopputekstien tehtävät, ryhmät ja nimet)
+- `CREDITS`-rakenne: [osasto, [ryhmä, …], iso, huomautus], ryhmä = [[tehtävä, [1–4 nimeä]], …]. HTML `.enG` (ryhmä) > `.enR` (tehtävä). Välit: ryhmien välissä `min(84px, 13 vh)` (n. 4 riviä),
+  ryhmän tehtävien välissä `min(17px, 2,7 vh)` (n. 1 rivi), nimettömän jatkorivin (Testaajat) välissä 8 px, osastojen välissä 270 px.
+- Tarkat ammattitehtävät, esim. Ääni: Foley-äänitys / askeleet ja pinnat / kankaat ja varusteet, kenttä-äänitys, vokalisaatiot, SFX-editointi, transienttien rajaus ja trimmaus, iskuäänten
+  kerrostus, äänekkyyden normalisointi (LUFS), dynamiikka ja limitointi, taajuuskorjaus (EQ), silmukoiden saumaus ja ristihäivytys, ambienssit ja huonesävyt, spatiaalinen ääni,
+  etäisyysvaimennus, konvoluutiokaiku, miksaus, masterointi, integrointi. Uudet osastot: Visuaaliset tehosteet; Maailma ja tasosuunnittelu; Tasapainotus ja pelitalous; Lokalisointi ja kieli;
+  Julkaisu, markkinointi ja yhteisö; Hallinto ja tuki.
+- Nimet: toistuvat kansainväliset nimet `CR_N`-taulukossa (yksi kirjoitusasu). Aasia: Kiina (“kutsumanimi” merkit (pinyin)), Taiwan (perinteiset merkit), Japani, Korea (hangul), Thaimaa,
+  Intia (devanagari), Bangladesh (bengali), Mongolia (kyrillinen), Israel (heprea), Iran (persia), Georgia, Vietnam; enemmistö suomalaisia, ruotsalaisia ja amerikkalaisia keksittyjä nimiä.
+  `endName` käärii nimen `<bdi>`-elementtiin (oikealta vasemmalle kirjoitetut nimet eivät sekoita sulkeita).
+- Rullan korkeus 21 602 → 29 701 px (1100 × 620), vieritys 202 → 277 px/s (kesto ennallaan). Tarkistusrivi v3.63.
 
 ### v3.62 (käyttäjä 10.12.: lopputekstien välit)
 - `#endS .enR` margin-top `min(84px, 13 vh)` (n. 4 nimiriviä, ennen 26 px), `.enH` margin-bottom `min(48px, 7,5 vh)` (ennen 26 px), `.enSec` `min(270px, 42 vh)` (ennen 150 px),

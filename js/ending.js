@@ -88,59 +88,154 @@ function flowerTick(ht){if(ht<0){if(FLOWER.im&&FLOWER.im.visible){FLOWER.im.visi
     _flP.set(0,h,0).applyQuaternion(_flQ).add(_flV.set(f.x,f.y-.02,f.z));_flS.set(s,s,s);_flM.compose(_flP,_flQ,_flS);FLOWER.im.setMatrixAt(i,_flM);}
   FLOWER.im.instanceMatrix.needsUpdate=FLOWER.st.instanceMatrix.needsUpdate=true;}
 
-/* ---------------- LOPPUTEKSTIEN SISÄLTÖ (v3.61 käyttäjä: kokonaan suomeksi, kymmeniä rooleja, kansainväliset nimet) ----------------
+/* ---------------- LOPPUTEKSTIEN SISÄLTÖ (v3.61 käyttäjä: kokonaan suomeksi, kymmeniä rooleja, kansainväliset nimet;
+   v3.63 käyttäjä: 1–4 nimeä / tehtävä, tarkat ammattitehtävät, samaan aiheeseen liittyvät tehtävät vierekkäin ryhmässä, iso väli ryhmien välissä,
+   paljon nimiä eri maista – Aasiasta useita kirjoitusjärjestelmiä, suurin osa ruotsalaisia, suomalaisia ja amerikkalaisia) ----------------
    Nimet ovat keksittyjä (pelin sanoista kootut tai harvinaiset yhdistelmät), jotta ne eivät vahingossa ole oikeita henkilöitä.
-   Kiinalaiset nimet: “kutsumanimi” merkit (pinyin) – käyttäjän malli “Elia” 艾力尔 (Àilì'ěr). Rakenne: [osaston otsikko, [[rooli, [nimet]], …]]. */
+   Kiinalaiset nimet: “kutsumanimi” merkit (pinyin) – käyttäjän malli “Elia” 艾力尔 (Àilì'ěr); muut kirjoitusjärjestelmät: alkuperäinen (latinointi).
+   Rakenne: [osaston otsikko, [ryhmä, ryhmä, …], iso, huomautus]; ryhmä = [[tehtävä, [1–4 nimeä]], …]. */
 const EL='“Elia” 艾力尔 (Àilì\'ěr)';
+const CR_N={   // toistuvat kansainväliset nimet (kirjoitusasu yhdessä paikassa)
+  mira:'“Mira” 米若岚 (Mǐ Ruòlán)',kai:'“Kai” 凯文峰 (Kǎi Wénfēng)',ivy:'“Ivy” 艾薇青 (Àiwēi Qīng)',leo:'“Leo” 林逸辰 (Lín Yìchén)',nora:'“Nora” 诺晓雪 (Nuò Xiǎoxuě)',
+  sam:'“Sam” 沈山木 (Shěn Shānmù)',luna:'“Luna” 陆月娜 (Lù Yuènà)',jade:'“Jade” 江玉澜 (Jiāng Yùlán)',ann:'“Ann” 安若溪 (Ān Ruòxī)',zoe:'“Zoe” 左雾晴 (Zuǒ Wùqíng)',
+  ben:'“Ben” 贝松岩 (Bèi Sōngyán)',emily:'“Emily” 过艾米来 (Guò Àimǐlái)',ray:'“Ray” 雷远舟 (Léi Yuǎnzhōu)',lily:'“Lily” 黎莉雾 (Lí Lìwù)',tom:'“Tom” 唐墨松 (Táng Mòsōng)',
+  wei:'“Wei” 魏霧嵐 (Wèi Wùlán)',ian:'“Ian” 殷澗舟 (Yīn Jiànzhōu)',                                   // Taiwan (perinteiset merkit)
+  sumi:'苔川 澄 (Kokegawa Sumi)',minato:'灯森 湊 (Hitomori Minato)',ruri:'雪見坂 瑠璃 (Yukimizaka Ruri)',sota:'篝野 颯太 (Kagarino Sōta)',haruka:'苔庭 遥 (Kokeniwa Haruka)',   // Japani
+  yun:'윤바람결 (Yun Baramgyeol)',han:'한별솔 (Han Byeolsol)',seo:'서안개 (Seo An-gae)',do_:'도하늘빛 (Do Haneulbit)',                                        // Korea
+  chon:'ชลธิชา หมอกวารี (Chonthicha Mokwari)',krit:'กฤติน ไฟป่าแสง (Krittin Faipasaeng)',                                                                   // Thaimaa
+  ananya:'अनन्या दीपवन (Ananya Deepvan)',aarav:'आरव धुंधगिरि (Aarav Dhundhgiri)',                                                                             // Intia
+  arun:'অরুণিমা নদীপাড় (Arunima Nodipar)',                                                                                                                 // Bangladesh
+  sarnai:'Сарнай Мананцэцэг (Sarnai Manantsetseg)',temu:'Тэмүүлэн Мөсөнгол (Temuulen Mösöngol)',                                                              // Mongolia
+  noa:'נועה ערפילי (Noa Arpili)',shirin:'شیرین مه‌کوهی (Shirin Mehkuhi)',nino:'ნინო ბურუსაშვილი (Nino Burusashvili)',vu:'Vũ Thảo Nguyên Sương',             // Israel, Iran, Georgia, Vietnam
+  laila:'ليلى نجم الضباب (Laila Najm al-Dabab)',elpida:'Ελπίδα Ομιχλάκη (Elpida Omichlaki)',timo:'Тимофей Снегокрылов (Timofei Snegokrylov)',uljana:'Ульяна Мхова-Ветрова (Uljana Mhova-Vetrova)'};
 const CREDITS=[
-  ['Pääosissa',[['',['EricStudios']]],1],
-  ['Ohjaus',[['Pelin ohjaaja',['EricStudios']],['Apulaisohjaaja',['KSPK-Tech']],['Luova johtaja',['EricStudios']],['Ohjaajan assistentti',[EL]]]],
-  ['Tuotanto',[['Vastaava tuottaja',['KSPK-Tech']],['Tuottajat',['EricStudios-tiimi','KSPK-Tech -tiimi']],['Apulaistuottaja',[EL]],['Projektipäällikkö',['Saaga Hiilosniemi']],
-    ['Tuotantokoordinaattori',['“Mira” 米若岚 (Mǐ Ruòlán)','Ottavia Fiammaluce']],['Aikataulut ja suunnittelu',['Kaarel Udusoo']]]],
-  ['Pelisuunnittelu',[['Johtava pelisuunnittelija',['EricStudios']],['Järjestelmäsuunnittelu',['KSPK-Tech -tiimi','Bartholomew Quillspark']],['Taistelusuunnittelu',['Dmitri Frostkettle','“Kai” 凯文峰 (Kǎi Wénfēng)']],
-    ['Selviytymismekaniikat',['Aino Pihkalampi','Yusuf Emberline']],['Valmistus ja reseptit',['Orvo Kuokkaniitty',EL]],['Rakentamisen suunnittelu',['Mateo Brasaleña','Sigrid Mosegrav']],
-    ['Eteneminen ja tasot',['Kauko Tervapata']],['Saaliit ja palkinnot',['Nadia Fernsworth','Ödön Ködvári']],['Kalastuksen suunnittelu',['Väinö Siimanpää','Vieno Viehekoski']],
-    ['Tehtävät ja tavoitteet',['Helmi Usvakorpi']],['Ulottuvuuksien suunnittelu',['Kerttu Routakivelä','Clementine Barrowby']],['Pomotaistelujen suunnittelu',['Lauri Kalmankivi',EL]]]],
-  ['Tarina ja käsikirjoitus',[['Tarinan suunnittelu',['EricStudios']],['Käsikirjoitus',['Ilmari Riimuvaara','Leila Moonbarrow']],['Riimukivien tekstit',['Ilmari Riimuvaara']],
-    ['Tarusto ja mytologia',['Helmi Usvakorpi','Saoirse Ní Cheothánach']],['Nimistö',['Raili Jäkälänummi']],['Kielenhuolto',['Lyydia Tuohikontti']]]],
-  ['Maailma ja ympäristöt',[['Maailman arkkitehti',['KSPK-Tech']],['Maastonmuodostus',['Oskar von Mossgard','Jiří Mlhovský']],['Biomien suunnittelu',['Raili Jäkälänummi','“Ivy” 艾薇青 (Àiwēi Qīng)']],
-    ['Metsät ja kasvillisuus',['Impi Koivunkerä','Wendelin Nebelhorn']],['Vesistöt ja rannat',['Martta Kuohulahti','Rhydian ap Niwlwyn']],['Kartat ja paikat',['Oskar von Mossgard']],
-    ['Luolastot ja Hautakumpu',['Clementine Barrowby','苔川 澄 (Kokegawa Sumi)']],['Kalmankehä',['Lauri Kalmankivi']]]],
-  ['Ohjelmointi',[['Johtava ohjelmoija',['KSPK-Tech']],['Pelimoottori',['KSPK-Tech -tiimi','Chen Lumenbrook']],['Grafiikkaohjelmointi',['Toivo Kelokanerva',EL]],['Varjostimet',['Giulia Ventoluce','“Leo” 林逸辰 (Lín Yìchén)']],
-    ['Fysiikka',['Urho Luotikallio','Тимофей Снегокрылов (Timofei Snegokrylov)']],['Törmäystunnistus',['Urho Luotikallio']],['Tekoäly',['Aiko Riverfern','Arvo Halkopinola']],
-    ['Eläinten käyttäytyminen',['Wanjiru Embergale','Zawadi Mwezi-Moto']],['Pomotaistelut',['Lauri Kalmankivi']],['Animaatiojärjestelmä',['“Nora” 诺晓雪 (Nuò Xiǎoxuě)']],['Käänteinen kinematiikka',['Henrik Bogwhistle']],
-    ['Kalastusfysiikka',['Väinö Siimanpää','“Sam” 沈山木 (Shěn Shānmù)']],['Rakennusjärjestelmä',['Orvo Kuokkaniitty']],['Tallennus ja maailmat',['Lyydia Tuohikontti','Tomasz Ashkettle']],
-    ['Käyttöliittymäohjelmointi',['Priya Lanternwick']],['Ääniohjelmointi',['Sven Hjortlykta']],['Musiikkijärjestelmä',['KSPK-Tech',EL]],['Mobiiliversio',['KSPK-Tech','Anouk van Nevelrand']],
-    ['Kosketusohjaus',['윤바람결 (Yun Baramgyeol)']],['Suorituskyky ja optimointi',['KSPK-Tech -tiimi','Defne Sisdağı']],['Kehitystyökalut',['Kaarel Udusoo']]]],
-  ['Grafiikka',[['Taiteellinen johtaja',['EricStudios']],['Konseptitaide',['Elodie Brumeval','Aurèle Brumecœur']],['Hahmomallit',['Lucía Pinecandle']],['Olentomallit',['Amara Stonequill','“Luna” 陆月娜 (Lù Yuènà)']],
-    ['Pomojen mallit',['Elodie Brumeval']],['Esineet ja aseet',['Tapani Kirvesmarja']],['Rakennusosat',['Sigrid Mosegrav']],['Ympäristömallit',['Wendelin Nebelhorn','Þórdís Hrímnirsdóttir']],
-    ['Valaistus',['Giulia Ventoluce']],['Taivas, pilvet ja sää',['Joonatan Revontaival',EL]],['Tehosteet ja partikkelit',['Onni Kipinäsalo','Olumide Starforge']],['Tuli, savu ja veri',['Onni Kipinäsalo']],
-    ['Vesi',['Martta Kuohulahti']],['Logo',['EricStudios']],['Käyttöliittymän ulkoasu',['Priya Lanternwick','Siiri Hiidenhovi']],['Kuvakkeet',['Siiri Hiidenhovi','한별솔 (Han Byeolsol)']],['Valikkotaustat',['Ximena Bruma del Lago']]]],
-  ['Animaatio',[['Johtava animaattori',['“Nora” 诺晓雪 (Nuò Xiǎoxuě)']],['Pelaajan animaatiot',['Henrik Bogwhistle']],['Olentojen animaatiot',['Aiko Riverfern','Ελπίδα Ομιχλάκη (Elpida Omichlaki)']],
-    ['Kuolema-animaatiot',['Lauri Kalmankivi']],['Kalastuksen animaatiot',['Vieno Viehekoski',EL]]]],
-  ['Ääni',[['Äänisuunnittelun johtaja',['EricStudios']],['Äänisuunnittelu',['EricStudios-tiimi','Sven Hjortlykta','Hilja Marjanvarpu']],['Olentojen äänet',['Ingrid Thornwhistle','Paavo Pajunpilli']],
-    ['Askeleet ja liike',['Hilja Marjanvarpu']],['Ympäristöäänet',['Rhydian ap Niwlwyn']],['Sää ja tunnelma',['Ingrid Thornwhistle']],['Valikkoäänet',['“Jade” 江玉澜 (Jiāng Yùlán)']],
-    ['Äänieditointi',['KSPK-Tech']],['Miksaus',['KSPK-Tech','Paavo Pajunpilli']]]],
-  ['Musiikki',[['Säveltäjä',['EricStudios']],['Musiikkituotanto',['EricStudios-tiimi']],['Musiikin editointi',['KSPK-Tech']],['Soittolistat ja siirtymät',[EL]]]],
-  ['Käyttöliittymä ja käytettävyys',[['Käyttöliittymäsuunnittelu',['Priya Lanternwick']],['Käytettävyystutkimus',['अनन्या दीपवन (Ananya Deepvan)']],['Saavutettavuus',['Ottavia Fiammaluce']],
-    ['Opastus ja vihjeet',['Saaga Hiilosniemi','“Ann” 安若溪 (Ān Ruòxī)']]]],
-  ['Tasapainotus',[['Tasapainotuksen johtaja',['KSPK-Tech -tiimi']],['Taistelu ja vahinko',['Kauko Tervapata']],['Talous ja resurssit',['Nadia Fernsworth']],['Kalat ja painot',['Väinö Siimanpää']]]],
-  ['Laadunvarmistus',[['Laadunvarmistuksen johtaja',['EricStudios']],['Testauspäällikkö',[EL]],['Automaattitestaus',['KSPK-Tech','Mikael Tiderunner']],['Suorituskykytestaus',['Defne Sisdağı']],
-    ['Mobiilitestaus',['윤바람결 (Yun Baramgyeol)','João Lanterneiro']],
-    ['Testaajat',['Martta Kuohulahti','Eemil Padankansi','Elli Kumpurinne','Ravi Moss-Kettleworth','Björn Isbrygga','Ines Carvalhosa-Neve','Astrid Vargskugga','Pedro Fogaréu','Zofia Kremenlight',
-      'Fiona McTinderbox','Rafael Duskwillow','Tuulikki Varpusniitty','“Emily” 过艾米来 (Guò Àimǐlái)','“Ray” 雷远舟 (Léi Yuǎnzhōu)','“Lily” 黎莉雾 (Lí Lìwù)','“Tom” 唐墨松 (Táng Mòsōng)',
-      'Zbigniew Mchowiecki','ليلى نجم الضباب (Laila Najm al-Dabab)','Vũ Thảo Nguyên Sương','Ульяна Мхова-Ветрова (Uljana Mhova-Vetrova)',EL]]]],
-  ['Lokalisointi',[['Suomenkielinen teksti',['EricStudios-tiimi']],['Oikoluku',['Lyydia Tuohikontti','Kaarel Udusoo']]]],
-  ['Julkaisu ja yhteisö',[['Julkaisupäällikkö',['KSPK-Tech']],['Yhteisöpäällikkö',['EricStudios']],['Videotuotanto',['EricStudios-tiimi']],['Verkkosivut ja julkaisuputki',['KSPK-Tech -tiimi',EL]]]],
-  ['Hallinto',[['Talous',['Ödön Ködvári']],['Henkilöstö',['Ottavia Fiammaluce']],['Toimiston kahvinkeitin',['Pannu II']]]],
-  ['Kalastuskonsultti',[['',['Väinö Siimanpää']]],0,'(väittää yhä, että se hauki oli kaksi metriä)'],
-  ['Erityiskiitokset',[['',['Saaren peurat ja villikarjut','Jokainen susi, joka hävisi','Metso, joka ei koskaan lentänyt kauas','Kalmanvartija – lepää rauhassa']]]],
-  ['Hiidenmaan tekivät',[['',['EricStudios-tiimi','KSPK-Tech -tiimi']]],1]];
+  ['Pääosissa',[[['',['EricStudios']]]],1],
+  ['Ohjaus',[
+    [['Pelin ohjaaja',['EricStudios']],['Apulaisohjaaja',['KSPK-Tech']]],
+    [['Luova johtaja',['EricStudios']],['Luovan johtajan assistentit',[EL,'Ebba Lyktfjäll']]],
+    [['Tekninen johtaja',['KSPK-Tech']],['Teknisen johtajan assistentti',['Tucker Emberfield']]]]],
+  ['Tuotanto',[
+    [['Vastaava tuottaja',['KSPK-Tech']],['Tuottajat',['EricStudios-tiimi','KSPK-Tech -tiimi']],['Apulaistuottajat',[EL,'Madison Quarrystone']]],
+    [['Projektipäällikkö',['Saaga Hiilosniemi']],['Tuotantokoordinaattorit',[CR_N.mira,'Ottavia Fiammaluce','Hugo Dimvass']],['Sprinttien suunnittelu',['Kaarel Udusoo','Harper Lanternhill']],
+      ['Tehtävienhallinta ja seuranta',['Aatu Sammalvuori']]],
+    [['Riippuvuuksien ja virstanpylväiden hallinta',['Alva Snöbräcka']],['Versionhallinta ja haarastrategia',['KSPK-Tech','Cody Ravenmarsh']],['Julkaisuversioiden koonti',['Ture Glödhammar']]]]],
+  ['Pelisuunnittelu',[
+    [['Johtava pelisuunnittelija',['EricStudios']],['Pelisuunnittelijat',['KSPK-Tech -tiimi','Bartholomew Quillspark','Veera Kanervala']]],
+    [['Ydinsilmukan suunnittelu',['EricStudios',EL]],['Järjestelmäsuunnittelu',['Bartholomew Quillspark','Gustav Ljungtorpare']],['Pelaajan liikkeen tuntuma',['Urho Luotikallio','Jaxon Wildercombe']],
+      ['Kameran tuntuma ja rajaus',['Elsa Vinterdröm']]],
+    [['Taistelusuunnittelu',['Dmitri Frostkettle',CR_N.kai]],['Osumaikkunat ja torjunnan ajoitus',['Dmitri Frostkettle']],['Aseiden tuntuma ja iskun paino',['Tapani Kirvesmarja','Caleb Thistlewood']],
+      ['Jousen ballistiikka',['Avery Coldbrook',CR_N.sota]]],
+    [['Selviytymismekaniikat',['Aino Pihkalampi','Yusuf Emberline']],['Nälkä, kylmä ja lepo',['Aino Pihkalampi','Nils Furudimma']],['Kodin lämpö ja suoja',['Linnea Mosstjärn','Jalmari Uomakivi']]],
+    [['Valmistus ja reseptit',['Orvo Kuokkaniitty',EL]],['Keittopata ja ruoanlaitto',['Pihla Mesimarja','Brooklyn Ashgrove']],['Sulatusuuni ja metallit',['Topias Ahjokivi']],
+      ['Viljely ja puiden kasvu',['Inkeri Pajukorpi',CR_N.chon]],['Pihkankeräys',['Iivari Kaislaranta']]],
+    [['Rakentamisen suunnittelu',['Mateo Brasaleña','Sigrid Mosegrav']],['Ruudukko ja reunakohdistus',['Axel Granhyddan']],['Rakenteiden kestävyys',['Holger Stenkummel','Dakota Fernhollow']]],
+    [['Eteneminen ja tasot',['Kauko Tervapata']],['Saavutukset ja tavoitteet',['Helmi Usvakorpi','Freja Myrlykta']],['Saaliit ja pudotustaulukot',['Nadia Fernsworth','Ödön Ködvári']]],
+    [['Kalastuksen suunnittelu',['Väinö Siimanpää','Vieno Viehekoski']],['Tärppikuviot ja koho',['Vieno Viehekoski','Saga Islyckan']],['Väsytys ja siiman kireys',['Väinö Siimanpää',CR_N.sam]],
+      ['Kalalajit ja esiintyvyys',['Oiva Karhunkämmen','Logan Pinehaven']]],
+    [['Ulottuvuuksien suunnittelu',['Kerttu Routakivelä','Clementine Barrowby']],['Pomotaistelujen suunnittelu',['Lauri Kalmankivi',EL]],['Pomojen vaiheet ja hyökkäyskuviot',['Lauri Kalmankivi',CR_N.temu]]]]],
+  ['Tarina ja käsikirjoitus',[
+    [['Tarinan suunnittelu',['EricStudios']],['Käsikirjoitus',['Ilmari Riimuvaara','Leila Moonbarrow']],['Lisäkäsikirjoitus',['Agnes Nordskymning']]],
+    [['Riimukivien tekstit',['Ilmari Riimuvaara']],['Kylttien ja muistiinpanojen tekstit',['Hertta Kanervikko']],['Ilmoitukset ja chat-viestit',['Lyydia Tuohikontti','Peyton Mossridge']]],
+    [['Tarusto ja mytologia',['Helmi Usvakorpi','Saoirse Ní Cheothánach']],['Paikannimistö',['Raili Jäkälänummi','Veikko Louhenkorpi']],['Olentojen nimistö',['Raili Jäkälänummi']],['Kielenhuolto',['Lyydia Tuohikontti']]]]],
+  ['Maailma ja tasosuunnittelu',[
+    [['Maailman arkkitehti',['KSPK-Tech']],['Johtava tasosuunnittelija',['Oskar von Mossgard']]],
+    [['Proseduraalinen maasto',['Oskar von Mossgard','Jiří Mlhovský']],['Korkeuskartat ja kohina',['Jiří Mlhovský','Wyatt Hollowbriar']],['Rinteet ja eroosiokuviot',['Nils Furudimma']],
+      ['Merenpohja ja rantaviiva',['Martta Kuohulahti']]],
+    [['Biomien suunnittelu',['Raili Jäkälänummi',CR_N.ivy]],['Biomien rajat ja sekoitus',['Wilma Ljusmyren']],['Metsät ja kasvillisuus',['Impi Koivunkerä','Wendelin Nebelhorn']],
+      ['Ruohon ja aluskasvillisuuden tiheys',['Impi Koivunkerä','Savannah Brightwater']]],
+    [['Vesistöt ja rannat',['Martta Kuohulahti','Rhydian ap Niwlwyn']],['Järvet, lammet ja suolammet',['Iida Sammalkorpi']],['Kalavesien nimeäminen',['Väinö Siimanpää']]],
+    [['Löytöpaikat ja kohteiden sijoittelu',['Clementine Barrowby','Edvin Brasvik']],['Leirit ja linnakkeet',['Holger Stenkummel']],['Arkut ja kätköt',['Riley Frostmeadow']],
+      ['Siemenet ja maailmojen satunnaisuus',['KSPK-Tech',EL]]],
+    [['Luolastot ja Hautakumpu',['Clementine Barrowby',CR_N.sumi]],['Ulottuvuuksien generaattorit',['Kerttu Routakivelä','Lempi Huurrekallio']],['Kalmankehä',['Lauri Kalmankivi']]]]],
+  ['Ohjelmointi',[
+    [['Johtava ohjelmoija',['KSPK-Tech']],['Pääohjelmoijat',['KSPK-Tech -tiimi','Chen Lumenbrook',EL]]],
+    [['Pelimoottori ja pääsilmukka',['KSPK-Tech -tiimi','Chen Lumenbrook']],['Latausjärjestys ja käynnistys',['Ture Glödhammar']],['Muistinhallinta ja roskienkeruu',['Defne Sisdağı','Måns Ropvind']],
+      ['Ajoitus ja ruudunpäivitys',['Garrett Oakhurst-Vale']]],
+    [['Grafiikkaohjelmointi',['Toivo Kelokanerva',EL]],['Varjostimet',['Giulia Ventoluce',CR_N.leo]],['Varjokartat ja kaskadit',['Toivo Kelokanerva','Ivar Kolbrännare']],
+      ['Yksityiskohtaisuustasot (LOD)',['Akseli Nuotiola','Chase Kindlewood']],['Instanssipiirto ja yhdistäminen',[CR_N.wei]],['Veden renderöinti',['Martta Kuohulahti','Toivo Kelokanerva']]],
+    [['Fysiikka',['Urho Luotikallio',CR_N.timo]],['Törmäystunnistus',['Urho Luotikallio']],['Uinti ja kelluvuus',['Senja Laavunsuu']],['Ballistiikka ja lentoradat',['Avery Coldbrook']]],
+    [['Tekoäly',['Aiko Riverfern','Arvo Halkopinola']],['Reitinhaku',['Arvo Halkopinola',CR_N.aarav]],['Havainnointi ja aggro',['Aiko Riverfern']],
+      ['Laumat ja perhekäyttäytyminen',['Wanjiru Embergale','Zawadi Mwezi-Moto']],['Syöminen ja juominen',['Bailey Driftwell']]],
+    [['Animaatiojärjestelmä',[CR_N.nora]],['Käänteinen kinematiikka',['Henrik Bogwhistle','Valter Ekdungberg']],['Raajojen törmäys ja läpäisyn esto',['Henrik Bogwhistle']]],
+    [['Pelijärjestelmät',['KSPK-Tech','Bartholomew Quillspark']],['Reppu ja esineiden siirto',['Tove Rimskog']],['Rakennusjärjestelmä',['Orvo Kuokkaniitty','Axel Granhyddan']],
+      ['Kalastusfysiikka',['Väinö Siimanpää',CR_N.sam]],['Siiman simulaatio',[CR_N.zoe]]],
+    [['Tallennus ja maailmat',['Lyydia Tuohikontti','Tomasz Ashkettle']],['Tallennusmuodon versiointi',['Tomasz Ashkettle']],['Selaimen tallennustila',['Hunter Gravelpine']]],
+    [['Ääniohjelmointi',['Sven Hjortlykta','Edvin Brasvik']],['Musiikkijärjestelmä',['KSPK-Tech',EL]],['Käyttöliittymäohjelmointi',['Priya Lanternwick','Alice Fjällgläntan']]],
+    [['Mobiiliversio',['KSPK-Tech','Anouk van Nevelrand']],['Kosketusohjaus ja eleet',[CR_N.yun]],['Näytön kierto ja turva-alueet',['Anouk van Nevelrand','Jordyn Smokebrook']]],
+    [['Suorituskyky ja optimointi',['KSPK-Tech -tiimi','Defne Sisdağı']],['Profilointi',['Defne Sisdağı','Måns Ropvind']],['Automaattinen laadunsäätö',['Garrett Oakhurst-Vale']]],
+    [['Kehitystyökalut',['Kaarel Udusoo']],['Kehittäjävalikot',['Kaarel Udusoo','Ukko Salamaluoto']],['Testiautomaatio',['Mikael Tiderunner','KSPK-Tech']]]]],
+  ['Grafiikka',[
+    [['Taiteellinen johtaja',['EricStudios']],['Apulaistaiteellinen johtaja',['Elodie Brumeval']]],
+    [['Konseptitaide',['Elodie Brumeval','Aurèle Brumecœur',CR_N.ruri]],['Värikäsikirjoitus',['Aurèle Brumecœur']],['Tunnelmakuvat',['Agnes Nordskymning']]],
+    [['Hahmomallit',['Lucía Pinecandle']],['Haarniskat ja varusteet',['Lucía Pinecandle','Mckenzie Stormcrest']],['Olentomallit',['Amara Stonequill',CR_N.luna]],['Pomojen mallit',['Elodie Brumeval','Amara Stonequill']]],
+    [['Esineet ja aseet',['Tapani Kirvesmarja']],['Kalastusvälineet',['Vieno Viehekoski']],['Rakennusosat',['Sigrid Mosegrav']],['Ympäristömallit',['Wendelin Nebelhorn','Þórdís Hrímnirsdóttir']]],
+    [['Tekstuurit ja materiaalit',['Nelli Paasiranta']],['Proseduraaliset tekstuurit',['Nelli Paasiranta',CR_N.ben]],['Maaston väritys',['Wilma Ljusmyren']]],
+    [['Valaistus',['Giulia Ventoluce']],['Auringonsäteet ja linssiheijastukset',['Joonatan Revontaival']],['Soihdut ja tulen valo',['Onni Kipinäsalo']]],
+    [['Logo',['EricStudios']],['Typografia',['Siiri Hiidenhovi']],['Valikkotaustat',['Ximena Bruma del Lago']]]]],
+  ['Visuaaliset tehosteet',[
+    [['Tehosteiden johtaja',['Onni Kipinäsalo']],['Tehostetaiteilijat',['Olumide Starforge','Kalervo Myrskyluoto',EL]]],
+    [['Partikkelijärjestelmät',['Onni Kipinäsalo','Olumide Starforge']],['Tuli, kipinät ja hiillos',['Onni Kipinäsalo']],['Savu ja höyry',['Kalervo Myrskyluoto']],['Veri ja haavat',['Signe Dimmudde']]],
+    [['Taivas, pilvet ja sää',['Joonatan Revontaival',EL]],['Sade ja lumi',['Joonatan Revontaival']],['Usva ja sumu',['Helmi Usvakorpi',CR_N.arun]],['Vedenalaiset tehosteet',['Senja Laavunsuu']]],
+    [['Kuolema- ja syntytehosteet',['Lauri Kalmankivi']],['Kalmanummen parantuminen',['Impi Koivunkerä',CR_N.ann]]]]],
+  ['Animaatio',[
+    [['Johtava animaattori',[CR_N.nora]],['Animaattorit',['Henrik Bogwhistle','Aiko Riverfern',CR_N.elpida]]],
+    [['Pelaajan liikeanimaatiot',['Henrik Bogwhistle']],['Lyönnit ja iskut',['Caleb Thistlewood']],['Uinti ja kiipeily',['Senja Laavunsuu']],['Tarkasteluanimaatiot',[CR_N.elpida]]],
+    [['Olentojen animaatiot',['Aiko Riverfern',CR_N.elpida]],['Nelijalkaisten askelsyklit',['Oiva Karhunkämmen']],['Pomojen herätys ja kuolema',['Lauri Kalmankivi',CR_N.noa]]],
+    [['Kalastuksen animaatiot',['Vieno Viehekoski',EL]],['Heitto ja vavan taipuma',['Vieno Viehekoski']],['Kalan liike siimassa',[CR_N.zoe]]]]],
+  ['Ääni',[
+    [['Äänisuunnittelun johtaja',['EricStudios']],['Äänisuunnittelijat',['EricStudios-tiimi','Sven Hjortlykta','Hilja Marjanvarpu']],['Ääniteknillinen johtaja',['KSPK-Tech']]],
+    [['Foley-äänitys',['Hilja Marjanvarpu','Paavo Pajunpilli']],['Foley: askeleet ja pinnat',['Hilja Marjanvarpu','Tucker Emberfield']],['Foley: kankaat, nahka ja varusteet',['Ingrid Thornwhistle']],
+      ['Kenttä-äänitys',['Rhydian ap Niwlwyn','Måns Ropvind']]],
+    [['Olentojen vokalisaatiot',['Ingrid Thornwhistle','Paavo Pajunpilli']],['Ääninäyttely: örähdykset ja huudot',['Oiva Karhunkämmen',CR_N.sarnai]],['Pomojen äänimaailma',['Lauri Kalmankivi',EL]]],
+    [['Ääniefektien (SFX) editointi',['KSPK-Tech','Hilja Marjanvarpu']],['Transienttien rajaus ja trimmaus',['KSPK-Tech']],['Iskuäänten kerrostus',['Sven Hjortlykta','Dakota Fernhollow']],
+      ['Äänekkyyden normalisointi (LUFS)',['KSPK-Tech',EL]],['Dynamiikan käsittely ja limitointi',['Paavo Pajunpilli']],['Taajuuskorjaus (EQ)',['Ivar Kolbrännare']],
+      ['Silmukoiden saumaus ja ristihäivytys',['KSPK-Tech','Sven Hjortlykta']]],
+    [['Ambienssit ja huonesävyt',['Rhydian ap Niwlwyn']],['Sää- ja tunnelmakerrokset',['Ingrid Thornwhistle']],['Vedenalainen ääniväylä',['Senja Laavunsuu']],
+      ['Käyttöliittymän äänet (UI SFX)',[CR_N.jade,'Maja Rimfrostén']]],
+    [['Spatiaalinen ääni ja 3D-panorointi',['Sven Hjortlykta',CR_N.minato]],['Etäisyysvaimennus',['Sven Hjortlykta']],['Konvoluutiokaiku',['Edvin Brasvik']]],
+    [['Äänimiksaus',['KSPK-Tech','Paavo Pajunpilli']],['Masterointi',['KSPK-Tech']],['Äänen integrointi',['Edvin Brasvik',EL]],['Äänidatan hallinta ja manifestit',['Kaarel Udusoo']]]]],
+  ['Musiikki',[
+    [['Säveltäjä',['EricStudios']],['Musiikkituotanto',['EricStudios-tiimi']]],
+    [['Musiikin editointi',['KSPK-Tech']],['Lopetuskohtien leikkaus',['KSPK-Tech']],['Stereokuva ja tasot',['Paavo Pajunpilli']]],
+    [['Soittolistat ja siirtymät',[EL]],['Adaptiivinen musiikki',['KSPK-Tech',EL]],['Toiston jäähdytys',['Mikael Tiderunner']]]]],
+  ['Käyttöliittymä ja käyttökokemus',[
+    [['Käyttöliittymäsuunnittelu',['Priya Lanternwick']],['Käyttökokemuksen suunnittelu',['Priya Lanternwick','Harper Lanternhill']]],
+    [['HUD',['Siiri Hiidenhovi']],['Kuvakkeet',['Siiri Hiidenhovi',CR_N.han]],['Kartta ja minikartta',['Veikko Louhenkorpi']],['Valikot ja siirtymät',['Alice Fjällgläntan']]],
+    [['Käytettävyystutkimus',[CR_N.ananya]],['Saavutettavuus',['Ottavia Fiammaluce']],['Opastus ja vihjeet',['Saaga Hiilosniemi',CR_N.ann]],['Näppäinsidonnat',['Ukko Salamaluoto']]],
+    [['Mobiilikäyttöliittymä',['Anouk van Nevelrand',CR_N.krit]],['Napit ja symbolit',[CR_N.han]]]]],
+  ['Tasapainotus ja pelitalous',[
+    [['Tasapainotuksen johtaja',['KSPK-Tech -tiimi']],['Tasapainosuunnittelijat',['Kauko Tervapata','Nadia Fernsworth']]],
+    [['Taistelu ja vahinko',['Kauko Tervapata']],['Olentojen terveys ja vahinko',['Kauko Tervapata','Gustav Ljungtorpare']],['Pomojen vaikeustaso',['Lauri Kalmankivi']]],
+    [['Talous ja resurssit',['Nadia Fernsworth']],['Uusiutumisajat',['Iivari Kaislaranta']],['Pudotustodennäköisyydet',['Ödön Ködvári']]],
+    [['Kalat ja painot',['Väinö Siimanpää']],['Kokemuskäyrä',['Kauko Tervapata',CR_N.shirin]]]]],
+  ['Laadunvarmistus',[
+    [['Laadunvarmistuksen johtaja',['EricStudios']],['Testauspäällikkö',[EL]],['Apulaistestauspäällikkö',['Madison Quarrystone']]],
+    [['Automaattitestaus',['KSPK-Tech','Mikael Tiderunner']],['Regressiotestaus',['Mikael Tiderunner','Freja Myrlykta']],['Seed- ja karttatestaus',['Cody Ravenmarsh']],['Tallennustestaus',['Tomasz Ashkettle']]],
+    [['Suorituskykytestaus',['Defne Sisdağı']],['Laitteistoyhteensopivuus',['Jordyn Smokebrook',CR_N.ian]],['Mobiilitestaus',[CR_N.yun,'João Lanterneiro']]],
+    [['Pelattavuustestaus',['Elli Kumpurinne','Eemil Padankansi']],['Kalastustestaus',['Väinö Siimanpää','Rasmus Hirsilampi']],['Pomotaistelujen testaus',['Björn Isbrygga','Astrid Vargskugga']]],
+    [['Testaajat',['Martta Kuohulahti','Eemil Padankansi','Elli Kumpurinne','Tuulikki Varpusniitty']],['',['Björn Isbrygga','Astrid Vargskugga','Holger Stenkummel','Saga Islyckan']],
+      ['',['Ravi Moss-Kettleworth','Fiona McTinderbox','Rafael Duskwillow','Brooklyn Ashgrove']],['',[CR_N.emily,CR_N.ray,CR_N.lily,CR_N.tom]],
+      ['',[CR_N.seo,CR_N.do_,CR_N.haruka,CR_N.vu]],['',[CR_N.laila,CR_N.uljana,'Zbigniew Mchowiecki','Ines Carvalhosa-Neve']],['',['Pedro Fogaréu','Zofia Kremenlight',EL]]]]],
+  ['Lokalisointi ja kieli',[
+    [['Suomenkielinen teksti',['EricStudios-tiimi']],['Oikoluku',['Lyydia Tuohikontti','Kaarel Udusoo']],['Termistö ja sanasto',['Raili Jäkälänummi']]],
+    [['Tekstien pituusrajat',['Peyton Mossridge']],['Kansainväliset merkistöt',[CR_N.wei,CR_N.nino]]]]],
+  ['Julkaisu, markkinointi ja yhteisö',[
+    [['Julkaisupäällikkö',['KSPK-Tech']],['Julkaisuputki',['KSPK-Tech -tiimi',EL]],['Verkkosivut',['Cody Ravenmarsh']]],
+    [['Yhteisöpäällikkö',['EricStudios']],['Videotuotanto',['EricStudios-tiimi']],['Traileri ja leikkaus',['EricStudios','Hugo Dimvass']],['Kuvakaappaukset ja mainoskuvat',['Avery Coldbrook']]],
+    [['Palautteen käsittely',['Venla Kotkanpesä',CR_N.sarnai]],['Virheraporttien luokittelu',['Venla Kotkanpesä']]]]],
+  ['Hallinto ja tuki',[
+    [['Talous',['Ödön Ködvári']],['Henkilöstö',['Ottavia Fiammaluce']],['Lakiasiat',['Brooklyn Ashgrove']]],
+    [['Toimistopäällikkö',['Holger Stenkummel']],['Toimiston kahvinkeitin',['Pannu II']],['Toimiston kasvien kastelu',['Inkeri Pajukorpi']]]]],
+  ['Kalastuskonsultti',[[['',['Väinö Siimanpää']]]],0,'(väittää yhä, että se hauki oli kaksi metriä)'],
+  ['Erityiskiitokset',[[['',['Saaren peurat ja villikarjut','Jokainen susi, joka hävisi']],['',['Metso, joka ei koskaan lentänyt kauas','Kalmanvartija – lepää rauhassa']]]]],
+  ['Hiidenmaan tekivät',[[['',['EricStudios-tiimi','KSPK-Tech -tiimi']]]],1]];
 function endEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
-function endName(n){const m=/^(.*?)\s*(\([^()]*\))$/.exec(n);return m?endEsc(m[1])+' <span class="enPy">'+endEsc(m[2])+'</span>':endEsc(n);}   // pinyin / latinointi pienemmällä
+function endName(n){const m=/^(.*?)\s*(\([^()]*\))$/.exec(n);return m?'<bdi>'+endEsc(m[1])+'</bdi> <span class="enPy">'+endEsc(m[2])+'</span>':'<bdi>'+endEsc(n)+'</bdi>';}   // pinyin / latinointi pienemmällä
 function endRollHtml(){let h='<svg class="enLogoS" viewBox="0 0 1000 230" aria-label="Hiidenmaa">'+(window.__logoSvg?window.__logoSvg('R'):'')+'</svg><div class="enPre">EricStudios ja KSPK-Tech esittävät</div>';
-  for(const [hd,rows,big,note] of CREDITS){h+='<div class="enSec"><div class="enH">'+endEsc(hd)+'</div>';
-    for(const [role,ns] of rows)h+='<div class="enR">'+(role?'<div class="enRole">'+endEsc(role)+'</div>':'')+ns.map(n=>'<div class="enN'+(big?' big':'')+'">'+endName(n)+'</div>').join('')+'</div>';
+  for(const [hd,groups,big,note] of CREDITS){h+='<div class="enSec"><div class="enH">'+endEsc(hd)+'</div>';
+    for(const rows of groups){h+='<div class="enG">';   // v3.63 ryhmä: samaan aiheeseen liittyvät tehtävät tiiviisti, iso väli ryhmien välissä
+      for(const [role,ns] of rows)h+='<div class="enR">'+(role?'<div class="enRole">'+endEsc(role)+'</div>':'')+ns.map(n=>'<div class="enN'+(big?' big':'')+'">'+endName(n)+'</div>').join('')+'</div>';
+      h+='</div>';}
     if(note)h+='<div class="enSm">'+endEsc(note)+'</div>';h+='</div>';}
   h+='<div class="enSec enCopy">© 2026 EricStudios · KSPK-Tech<br>Kaikki oikeudet pidätetään.</div>';
   const nm=typeof pName==='function'&&pName();h+='<div class="enSec enFin" id="enFin"><div class="enH">Suurimmat kiitokset:</div><div class="enN fin">'+endEsc(nm||'Sinulle')+'</div><div class="enSm">– joka kuljit Hiidenmaan loppuun asti. Kiitos, että pelasit.</div></div>';

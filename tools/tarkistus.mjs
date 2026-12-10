@@ -1903,8 +1903,17 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.63 lopputekstit: 1–4 nimeä / tehtävä, tarkat tehtävät ryhmissä (iso väli ryhmien välissä), nimiä Aasiasta vähintään 6 kirjoitusjärjestelmällä',()=>{const e=[];let roles=0,el=0,grp=0;const all=[];
+    for(const [h,groups] of CREDITS){if(!Array.isArray(groups)||!groups.every(g=>Array.isArray(g)&&g.every(r=>Array.isArray(r)&&Array.isArray(r[1]))))e.push('rakenne '+h);
+      for(const g of groups){grp++;for(const [r,ns] of g){if(r)roles++;if(ns.length<1||ns.length>4)e.push('nimiä '+(r||h)+' '+ns.length);for(const x of ns){all.push(x);if(x===EL)el++;}}}}
+    if(roles<170)e.push('tehtäviä '+roles);if(grp<60)e.push('ryhmiä '+grp);if(el<12)e.push('Elia '+el);
+    const tx=all.join(' '),sc={han:/[\u4e00-\u9fff]/,kana:/[\u3040-\u30ff]|[\u4e00-\u9fff].*\([A-Z][a-zō]+ [A-Z]/,hangul:/[\uac00-\ud7af]/,thai:/[\u0e00-\u0e7f]/,deva:/[\u0900-\u097f]/,beng:/[\u0980-\u09ff]/,hebr:/[\u0590-\u05ff]/,geo:/[\u10a0-\u10ff]/};
+    const n=Object.keys(sc).filter(k=>sc[k].test(tx)).length;if(n<6)e.push('kirjoitusjärjestelmiä '+n);
+    if(!/class="enG"/.test(endRollHtml())||!/<bdi>/.test(endRollHtml()))e.push('html');
+    const cs=[...document.styleSheets].flatMap(x=>{try{return [...x.cssRules]}catch(_){return []}}).map(r=>r.cssText).join('\n');if(!/#endS \.enG\s*\{[^}]*margin-top/.test(cs))e.push('css enG');
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.61 lopputekstit: kokonaan suomeksi, kymmeniä rooleja, kansainväliset ja kiinalaiset nimet ("Elia" 艾力尔 (Àilì\'ěr) monessa kohtaa), pieni logo ylhäällä, kesto kappale + 15 s, kuvat sivuilla hitaammin',()=>{const e=[];
-    let roles=0,el=0;for(const [h,rows] of CREDITS){if(/[A-Za-z]/.test(h)&&!/^[A-ZÄÖÅa-zäöå ,–-]+$/.test(h))e.push('otsikko '+h);for(const [r,ns] of rows){if(r)roles++;for(const x of ns)if(x===EL)el++;}}
+    let roles=0,el=0;for(const [h,rows] of CREDITS){if(/[A-Za-z]/.test(h)&&!/^[A-ZÄÖÅa-zäöå ,–-]+$/.test(h))e.push('otsikko '+h);for(const g of rows)for(const [r,ns] of g){if(r)roles++;for(const x of ns)if(x===EL)el++;}}
     if(roles<80)e.push('rooleja '+roles);if(el<8)e.push('Elia '+el);if(EL!=='“Elia” 艾力尔 (Àilì\'ěr)')e.push('Elia-merkintä');
     const html=endRollHtml();if(!/enLogoS/.test(html)||!/Suurimmat kiitokset:/.test(html)||!/class="enPy"/.test(html)||!/[一-鿿]/.test(html))e.push('html');
     if(!(END_IMG_N>=20))e.push('kuvia '+END_IMG_N);for(let i=1;i<=END_IMG_N;i++){const r=new XMLHttpRequest();r.open('HEAD','img/credits/c'+String(i).padStart(2,'0')+'.jpg',false);r.send();if(r.status!==200)e.push('kuva '+i);}

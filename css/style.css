@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.62';
+:root{--css-v:'3.63';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1411,9 +1411,13 @@ html.mob #mapP .legend{font-size:13.8px;margin-top:5px}
 #endS .enPre{margin-top:10px;font-family:var(--font-ch);font-weight:600;font-size:min(11px,calc(var(--vh,1vh)*2.2));letter-spacing:.24em;text-transform:uppercase;color:#9a9a9a}
 #endS .enSec{margin-top:min(270px,calc(var(--vh,1vh)*42))}   /* v3.62 käyttäjä: osastojen välit roolivälien mukaan (n. 12 riviä) */
 #endS .enH{font-family:var(--font-ch);font-size:clamp(13px,calc(var(--vh,1vh)*3.1),16px);font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#f2f2f2;margin-bottom:min(48px,calc(var(--vh,1vh)*7.5))}
-#endS .enR{margin-top:min(84px,calc(var(--vh,1vh)*13))}   /* v3.62 käyttäjä: henkilöiden väliin n. 4 riviä */
-#endS .enH+.enR{margin-top:0}
+#endS .enG{margin-top:min(84px,calc(var(--vh,1vh)*13))}   /* v3.62–v3.63 käyttäjä: ryhmien väliin n. 4 riviä */
+#endS .enH+.enG{margin-top:0}
+#endS .enR{margin-top:min(17px,calc(var(--vh,1vh)*2.7))}   /* v3.63 saman ryhmän tehtävät vierekkäin (n. 1 rivi) */
+#endS .enR:not(:has(.enRole)){margin-top:min(8px,calc(var(--vh,1vh)*1.3))}   /* nimilistan jatko (Testaajat) */
+#endS .enG>.enR:first-child{margin-top:0}
 #endS .enRole{font-family:var(--font-ch);font-weight:600;font-size:clamp(9px,calc(var(--vh,1vh)*2.1),10.5px);letter-spacing:.16em;text-transform:uppercase;color:#8e8e8e;margin-bottom:3px}
+#endS bdi{unicode-bidi:isolate}
 #endS .enN{font-size:clamp(11.5px,calc(var(--vh,1vh)*2.7),14px);font-weight:500;letter-spacing:.02em;color:#e2e2e2}
 #endS .enN.big{font-family:var(--font-ch);font-size:clamp(13px,calc(var(--vh,1vh)*3.1),16px);font-weight:800;letter-spacing:.08em;color:#fff}
 #endS .enPy{font-size:.86em;color:#9a9a9a}
