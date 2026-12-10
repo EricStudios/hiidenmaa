@@ -10,17 +10,20 @@
      (img/credits/ + 3 pelaajan omaa kuvakaappausta shot*), automaattitallennus ennen loppua (flags.endPend).
    vaihe 4: tekstit häipyvät mustaan; vaihe 5: HIIDENMAA-logo kuten pitkässä introssa (hitaasti esiin, vielä hitaammin pois); vaihe 6: häivytys peliin.
    Lopuksi kuolemattomuus pois ja voittoruutu (ai.js winShow); sen sulkemisen jälkeen jonon ilmoitukset ja 10 s kohdalla muistutus keräämättömistä saaliista. */
-const END_T={fade:3,dark:2.5,logoIn:4.5,logoHold:3,logoOut:6.5,back:3.5,heal:40,extra:15,save:4,remind:10,roll:256,mu0:.3,introK:3,accel:6,introY:.25,finLeft:9};   // v3.72 finLeft: loppukappaletta jäljellä (s), kun teksti pysähtyy   // v3.70 roll = rullauksen vähimmäiskesto s (karsittu lista 1/3 v3.69:n nopeudesta: 25 980 px / 101 px/s 720p:llä), mu0 = musiikin alkuviive
+const END_T={fade:3,dark:2.5,logoIn:4.5,logoHold:3,logoOut:6.5,back:3.5,heal:40,extra:15,save:4,remind:10,roll:256,mu0:.3,introK:3,accel:6,introY:.25,finLeft:9,midPad:.4};   // v3.73 midPad: välisoitolle vähintään tämä tauko kummallekin puolelle   // v3.72 finLeft: loppukappaletta jäljellä (s), kun teksti pysähtyy   // v3.70 roll = rullauksen vähimmäiskesto s (karsittu lista 1/3 v3.69:n nopeudesta: 25 980 px / 101 px/s 720p:llä), mu0 = musiikin alkuviive
 /* v3.70 käyttäjä: lopputekstit 3 × hitaammin → yksi 104 s:n kappale ei riitä. Ketju: lopputekstit, sitten ehdokkaista järjestyksessä ne, jotka ehtivät soida
    KOKONAAN ennen tekstien loppua (ei katkaisua), välissä 1,5 s tauko (boot.js MUC.SEQ_GAP). Nykyisillä kappaleilla: lopputekstit 104 s → The Turning Wheel
    (vuoristo, 118 s) → Enkel Melodi (herkka, 40 s) = noin 265 s, sitten 15 s hiljainen loppukortti (kiitokset ja tekijänoikeudet). Lepohetki (216 s) on
    ensimmäinen ehdokas, jos tekstit pitenevät. Pidempi oma lopputekstikappale (music/raw/tapahtumat/lopputekstit.mp3) korvaa ketjun itsestään. */
+const END_MID='mu/tapahtumat/valisoitto_0';   // v3.73 käyttäjän välisoitto (music/raw/tapahtumat/valisoitto.mp3): keskelle jonon ja loppukappaleen välistä taukoa
 const END_MU=['mu/tapahtumat/lopputekstit_0','mu/valikko/lepohetki_0','mu/maailma/vuoristo_0','mu/maailma/herkka_0'];
 function endCredMu(){const M=window.__mus,gap=M&&M.C&&M.C.SEQ_GAP||1.5,D0=END_T.roll+11,q=[];let t=END_T.mu0+endManDur(END_MU[0],104.1);
   for(let i=1;i<END_MU.length;i++){const d=endManDur(END_MU[i],0);if(!(d>0)||t+gap+d>D0)continue;t+=gap+d;q.push(END_MU[i]);}
   END.D=Math.max(D0,t+END_T.extra);END.muEnd=t;END.fin=null;
   /* v3.72 käyttäjä: viimeinen kappale (Enkel Melodi) ajoitetaan lopputekstien kellon mukaan niin, että siitä on finLeft = 9 s jäljellä, kun kiitokset pysähtyvät (T1 = D − 9) */
   {const fk=END_MU[END_MU.length-1];if(q.length&&q[q.length-1]===fk){q.pop();const d=endManDur(fk,0);END.fin={k:fk,at:END.D-9+END_T.finLeft-d,done:false};END.muEnd=END.fin.at+d;}}
+  END.mid=null;{const d=endManDur(END_MID,0),F=END.fin,g0=t-(F?endManDur(F.k,0)+gap:0),g1=F?F.at:END.D-END_T.extra;   /* v3.73 välisoitto tauon keskelle, jos mahtuu */
+    if(d>0&&F&&g1-g0>=d+2*END_T.midPad)END.mid={k:END_MID,at:g0+(g1-g0-d)/2,done:false,pad:(g1-g0-d)/2};}
   if(M){M.set('cred');if(M.queue)M.queue(q);}return q;}
 const END={ph:0,t:0,peace:false,seen:false,tv:0,healT:-1,healK:0,prev:false,D:119,el:null,op:0,saved:false,post:null,imgs:[],ph3:null};
 /* v3.70 käyttäjä: Kalmanvartijan kuolemassa (effects.js bossDeathAnim) valo kasvaa ensin pomosta (g0 s alkaen, säteittäinen hehku pomon kohdalla ruudulla,
@@ -83,7 +86,7 @@ function endTick(raw){const dt=Math.min(.1,raw||0);healTick(dt);shotTick(dt);
     if(done||END.t>dV+45)endPh(2);return;}
   if(END.ph===2){if(END.tl)endTlTick(dt);endWhite(0);END.op=sstep(0,1,END.t/T.fade);END.el.style.opacity=END.op;if(END.t>=T.fade+.6)endPh(3);return;}
   if(END.ph===3){END.ct.style.opacity=sstep(0,2.5,END.t);endRollTick(dt);
-    {const F=END.fin;if(F&&!F.done&&END.t>=F.at){F.done=true;const M=window.__mus;if(M&&M.play)M.play(F.k,.05);}}   // v3.72 ajoitettu loppukappale
+    for(const F of [END.mid,END.fin])if(F&&!F.done&&END.t>=F.at){F.done=true;const M=window.__mus;if(M&&M.play)M.play(F.k,.05);}   // v3.73 ajoitettu välisoitto ja loppukappale
     if(!END.saved&&!END.prev&&END.t>=END.D-T.save){END.saved=true;endAutoSave();}
     if(END.t>=END.D)endPh(4);return;}
   if(END.ph===4){END.ct.style.opacity=1-sstep(0,T.dark,END.t);endRollTick(dt);if(END.t>=T.dark+.8){END.ct.style.opacity=0;endImgsClear();endPh(5);}return;}

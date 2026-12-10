@@ -3,7 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.72, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.73, 10.12.2026)
+
+- **Versio 3.73 – paikka lopputekstien välisoitolle** (käyttäjä 10.12.: "annan kappaleen, jonka käsittelet ja otat lagit pois, ja laita se 16 s:n hiljaiseen kohtaan
+  niin, että kummallakin puolella on tauko – teen 15 s:n kappaleen väliin"). Paikkamerkki `music/raw/tapahtumat/valisoitto.mp3` odottaa käyttäjän kappaletta.
+  **Kun kappale tulee:** tarkista katkot `python3 tools/korjaa_katkot.py` (Game DVR → korjaus, alkuperäinen `music/odottaa/`), aja `process_sounds.py`, tarkista kesto ≤ 15,7 s.
 
 - **Versio 3.72 – Enkel Melodi ajoitettu** (käyttäjä 10.12.: "Enkel Melodiaa 9 s jäljellä, kun Suurimmat kiitokset -ruutu pysähtyy"). Samassa PR:ssä #70.
 
@@ -591,6 +595,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.73 (käyttäjä 10.12.: välisoiton paikka)
+- `END_MID` = `mu/tapahtumat/valisoitto_0`: jos manifestissa, alkaa lopputekstien kellon mukaan The Turning Wheelin lopun (224,2 s) ja Enkel Melodin alun (240,7 s)
+  välisen 16,5 s:n tauon keskellä (`END.mid`, `__mus.play`); 15 s:n kappaleella taukoa 0,75 s kummallakin puolella. Mahtuu, jos kesto ≤ 16,5 − 2 × `midPad` (0,4) = 15,7 s.
+- process_sounds.py: uusi rivi `valisoitto` (tapahtumat); paikkamerkki tehty `--init`:llä. Soittopalkin nimi "Välisoitto" (`MU_TITLE`).
 
 ### v3.72 (käyttäjä 10.12.: Enkel Melodi ajoitettu loppukorttiin)
 - Lopputekstien viimeinen kappale (Enkel Melodi = herkka, 39,7 s) ei ole enää jonossa, vaan alkaa lopputekstien kellon mukaan (`END.fin`, `END_T.finLeft` 9,

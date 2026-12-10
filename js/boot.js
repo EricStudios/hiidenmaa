@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='3.72';
+window.__BJV='3.73';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -145,7 +145,7 @@ window.__BJV='3.72';
   /* v3.45 selaimen soittopalkki (Media Session): kappaleen nimi näkyy erikseen; tuntematon nimi → muotoiltu tiedostonimi */
   var MU_TITLE={teema:'Hiidenmaan teema',lepohetki:'Lepohetki',tauko:'Tauko',toivo:'Toivo',aurinko:'Aurinkoinen päivä',herkka:'Herkkä hetki',yon_rauha:'Yön rauha',yon_uhka:'Yön uhka',
     vuoristo:'Vuoristo',kalmanummi:'Kalmanummi',kalavesi:'Kalavesi',syvyys:'Syvyys',kammo:'Kammo',kammo_rauha:'Hiljainen kammo',syvyyksien_valtiaat:'Syvyyksien valtiaat',
-    vartijan_legenda:'Kalmanvartijan legenda',vartija_puolivali:'Vartijan viimeinen taistelu',vartijan_voitto:'Vartijan voitto',ennatyskala:'Ennätyskala',lopputekstit:'Lopputekstit'};
+    vartijan_legenda:'Kalmanvartijan legenda',vartija_puolivali:'Vartijan viimeinen taistelu',vartijan_voitto:'Vartijan voitto',ennatyskala:'Ennätyskala',lopputekstit:'Lopputekstit',valisoitto:'Välisoitto'};
   function muTitle(key){var b=String(key||'').split('/').pop().replace(/_\d+$/,'');var n=MU_TITLE[b];if(!n){n=b.replace(/_/g,' ');n=n.charAt(0).toUpperCase()+n.slice(1);}var v=/_(\d+)$/.exec(key||'');return n+(v&&+v[1]>0?' '+(+v[1]+1):'');}
   function muMeta(h){try{if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;navigator.mediaSession.metadata=h?new MediaMetadata({title:muTitle(h.key),artist:'Hiidenmaa',album:'Hiidenmaa – ääniraita'}):null;}catch(e){}}
   /* v3.44 tavallinen elementti (h.plain, varatapa): häivytys el.volume-arvolla ajastimella */

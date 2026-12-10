@@ -980,7 +980,8 @@ X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
             ('vartija_puolivali', 'Kalmanvartija alle puolet terveydestä (puuttuessa vartijan_legenda jatkuu)', 'epic final boss battle music, climax'),
             ('vartijan_voitto', 'Kalmanvartija kaatuu: voittokappale soi kerran (v3.61 käyttäjän uusi ~52 s kappale, tyhjä alku pois); sen päätyttyä lopputekstit', 'epic triumphant victory theme, final boss defeated')]),
         ('tapahtumat', 'Tapahtumat', '🏆', [('ennatyskala', 'uusi ennätyskala (saalislappu): lyhyt teema soi kerran loppuun (ei pomotaistelun aikana)', 'short triumphant fishing fanfare, nordic folk, joyful'),
-                                        ('lopputekstit', 'v3.61 lopputekstit Kalmanvartijan kaatumisen jälkeen: soi kerran koko kappaleen (lista kestää kappale + 15 s)', 'emotional ending credits music, nordic orchestral, heartfelt')])]),
+                                        ('lopputekstit', 'v3.61 lopputekstit Kalmanvartijan kaatumisen jälkeen: soi kerran koko kappaleen (lista kestää kappale + 15 s)', 'emotional ending credits music, nordic orchestral, heartfelt'),
+                                        ('valisoitto', 'v3.73 lopputekstien välisoitto (enintään ~15 s): The Turning Wheelin ja Enkel Melodin välisen tauon keskelle, taukoa kummallekin puolelle', 'short ambient interlude, nordic, soft sounds')])]),
     ('ilmoitukset', 'i', 'AANILISTA_ILMOITUKSET.csv', 'Ilmoitukset ja löydöt', [
         ('ilmoitukset', 'Ilmoitukset', '💬', [('ilmoitus', 'viesti tai ilmoitus ruudulle (vasen reuna); enintään 0,35 s välein', 'ui notification soft, message pop')]),
         ('biomit', 'Uusi alue löydetty', '🗺️', [('biomi_yhteinen', 'uusi alue löydetty (aluebanneri) – soi, jos alueella ei ole omaa ääntä', 'discovery chime, new area found, mystical reveal')]
