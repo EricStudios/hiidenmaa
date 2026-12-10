@@ -3,7 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.64, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.65, 10.12.2026)
+
+- **Versio 3.65 – iPhone-musiikki** (käyttäjä 10.12.: "miksi pitkässä introssa kun loading screen päättyy se musa loppuu, sen pitää soida myös menussakin"):
+  pitkän intron teema soi valikossa loppuun, sitten päävalikon kappale. Syy hiljaisuuteen: iPhone esti uuden soittimen ilman kosketusta → avattujen soittimien kierrätys (KORJAUKSET 134).
+  PR #65 yhdistetty; v3.65 uusi PR.
 
 - **Versio 3.64 – loppujakson lopputestaus ja korjaukset** (käyttäjä 10.12.: "aja testit ja katso, että kaikki toimii … feidit asialliset … peli pysähtyy … ajoitukset oikein";
   "kiinalaisten nimi ei tarvi olla sama kuin kansainvälinen kutsumanimi"). Reaaliaikainen koko loppujakson testi oikeassa pelisilmukassa (28 tarkistusta OK) löysi 2 vikaa:
@@ -554,6 +558,15 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.65 (käyttäjä 10.12.: musiikki loppui pitkän intron jälkeen – iPhone)
+- **Teema jatkuu valikkoon** (`muMenu`): jos pitkän intron teema soi latauksen päättyessä, se soi loppuun; `MU.menuF` → seuraavaksi päävalikon kappale (valikon tauko 20–40 s).
+  Lyhyessä introssa ennallaan: päävalikon kappale alkaa latausnäytön häipyessä.
+- **iPhone-soittimet** (boot.js): `MU.pool` + `muRecycle` (enintään 3, vain soineet `el.__ok` ja `el.__s`), MediaElementSource kerran / soitin, `mobPrime` avaa kaksi soitinta,
+  `muRetry` (touchend/mousedown/keydown) käynnistää estetyn kappaleen; audio.js `sndStream` uusii estetyn soiton seuraavasta eleestä. KORJAUKSET 134.
+- Testi (iPhone-emulaatio, iOS-sääntö simuloitu): pitkä intro teema → valikko (soi), teeman loputtua paavalikko 22 s tauon jälkeen ilman kosketusta, vaihto maailman kappaleeseen
+  ilman kosketusta, valikon taustaääni alkaa napautuksesta; lyhyt intro paavalikko → lepohetki. Vanha koodi: paavalikko ja maailman kappale estettiin. Tarkistusrivi v3.65.
+- Huom: tarkistusrivi v1.90 (pomon osat putoavat yksitellen) epäonnistui kerran satunnaisesti (osien järjestys arvotaan) – uusinnat OK. Jos toistuu, vakauta rivin ajoitus.
 
 ### v3.64 (käyttäjä 10.12.: loppujakson lopputestaus, kiinalaiset nimet)
 - **Kiinalaiset nimet** (`CR_N`): merkit ja pinyin eivät enää jäljittele kutsumanimen ääntämistä (esim. “Mira” 韩霁岚 (Hán Jìlán), “Leo” 邵临川 (Shào Línchuān), Taiwan “Vivian” 鄭霧嵐 (Zhèng Wùlán)).

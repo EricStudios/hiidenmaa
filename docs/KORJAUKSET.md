@@ -868,3 +868,13 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   seistä kauempana → Vartijan sydän katosi satunnaiseen arkkuun juuri pelin lopussa, vaikka muistutus sanoo saaliiden olevan Kalmankehällä.
 - **Korjaus:** pomon saaliin (`d.endL`) hukkalaskuri nollataan loppujakson (`END.ph`) ja muistutuksen (`END.post`) ajan; sen jälkeen tavallinen sääntö. Tarkistusrivi v3.64.
 - Testivinkki: `spawnMob(tyyppi, x, z, asetukset)` – EI y-koordinaattia (väärä kutsu synnyttää olennon väärään paikkaan, ja se poistuu heti listalta).
+
+## 134. iPhone: musiikki loppui pitkän intron latausnäytön jälkeen (v3.65)
+- iPhone (WebKit) sallii `play()`:n vain soittimelle (HTMLAudioElement), joka on kerran käynnistetty kosketuksen aikana. Teema käytti ainoan kosketuksella avatun soittimen
+  (`MU.prime`); latauksen lopussa päävalikon kappale yritti alkaa uudella `new Audio()`:lla → estetty → hiljaista (`MU.pend` odotti ikuisesti). Sama koski KAIKKIA myöhempiä
+  kappaleenvaihtoja ilman kosketusta ja pitkiä suoratoistoääniä (`sndStream`, esim. valikon taustojen tunnelmaäänet).
+- **Korjaus** (boot.js): avatut soittimet kierrätetään (`MU.pool`, `muRecycle` häivytyksen / lopun jälkeen), `MediaElementSource` luodaan kerran soitinta kohden (`el.__s`/`el.__g`),
+  kosketuksessa avataan kaksi soitinta (`mobPrime`: prime + pool), estetty kappale alkaa seuraavasta kosketuksesta (`muRetry`); audio.js `sndStream` yrittää uudelleen seuraavasta
+  eleestä (`SND_RT_EV`). Lisäksi pitkän intron teema jatkuu valikkoon (`muMenu`), päävalikon kappale sen jälkeen.
+- **Testaus:** scratchpad `ios/ios.mjs` – iPhone 13 -emulaatio, `play()` estetty ilman kosketusta (myös `touchstart` kelpaa kuten WebKitissä), AudioContext lukossa kunnes napautus,
+  `navigator.webdriver` piilotettu (muuten boot.js ohittaa äänten lukituksen: `wd`). Vanhalla koodilla paavalikko + maailman kappale estettiin, uudella soivat.

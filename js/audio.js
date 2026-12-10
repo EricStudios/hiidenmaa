@@ -595,10 +595,13 @@ const nRnd=r=>r[0]+Math.random()*(r[1]-r[0]);
    ei purkua muistiin (10 min = ~110 Mt). Ei esiladata (ambLoad/mLoad ohittavat). sndStream palauttaa kahvan {src:{stop(when)},g,el,name}. */
 const SND_LONG=60;
 const sndLong=n=>{const e=CRE.man&&CRE.man[n];return !!(e&&(e.dur||0)>SND_LONG);};
+const SND_RT_EV=['touchend','mousedown','keydown'];
 function sndStream(a,name,dest,o){o=o||{};const e=CRE.man[name];if(!e)return null;const el=new Audio();el.preload='auto';el.loop=!!o.loop;el.src=`sounds/${e.f}?h=${e.h}`;
   let s;try{s=a.createMediaElementSource(el);}catch(er){return null;}const gn=a.createGain();gn.gain.value=0;s.connect(gn);gn.connect(dest);
-  const go=()=>{try{if(o.off>0)el.currentTime=o.off;}catch(er){}const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{});};if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
-  return {src:{stop:w=>{setTimeout(()=>{try{el.pause();el.removeAttribute('src');el.load();}catch(er){}try{s.disconnect();}catch(er){}},Math.max(0,((w||0)-a.currentTime)*1000));}},g:gn,el,name,stream:1};}
+  let dead=false;   // v3.65 iPhone estää soiton ilman kosketusta → yritetään uudelleen seuraavasta kosketuksesta / napsautuksesta / näppäimestä (KORJAUKSET 134)
+  const retry=()=>{const rt=()=>{for(const v of SND_RT_EV)removeEventListener(v,rt,true);if(!dead&&el.paused&&el.getAttribute('src'))try{const q=el.play();if(q&&q.catch)q.catch(()=>{});}catch(er){}};for(const v of SND_RT_EV)addEventListener(v,rt,true);};
+  const go=()=>{try{if(o.off>0)el.currentTime=o.off;}catch(er){}const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{if(!dead)retry();});};if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
+  return {src:{stop:w=>{dead=true;setTimeout(()=>{try{el.pause();el.removeAttribute('src');el.load();}catch(er){}try{s.disconnect();}catch(er){}},Math.max(0,((w||0)-a.currentTime)*1000));}},g:gn,el,name,stream:1};}
 function ambLoad(){if(AMB.ld||!CRE.ok)return;AMB.ld=1;for(const n in CRE.man)if(n.startsWith('a/')&&!sndLong(n))creBuf(n);}
 function ambPlace(){return P.realm?AMB_REALM[P.realm]||'hautakumpu':'hautakumpu';}
 // luonnon jakso: ehto täyttyy → tauon jälkeen soi NAT_LEN s; palauttaa tavoitetason 0–1 (nousu/lasku hoidetaan häivytysajalla AMB.L[k].fd)
