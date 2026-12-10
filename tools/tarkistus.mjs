@@ -1910,6 +1910,20 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!/teema_/.test(window.__mus.menu.toString()))e.push('teema ei jatku');
     const L=b.split('\n').find(l=>l.indexOf("'riimusiirtyma'")>=0)||'';const c=L.indexOf('//');if(!L||(c>=0&&c<L.indexOf("'riimusiirtyma'")))e.push('riimusiirtyma kommentissa');
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.69 lopputekstit: käyttäjän 32 tehtävää (ääni, ohjaus ja tuotanto, kamera ja valaisu, tehosteet, pelituotanto), alussa kiitos + tarinan synty, lopussa © vuosi ja oikeudet',()=>{const e=[];
+    const roles=[];for(const [,gs] of CREDITS)for(const g of gs)for(const [r] of g)if(r)roles.push(r.toLowerCase());const rs=roles.join('\n');
+    for(const w of ['Äänitehosteiden leikkaaja / suunnittelija','Jälkiäänittäjä / -miksaaja','Ääninäyttelijä / -ohjaaja','Dialogileikkaaja','Musiikkileikkaaja / -koordinaattori','Taustaäänien leikkaaja',
+      'Musiikki- ja tehostemiksaaja','Ääniassistentti','1. apulaisohjaaja','2. apulaisohjaaja','Vastaava tuottaja','Tuotantopäällikkö','Tuotantoassistentti','Projektipäällikkö','Pääkuvaaja',
+      '1. kamera-assistentti / tarkentaja','2. kamera-assistentti','Digitaalisen kuvan teknikko','Kakkoskameran operaattori','Visuaalisten tehosteiden johtaja / artisti','Fyysisten erikoistehosteiden tekijä',
+      'Tietokonegrafiikka-artisti','Liikkeenkaappausteknikko / -animaattori','Digitaalisen jälkikäsittelyn värimäärittelijä','Käyttöliittymäartisti','Käyttäjäkokemussuunnittelija','Pelitestaaja',
+      'Tekoälyohjelmoija','Ei-pelattavien hahmojen suunnittelija','Ympäristöartisti','Tekninen artisti','Lokalisointitestaaja'])if(!rs.includes(w.toLowerCase()))e.push('puuttuu '+w);
+    if(!CREDITS.some(c=>c[0]==='Kamera ja valaisu'))e.push('Kamera ja valaisu');
+    const h=endRollHtml(),iI=h.indexOf('class="enIntro"'),iS=h.indexOf('class="enSec"'),iF=h.indexOf('id="enFin"'),iC=h.indexOf('id="enCopy"');
+    if(iI<0||iI>iS||!/Kiitos/.test(END_INTRO)||!/tarina/.test(END_INTRO))e.push('alkukappale');
+    if(iC<iF||!/© 20\d\d /.test(h.slice(iC))||!/Kaikki oikeudet pidätetään/.test(h.slice(iC)))e.push('tekijänoikeudet');
+    if(!/class="enAb"/.test(h))e.push('lyhenteet');
+    if(endRollStart.toString().split('\n').some(l=>{const i=l.indexOf('END.y1='),c=l.indexOf('//');return i>=0&&c>=0&&c<i;}))e.push('END.y1 kommentin takana');
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.67–v3.68 Game DVR -kappaleet (paavalikko, vartijan_legenda, vartijan_voitto, lopputekstit): katkot korjattu (ei vanhaa viallista raakaa), korjaustyökalu olemassa',()=>{
     const g=u=>{const r=new XMLHttpRequest();r.open('GET',u+'?x='+Date.now(),false);r.send();return [r.status,r.responseText];};const e=[];
     const [s1,m]=g('sounds/manifest.json');const S=s1===200?JSON.parse(m).sounds:{};
