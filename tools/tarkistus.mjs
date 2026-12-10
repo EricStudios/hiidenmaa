@@ -1903,6 +1903,9 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.79 kadonnut avain + täyttynyt varareitti → portti auki ja avoimen näköinen; ?dev=1 vain omalla koneella',()=>{if(typeof portalAutoOpen!=='function')return 'portalAutoOpen puuttuu';
+    if(!/portalAutoOpen\(\)/.test(valuableCensus.toString()))return 'census ei kutsu';const src=portalAutoOpen.toString();if(!/countAll\(L\.it\)===0&&\(L\.alt\(\)\|\|fo\('rs'\)\[id\]\)/.test(src))return 'ehto';
+    const g=new XMLHttpRequest();g.open('GET','js/core.js?x='+Date.now(),false);g.send();if(!/dev=1\/\.test\(location\.search\)&&\/\^\(localhost/.test(g.responseText))return '?dev=1 ei rajattu';return true;});
   t('v3.78 virheruutu piiloon 4 napautuksella / 2 s, käynnistysvahti seuraa latauksen etenemistä (KORJAUKSET 139)',()=>{const e=[];window.__bootBox('Virhe: tarkistus');const b=document.getElementById('bootErr');
     if(!b||b.hidden)return 'ruutu ei näy';const ev=()=>b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));ev();ev();ev();if(b.hidden)e.push('3 riittää');ev();if(!b.hidden)e.push('4 ei piilota');
     window.__bootBox('Virhe: uusi');if(b.hidden)e.push('uusi virhe ei näy');b.hidden=true;b.dataset.m='';

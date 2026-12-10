@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.78, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.79, 10.12.2026)
+
+- **Versio 3.79 – portti auki kadonneella avaimella, DEV-tila suljettu julkaisusta** (käyttäjä 10.12.): jos lukon avain on oikeasti kadonnut (`countAll` 0) ja varareitti (`alt`) on täyttynyt, `portalAutoOpen` (dungeons.js, kutsu `valuableCensus` 15 s välein) avaa lukon → portti näyttää avoimelta. `?dev=1` toimii vain localhostissa/tiedostona (KORJAUKSET 140). Testattu: DEV pois sammuttaa kaikki 19 täppää myös DEV-tallennuksesta jatkettaessa. **Havainto (ei korjattu, odottaa käyttäjää):** kartalla 1 (Kalmansaaret) vain 3 vesistöä kaikilla seedeillä → 12/18 kalalajia (sisävesikalat) mahdottomia; kalastustavoitteet "yli 4 kg hauki", "suonsilmä" ja "viisi nimettyä vettä" sekä saavutus "Kirja täynnä" eivät onnistu siellä. Muut kartat: kaikki 18 lajia saatavilla. Kaikilla muilla esineillä on lähde.
 
 - **Versio 3.78 – vakaustestit, virheruudun sulku, Early Access 1.4** (käyttäjä 10.12.): punainen virheruutu (`#bootErr`, index.html) piiloon 4 napautuksella/klikkauksella 2 s:n sisällä; käynnistysvahti ilmoittaa vasta, kun latauspalkki ei ole edennyt 25 s:iin, ja poistaa ilmoituksen itse, kun peli käynnistyy (KORJAUKSET 139). Valikon merkintä Early Access 1.3 → **1.4** (käyttäjä). Testit: full157 kaikilla 6 kartalla (0 virhettä), syvätesti (hyppy 1,12 m sama 20–144 fps, kävely 4,6 / juoksu 8,0 m/s tasamaalla, putoaminen 1 m 0 / 6 m 10 / 25 m 59 vahinkoa, uinti + hukkuminen, kuolema + hautakasa, rakennukset + tallennus, nuolen lentorata sama 30/120 fps ja pudotus 3,5 m/s tarkasti, viljely, Routaluola, 60 olennon stressi 120 s ilman NaN:ia, loppujakso alusta loppuun), puhelin (iPhone + Android vaaka, iPhone pysty = kierto): uudet ruudut (virheruutu, kuolinruudun vinkki, lopputekstit) asettuvat oikein.
 
@@ -605,6 +607,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.79 (käyttäjä 10.12.: portti, DEV-tila)
+- `portalAutoOpen`; `?dev=1` vain localhost/file (KORJAUKSET 140); tarkistusrivi v3.79.
 
 ### v3.78 (käyttäjä 10.12.: vakaus ja virheruutu)
 - Virheruudun sulku 4× / 2 s, latausvahti etenemisen mukaan (KORJAUKSET 139); Early Access 1.4; laajat testit (ks. TÄRKEINTÄ NYT). Tarkistusrivi v3.78.

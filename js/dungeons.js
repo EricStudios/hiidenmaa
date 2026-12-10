@@ -264,6 +264,11 @@ function lockSet(id,it){(fo('lk')[id]=fo('lk')[id]||{})[it]=1;}
 const portalNeed=id=>REALMS[id].locks.filter(L=>!lockOpen(id,L.it));
 const itNames=a=>a.map(it=>ITEMS[it].n).join(' ja ');
 function portalLabel(id){const D=REALMS[id];if(D.locks.length<2)return `Lukittu portti – vaatii: ${ITEMS[D.lock].n}`;return 'Lukittu portti – vaatii: '+D.locks.map(L=>ITEMS[L.it].n+(lockOpen(id,L.it)?' ✓':' ✗')).join(', ');}
+/* v3.79 käyttäjä: jos lukon avain on todella kadonnut (ei repussa, arkuissa, haudoissa eikä maassa – countAll 0) ja varareitti (alt) on täyttynyt,
+   lukko avataan heti, jolloin portti myös näyttää avoimelta (ennen se näytti lukitulta ja aukesi vasta käytettäessä). Kutsu: story.js valuableCensus. */
+function portalAutoOpen(){for(const id in REALMS){const D=REALMS[id];if(!D.locks||!portalLocked(id))continue;let opened=false;
+    for(const L of portalNeed(id))if(countAll(L.it)===0&&(L.alt()||fo('rs')[id])){lockSet(id,L.it);opened=true;}
+    if(opened&&!portalNeed(id).length){fo('rl')[id]=1;setPortalLook(id);msg(`${D.n}: portti tunnistaa tekosi – se on nyt auki.`,'loot');}else if(opened)setPortalLook(id);}}
 function setPortalLook(id){const p=PORTALS.find(q=>q.id===id);if(!p)return;const lk=portalLocked(id);p.lock.visible=lk;p.plane.material.color.setHex(lk?0x7a1a14:REALMS[id].glow);
   if(p.pads)for(const it in p.pads)p.pads[it].visible=!lockOpen(id,it);}
 function portalUse(id){

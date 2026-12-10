@@ -302,6 +302,7 @@ function expectedUnique(id){const rb=fo('rb'),rl=fo('rl'),rs=fo('rs');
   return 0;}
 let censusT=20;
 function valuableCensus(dt){censusT-=dt;if(censusT>0||state!=='play')return;censusT=15;
+  if(typeof portalAutoOpen==='function')portalAutoOpen();   // v3.79: kadonnut avain + täyttynyt varareitti → portti auki ennen palautusta
   for(const id of ['jaaavain','sinetti','luuavain','aarniavain','kruunusirpale','sydan']){const miss=expectedUnique(id)-countAll(id);if(miss>0)relocateValuable(id,miss,1);}}
 
 /* ---------------- KYLTIT (v1.34, kohta 40) ---------------- */
