@@ -1903,6 +1903,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.64 voittokappale käynnistyy aina Kalmanvartijan kaatuessa (myös ilman pomopalkkia) ja kiinalainen nimi eri kuin kutsumanimi',()=>{const e=[];
+    if(!/MUS_FB\.vd=\{t:playTime/.test(endBegin.toString()))e.push('endBegin ei käynnistä voittokappaletta');
+    if(/米若岚|凯文峰|诺晓雪/.test(Object.values(CR_N).join(' ')))e.push('vanhat äänteelliset nimet');
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.63 lopputekstit: 1–4 nimeä / tehtävä, tarkat tehtävät ryhmissä (iso väli ryhmien välissä), nimiä Aasiasta vähintään 6 kirjoitusjärjestelmällä',()=>{const e=[];let roles=0,el=0,grp=0;const all=[];
     for(const [h,groups] of CREDITS){if(!Array.isArray(groups)||!groups.every(g=>Array.isArray(g)&&g.every(r=>Array.isArray(r)&&Array.isArray(r[1]))))e.push('rakenne '+h);
       for(const g of groups){grp++;for(const [r,ns] of g){if(r)roles++;if(ns.length<1||ns.length>4)e.push('nimiä '+(r||h)+' '+ns.length);for(const x of ns){all.push(x);if(x===EL)el++;}}}}

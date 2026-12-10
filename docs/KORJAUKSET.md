@@ -856,3 +856,9 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 - boot.js palaa varhain (`if(!needSplash&&!needPerf&&!needTitle){startGame();…return;}`), kun introa ei näytetä. Sen jälkeen määritelty `window.__logoSvg` olisi puuttunut
   lopputeksteistä juuri näillä pelaajilla. **Sääntö:** kaikkien käynnistyspolkujen tarvitsemat funktiot (`window.__*`) määritellään boot.js:ssä ENNEN varhaista paluuta;
   käyttäjä tarkistaa silti `typeof … === 'function'`. Tarkistusrivi v3.61 (lopputekstit) varmistaa järjestyksen.
+
+## 132. Voittokappale ei soinut, kun Kalmanvartija kaatui nopeasti (v3.64)
+- `musicCtx` (main.js) käynnistää voittokappaleen (`MUS_FB.vd`) vain, jos pomopalkki (`BB.m`) oli ehtinyt rekisteröidä Kalmanvartijan ennen kaatumista. Nopea kaato
+  (esim. ennen palkin ilmestymistä) → kappale ei soinut, ja loppujakso odotti varakeston (12 s + kappaleen kesto) biomimusiikin soidessa. Havaittiin reaaliaikaisesta koko loppujakson testistä.
+- **Korjaus:** `endBegin` (ending.js) asettaa `MUS_FB.vd`:n itse, jos se puuttuu. **Sääntö:** tapahtuman musiikki käynnistetään tapahtumasta itsestään, ei sivuvaikutuksena HUD-tilasta.
+  Tarkistusrivi v3.64.

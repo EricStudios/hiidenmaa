@@ -17,7 +17,9 @@ function endManDur(k,d){try{const m=window.__mus&&window.__mus._bs&&window.__mus
 function endFonts(){try{if(document.fonts&&document.fonts.load){document.fonts.load('500 14px "EB Garamond"');document.fonts.load('800 16px "Cinzel"');document.fonts.load('600 10px "Cinzel"');}}catch(e){}}   // v3.61 fontit ladataan ennen tekstejä (ei vaihtoa kesken rullauksen)
 function endBegin(m){if(END.ph)return;endFonts();END.ph=1;END.t=0;END.healT=-1;END.seen=false;END.tv=0;END.peace=false;END.prev=false;END.saved=false;END.post=null;
   ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];
-  if(openPanel)closePanels(true);if(typeof tipDismiss==='function')tipDismiss();P.hp=Math.max(P.hp,1);}
+  if(openPanel)closePanels(true);if(typeof tipDismiss==='function')tipDismiss();P.hp=Math.max(P.hp,1);
+  // v3.64 voittokappale käynnistyy aina (ennen vain jos pomopalkki oli ehtinyt rekisteröidä pomon – nopea kaato jätti kappaleen soimatta, KORJAUKSET 132)
+  const M=window.__mus;if(typeof MUS_FB!=='undefined'&&!MUS_FB.vd&&M&&M.has&&M.has('mu/pomot/vartijan_voitto_')){MUS_FB.m=null;MUS_FB.vd={t:playTime,seen:false};}}
 // DEV: lopputekstien esikatselu (ei tallennusta, ei voittoruutua)
 function endPreview(){if(END.ph)return;endFonts();END.prev=true;END.peace=false;END.post=null;ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];if(openPanel)closePanels(true);endPh(2);}
 function endSkip3d(){return END.ph>=2&&END.op>=.999;}
