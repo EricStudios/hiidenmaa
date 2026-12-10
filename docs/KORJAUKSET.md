@@ -909,5 +909,5 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   parhaiten sopivalla kohdalla (±6 s, 2 ms:n häivytys). **Älä leikkaa aukkoja pois** (ääni on kadonnut → rytmi nykäisisi) **äläkä käytä AR-interpolointia** (tylsentää).
 - **Työnkulku:** alkuperäinen raw talteen `music/odottaa/<nimi>_alkuperainen.mp3` (ei raw-kansioon – työkalu ottaa kaikki raw-tiedostot), korjattu samalla nimellä raw-kansioon,
   `python3 tools/process_sounds.py`. Tulos on MP3 VBR ~245 kb/s, jottei jatkokäsittely heikennä laatua.
-- **Muut kappaleet (v3.67 tarkistus):** ajossa – tulos kirjataan tähän.
+- **Muut kappaleet:** käyttäjä 10.12.: "älä koske muihin kappaleisiin vielä, tarkistan laadun ensin" → EI korjata ennen lupaa. Pelkkä lukeva raportti ehti 7 maailman kappaleeseen (aurinko, herkka, kalavesi, kalmanummi, toivo, vuoristo, yon_rauha) ennen pysäytystä: ei katkoja; muita ei tarkistettu.
 - Tarkistusrivi v3.67: manifestin paavalikko ei saa olla vanha viallinen raw (src `d5941114d8d8`).

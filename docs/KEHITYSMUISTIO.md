@@ -581,7 +581,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   AR-interpolointi (LSAR) 6,0 dB (tylsentää jousien kirkkautta), yhdistelmä 7,2 dB, korjaamaton aukko 15,2 dB; häivytys 1–3 ms ei tuota naksahdusta (jyrkkyys = aito ääni).
 - **Tarkistus:** korjatussa ei yhtään ruudukkoaukkoa / kaistan aukkoa; saumojen jyrkkyys 30–182 → 3,7–7,9 (normaali musiikki 99,99 % ≈ 15); muualla ero vain MP3-uudelleenkoodausta.
   `process_sounds.py`: paavalikko_0 206,08 s ennallaan, vahvistus −4,3 dB, lopetuskohdat samat; AANILISTA_MENU.xlsx sai samalla puuttuneet v3.61-rivit. Peli soittaa uuden (h 386341e898).
-- Muiden kappaleiden tarkistus samalla työkalulla: ks. KORJAUKSET 138. Tarkistusrivi v3.67.
+- Muut kappaleet: käyttäjä tarkistaa ensin tämän korjauksen laadun – ei kosketa muihin ennen lupaa (KORJAUKSET 138). Tarkistusrivi v3.67.
 
 ### v3.66 (käyttäjä 10.12.: käynnistysmusiikin ajoitus)
 - **Lyhyt intro:** päävalikon kappale alkaa spTitle-vaiheen alussa, 0,5 s ennen logoa (`--tw` 500 ms; boot.js `next()` → `__mus.menu()`, käyttäjän tarkennus).
