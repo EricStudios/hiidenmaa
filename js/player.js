@@ -417,6 +417,7 @@ function voidTick(dt){if(P.flying||devOn('noclip')){P.voidT=0;return;}
   for(let a=0;a<6;a++){const x=P.pos.x+Math.cos(a*1.047)*.7,z=P.pos.z+Math.sin(a*1.047)*.7;if(pointBlocked(x,P.pos.y+1,z))return;}
   P.safe={x:P.pos.x,y:P.pos.y,z:P.pos.z,dim:curDim()};}
 function lerpAngle(a,b,t){let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*t;}
+const BOSS_TIP_MIN=2;   // v3.77 käyttäjä: pomon armosääntö (n/3) paljastetaan vasta 2. kaatumisesta samalle pomolle
 function playerDie(){if((state==='paused'&&!pauseRun)||state==='intro'){P.hp=Math.max(P.hp,1);return;}
   if(godOn()&&!P.voidDeath){P.hp=Math.max(1,P.hp);return;}   // DEV: kuolemattomuus (tyhjyys tappaa silti)
   if(P.dead)return;P.dead=true;P.deaths++;P.hp=0;sfx('die');
@@ -434,7 +435,7 @@ function playerDie(){if((state==='paused'&&!pauseRun)||state==='intro'){P.hp=Mat
     else if(!P.inDun&&y<.2){const sp=shorePoint(gx,gz);if(sp){gx=sp.x;gz=sp.z;y=sp.y;}}
     makeGrave({x:gx,y,z:gz,items,dim,hid:true});P.graveAt={x:gx,z:gz,dim};}else P.graveAt=null;
   startPlayerDeath(cause.k);   // v1.37 / v2.73: kaatuminen (effects.js)
-  const bk=P.bossKill,bTip=bk?(bk.c>=bk.mn?`<b>${bk.n} on voittanut sinut ${bk.c} kertaa.</b> Se ei enää palauta terveyttään – jatka siitä, mihin jäit!`:`<b>${bk.n} kaatoi sinut (${bk.c}/${bk.mn}).</b> Jos kaadut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`):'';
+  const bk=P.bossKill,bTip=bk&&bk.c>=BOSS_TIP_MIN?(bk.c>=bk.mn?`<b>${bk.n} on voittanut sinut ${bk.c} kertaa.</b> Se ei enää palauta terveyttään – jatka siitä, mihin jäit!`:`<b>${bk.n} kaatoi sinut (${bk.c}/${bk.mn}).</b> Jos kaadut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`):'';
   P.bossKill=null;P.deathCause=null;P.voidDeath=false;
   closeAllForDeath();setTimeout(()=>{closeAllForDeath();if(!P.dead)return;state='dead';releaseLock();deathScreen(cause,bTip,items.length>0);$('#deadS').hidden=false;$('#hud').hidden=true;},wd?3800:cause.k==='void'?1700:3200);   // v2.18 vedessä vajoaminen; v2.73 kaatuminen ja kamera ehtivät näkyä
 }

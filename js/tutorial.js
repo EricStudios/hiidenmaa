@@ -103,7 +103,7 @@ const TIPS=[
   {id:'kuorma',u:()=>invWeight()<=MAXW,c:()=>typeof MAXW!=='undefined'&&invWeight()>MAXW,d:()=>`Ylikuorma: et voi juosta, ja kestävyys hupenee liikkuessa. Pudota tavaraa (${kL('up')}) tai vie se arkkuun.`},
   {id:'hp',u:()=>P.hp>=maxHp()*.5,c:()=>P.hp<maxHp()*.4&&!P.dead,d:()=>`Terveys vähissä! Peräänny, syö kypsää ruokaa (pikapaikka) ja lepää tulen ääressä.`},
   {id:'kumpu',c:()=>P.inDun&&!P.realm,d:()=>`Hautakumpu on pimeä – soihtu kädessä näet. Kirstut avataan ${kL('interact')}:llä; ylimys kantaa Kalmon sinettiä.`},
-  {id:'ulottuvuus',c:()=>P.inDun&&!!P.realm,d:()=>`Ulottuvuudessa portti vie takaisin saarelle. Pomo herää, kun astut sen kammioon – varaa ruokaa ja parannusjuomia.`},
+  {id:'ulottuvuus',c:()=>P.inDun&&!!P.realm&&tipRealmT>=TIP_REALM_DELAY,d:()=>`Ulottuvuudessa portti vie takaisin saarelle. Pomo herää, kun astut sen kammioon – varaa ruokaa ja parannusjuomia.`},
   {id:'taso',u:()=>openPanel==='prog',c:()=>playerLevel()>=2,d:()=>`Uusi taso! ${kL('prog')} näyttää, mitä sait ja mitä seuraavat tasot avaavat.`},
 ];
 /* v2.82 / v3.02 VINKIT KERRAN PELAAJALLE (käyttäjä): nähty vinkki muistetaan kaikkien maailmojen yli (localStorage hiidenmaa_tipseen) – sama vinkki ei
@@ -111,7 +111,8 @@ const TIPS=[
    toistuvat VAIN, kun alun opastus on laitettu erikseen päälle (Asetukset › Opastus seuraavassa uudessa maailmassa → flags.tipsRe) eikä sitä ohiteta. */
 function tipSeenG(){try{return JSON.parse(localStorage.getItem('hiidenmaa_tipseen')||'{}')||{};}catch(e){return {};}}
 function tipSeenSet(id){const o=tipSeenG();o[id]=1;try{localStorage.setItem('hiidenmaa_tipseen',JSON.stringify(o));}catch(e){}}
-function tipsTick(dt){if(!flags||state!=='play'||P.dead||ENDG.mute)return;if(typeof MOB!=='undefined'&&MOB.on)return;   // v3.49 näppäinvinkit eivät koske mobiilia
+const TIP_REALM_DELAY=15;let tipRealmT=0;   // v3.77 käyttäjä: ulottuvuusvinkki vasta 15 s portista tulon jälkeen
+function tipsTick(dt){if(!flags||state!=='play'||P.dead||ENDG.mute)return;tipRealmT=P.inDun&&P.realm?tipRealmT+dt:0;if(typeof MOB!=='undefined'&&MOB.on)return;   // v3.49 näppäinvinkit eivät koske mobiilia
  if(typeof hintL1==='function'&&!hintL1()){tipDismiss();return;}   // v3.08 porras 1: ei kertavinkkejä
 flags.tips=flags.tips||{};const el=tipEl();
   if(TUT.tipT>0){const C=TUT.tipCur;if(C&&C.u&&TUT.tipT>TIP_USED_T){let used=false;try{used=C.u();}catch(e){}if(used)TUT.tipT=TIP_USED_T;}   // v3.07 vinkkiä käytettiin → pois nopeasti

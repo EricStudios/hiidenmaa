@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.76, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.77, 10.12.2026)
+
+- **Versio 3.77 – vinkkien ajoitus** (käyttäjä 10.12.): ulottuvuusvinkki (`TIPS` 'ulottuvuus') näkyy vasta 15 s ulottuvuudessa olon jälkeen (`TIP_REALM_DELAY`/`tipRealmT`, tutorial.js). Kuolinruudun pomon armosääntö ("X kaatoi sinut (n/3) …") paljastetaan vasta 2. kaatumisesta samalle pomolle (`BOSS_TIP_MIN` 2, player.js).
 
 - **Versio 3.76 – sää selkenee kelauksen tahdissa** (käyttäjä 10.12.: "kun boss voitettu, sää selkeäksi samalla kun time warppaa päivään"): ennen sää vaihtui selkeäksi heti, mutta pilvet, pilvipäivä (`cloudDayK` 0,05/s) ja pilvimatto jäivät näkyviin keskipäivään asti. Nyt `endWxStart`/`endWxTick` (ending.js) liukuvat tummuuden, sateen, lumen, pilvet, sumun ja tuulen selkeän arvoihin samalla käyrällä kuin kello (`endS5`); pilvipäivä ja pilvimatto pois. Jos kelausta ei tarvita, selkeneminen kestää `END_WX_T` 4 s.
 
@@ -601,6 +603,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.77 (käyttäjä 10.12.: vinkkien ajoitus)
+- Ulottuvuusvinkki 15 s viiveellä (`TIP_REALM_DELAY`); armosääntövinkki vasta 2. pomokuolemasta (`BOSS_TIP_MIN`). Tarkistusrivi v3.77.
 
 ### v3.76 (käyttäjä 10.12.: sää selkeäksi kelauksen aikana)
 - `endWxStart`/`endWxTick`: säämuuttujat selkeiksi kelauksen tahdissa, `cloudDayOn`=false, `deckDayP`=null; tarkistusrivi v3.76.

@@ -1220,6 +1220,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.77:** ulottuvuuden kertavinkki tulee 15 s portista tulon jälkeen; kuolinruudun pomon armosääntö (n/3) näytetään vasta, kun samalle pomolle on kaaduttu 2 kertaa.
 - **v3.76:** Kalmanvartijan kaaduttua sää selkenee täysin (pilvet, sade, pilvipäivä, pilvimatto) samaan tahtiin kuin kello kelautuu keskipäivään; selkeää keskipäivällä.
 - **v3.75:** rakennusvalikossa I lukitsee tietoikkunan vain, kun hakukenttä on tyhjä eikä aktiivinen ja hiiri on kortin päällä; muuten I kirjoittaa hakuun.
 - **v3.74:** välisoitto (6,6 s, ~6 dB hiljempi, fadet 0,8/1,5 s) päättyy suoraan Enkel Melodin alkuun ilman taukoa; lopputekstien kappaleiden väli 3 s; ennen välisoittoa 11,4 s hiljaisuutta; kokonaiskesto 4:43.

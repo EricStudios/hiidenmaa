@@ -1903,6 +1903,9 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.77 ulottuvuusvinkki 15 s viiveellä; pomon armosääntö näkyy vasta 2. kaatumisesta',()=>{const T=TIPS.find(x=>x.id==='ulottuvuus');if(!T||TIP_REALM_DELAY!==15)return 'viive';
+    if(!/tipRealmT>=TIP_REALM_DELAY/.test(T.c.toString()))return 'ehto ei odota';if(!/tipRealmT=P\.inDun&&P\.realm\?tipRealmT\+dt:0/.test(tipsTick.toString()))return 'laskuri';
+    if(BOSS_TIP_MIN!==2||!/bk&&bk\.c>=BOSS_TIP_MIN/.test(playerDie.toString()))return 'armosääntö näkyy heti';return true;});
   t('v3.76 loppujakso: sää selkenee kelauksen tahdissa (pilvet, sade, pilvipäivä pois keskipäivään mennessä)',()=>{if(typeof endWxStart!=='function'||typeof endWxTick!=='function')return 'endWx puuttuu';
     if(!/endTlStart\(\);endWxStart\(\);\}endWxTick\(dt\);endTlTick\(dt\)/.test(endTick.toString()))return 'endTick ei kutsu endWx';
     const sv={d:wDark,r:wRain,c:wCloud,k:cloudDayK,tl:END.tl,wx:END.wx,w:weather.cur,u:weather.until};const e=[];
