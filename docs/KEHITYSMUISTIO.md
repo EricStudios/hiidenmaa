@@ -3,7 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.70, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.71, 10.12.2026)
+
+- **Versio 3.71 – alkukappale hitaasti, valo pomosta** (käyttäjä 10.12.: "lopputekstien alkukappale 3 × hitaammin ja sen jälkeen pehmeästi nykyiseen nopeuteen";
+  "kirkastuminen, kun pomo on ilmassa ja menee osiin: valo tulee pomosta pikkuhiljaa, sitten yhtäkkiä kaikki valkoista, 30 s:n häivytys; 40 s:n häivytyksellä
+  sumut himmenevät ja harmaus katoaa, kukat 30 s:ssa"). Samassa PR:ssä #70 kuin v3.70.
 
 - **Versio 3.70 – lopputekstit hitaammin ja lyhyempinä, Kalmanvartijan loppu** (käyttäjä 10.12.: "lopputekstit vierivät liian nopeasti, 3 × hitaammin, ja kerro miten musiikki
   riittäisi"; "karsi 30 %, turhimmat ja toistot pois, teknisen ja aidon vaikutelman pitää jäädä"; "sumu puoleen parantumisen jälkeen"; "viimeisessä vaiheessa myrsky, kuollessa
@@ -585,6 +589,15 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.71 (käyttäjä 10.12.: alkukappale hitaasti, valo pomosta, pitkä parantuminen)
+- **Alkukappale** rullaa 1/3 nopeudella (`END_T.introK` 3), kunnes sen alareuna on ruudun yläneljänneksessä (`END.sA`), sitten nopeus kasvaa 6 s:ssa pehmeästi
+  (`accel`, smoothstep) tasaiseen nopeuteen (`endRollS`). Kokonaiskesto ennallaan (280 s, musiikki riittää), joten muu lista rullaa ~7 % nopeammin kuin v3.70
+  (720p: alku 34,5 px/s noin 24 s, sitten 103 px/s).
+- **Valo pomosta:** 1,6 s kuolemasta alkaen säteittäinen hehku pomon kohdalla ruudulla (`endBossScr`, `endLight`), ensin hitaasti, sitten kiihtyen (potenssi 2,6);
+  kun ruumis repeää ilmassa (`BD.brk` 5,6 s), koko ruutu on hetkessä valkoinen (97 %) ja häipyy 30 s:ssa (`END_WH.out`).
+- **Parantuminen** alkaa välähdyksestä: 40 s:n häivytys (`END_T.heal` 3,5 → 40; usva puolittuu, harmaus pois, maa vihreäksi), kukat 30 s:ssa (`END_WH.flower`,
+  `END_FL_SPAN`). Kelaus keskipäivään alkaa 6 s:n kohdalla (valkoisen alla).
 
 ### v3.70 (käyttäjä 10.12.: lopputekstit 3 × hitaammin ja ~30 % lyhyemmät, Kalmanvartijan loppu)
 - **Lopputekstit karsittu:** 287 → 196 tehtävää (−32 %), 92 → 75 ryhmää; pois toistuvat alatehtävät (sama henkilö heti uudelleen, esim. "Osumaikkunat", "Nälkä, kylmä ja lepo",

@@ -2,15 +2,15 @@
 /* v3.61 LOPPUJAKSO JA LOPPUTEKSTIT (käyttäjä 10.12.). Kalmanvartijan ENSIMMÄINEN kaatuminen (actions.js killMob → endBegin):
    vaihe 1 (peli jatkuu): heti kuolemattomuus (ENDG.god), valikot/paneelit/tauko estetty (ENDG.lock), ei tallennusta (ENDG.noSave → poistuminen =
      pomo palaa maahan, save.js bossPending) eikä ilmoituksia (ENDG.mute, jono endMsgQ). Voittokappale (vartijan_voitto) soi; kun se ALKAA, Kalmanummi
-     paranee 20 s (END_T.heal): usva ja harmaus pois (MOOR_HEAL), maa vaalenee tummanvihreäksi (HEAL_U render.js), ruoho vihertyy ja alttarin
-     ympärille kasvaa kukkia (flags.moorHeal pysyvä); v3.70 valkoisen sokaisun alla 3,5 s:ssa (END_WH). Kun kappale PÄÄTTYY → vaihe 2.
+     paranee (END_T.heal; v3.70 valkoisesta välähdyksestä alkaen 40 s, END_WH): usva ja harmaus pois (MOOR_HEAL), maa vaalenee tummanvihreäksi (HEAL_U render.js),
+     ruoho vihertyy ja alttarin ympärille kasvaa kukkia 30 s:ssa (flags.moorHeal pysyvä). Kun kappale PÄÄTTYY → vaihe 2.
    vaihe 2: hallinta pois (state 'end'), maailma pysähtyy ja häipyy mustaan (END_T.fade).
    vaihe 3: mustavalkoiset lopputekstit (ei ohitusta; v3.70 käyttäjä: lista karsittu ~30 %, rullaus 3 × hitaampi, END_T.roll 256 s; musiikkiketju END_MU:
      lopputekstit + kokonaan ehtivät jatkokappaleet, kesto vähintään roll + 11 s tai musiikki + 15 s hiljainen loppukortti – endCredMu): valoanimaatio (kanvaasi), taustalla valuvat kuvat
      (img/credits/ + 3 pelaajan omaa kuvakaappausta shot*), automaattitallennus ennen loppua (flags.endPend).
    vaihe 4: tekstit häipyvät mustaan; vaihe 5: HIIDENMAA-logo kuten pitkässä introssa (hitaasti esiin, vielä hitaammin pois); vaihe 6: häivytys peliin.
    Lopuksi kuolemattomuus pois ja voittoruutu (ai.js winShow); sen sulkemisen jälkeen jonon ilmoitukset ja 10 s kohdalla muistutus keräämättömistä saaliista. */
-const END_T={fade:3,dark:2.5,logoIn:4.5,logoHold:3,logoOut:6.5,back:3.5,heal:3.5,extra:15,save:4,remind:10,roll:256,mu0:.3};   // v3.70 roll = rullauksen vähimmäiskesto s (karsittu lista 1/3 v3.69:n nopeudesta: 25 980 px / 101 px/s 720p:llä), mu0 = musiikin alkuviive
+const END_T={fade:3,dark:2.5,logoIn:4.5,logoHold:3,logoOut:6.5,back:3.5,heal:40,extra:15,save:4,remind:10,roll:256,mu0:.3,introK:3,accel:6,introY:.25};   // v3.70 roll = rullauksen vähimmäiskesto s (karsittu lista 1/3 v3.69:n nopeudesta: 25 980 px / 101 px/s 720p:llä), mu0 = musiikin alkuviive
 /* v3.70 käyttäjä: lopputekstit 3 × hitaammin → yksi 104 s:n kappale ei riitä. Ketju: lopputekstit, sitten ehdokkaista järjestyksessä ne, jotka ehtivät soida
    KOKONAAN ennen tekstien loppua (ei katkaisua), välissä 1,5 s tauko (boot.js MUC.SEQ_GAP). Nykyisillä kappaleilla: lopputekstit 104 s → The Turning Wheel
    (vuoristo, 118 s) → Enkel Melodi (herkka, 40 s) = noin 265 s, sitten 15 s hiljainen loppukortti (kiitokset ja tekijänoikeudet). Lepohetki (216 s) on
@@ -20,13 +20,22 @@ function endCredMu(){const M=window.__mus,gap=M&&M.C&&M.C.SEQ_GAP||1.5,D0=END_T.
   for(let i=1;i<END_MU.length;i++){const d=endManDur(END_MU[i],0);if(!(d>0)||t+gap+d>D0)continue;t+=gap+d;q.push(END_MU[i]);}
   END.D=Math.max(D0,t+END_T.extra);END.muEnd=t;if(M){M.set('cred');if(M.queue)M.queue(q);}return q;}
 const END={ph:0,t:0,peace:false,seen:false,tv:0,healT:-1,healK:0,prev:false,D:119,el:null,op:0,saved:false,post:null,imgs:[],ph3:null};
-/* v3.70 käyttäjä: Kalmanvartijan ruumiin noustessa ja kirkastuessa maailma sokaistuu lähes täysin valkoiseksi (#endWhite, END_WH: nousu up0–up1 s,
-   pito hold s asti, paluu normaaliksi out = 15 s). Valkoisen alla nummi paranee (heal0 s alkaen, END_T.heal 3,5 s: sumu ja harmaus pois, maa vihreäksi,
-   kukat), sää selkenee heti (selkea) ja vuorokaudenaika kelautuu keskipäivään (tl0 s alkaen, endTl: enintään 10 s, nopeus pehmeästi ylös ja alas –
+/* v3.70 käyttäjä: Kalmanvartijan kuolemassa (effects.js bossDeathAnim) valo kasvaa ensin pomosta (g0 s alkaen, säteittäinen hehku pomon kohdalla ruudulla,
+   ensin hitaasti, sitten kiihtyen) ja kun ruumis ilmassa repeää osiin (flash = BD.brk 5,6 s), KOKO maailma on hetkessä valkoinen (#endWhite 97 %), joka häipyy
+   30 s:ssa (out). Valkoisesta alkaen nummi paranee 40 s:n häivytyksellä (END_T.heal: usva puolittuu, harmaus pois, maa vihreäksi) ja kukat nousevat 30 s:ssa
+   (flower). Sää selkenee heti kuollessa (selkea) ja kellonaika kelautuu keskipäivään (tl0 s alkaen, endTl: enintään 10 s, nopeus pehmeästi ylös ja alas –
    vain kellonaika, muu peli normaalisti). Pomon viimeinen vaihe (ai.js bossAI phase2) nostaa myrskyn. */
-const END_WH={up0:.5,up1:2.8,hold:4,out:15,max:.97,heal0:2.4,tl0:3.2,tlMin:3.5,tlMax:10,noon:.5,skip:.08};
+const END_WH={g0:1.6,flash:5.6,out:30,max:.97,r0:.03,r1:1.15,gPow:2.6,heal0:5.6,flower:30,tl0:6,tlMin:3.5,tlMax:10,noon:.5,skip:.08};
+const END_FL_SPAN=17.6;   // kukkien oma kasvuaika (viive enintään 16,5 s + 1,1 s), skaalataan END_WH.flower-sekuntiin
+const _ebV=new THREE.Vector3();
 function endWhiteEl(){let e=document.getElementById('endWhite');if(!e){e=document.createElement('div');e.id='endWhite';document.body.appendChild(e);}return e;}
-function endWhite(k){const e=k>0||document.getElementById('endWhite')?endWhiteEl():null;if(!e)return;const v=Math.max(0,Math.min(1,k));e.style.opacity=v.toFixed(4);e.hidden=v<=0;}
+function endWhite(k){const e=k>0||document.getElementById('endWhite')?endWhiteEl():null;if(!e)return;const v=Math.max(0,Math.min(1,k));e.style.background='';e.style.opacity=v.toFixed(4);e.hidden=v<=0;}
+function endBossScr(){const m=END.bm,W=innerWidth,H=innerHeight;if(!m||!m.f||!m.f.g)return {x:W/2,y:H*.4,a:.5};const r=Math.max(.9,(m.def&&m.def.r)||1);
+  _ebV.copy(m.f.g.position);_ebV.y+=r*1.6;_ebV.project(camera);if(_ebV.z>1)return {x:W/2,y:H*.4,a:.5};return {x:(_ebV.x*.5+.5)*W,y:(-_ebV.y*.5+.5)*H,a:1};}
+function endLight(t){const W=END_WH;if(t<W.g0){endWhite(0);return;}
+  if(t<W.flash){const k=Math.pow((t-W.g0)/(W.flash-W.g0),W.gPow),p=endBossScr(),R=Math.max(8,lerp(W.r0,W.r1,k)*Math.hypot(innerWidth,innerHeight)),a=(.18+.79*k)*p.a,e=endWhiteEl(),c='rgba(255,253,246,';
+    e.hidden=false;e.style.opacity=1;e.style.background='radial-gradient(circle at '+p.x.toFixed(0)+'px '+p.y.toFixed(0)+'px,'+c+a.toFixed(3)+') 0px,'+c+(a*.55).toFixed(3)+') '+(R*.35).toFixed(0)+'px,'+c+'0) '+R.toFixed(0)+'px)';return;}
+  endWhite(W.max*(1-sstep(W.flash,W.flash+W.out,t)));}
 function endS5(x){x=clamp(x,0,1);return x*x*x*(x*(x*6-15)+10);}   // nopeus 0 → huippu → 0 (iso häivytys molempiin päihin)
 function endTlStart(){const d0=dayT,dd=(END_WH.noon-d0+1)%1;END.tl=(dd>.004&&dd<1-END_WH.skip)?{t:0,T:clamp(END_WH.tlMin+dd*7,END_WH.tlMin,END_WH.tlMax),dd}:null;}
 function endTlTick(dt){const L=END.tl;if(!L)return;const k0=endS5(L.t/L.T);L.t=Math.min(L.T,L.t+dt);dayT+=L.dd*(endS5(L.t/L.T)-k0);
@@ -36,7 +45,7 @@ function endManDur(k,d){try{const m=window.__mus&&window.__mus._bs&&window.__mus
 /* ---------------- käynnistys ---------------- */
 function endFonts(){try{if(document.fonts&&document.fonts.load){document.fonts.load('500 14px "EB Garamond"');document.fonts.load('800 16px "Cinzel"');document.fonts.load('600 10px "Cinzel"');}}catch(e){}}   // v3.61 fontit ladataan ennen tekstejä (ei vaihtoa kesken rullauksen)
 function endBegin(m){if(END.ph)return;endFonts();END.ph=1;END.t=0;END.healT=-1;END.seen=false;END.tv=0;END.peace=false;END.prev=false;END.saved=false;END.post=null;
-  ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];END.tl=null;END.tlOn=false;
+  ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];END.tl=null;END.tlOn=false;END.bm=m||null;
   if(typeof weather!=='undefined'){weather.cur='selkea';weather.until=playTime+240+Math.random()*120;}   // v3.70 käyttäjä: kuolema → selkeä sää heti
   if(openPanel)closePanels(true);if(typeof tipDismiss==='function')tipDismiss();P.hp=Math.max(P.hp,1);
   // v3.64 voittokappale käynnistyy aina (ennen vain jos pomopalkki oli ehtinyt rekisteröidä pomon – nopea kaato jätti kappaleen soimatta, KORJAUKSET 132)
@@ -64,7 +73,7 @@ function endTick(raw){const dt=Math.min(.1,raw||0);healTick(dt);shotTick(dt);
   END.t+=dt;const T=END_T;
   if(END.ph===1){const M=window.__mus,st=M&&M.state,tr=st&&st.track||'',dV=endManDur('mu/pomot/vartijan_voitto_0',53.6);
     if(tr.indexOf('vartijan_voitto')>=0&&!END.seen){END.seen=true;END.tv=END.t;}
-    {const W=END_WH;endWhite(sstep(W.up0,W.up1,END.t)*(1-sstep(W.hold,W.hold+W.out,END.t))*W.max);   // v3.70 valkoinen sokaisu ja 15 s paluu
+    {const W=END_WH;endLight(END.t);   // v3.70 valo pomosta → valkoinen repeämässä → 30 s paluu
      if(END.healT<0&&END.t>=W.heal0)END.healT=0;   // v3.70 parantuminen valkoisen alla (ennen: voittokappaleen alkaessa, 20 s)
      if(!END.tlOn&&END.t>=W.tl0){END.tlOn=true;endTlStart();}endTlTick(dt);}
     const done=END.seen?END.t-END.tv>3&&(!st.playing||tr.indexOf('vartijan_voitto')<0):END.t>12+dV;
@@ -92,7 +101,7 @@ function healTick(dt){let k;
   if(END.healT>=0&&END.ph){END.healT+=dt;k=sstep(0,END_T.heal,END.healT);if(END.healT>=END_T.heal)flags.moorHeal=1;}
   else k=flags&&flags.moorHeal?1:0;
   if(k!==END.healK){END.healK=k;HEAL_U.uHeal.value=k;MOOR_HEAL=k;const gm=GRASS_BIOMES.indexOf('moor'),gw=k>=.5?GRASS_MOOR1:GRASS_MOOR0;if(GRASS_DEF[gm]!==gw){GRASS_DEF[gm]=gw;grassDirty=true;}}
-  flowerTick(END.healT>=0&&END.ph?END.healT:k>0?1e3:-1);}
+  flowerTick(END.healT>=0&&END.ph?END.healT*END_FL_SPAN/END_WH.flower:k>0?1e3:-1);}   // v3.70 kukat 30 s:ssa
 // alttarin ympärille kukkia (vartta + 5-terälehtinen kukinto, instanssit), kasvavat alttarilta ulospäin parantumisen aikana
 function flowerGeo(){const g=new THREE.BufferGeometry(),p=[],c=[],N=10;const cx=[1,.93,.6];
   for(let i=0;i<N;i++){const a0=i/N*TAU,a1=(i+1)/N*TAU,r0=i%2?.034:.1,r1=(i+1)%2?.034:.1,y0=i%2?0:.03,y1=(i+1)%2?0:.03;
@@ -268,10 +277,17 @@ function endBuild(){if(END.el)return;const d=document.createElement('div');d.id=
   END.logo.innerHTML=window.__logoSvg?window.__logoSvg('E'):'<text x="500" y="160" text-anchor="middle" font-size="150" fill="#bbb" font-family="Uncial Antiqua,serif">HIIDENMAA</text>';
   for(const ev of ['mousedown','mouseup','click','touchstart','touchend','wheel','contextmenu'])d.addEventListener(ev,e=>{e.stopPropagation();if(e.cancelable)e.preventDefault();},{passive:false});}
 function endRollStart(){const R=END.roll;R.innerHTML=endRollHtml();const H=innerHeight,fin=R.querySelector('#enFin'),cp=R.querySelector('#enCopy');
-  const fc=fin?(fin.offsetTop+(cp?cp.offsetTop+cp.offsetHeight:fin.offsetTop+fin.offsetHeight))/2:R.offsetHeight;   /* v3.69 kiitokset + tekijänoikeudet keskelle */END.y0=H+20;END.y1=H/2-fc;END.ry=END.y0;R.style.transform='translate(-50%,'+END.y0+'px)';
+  const fc=fin?(fin.offsetTop+(cp?cp.offsetTop+cp.offsetHeight:fin.offsetTop+fin.offsetHeight))/2:R.offsetHeight;   /* v3.69 kiitokset + tekijänoikeudet keskelle */END.y0=H+20;END.y1=H/2-fc;END.ry=END.y0;
+  {const it=R.querySelector('.enIntro'),ib=it?it.offsetTop+it.offsetHeight:0;END.sA=clamp(END.y0-H*END_T.introY+ib,0,(END.y0-END.y1)*.5);}   // v3.70 alkukappale ohi, kun sen alareuna on ruudun yläneljänneksessäR.style.transform='translate(-50%,'+END.y0+'px)';
   END.fxS=null;END.imgs=[];END.imgI=0;END.imgT=-1.5;END.backI=0;endImgList(l=>{END.list=l;});}
-function endRollTick(dt){const t=END.t,D=END.D,T0=2,T1=Math.max(T0+10,D-9);const k=END.ph===3?clamp((t-T0)/(T1-T0),0,1):1;
-  END.ry=lerp(END.y0,END.y1,k);END.roll.style.transform='translate(-50%,'+END.ry.toFixed(1)+'px)';endFxTick(dt);endImgsTick(dt);}
+/* v3.70 käyttäjä: alkukappale rullaa 1/introK nopeudella, sen jälkeen nopeus kasvaa pehmeästi (accel s, smoothstep) tasaiseen nopeuteen vn;
+   kokonaisaika ennallaan (T1), joten vn = (S + (K−1)·sA) / (T − accel·(1−1/K)/2). */
+function endRollS(t,T0,T1){const S=END.y0-END.y1,T=T1-T0,K=END_T.introK,Tr=END_T.accel,sA=Math.min(END.sA||0,S*.5),den=T-Tr*(1-1/K)/2;
+  if(!(den>1)||!(S>0))return S*clamp((t-T0)/Math.max(1,T),0,1);const vn=(S+(K-1)*sA)/den,vs=vn/K,tA=sA/vs,tau=Math.max(0,t-T0);
+  if(tau<tA)return vs*tau;if(tau<tA+Tr){const u=(tau-tA)/Tr;return sA+Tr*(vs*u+(vn-vs)*(u*u*u-u*u*u*u/2));}
+  return Math.min(S,sA+Tr*(vs+vn)/2+vn*(tau-tA-Tr));}
+function endRollTick(dt){const t=END.t,D=END.D,T0=2,T1=Math.max(T0+10,D-9);const s=END.ph===3?endRollS(t,T0,T1):END.y0-END.y1;
+  END.ry=END.y0-s;END.roll.style.transform='translate(-50%,'+END.ry.toFixed(1)+'px)';endFxTick(dt);endImgsTick(dt);}
 
 /* valoanimaatio: hitaasti huojuvat valokiilat ylhäältä ja leijuva pöly (mustavalkoinen, kevyt 2D-kanvaasi puolikkaalla tarkkuudella) */
 function endFxTick(dt){const c=END.fx,W=Math.max(2,innerWidth>>1),H=Math.max(2,innerHeight>>1);if(c.width!==W||c.height!==H){c.width=W;c.height=H;}const g=c.getContext('2d'),t=performance.now()/1000;

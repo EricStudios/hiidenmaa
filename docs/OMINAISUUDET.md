@@ -1220,6 +1220,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.71:** lopputekstien alkukappale rullaa 1/3 nopeudella ja kiihtyy sitten 6 s:ssa pehmeästi (kokonaiskesto 280 s ennallaan). Kalmanvartijan kuolemassa valo
+  kasvaa pomosta 1,6 s:sta alkaen, ja kun ruumis repeää ilmassa (5,6 s), kaikki on hetkessä valkoista; valkoinen häipyy 30 s:ssa. Samasta hetkestä nummi paranee
+  40 s:n häivytyksellä (usva puolittuu, harmaus pois, maa vihreäksi) ja kukat nousevat 30 s:ssa. Kelaus keskipäivään alkaa 6 s:n kohdalla.
 - **v3.70 muutokset:** Kalmanvartijan musiikki alkaa sirpaleiden asettamisesta alttarille; viimeisessä vaiheessa (alle 50 %) myrsky; kuollessa selkeä sää, ruumiin noustessa maailma
   sokaistuu lähes täysin valkoiseksi (97 %, 0,5–2,8 s) ja palaa normaaliksi 15 s:ssa; valkoisen alla nummi paranee 3,5 s:ssa ja kellonaika kelautuu keskipäivään (3,5–10 s, pehmeä
   nopeuskäyrä, vain kellonaika). Parantuneella nummella harmaus on poissa ja usva puolet entisestä. Lopputekstit: 196 tehtävää / 75 ryhmää (karsittu ~30 %), nopeus 1/3 (96,5 px/s
