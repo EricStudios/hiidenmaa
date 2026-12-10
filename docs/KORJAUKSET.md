@@ -862,3 +862,9 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   (esim. ennen palkin ilmestymistä) → kappale ei soinut, ja loppujakso odotti varakeston (12 s + kappaleen kesto) biomimusiikin soidessa. Havaittiin reaaliaikaisesta koko loppujakson testistä.
 - **Korjaus:** `endBegin` (ending.js) asettaa `MUS_FB.vd`:n itse, jos se puuttuu. **Sääntö:** tapahtuman musiikki käynnistetään tapahtumasta itsestään, ei sivuvaikutuksena HUD-tilasta.
   Tarkistusrivi v3.64.
+
+## 133. Vartijan sydän hukkui arkkuun loppujakson aikana (v3.64)
+- Maassa oleva arvoesine siirtyy arkkuun, kun pelaaja on yli `VAL_FAR` (10 m) päässä `VAL_LOST` (60 s) ajan (`updateDrops`, state.js). Voittokappale kestää ~54 s ja pelaaja voi
+  seistä kauempana → Vartijan sydän katosi satunnaiseen arkkuun juuri pelin lopussa, vaikka muistutus sanoo saaliiden olevan Kalmankehällä.
+- **Korjaus:** pomon saaliin (`d.endL`) hukkalaskuri nollataan loppujakson (`END.ph`) ja muistutuksen (`END.post`) ajan; sen jälkeen tavallinen sääntö. Tarkistusrivi v3.64.
+- Testivinkki: `spawnMob(tyyppi, x, z, asetukset)` – EI y-koordinaattia (väärä kutsu synnyttää olennon väärään paikkaan, ja se poistuu heti listalta).

@@ -239,7 +239,7 @@ const DROP_LIFE=300; // maassa olevat esineet katoavat 5 min jälkeen
 function updateDrops(dt){
   const dim=curDim();dropFullT-=dt;
   for(let i=drops.length-1;i>=0;i--){const d=drops[i],m=d.mesh,val=isValuable(d.id);
-    if(val){const away=(d.dim||'world')!==dim||P.dead||Math.hypot(m.position.x-P.pos.x,m.position.z-P.pos.z)>VAL_FAR;d.lost=away?(d.lost||0)+dt:0;
+    if(val){const away=(d.dim||'world')!==dim||P.dead||Math.hypot(m.position.x-P.pos.x,m.position.z-P.pos.z)>VAL_FAR;d.lost=away?(d.lost||0)+dt:0;if(d.endL&&typeof END!=='undefined'&&(END.ph||END.post))d.lost=0;   // v3.64 pomon saalis pysyy Kalmankehällä loppujakson ja muistutuksen ajan (KORJAUKSET 133)
       if(d.lost>VAL_LOST||m.position.y<-20){removeDrop(d);relocateValuable(d.id,d.n,d.q);continue;}}
     if(d.beacon)d.beacon.g.visible=(d.dim||'world')===dim;   // v1.93 majakkasäde vain samassa ulottuvuudessa
     if((d.dim||'world')!==dim)continue;d.t+=dt;

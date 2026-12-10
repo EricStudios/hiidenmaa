@@ -1230,7 +1230,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   21 osastoa, 85 ryhmää ja 259 tarkkaa tehtävää (v3.63; 1–4 nimeä tehtävää kohden, samaan aiheeseen liittyvät tehtävät tiiviisti peräkkäin, ryhmien välissä n. 4 riviä), 184 nimeä, keksityt kansainväliset nimet (kiinalaiset muodossa “Kutsumanimi” merkit (pinyin)). Sivuilla 23 mustavalkoista pelikuvaa + pelaajan 3 omaa kuvaa nousevat
   hitaammin kuin teksti. Lopussa "Suurimmat kiitokset:" + seikkailijan nimi (tai "Sinulle"). Automaattitallennus 4 s ennen loppua.
 - Sitten musta 2,5 s → HIIDENMAA-logo esiin 4,5 s, näkyvissä 3 s, häipyy 6,5 s → häivytys takaisin peliin 3,5 s → kuolemattomuus pois → voittoruutu "Hiidenmaa on vapaa" → jonon ilmoitukset.
-  10 s pelin jatkumisesta muistutus, jos pomon saaliita on yhä keräämättä.
+  10 s pelin jatkumisesta muistutus, jos pomon saaliita on yhä keräämättä. Pomon saaliit pysyvät Kalmankehällä loppujakson ja muistutuksen ajan (v3.64; arvoesineiden
+  tavallinen 60 s hukkasääntö alkaa vasta sen jälkeen). Voittokappale alkaa aina pomon kaatuessa (v3.64).
 - **Kuvakaappaukset:** peli ottaa itse 3 kuvaa / maailma (selaimen IndexedDB): 4 min pelin jälkeen ja 9 min välein, sitten vanhin vaihtuu 30 min välein. Vain päivällä ulkona, ei paneelia
   eikä vihollisia 20 m sisällä. Puuttuvat korvataan valmiilla kuvilla.
 - **Musiikki:** päävalikon oma kappale alkaa, kun käynnistyksen latausnäyttö häipyy. Intron teema vain pitkässä introssa (1 s ennen logoa); lyhyessä introssa ei musiikkia. Intron logo
