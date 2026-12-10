@@ -42,7 +42,7 @@ let lightK=1,wCloud=.2,wDark=0,wFog=1,wRain=0,wSnow=0,wWind=0,flash=0,nextBolt=0
 const cAarni=new THREE.Color(0x26302a);
 /* v2.49 KALMANUMMEN USVA: nummelle astuessa usva sakenee ja maailma harmaantuu hitaasti (~8 s). Voimakkuus päivän numerosta: MOOR_P = 50 %
    päivistä täysi (1), muina 0,3–0,55. Harmaus = sumun/taivaan väri kohti cMoor + kankaan värikylläisyys (CSS saturate, vain muuttuessa). */
-const MOOR_FAR=52,MOOR_SAT=.42,MOOR_GREY=.7,MOOR_IN=.2,cMoor=new THREE.Color(0x8b9094),_cMoor=new THREE.Color(),MOOR_P=.6,MOOR_LO=.55;let moorK=0,moorDayN=-1,moorDayV=1,moorSat=-1;
+const MOOR_FAR=52,MOOR_SAT=.42,MOOR_GREY=.7,MOOR_IN=.2,cMoor=new THREE.Color(0x8b9094),_cMoor=new THREE.Color(),MOOR_P=.6,MOOR_LO=.55;let moorK=0,moorDayN=-1,moorDayV=1,moorSat=-1,MOOR_HEAL=0;
 function moorDay(){const n=typeof dayN==='number'?dayN:0;if(n!==moorDayN){moorDayN=n;const r=mulberry32(Math.imul(n+577,2654435761)^0x5bd1e995);r();moorDayV=r()<MOOR_P?1:MOOR_LO+.25*r();}return moorDayV;}   // v2.63: täysi usva 60 % päivistä, muina 55–80 % (ennen 50 % / 30–55 % – käyttäjän palaute: liian vähän usvaa)
 function moorSatSet(){const v=Math.round((1-MOOR_SAT*moorK)*100)/100;if(v!==moorSat){moorSat=v;renderer.domElement.style.filter=v<.995?`saturate(${v})`:'';}}
 // Kuun kirkkaus vaihtelee 8 päivän kierrossa (uusikuu .2 … täysikuu 1).
@@ -142,7 +142,7 @@ function updateEnvironment(dt){
   if(P.inDun){moorK=0;moorSatSet();const rf=P.realm?REALMS[P.realm].fog:0x050403;scene.background.setHex(rf);scene.fog.color.setHex(rf);scene.fog.near=3;scene.fog.far=28;hemi.intensity=.06+BOSS_GLOW*1.2;sun.intensity=0;shAmb.intensity=0;amb.intensity=.05+BOSS_GLOW*.5;stars.visible=false;sunDisc.visible=false;moon.visible=false;rain.visible=false;snow.visible=false;water.visible=false;return;}
   water.visible=true;stars.visible=true;
   // Aarnimetsässä tiheä sumu ja hämärä valo.
-  {const bh=biomeHere(P.pos.x,P.pos.z);aarniK=lerp(aarniK,bh==='aarni'?1:0,kExp(.8,dt));moorK=lerp(moorK,bh==='moor'?moorDay():0,kExp(MOOR_IN,dt));moorSatSet();}   // v2.63 sisään ja ulos pehmeästi (~5 s)
+  {const bh=biomeHere(P.pos.x,P.pos.z);aarniK=lerp(aarniK,bh==='aarni'?1:0,kExp(.8,dt));moorK=lerp(moorK,bh==='moor'?moorDay()*(1-MOOR_HEAL):0,kExp(MOOR_IN,dt));if(MOOR_HEAL>0)moorK=Math.min(moorK,moorDay()*(1-MOOR_HEAL));moorSatSet();}   /* v3.61 parantunut nummi: usva ja harmaus pois (MOOR_HEAL, ending.js) */   // v2.63 sisään ja ulos pehmeästi (~5 s)
   if(light>.5)cTmp.copy(cSkyDusk).lerp(cSkyDay,(light-.5)*2);else cTmp.copy(cSkyNight).lerp(cSkyDusk,light*2);
   cTmp.lerp(cGrey,wDark*light*.8);cTmp.multiplyScalar(1-wDark*.35);cTmp.lerp(cFlash,flash*.35);
   cTmp.lerp(_cMoor.copy(cMoor).multiplyScalar(Math.max(.12,light)),moorK*MOOR_GREY);   /* v2.49 nummen harmaa usva; v2.63 .55 → .7 */
@@ -342,6 +342,6 @@ function survival(dt){if(P.buffs.vihainen&&P._stP!=null&&P.stam<P._stP)P.stam=Ma
   let reg=P.hunger>35?.35:P.hunger>0?.15:0;if(P.buffs.levannyt)reg+=.6;reg*=P.fx.hpRegen;if(P.hunger>0&&!P.buffs.pahoinvointi)reg+=homeHealRate();   // v2.09 kodin lämpö +0,5 / +1,0 hp/s
   if(P.heal>0){const h=Math.min(P.heal,3*dt);P.heal-=h;P.hp+=h;}
   P.hp=Math.min(maxHp(),P.hp+reg*dt);
-  if(P.hunger<=0){P.hp-=.5*dt;if(P.hp<=0)playerDie();}
+  if(P.hunger<=0&&!ENDG.god){P.hp-=.5*dt;if(P.hp<=0)playerDie();}   // v3.61 loppujaksossa ei nälkävahinkoa
   P._stP=P.stam;   // v3.04 vihaisen kulutuksen vertailu
 }

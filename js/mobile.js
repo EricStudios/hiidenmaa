@@ -9,7 +9,8 @@
    - Pikapalkki: napautus valitsee, pitkä painallus pudottaa yhden. Minikartan napautus avaa kartan (kartassa veto ja nipistys).
    - Hiiren lukitusta ei ole: MOB.on pitää locked = true pelissä (ehdot "mouseL && locked" toimivat), VC (virtuaalinen osoitin) pois.
    - Näppäinopasteet muuttuvat nappien kuvakkeiksi (mobFix: <kbd>E</kbd> → käden symboli, tekstissä (E) → (Käytä), "hiiren vasen" → "lyöntinappi"), näppäinvinkit ja opastus pois.
-   - Pystyasennossa pelissä: peli pysähtyy ja ruudulla "Käännä puhelin vaakaan" (#mobRot). Koko näyttö + vaakalukitus ensimmäisestä kosketuksesta.
+   - v3.60: pystyasennossa koko sivu kierretään vaakaan (boot.js window.__rot), joten #mobRot ("Käännä puhelin vaakaan") jää vain varalle (mobiiliversio pakotettu päälle
+     tietokoneella). Koko näyttö + vaakalukitus (Android) ensimmäisestä kosketuksesta.
    v3.50: turva-alueet (mobSafe/mobArea, css --sal…), iPhone-sovitus (MOB.ios, asetus mobIos; mitoituskorkeus Hr), kotinäytön tila (MOB.pwa),
    joystickin alue ja palautus (MOB_JOY_*), repun puolitus pitämällä kohderuutua pohjassa (mobSlotLong). Aloitusnappi ja äänten avaus: boot.js (#mobGate). */
 'use strict';
@@ -45,6 +46,7 @@ function mobMenuK(){const A=mobArea();return clamp(Math.min(A.Hr/540,A.W/980),.5
 function mobHudK(){if(!MOB.on)return 1;const A=mobArea();return clamp(Math.min(A.Hr/560,A.W/1000)*MOB_HUD_UP,.55,1.05);}   // v3.57 käyttäjä: pelin HUD puhelimella +5 %
 function mobApply(){const on=mobWant(),R=document.documentElement;
   if(!on)R.classList.remove('mobB','iosB');   // käynnistyksen (boot.js) mobiilimerkintä pois, jos mobiiliversio on asetuksista pois
+  {const Q=window.__rot;if(Q&&Q.apply&&Q.on!==on){Q.on=on;if(Q.apply())setTimeout(()=>dispatchEvent(new Event('resize')),0);}}   // v3.60 aina vaakaan vain mobiiliversiossa (asetus pois → ei kiertoa)
   {const io=mobIosWant(on);MOB.ios=io;R.classList.toggle('mobIos',io);R.classList.toggle('mobPwa',on&&MOB.pwa);R.classList.toggle('mobFull',on&&mobFull());}
   if(on!==MOB.on){MOB.on=on;R.classList.toggle('mob',on);
     if(on){mobObserve();mobFix(document.body);}else{mobReleaseAll();{for(const id of ['#msgs','#weight','#lvlbox','#status','#bossbar']){const m=$(id);if(m){m.style.top='';m._mobTop=null;}}for(const el of document.querySelectorAll('.panel')){el.style.translate='';el.style.scale='';el.style.transformOrigin='';el._mobDx=0;el._mobS=0;}}MOB.msgT=null;MOB.hudP=null;if(MOB.obs){MOB.obs.disconnect();MOB.obs=null;}if(typeof locked!=='undefined'&&!document.pointerLockElement)locked=false;}

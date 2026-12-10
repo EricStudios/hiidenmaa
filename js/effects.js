@@ -251,7 +251,7 @@ function bossDeathAnim(m,dt){const f=m.f,g=f.g,t=m.deadT,r=Math.max(.9,m.def.r),
     D.bm=new THREE.MeshBasicMaterial({color:0xfffaf0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
     D.beams=ord.slice().sort((a,b)=>b.size-a.size).slice(0,10).map(q=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1,6,1,true),D.bm);scene.add(b);return {b,q};});
     if(D.loot&&!D.lootDone){D.lootDone=1;D.loot.forEach(([id,c],i)=>{const a=i/D.loot.length*TAU+Math.random()*.4,d=spawnDrop(id,c,D.cx,ty,D.cz);
-      d.hold=BD.loot-t+i*.12;d.hy=ty+.1+Math.random()*.5;d.vx=Math.cos(a)*.9;d.vz=Math.sin(a)*.9;d.vy=0;d.ph=Math.random()*TAU;beaconAdd(d,new THREE.Color(col).lerp(_whC,.35).getHex());});}   // v1.93 majakkasäde
+      d.hold=BD.loot-t+i*.12;if(ENDG.god&&m.type==='vartija')d.endL=1;d.hy=ty+.1+Math.random()*.5;d.vx=Math.cos(a)*.9;d.vz=Math.sin(a)*.9;d.vy=0;d.ph=Math.random()*TAU;beaconAdd(d,new THREE.Color(col).lerp(_whC,.35).getHex());});}   // v1.93 majakkasäde
     burst(D.cx,ty,D.cz,0xffffff,30,8);shake(.55);}
   if(t>=BD.brk+.45&&!D.ech&&D.parts){D.ech=1;creSnd(m,'death',{rev:2.6,v:.4,p:.9,pri:1.4,add:1,key:'kaiku'});}   // jälkikaiku
   // valosäikeet vartalon ja irtoavien osien välissä
@@ -308,7 +308,7 @@ function bossDeathEnd(m){const D=m.da;if(!D||!D.boss)return;
   for(const L of D.lights||[])dropLightSrc(L);D.lights=[];D.lightsOff=1;
   for(const M of D.mounds){scene.remove(M.gr);M.gr.traverse(o=>{if(o.geometry)o.geometry.dispose();});}D.mounds=[];
   if(D.mm){for(const k in D.mm)D.mm[k].dispose();D.mm=null;}
-  if(D.loot&&!D.lootDone){D.lootDone=1;for(const [id,c] of D.loot)beaconAdd(spawnDrop(id,c,P.pos.x,P.pos.y+1,P.pos.z),bossCol(m));}   // pomo poistui ennen repeämistä → saalis pelaajan luo
+  if(D.loot&&!D.lootDone){D.lootDone=1;for(const [id,c] of D.loot){const d=spawnDrop(id,c,P.pos.x,P.pos.y+1,P.pos.z);if(ENDG.god&&m.type==='vartija')d.endL=1;beaconAdd(d,bossCol(m));}}   // pomo poistui ennen repeämistä → saalis pelaajan luo
   BOSS_GLOW=0;updateLights();}
 /* v2.14 SYNTYANIMAATIO (BORN_T 2,5 s): olento häivytetään näkyviin makuuasennossa (0–0,8 s) ja nousee luonnollisesti.
    Nelijalkaiset (makeAnimal): makaa jalat rungon alle taitettuina → etujalat suoristuvat (etupää nousee) → takajalat → pään ravistus.
@@ -396,7 +396,7 @@ function updatePlayerBurn(dt){if(P.dead)return;
   if(!P.inDun&&canIgnitePlayer()){for(const p of pieces){if(!isFirePiece(p.t)||!fireLit(p)||playTime<(p.igP||0))continue;if(dist2(p.x,p.z,P.pos.x,P.pos.z)<.8*.8&&Math.abs(P.pos.y-(p.y||0))<1.2){P.burnT=4;P.igniteCd=playTime+1;p.igP=playTime+1;   /* v2.17: sama tuli sytyttää enintään 1 s välein */if(playTime-(P.igMsgT||-99)>12){P.igMsgT=playTime;msg('Syttyit tuleen! Pois tulesta – vesi tai sade sammuttaa.','warn');}if(playTime-(P.igSnd||-99)>2.5){P.igSnd=playTime;sfx('build',1.4,.6);}break;}}}
   if(!(P.burnT>0)){if(P.fireFx){fig.g.remove(P.fireFx);P.fireFx=null;}return;}
   if(playerWet()){P.burnT=0;P.igniteCd=playTime+FIRE_CD;if(playTime-(P.exFx||-99)>2.5){P.exFx=playTime;burst(P.pos.x,P.pos.y+1,P.pos.z,0x9a9a9a,6,2);}if(playTime-(P.exMsgT||-99)>12){P.exMsgT=playTime;msg(P.inWater?'Vesi sammutti liekit.':'Sade sammutti liekit.');}return;}   // v2.73 jäähy FIRE_CD, ilmoitus enintään 12 s välein   // v2.17: efekti enintään 2,5 s välein
-  P.burnT-=dt;if(!devOn('god')){P.hp-=FIRE_DPS_P*dt;P.hurtFlash=Math.max(P.hurtFlash,.2);}P.lastFire=playTime;
+  P.burnT-=dt;if(!godOn()){P.hp-=FIRE_DPS_P*dt;P.hurtFlash=Math.max(P.hurtFlash,.2);}P.lastFire=playTime;
   if(!P.fireFx){const g=new THREE.Group();for(let i=0;i<7;i++){const a=i/7*TAU,c=new THREE.Mesh(new THREE.ConeGeometry(.12,.45+Math.random()*.25,6),i%2?MAT.flame2:MAT.flame);c.position.set(Math.cos(a)*.22,.5+Math.random()*.9,Math.sin(a)*.18);g.add(c);}fig.g.add(g);P.fireFx=g;}
   P.fireFx.children.forEach((c,i)=>{c.scale.y=.7+.5*Math.abs(Math.sin(playTime*11+i*1.3));});
   if(Math.random()<dt*12)emitEmber(P.pos.x+(Math.random()-.5)*.5,P.pos.y+.4+Math.random()*1.4,P.pos.z+(Math.random()-.5)*.5,'spark');if(Math.random()<dt*3)smokePuff(P.pos.x,P.pos.y+1.6,P.pos.z,1,.2);

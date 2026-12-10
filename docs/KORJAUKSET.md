@@ -843,3 +843,22 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 - Kun tavoite piilotetaan (Tehtävä-nappi), `#hudHint` näkyy tavoitteen paikalla, mutta `mobHudPos` siirsi painon ja tason ylös tavoitteen puuttuessa → päällekkäin.
   Korjaus: `mobHudPos` laskee alkukorkeuden myös `#hudHint`:n alareunasta (ei `.below`-tilassa).
 
+## 129. Kierretty mobiilinäkymä 8 px sivussa (v3.60)
+- Pystyasennon kierrossa (`html.rot body` kiinteä + `rotate`) kaikki oli (+8, −8) px väärässä paikassa: selaimen oletusmarginaali `body{margin:8px}` siirsi kierrettyä runkoa.
+  Korjaus: `html.rot body{…margin:0…}`. **Sääntö:** kun elementti kierretään `transform`illa koko näytön kokoisena, nollaa marginaali ja aseta `transform-origin:0 0`.
+
+## 130. Näkymäyksiköt ja kierto (v3.60)
+- Kierretyssä tilassa selaimen `vw`/`vh` viittaavat todelliseen (pysty)näkymään, joten `50vw` olisi väärä. **Sääntö:** CSS:ssä ja inline-tyyleissä vain `calc(var(--vw,1vw)*N)` /
+  `calc(var(--vh,1vh)*N)` (boot.js asettaa näennäiset arvot), mediakyselyt leveys/korkeus aina peilattuina (`:where(html:not(.rot))` + `:where(html.rot)` vaihdettuna), turva-alueet `var(--saX,env(…))`.
+  Tarkistusrivi v3.60 huomaa raa'an yksikön. Tarkistuksen CSS-haut kirjoitetaan uudelle muodolle (computed `cssText` säilyttää var()-lausekkeen kirjoitusasun, välilyönnit voivat puuttua).
+
+## 131. Funktio puuttui, kun aloitusjakso ohitettiin (v3.61)
+- boot.js palaa varhain (`if(!needSplash&&!needPerf&&!needTitle){startGame();…return;}`), kun introa ei näytetä. Sen jälkeen määritelty `window.__logoSvg` olisi puuttunut
+  lopputeksteistä juuri näillä pelaajilla. **Sääntö:** kaikkien käynnistyspolkujen tarvitsemat funktiot (`window.__*`) määritellään boot.js:ssä ENNEN varhaista paluuta;
+  käyttäjä tarkistaa silti `typeof … === 'function'`. Tarkistusrivi v3.61 (lopputekstit) varmistaa järjestyksen.
+
+## 132. Voittokappale ei soinut, kun Kalmanvartija kaatui nopeasti (v3.64)
+- `musicCtx` (main.js) käynnistää voittokappaleen (`MUS_FB.vd`) vain, jos pomopalkki (`BB.m`) oli ehtinyt rekisteröidä Kalmanvartijan ennen kaatumista. Nopea kaato
+  (esim. ennen palkin ilmestymistä) → kappale ei soinut, ja loppujakso odotti varakeston (12 s + kappaleen kesto) biomimusiikin soidessa. Havaittiin reaaliaikaisesta koko loppujakson testistä.
+- **Korjaus:** `endBegin` (ending.js) asettaa `MUS_FB.vd`:n itse, jos se puuttuu. **Sääntö:** tapahtuman musiikki käynnistetään tapahtumasta itsestään, ei sivuvaikutuksena HUD-tilasta.
+  Tarkistusrivi v3.64.

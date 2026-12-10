@@ -1,9 +1,11 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.59';
+:root{--css-v:'3.63';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
   --font-b:'Alegreya Sans', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --font-cr:'EB Garamond', Garamond, 'Palatino Linotype', Georgia, 'Noto Serif', 'Noto Serif CJK SC', 'Songti SC', SimSun, serif;   /* v3.61 lopputekstien nimet */
+  --font-ch:'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif;   /* v3.61 lopputekstien otsikot ja roolit */
   color-scheme:dark;
 }
 [hidden]{display:none!important}
@@ -21,7 +23,7 @@ button:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
 #floaters{position:absolute;inset:0;zoom:calc(1 / var(--hudK,1))}   /* maailmaan sidotut: koordinaatit näytön pikseleinä, koko skaalataan alla */
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(238,229,211,.85);box-shadow:0 0 0 1.5px rgba(0,0,0,.45)}
 #cross.aim{width:18px;height:18px;margin:-9px 0 0 -9px;background:transparent;border:2px solid var(--ember)}
-#goal{position:absolute;left:16px;top:calc(16px + env(safe-area-inset-top,0px));max-width:300px;padding:10px 14px;background:linear-gradient(90deg,rgba(19,17,14,.85) 65%,rgba(19,17,14,0));border-left:2px solid var(--ember)}
+#goal{position:absolute;left:16px;top:calc(16px + var(--sat,env(safe-area-inset-top,0px)));max-width:300px;padding:10px 14px;background:linear-gradient(90deg,rgba(19,17,14,.85) 65%,rgba(19,17,14,0));border-left:2px solid var(--ember)}
 .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember);font-weight:800}
 #goalT{font-weight:700;font-size:16px;margin-top:2px;text-wrap:balance}
 #goalD{color:var(--dim);font-size:13px;margin-top:2px}
@@ -29,32 +31,32 @@ button:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
 .chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:3px;background:rgba(19,17,14,.75);border:1px solid var(--line);display:flex;gap:6px;align-items:center}
 .chip b{width:7px;height:7px;border-radius:50%;display:inline-block}
 .chip.good b{background:var(--moss)} .chip.bad b{background:var(--bad)} .chip.neu b{background:var(--frost)} .chip.off{opacity:.55;filter:grayscale(1)} .chip.off b{background:#888}   /* v2.09 harmaa tehoste (ovi auki) */
-#topright{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#topright{position:absolute;right:16px;top:calc(16px + var(--sat,env(safe-area-inset-top,0px)));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #mini{width:150px;height:150px;border-radius:50%;border:2px solid var(--line2);box-shadow:0 0 0 4px rgba(19,17,14,.6)}
 #clock{font-size:13px;color:var(--bone);background:rgba(19,17,14,.75);padding:3px 10px;border-radius:3px;font-weight:700}
 #clock span{color:var(--dim);font-weight:500}
-#bars{position:absolute;left:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;width:230px}
+#bars{position:absolute;left:16px;bottom:calc(18px + var(--sab,env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;gap:6px;width:230px}
 .bar{position:relative;height:16px;background:rgba(19,17,14,.8);border:1px solid var(--line);border-radius:2px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:50%;transition:width .15s}
 .bar span{position:absolute;left:8px;top:0;line-height:15px;font-size:11px;font-weight:800;letter-spacing:.06em;text-shadow:0 1px 2px #000}
 .bar.hp i{background:linear-gradient(#d65a4c,#9e342b)} .bar.st i{background:linear-gradient(#ecd06b,#b68f2a)} .bar.hu i{background:linear-gradient(#cf9b5d,#8f5f2c)}
 .bar.low{animation:pulse .8s infinite alternate}
 @keyframes pulse{to{border-color:var(--bad)}}
-#hotbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:5px}
+#hotbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sab,env(safe-area-inset-bottom,0px)));display:flex;gap:5px}
 .slot{position:relative;width:52px;height:52px;background:rgba(19,17,14,.78);border:1px solid var(--line);border-radius:3px;background-size:40px 40px;background-position:center;background-repeat:no-repeat}
 .slot .k{position:absolute;left:4px;top:2px;font-size:10px;color:var(--dim);font-weight:700}
 .slot .n{position:absolute;right:4px;bottom:1px;font-size:12px;font-weight:800;text-shadow:0 1px 2px #000}
 .slot .q{position:absolute;right:4px;top:2px;font-size:10px;color:var(--frost);font-weight:800}
 .slot.eq{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember)}
-#weight{position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));font-size:13px;background:rgba(19,17,14,.75);padding:4px 10px;border-radius:3px}
+#weight{position:absolute;right:16px;bottom:calc(18px + var(--sab,env(safe-area-inset-bottom,0px)));font-size:13px;background:rgba(19,17,14,.75);padding:4px 10px;border-radius:3px}
 #weight.over{color:var(--bad);font-weight:800}
 #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:15px;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap}
 #prompt kbd,.kb{display:inline-block;min-width:20px;padding:0 5px;margin-right:6px;border:1px solid var(--dim);border-radius:3px;font-family:var(--font-b);font-size:12px;line-height:18px;text-align:center;background:rgba(19,17,14,.7)}
-#msgs{position:absolute;left:16px;bottom:120px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;zoom:var(--chatK,1);max-width:min(46vw,640px)}   /* v2.99 koko asetuksista (Chatin ja ilmoitusten koko), pitkät rivit rivittyvät */
+#msgs{position:absolute;left:16px;bottom:120px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;zoom:var(--chatK,1);max-width:min(calc(var(--vw,1vw)*46),640px)}   /* v2.99 koko asetuksista (Chatin ja ilmoitusten koko), pitkät rivit rivittyvät */
 #msgs div{font-size:14px;font-weight:600;background:rgba(19,17,14,.7);padding:3px 10px;border-radius:2px;transition:opacity .6s}
 #msgs div.loot{color:var(--frost)} #msgs div.warn{color:var(--ember)}
 #msgs div.rich{color:#a8a294} #msgs .mG{color:#a8a294;font-weight:500} #msgs .mW{color:#fff}   /* v3.27 värillinen saalisviesti */
-#bossbar{position:absolute;left:50%;top:calc(22px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(520px,70vw);text-align:center}
+#bossbar{position:absolute;left:50%;top:calc(22px + var(--sat,env(safe-area-inset-top,0px)));transform:translateX(-50%);width:min(520px,calc(var(--vw,1vw)*70));text-align:center}
 #bossbar .name{font-family:var(--font-d);font-size:22px;color:var(--frost);text-shadow:0 2px 6px #000}
 #bossbar .track{height:12px;margin-top:4px;background:rgba(19,17,14,.85);border:1px solid var(--line2)}
 #bossbar i{display:block;height:100%;background:linear-gradient(#9de8e0,#3d9c93);width:100%}
@@ -72,7 +74,7 @@ button:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
 .mobbar span{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;text-shadow:0 1px 2px #000}
 
 /* Panels */
-.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line2);box-shadow:0 20px 60px rgba(0,0,0,.6);padding:18px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;border-radius:4px}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line2);box-shadow:0 20px 60px rgba(0,0,0,.6);padding:18px;max-width:calc(calc(var(--vw,1vw)*100) - 32px);max-height:calc(calc(var(--vh,1vh)*100) - 32px);overflow:auto;border-radius:4px}
 .panel h2{font-family:var(--font-d);font-weight:400;font-size:24px;margin:0 0 10px;color:var(--bone)}
 .panel h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember);margin:0 0 8px}
 .close{position:absolute;right:10px;top:10px;background:none;border:1px solid var(--line);color:var(--dim);width:28px;height:28px;border-radius:3px}
@@ -111,22 +113,22 @@ button:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
 .rec .rq{font-size:12px;color:var(--dim)}
 .rec .rq .miss{color:var(--bad)}
 #stationLine{font-size:12px;color:var(--dim);margin-bottom:8px}
-#build .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:min(680px,calc(100vw - 70px))}
+#build .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:min(680px,calc(calc(var(--vw,1vw)*100) - 70px))}
 .card{text-align:left;background:rgba(0,0,0,.2);border:1px solid var(--line);color:var(--bone);padding:8px 10px;border-radius:3px}
 .card:hover{border-color:var(--ember)} .card.na{opacity:.5}
 .card .nm{font-weight:800;font-size:14px} .card .rq{font-size:12px;color:var(--dim);margin-top:2px}
 .card .tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--frost)}
 #chest{display:grid;grid-template-columns:auto auto;gap:22px}
 #mapP{padding:12px}
-#bigmap{width:min(78vh,calc(100vw - 60px));height:min(78vh,calc(100vw - 60px));display:block;image-rendering:auto}
+#bigmap{width:min(calc(var(--vh,1vh)*78),calc(calc(var(--vw,1vw)*100) - 60px));height:min(calc(var(--vh,1vh)*78),calc(calc(var(--vw,1vw)*100) - 60px));display:block;image-rendering:auto}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
 
 /* Menu */
-.screen{position:fixed;inset:0;display:flex;align-items:flex-start;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;justify-content:flex-start;padding-inline:clamp(16px,7vw,110px);background:linear-gradient(90deg,rgba(10,9,7,.88) 0%,rgba(10,9,7,.55) 45%,rgba(10,9,7,0) 75%)}
+.screen{position:fixed;inset:0;display:flex;align-items:flex-start;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;justify-content:flex-start;padding-inline:clamp(16px,calc(var(--vw,1vw)*7),110px);background:linear-gradient(90deg,rgba(10,9,7,.88) 0%,rgba(10,9,7,.55) 45%,rgba(10,9,7,0) 75%)}
 .screen .inner{max-width:460px;display:flex;flex-direction:column;gap:14px;margin-block:auto;padding-block:28px}
 /* Päävalikko vierii hiiren rullalla / kosketuksella, mutta vierityspalkkia ei näytetä */
 .screen::-webkit-scrollbar,.setCard::-webkit-scrollbar,#keysBox::-webkit-scrollbar{display:none}
-.title{font-family:var(--font-d);font-size:clamp(46px,8vw,86px);line-height:.95;margin:0;color:var(--bone);text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.title{font-family:var(--font-d);font-size:clamp(46px,calc(var(--vw,1vw)*8),86px);line-height:.95;margin:0;color:var(--bone);text-shadow:0 4px 24px rgba(0,0,0,.6)}
 .title small{display:block;font-family:var(--font-b);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--ember);font-weight:800;margin-bottom:10px}
 .lede{color:#d8cfbd;font-size:16px;line-height:1.5;max-width:42ch;margin:0}
 .menuBtns{display:flex;flex-direction:column;gap:8px;align-items:stretch;max-width:300px}
@@ -142,21 +144,26 @@ textarea{width:100%;min-height:70px;background:rgba(0,0,0,.35);color:var(--bone)
 #deadS,#winS{justify-content:center;background:rgba(10,9,7,.72);text-align:center}
 #deadS .inner,#winS .inner{align-items:center}
 @media (max-width:760px){
-  .grid{grid-template-columns:repeat(6,46px)} .grid .slot{width:46px;height:46px}
-  #hotbar .slot{width:40px;height:40px;background-size:30px}
-  #bars{width:150px} #mini{width:100px;height:100px} #goal{max-width:200px}
-  #chest{grid-template-columns:1fr}
+  :where(html:not(.rot)) .grid{grid-template-columns:repeat(6,46px)} :where(html:not(.rot)) .grid .slot{width:46px;height:46px}
+  :where(html:not(.rot)) #hotbar .slot{width:40px;height:40px;background-size:30px}
+  :where(html:not(.rot)) #bars{width:150px} :where(html:not(.rot)) #mini{width:100px;height:100px} :where(html:not(.rot)) #goal{max-width:200px}
+  :where(html:not(.rot)) #chest{grid-template-columns:1fr}
+}@media (max-height:760px){
+  :where(html.rot) .grid{grid-template-columns:repeat(6,46px)} :where(html.rot) .grid .slot{width:46px;height:46px}
+  :where(html.rot) #hotbar .slot{width:40px;height:40px;background-size:30px}
+  :where(html.rot) #bars{width:150px} :where(html.rot) #mini{width:100px;height:100px} :where(html.rot) #goal{max-width:200px}
+  :where(html.rot) #chest{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 
 /* Erä 20: puuteemaiset, läpinäkymättömät rakennus-, reppu- ja säilytysvalikot */
 #build,#inv,#chest{background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,#4a2e18 0,#4a2e18 22px,#3f2713 22px,#3f2713 24px),#47301a;border:3px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28,0 20px 60px rgba(0,0,0,.7)}
 #build .card,#inv .rec{background:#2f1d0e;border:1px solid #6e4a28}
-#build{box-sizing:border-box;min-height:min(560px,calc(100vh - 40px))}   /* v3.22 käyttäjä: rakennusikkuna 15 % pidempi (tavallinen 487 → 560 px) → tietoikkuna (sama korkeus) ei yleensä vierity, välilehden vaihto ei hypi */
+#build{box-sizing:border-box;min-height:min(560px,calc(calc(var(--vh,1vh)*100) - 40px))}   /* v3.22 käyttäjä: rakennusikkuna 15 % pidempi (tavallinen 487 → 560 px) → tietoikkuna (sama korkeus) ei yleensä vierity, välilehden vaihto ei hypi */
 #binfo{transition:opacity .6s ease} #binfo.biFade{opacity:0}   /* v3.22: häipyy pehmeästi */
 #build .card:hover{border-color:#e8a44a;background:#3a2412}
 #build .card.na{opacity:1}
-#buildTabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;max-width:min(680px,calc(100vw - 70px))}
+#buildTabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;max-width:min(680px,calc(calc(var(--vw,1vw)*100) - 70px))}
 .tab{background:#2f1d0e;border:1px solid #6e4a28;color:var(--bone);padding:5px 10px;border-radius:3px;font-weight:700;font-size:13px}
 .tab:hover{border-color:#e8a44a}.tab.on{background:#7a4b1c;border-color:#e8a44a;color:#fff}
 .mat{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:3px;font-size:12px;font-weight:700;background:rgba(0,0,0,.35)}
@@ -171,23 +178,23 @@ textarea{width:100%;min-height:70px;background:rgba(0,0,0,.35);color:var(--bone)
 
 /* Erä 22: taso, saavutukset, valmistusvälilehdet */
 #craftTabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
-.devRow{display:flex;flex-direction:column;gap:5px;margin:0 0 12px;min-width:min(420px,calc(100vw - 70px))}.devRow input[type=range]{width:100%}.devBtns{display:flex;flex-wrap:wrap;gap:4px}
+.devRow{display:flex;flex-direction:column;gap:5px;margin:0 0 12px;min-width:min(420px,calc(calc(var(--vw,1vw)*100) - 70px))}.devRow input[type=range]{width:100%}.devBtns{display:flex;flex-wrap:wrap;gap:4px}
 .search,input[type=search],input[type=text]{user-select:text;-webkit-user-select:text}
-.search{display:block;width:100%;max-width:min(680px,calc(100vw - 70px));box-sizing:border-box;margin:0 0 8px;padding:6px 10px;font:inherit;font-size:14px;color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:3px;outline:none}
+.search{display:block;width:100%;max-width:min(680px,calc(calc(var(--vw,1vw)*100) - 70px));box-sizing:border-box;margin:0 0 8px;padding:6px 10px;font:inherit;font-size:14px;color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:3px;outline:none}
 .search:focus{border-color:var(--frost)}.search::placeholder{color:var(--dim)}
 .tab.sug{color:#f3d58a}.tab.sug.on{color:#ffe9b0}
 .why{display:inline-block;font-size:11px;font-weight:600;color:#f3d58a;margin:1px 0 2px}.rec .why{display:block;margin:1px 0 0}
 #lvlbox{position:absolute;right:16px;bottom:56px;font-size:12px;font-weight:700;color:var(--bone);text-shadow:0 1px 2px #000;display:flex;gap:8px;align-items:center}
 #lvlbox .track,#progP .track{display:inline-block;width:90px;height:6px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden}
 #lvlbox .track i,#progP .track i{display:block;height:100%;background:#e8a44a}
-#progP{background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,#4a2e18 0,#4a2e18 22px,#3f2713 22px,#3f2713 24px),#47301a;border:3px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28,0 20px 60px rgba(0,0,0,.7);width:min(820px,calc(100vw - 32px))}
+#progP{background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,#4a2e18 0,#4a2e18 22px,#3f2713 22px,#3f2713 24px),#47301a;border:3px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28,0 20px 60px rgba(0,0,0,.7);width:min(820px,calc(calc(var(--vw,1vw)*100) - 32px))}
 #progP .lv{display:flex;gap:12px;align-items:center;margin-bottom:10px;font-size:18px}#progP .lv .track{width:220px;height:9px}
 #progP .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .ach{display:flex;flex-direction:column;background:rgba(0,0,0,.28);border-left:3px solid #6e4a28;padding:3px 8px;margin:4px 0;font-size:12px}
 .ach.ok{border-color:var(--moss)}.ach.cur{border-color:#e8a44a;background:rgba(232,164,74,.15)}.ach.fut{opacity:.55}
 .ach span{color:var(--dim)}.ach em{color:#cfe8b0;font-style:normal}
 .msgs .xp,#msgs .xp{color:#e8c070}
-@media(max-width:700px){#progP .cols{grid-template-columns:1fr}}
+@media (max-width:700px){:where(html:not(.rot)) #progP .cols{grid-template-columns:1fr}}@media (max-height:700px){:where(html.rot) #progP .cols{grid-template-columns:1fr}}
 
 /* Erä 25: terveyspalkin pääkallot */
 .mobbar .sk{position:absolute;bottom:calc(100% + 17px);top:auto;left:50%;transform:translateX(-50%);font-size:11px;color:#e8e2d0;letter-spacing:1px;white-space:nowrap;text-shadow:0 1px 2px #000}
@@ -197,12 +204,12 @@ textarea{width:100%;min-height:70px;background:rgba(0,0,0,.35);color:var(--bone)
 .slot .fu i{display:block;height:100%;background:#ffa53a}.slot .fu.off i{background:#6a6560}
 
 /* Ilmoituslokki (T) */
-#logP{background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,#4a2e18 0,#4a2e18 22px,#3f2713 22px,#3f2713 24px),#47301a;border:3px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28,0 20px 60px rgba(0,0,0,.7);width:min(560px,calc(100vw - 32px))}
+#logP{background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,#4a2e18 0,#4a2e18 22px,#3f2713 22px,#3f2713 24px),#47301a;border:3px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28,0 20px 60px rgba(0,0,0,.7);width:min(560px,calc(calc(var(--vw,1vw)*100) - 32px))}
 #logBody .lg{display:flex;gap:10px;background:rgba(0,0,0,.28);border-left:3px solid #6e4a28;padding:5px 8px;margin:4px 0;font-size:13px}
 #logBody .lg .num{color:var(--dim);min-width:38px}#logBody .lg.warn{border-color:var(--bad)}#logBody .lg.loot{border-color:var(--moss)}
 
 /* Päävalikon näppäinlista */
-#keysBox{margin-top:12px;width:min(720px,calc(100vw - 40px));background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,rgba(74,46,24,.92) 0,rgba(74,46,24,.92) 22px,rgba(63,39,19,.92) 22px,rgba(63,39,19,.92) 24px);border:2px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28;padding:14px 16px;border-radius:3px;max-width:760px;max-height:none;overflow:visible}
+#keysBox{margin-top:12px;width:min(720px,calc(calc(var(--vw,1vw)*100) - 40px));background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,rgba(74,46,24,.92) 0,rgba(74,46,24,.92) 22px,rgba(63,39,19,.92) 22px,rgba(63,39,19,.92) 24px);border:2px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28;padding:14px 16px;border-radius:3px;max-width:760px;max-height:none;overflow:visible}
 .keysGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .keyCat h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e8a44a;margin:0 0 6px}
 .keyRow{display:flex;gap:10px;align-items:baseline;padding:3px 0;border-bottom:1px solid rgba(0,0,0,.25);font-size:13px}.keyRow .kb{min-width:92px;text-align:center;flex:none}
@@ -210,8 +217,8 @@ textarea{width:100%;min-height:70px;background:rgba(0,0,0,.35);color:var(--bone)
 /* Erä 29: hotbarin valinta, valikko ja asetukset */
 #hotbar .slot.hsel{outline:2px solid #e8a44a;outline-offset:1px;box-shadow:0 0 10px rgba(232,164,74,.5)}
 .dlg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:60}
-.dlgBox{background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,#4a2e18 0,#4a2e18 22px,#3f2713 22px,#3f2713 24px),#47301a;border:3px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28,0 20px 60px rgba(0,0,0,.7);padding:18px 22px;max-width:min(420px,92vw);font-size:15px}
-.setCard{position:relative;margin-top:6px;width:min(760px,calc(100vw - 40px));overflow:visible;background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,rgba(74,46,24,.94) 0,rgba(74,46,24,.94) 22px,rgba(63,39,19,.94) 22px,rgba(63,39,19,.94) 24px);border:3px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28,0 14px 40px rgba(0,0,0,.6);padding:14px 16px;border-radius:3px}
+.dlgBox{background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,#4a2e18 0,#4a2e18 22px,#3f2713 22px,#3f2713 24px),#47301a;border:3px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28,0 20px 60px rgba(0,0,0,.7);padding:18px 22px;max-width:min(420px,calc(var(--vw,1vw)*92));font-size:15px}
+.setCard{position:relative;margin-top:6px;width:min(760px,calc(calc(var(--vw,1vw)*100) - 40px));overflow:visible;background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.2),rgba(0,0,0,.07) 75%),repeating-linear-gradient(180deg,rgba(74,46,24,.94) 0,rgba(74,46,24,.94) 22px,rgba(63,39,19,.94) 22px,rgba(63,39,19,.94) 24px);border:3px solid #2a1a0c;box-shadow:inset 0 0 0 2px #6e4a28,0 14px 40px rgba(0,0,0,.6);padding:14px 16px;border-radius:3px}
 .setCard .close{position:absolute;right:8px;top:8px}
 .setTabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 36px 10px 0}
 .setGrid{display:flex;flex-direction:column;gap:8px;font-size:14px}.setRow{display:grid;grid-template-columns:minmax(230px,1fr) 180px 1fr;gap:12px;align-items:center;padding:5px 8px;background:rgba(0,0,0,.2);border-radius:3px}.setRow .note{color:#cfc6b0}
@@ -229,13 +236,13 @@ textarea{width:100%;min-height:70px;background:rgba(0,0,0,.35);color:var(--bone)
 #quest .qt{font-weight:800;font-size:15px;color:var(--bone)}
 #quest .qd{opacity:.8}
 #quest .qh{margin-top:3px;color:#8fd8cf;font-weight:700}
-.scrollHint{position:fixed;left:max(3px,calc(clamp(16px,7vw,110px) - 26px));width:12px;height:30px;color:#e8dcc4;opacity:0;pointer-events:none;transition:opacity .6s;z-index:30;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8)) drop-shadow(0 0 3px rgba(0,0,0,.6))}
+.scrollHint{position:fixed;left:max(3px,calc(clamp(16px,calc(var(--vw,1vw)*7),110px) - 26px));width:12px;height:30px;color:#e8dcc4;opacity:0;pointer-events:none;transition:opacity .6s;z-index:30;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8)) drop-shadow(0 0 3px rgba(0,0,0,.6))}
 .scrollHint.up{top:14px}.scrollHint.down{bottom:14px}
 .scrollHint.on{opacity:.55;animation:hintPulse 2.6s ease-in-out infinite}
 .scrollHint.down.on{animation-name:hintPulseDown}
 @keyframes hintPulse{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:.85;transform:translateY(-2px)}}
 @keyframes hintPulseDown{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:.85;transform:translateY(2px)}}
-@media (max-width:560px){.scrollHint{left:3px}}
+@media (max-width:560px){:where(html:not(.rot)) .scrollHint{left:3px}}@media (max-height:560px){:where(html.rot) .scrollHint{left:3px}}
 /* Asetukset: oletusarvo näkyy vaaleana ja merkinnällä */
 .defTag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2a2116;background:rgba(240,228,205,.75);vertical-align:1px}
 select.isdef{color:#f3ead8;background-color:rgba(120,96,70,.55)}
@@ -287,7 +294,7 @@ input.isdef{filter:brightness(1.25)}
 @keyframes pcIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 #menuFade{position:fixed;inset:0;background:#000;opacity:0;transition:opacity .8s ease;pointer-events:none}
 .sugH{font:700 12px 'Alegreya Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ember);margin:8px 0 2px;border-bottom:1px solid rgba(232,164,74,.3);padding-bottom:2px}
-#hudHint{position:absolute;left:16px;top:calc(16px + env(safe-area-inset-top,0px));padding:4px 10px;background:rgba(19,17,14,.6);border-left:2px solid rgba(232,164,74,.6);font-size:11px;color:var(--dim);display:flex;flex-direction:column;line-height:1.3;pointer-events:none}
+#hudHint{position:absolute;left:16px;top:calc(16px + var(--sat,env(safe-area-inset-top,0px)));padding:4px 10px;background:rgba(19,17,14,.6);border-left:2px solid rgba(232,164,74,.6);font-size:11px;color:var(--dim);display:flex;flex-direction:column;line-height:1.3;pointer-events:none}
 #hudHint b{color:var(--bone);font-weight:700;font-size:12px}
 #cross.aim{transition:border-color .1s}#cross.aim.full::after{content:'';position:absolute;left:50%;top:50%;width:2.8px;height:2.8px;margin:-1.4px 0 0 -1.4px;border-radius:50%;background:#e0483c}
 #menuBg{position:fixed;inset:0;width:100%;height:100%;display:none}   /* v1.25 valikon animoitu tausta */
@@ -319,7 +326,7 @@ input.isdef{filter:brightness(1.25)}
 
 /* v1.40 näppäinopasteet */
 .pHint{position:absolute;right:46px;top:14px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--dim);opacity:.85;pointer-events:none}
-#gameHint{position:absolute;left:16px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font-size:10.5px;font-weight:700;color:rgba(243,230,196,.55);letter-spacing:.05em;pointer-events:none;text-shadow:0 1px 2px #000}
+#gameHint{position:absolute;left:16px;bottom:calc(2px + var(--sab,env(safe-area-inset-bottom,0px)));font-size:10.5px;font-weight:700;color:rgba(243,230,196,.55);letter-spacing:.05em;pointer-events:none;text-shadow:0 1px 2px #000}
 /* v1.40 omat säätimet: liukusäädin ja kytkin; ei fokuskehyksiä */
 button:focus,select:focus{outline:none}
 .sld{position:relative;height:22px;min-width:160px;cursor:pointer;user-select:none}
@@ -342,7 +349,7 @@ button:focus,select:focus{outline:none}
 #realmBan small{font:600 16px var(--font-b);letter-spacing:.5em;text-transform:uppercase;color:#d8cdb4;text-shadow:0 2px 10px #000}
 #realmBan b{font:400 78px var(--font-d);color:var(--rc);margin:6px 0 2px;text-shadow:0 0 18px var(--rc),0 0 46px var(--rc),0 4px 14px #000}
 #realmBan.on b{animation:rbIn 1.6s cubic-bezier(.2,.8,.2,1) both,rbFlick 2.6s 1.6s infinite}
-#realmBan i{display:block;width:420px;max-width:80vw;height:2px;background:linear-gradient(90deg,transparent,var(--rc),transparent);box-shadow:0 0 12px var(--rc)}
+#realmBan i{display:block;width:420px;max-width:calc(var(--vw,1vw)*80);height:2px;background:linear-gradient(90deg,transparent,var(--rc),transparent);box-shadow:0 0 12px var(--rc)}
 #realmBan p{font:500 21px var(--font-b);color:#efe6d0;margin:12px 16px 0;text-shadow:0 2px 10px #000;max-width:720px}
 #realmBan.on p{animation:rbFade 1.2s 1.1s both}
 #realmBan .rbRune{font:400 26px serif;letter-spacing:.6em;color:var(--rc);opacity:.75;text-shadow:0 0 10px var(--rc);margin:14px 0;white-space:nowrap}
@@ -351,7 +358,7 @@ button:focus,select:focus{outline:none}
 @keyframes rbFlick{0%,100%{opacity:1}7%{opacity:.55}9%{opacity:1}48%{opacity:.85}50%{opacity:.35}53%{opacity:1}}
 @keyframes rbFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes rbRunes{0%{opacity:0;letter-spacing:1.4em}25%{opacity:.8}100%{opacity:.6;letter-spacing:.5em}}
-@media (max-width:700px){#realmBan b{font-size:46px}#realmBan p{font-size:17px}}
+@media (max-width:700px){:where(html:not(.rot)) #realmBan b{font-size:46px}:where(html:not(.rot)) #realmBan p{font-size:17px}}@media (max-height:700px){:where(html.rot) #realmBan b{font-size:46px}:where(html.rot) #realmBan p{font-size:17px}}
 /* v1.43 (lista 4, kohta 10): latausnäyttö – riimukivi, sumu, kipinät ja säe */
 #loadScr{position:fixed;inset:0;z-index:9000;background:radial-gradient(ellipse at 50% 60%,#1d1a16 0%,#0c0b0a 60%,#050404 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity 1.3s ease;color:#e8dcc0}
 #loadScr.out{opacity:0;pointer-events:none}
@@ -366,14 +373,14 @@ button:focus,select:focus{outline:none}
 #loadScr .lsSparks i{position:absolute;left:var(--x);bottom:0;width:3px;height:3px;border-radius:50%;background:#ffc070;box-shadow:0 0 6px #ff8a2a,0 0 12px #ff6a1a;opacity:0;animation:lsSpark var(--t) linear var(--dl) infinite}
 #loadScr .lsTitle{font:400 52px var(--font-d);color:#f2e6c8;margin-top:22px;text-shadow:0 0 18px rgba(255,150,60,.35),0 4px 14px #000;letter-spacing:.05em}
 #loadScr .lsVerse{font:italic 500 18px var(--font-b);color:#cdbf9f;margin-top:10px;text-align:center;line-height:1.45;opacity:.9;padding:0 16px}
-#loadScr .lsBar{width:260px;max-width:70vw;height:3px;background:rgba(255,255,255,.08);margin-top:22px;border-radius:2px;overflow:hidden}
+#loadScr .lsBar{width:260px;max-width:calc(var(--vw,1vw)*70);height:3px;background:rgba(255,255,255,.08);margin-top:22px;border-radius:2px;overflow:hidden}
 #loadScr .lsBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a4a1a,#ffb35a);box-shadow:0 0 8px #ff8a2a;transition:width .35s ease}
 #loadScr .lsNote{font:600 12px var(--font-b);letter-spacing:.25em;text-transform:uppercase;color:#8f846e;margin-top:10px}
 @keyframes lsBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes lsRune{0%,100%{opacity:1}50%{opacity:.72}}
 @keyframes lsMist{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
 @keyframes lsSpark{0%{opacity:0;transform:translate(0,0) scale(1)}10%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*-.25),-300px) scale(.4)}}
-@media (max-height:560px){#loadScr .lsCenter,#loadScr .lsStone{width:140px;height:203px}#loadScr .lsTitle{font-size:38px;margin-top:10px}}
+@media (max-height:560px){:where(html:not(.rot)) #loadScr .lsCenter,:where(html:not(.rot)) #loadScr .lsStone{width:140px;height:203px}:where(html:not(.rot)) #loadScr .lsTitle{font-size:38px;margin-top:10px}}@media (max-width:560px){:where(html.rot) #loadScr .lsCenter,:where(html.rot) #loadScr .lsStone{width:140px;height:203px}:where(html.rot) #loadScr .lsTitle{font-size:38px;margin-top:10px}}
 /* v1.43 (lista 4, kohta 11): uuden maailman intro – otsikko ja kartan nimi */
 #introT{position:fixed;inset:0;z-index:13;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;opacity:0;transition:opacity .8s ease}
 #introT.on{opacity:1}#introT.out{opacity:0}
@@ -381,13 +388,13 @@ button:focus,select:focus{outline:none}
 #introT.on b{animation:inTitle 2.6s cubic-bezier(.2,.8,.2,1) both}
 #introT small{font:600 18px var(--font-b);letter-spacing:.45em;text-transform:uppercase;color:#f0e2c2;text-shadow:0 2px 10px #000}
 #introT.on small{animation:inSub 1.6s 1.1s ease both}
-#introT i{display:block;width:360px;max-width:70vw;height:2px;margin:10px auto;background:linear-gradient(90deg,transparent,#ffb35a,transparent)}
+#introT i{display:block;width:360px;max-width:calc(var(--vw,1vw)*70);height:2px;margin:10px auto;background:linear-gradient(90deg,transparent,#ffb35a,transparent)}
 #introT.on i{animation:inLine 1.4s .8s ease both}
 #introT .skip{position:absolute;bottom:22px;right:26px;font:600 13px var(--font-b);color:#d8cdb4;opacity:.75;text-shadow:0 1px 6px #000;letter-spacing:.08em}
 @keyframes inTitle{0%{opacity:0;transform:translateY(24px) scale(.92);letter-spacing:.4em;filter:blur(10px)}100%{opacity:1;transform:none;letter-spacing:.06em;filter:blur(0)}}
 @keyframes inSub{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes inLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (max-width:700px){#introT b{font-size:56px}}
+@media (max-width:700px){:where(html:not(.rot)) #introT b{font-size:56px}}@media (max-height:700px){:where(html.rot) #introT b{font-size:56px}}
 /* v1.45: latauksen loppuleimahdus (0,8 s) ja sivujen partikkelit */
 #loadScr.done .lsR{fill:#fff4e0;transition:fill .6s ease}
 #loadScr.done .lsBar i{background:linear-gradient(90deg,#ffd9a0,#fff6e6);box-shadow:0 0 14px #ffd28a,0 0 30px #ffb35a}
@@ -397,9 +404,9 @@ button:focus,select:focus{outline:none}
 #loadScr .lsSide i{position:absolute;left:var(--x);bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#ffb860;box-shadow:0 0 6px #ff8a2a,0 0 14px #ff6a1a;opacity:0;animation:lsSide var(--t) linear var(--dl) infinite}
 #loadScr .lsSide i.ash{background:#b8aea0;box-shadow:none;animation-name:lsAsh}
 #loadScr.done .lsSide i:not(.ash){background:#fff0d8;box-shadow:0 0 8px #ffd9a0,0 0 18px #ffa040}
-@keyframes lsSide{0%{opacity:0;transform:translate(0,0) scale(1)}12%{opacity:.95}70%{opacity:.6}100%{opacity:0;transform:translate(var(--dx),-92vh) scale(.35)}}
-@keyframes lsAsh{0%{opacity:0;transform:translate(0,0) rotate(0)}20%{opacity:.45}100%{opacity:0;transform:translate(calc(var(--dx)*1.6),-70vh) rotate(260deg)}}
-@media (max-width:700px){#loadScr .lsSide{width:18%}}
+@keyframes lsSide{0%{opacity:0;transform:translate(0,0) scale(1)}12%{opacity:.95}70%{opacity:.6}100%{opacity:0;transform:translate(var(--dx),calc(var(--vh,1vh)*-92)) scale(.35)}}
+@keyframes lsAsh{0%{opacity:0;transform:translate(0,0) rotate(0)}20%{opacity:.45}100%{opacity:0;transform:translate(calc(var(--dx)*1.6),calc(var(--vh,1vh)*-70)) rotate(260deg)}}
+@media (max-width:700px){:where(html:not(.rot)) #loadScr .lsSide{width:18%}}@media (max-height:700px){:where(html.rot) #loadScr .lsSide{width:18%}}
 /* ================= v1.46 VALIKKO: otsikko, painikkeet, sankaripainike, näkymät, partikkelit ================= */
 #menu{overflow:hidden}
 #menuFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
@@ -408,7 +415,7 @@ button:focus,select:focus{outline:none}
 #menu:not([data-view="main"]) .mHome{opacity:0;transform:translateX(-60px);pointer-events:none;visibility:hidden;transition:opacity .3s ease,transform .4s ease,visibility 0s .4s}
 /* Otsikko: kaiverrettu kivi + taottu metalli + riimut */
 .mTitle{position:relative;line-height:1;text-shadow:none}
-.mTitle .tWord{position:relative;display:inline-block;font-family:'Cinzel Decorative','Uncial Antiqua',serif;font-weight:900;font-size:clamp(50px,7.4vw,104px);letter-spacing:.015em;color:transparent;
+.mTitle .tWord{position:relative;display:inline-block;font-family:'Cinzel Decorative','Uncial Antiqua',serif;font-weight:900;font-size:clamp(50px,calc(var(--vw,1vw)*7.4),104px);letter-spacing:.015em;color:transparent;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#fbf2dc 0%,#e6d3a8 30%,#a8875a 49%,#f1dfb6 56%,#c9a46a 72%,#6e4e2c 100%);
   background-blend-mode:multiply,normal;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #2a1a0c) drop-shadow(0 6px 18px rgba(0,0,0,.75)) drop-shadow(0 0 22px rgba(255,140,50,.18));animation:tGlow 5s ease-in-out infinite}
 .mTitle .tWord::after{content:attr(data-text);position:absolute;inset:0;color:transparent;background:linear-gradient(105deg,transparent 42%,rgba(255,250,235,.85) 50%,transparent 58%);background-size:260% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;animation:tSheen 7s ease-in-out 1.2s infinite;pointer-events:none}
@@ -457,7 +464,7 @@ button:focus,select:focus{outline:none}
 @keyframes heroBreath{0%,100%{box-shadow:0 0 22px rgba(255,140,50,.28),0 10px 30px rgba(0,0,0,.6)}50%{box-shadow:0 0 44px rgba(255,150,60,.55),0 10px 30px rgba(0,0,0,.6)}}
 @keyframes heroSigil{0%,100%{box-shadow:0 0 0 2px #e8a44a,0 0 14px #ff8a2a,inset 0 0 12px rgba(255,160,70,.5)}50%{box-shadow:0 0 0 2px #ffd28a,0 0 30px #ffa040,inset 0 0 20px rgba(255,190,110,.8)}}
 /* Leveä näkymä tyhjään tilaan (Maailmat / Näppäimet / Asetukset) */
-#menu .mView{position:fixed;top:clamp(14px,4vh,40px);bottom:clamp(14px,4vh,40px);left:clamp(16px,6vw,100px);right:clamp(16px,5vw,90px);display:flex;flex-direction:column;
+#menu .mView{position:fixed;top:clamp(14px,calc(var(--vh,1vh)*4),40px);bottom:clamp(14px,calc(var(--vh,1vh)*4),40px);left:clamp(16px,calc(var(--vw,1vw)*6),100px);right:clamp(16px,calc(var(--vw,1vw)*5),90px);display:flex;flex-direction:column;
   background:linear-gradient(180deg,rgba(24,16,10,.9),rgba(14,10,7,.93));border:1px solid #5a3a1e;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.65),inset 0 0 60px rgba(0,0,0,.45);
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transform:translateX(70px);visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
 #menu:not([data-view="main"]) .mView{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .35s ease .08s,transform .5s cubic-bezier(.2,.8,.2,1) .05s,visibility 0s}
@@ -486,9 +493,9 @@ button:focus,select:focus{outline:none}
 #menu .world::after{content:"ᛗ";position:absolute;right:14px;top:10px;font:400 26px serif;color:#e8a44a;opacity:.25}
 #menu .wNew{grid-column:1/-1;display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;padding:14px;border:1px dashed rgba(232,164,74,.5);border-radius:5px;background:rgba(232,164,74,.04)}
 #menu .wNew input.search{flex:1;min-width:200px;font-size:16px}#menu .wNew .mbtn{flex:1;min-width:260px;margin:0}
-@media (max-height:760px){.mTitle .tWord{font-size:clamp(44px,6.2vw,84px)}#menu .lede{font-size:14px;line-height:1.4}#menu .mbtn{min-height:48px;padding-top:7px;padding-bottom:7px}#menu .mbtn.mHero{min-height:72px}#menu .menuBtns{gap:6px}}
-@media (max-height:640px){#menu .lede{display:none}}
-@media (max-width:700px){#menu .mView{left:8px;right:8px;top:8px;bottom:8px}#menu .mvRunes{display:none}#menu .mvHead h2{font-size:22px}}
+@media (max-height:760px){:where(html:not(.rot)) .mTitle .tWord{font-size:clamp(44px,calc(var(--vw,1vw)*6.2),84px)}:where(html:not(.rot)) #menu .lede{font-size:14px;line-height:1.4}:where(html:not(.rot)) #menu .mbtn{min-height:48px;padding-top:7px;padding-bottom:7px}:where(html:not(.rot)) #menu .mbtn.mHero{min-height:72px}:where(html:not(.rot)) #menu .menuBtns{gap:6px}}@media (max-width:760px){:where(html.rot) .mTitle .tWord{font-size:clamp(44px,calc(var(--vw,1vw)*6.2),84px)}:where(html.rot) #menu .lede{font-size:14px;line-height:1.4}:where(html.rot) #menu .mbtn{min-height:48px;padding-top:7px;padding-bottom:7px}:where(html.rot) #menu .mbtn.mHero{min-height:72px}:where(html.rot) #menu .menuBtns{gap:6px}}
+@media (max-height:640px){:where(html:not(.rot)) #menu .lede{display:none}}@media (max-width:640px){:where(html.rot) #menu .lede{display:none}}
+@media (max-width:700px){:where(html:not(.rot)) #menu .mView{left:8px;right:8px;top:8px;bottom:8px}:where(html:not(.rot)) #menu .mvRunes{display:none}:where(html:not(.rot)) #menu .mvHead h2{font-size:22px}}@media (max-height:700px){:where(html.rot) #menu .mView{left:8px;right:8px;top:8px;bottom:8px}:where(html.rot) #menu .mvRunes{display:none}:where(html.rot) #menu .mvHead h2{font-size:22px}}
 #menu.inGame .lede{display:none}#menu .scrollHint{display:none}
 #menu .worlds .wNew{width:auto;max-width:none;flex-direction:row}#menu .wNew input.search{max-width:none;align-self:center;height:46px}
 /* v1.47: esiasetusliukusäätimen teemat (pv0 Low … pv7 Ultra), pv3 Medium = alkuperäinen */
@@ -539,14 +546,14 @@ button:focus,select:focus{outline:none}
 @keyframes pvThumbArc{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 /* v1.47 Hiidenmaa-logo (SVG): kivi, halkeamat, malmit, sammal, rautareunus, riimut, hiidenkivikristallit */
 .mTitle.hasLogo .tWord{display:none}
-.mTitle .tLogo{display:block;width:min(560px,calc(100vw - 40px));height:auto;margin:2px 0 0 -6px;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.8)) drop-shadow(0 0 26px rgba(255,140,50,.12))}
+.mTitle .tLogo{display:block;width:min(560px,calc(calc(var(--vw,1vw)*100) - 40px));height:auto;margin:2px 0 0 -6px;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.8)) drop-shadow(0 0 26px rgba(255,140,50,.12))}
 .mTitle .tLogo .lgCry{animation:lgCry 2.8s ease-in-out infinite}
 .mTitle .tLogo .lgSheen{animation:lgSheen 8s ease-in-out 1.5s infinite}
 .mTitle:hover .tLogo .lgRune{fill:#ff9a3a;transition:fill .5s}
 .mTitle .tLogo .lgRune{transition:fill .8s}
 @keyframes lgCry{0%,100%{opacity:.75}50%{opacity:1}}
 @keyframes lgSheen{0%,60%{transform:skewX(-18deg) translateX(0)}90%,100%{transform:skewX(-18deg) translateX(1500px)}}
-@media (max-height:760px){.mTitle .tLogo{width:min(500px,calc(100vw - 40px))}}
+@media (max-height:760px){:where(html:not(.rot)) .mTitle .tLogo{width:min(500px,calc(calc(var(--vw,1vw)*100) - 40px))}}@media (max-width:760px){:where(html.rot) .mTitle .tLogo{width:min(500px,calc(calc(var(--vw,1vw)*100) - 40px))}}
 /* v1.48 logoteemat */
 .mTitle .tLogo .lgAura{animation:lgAura 3.2s ease-in-out infinite}
 .mTitle .tLogo.lg-hiisi .lgVeinGlow{animation:lgCry 2.2s ease-in-out infinite}
@@ -575,10 +582,10 @@ button:focus,select:focus{outline:none}
 /* v1.52 CSS-pilviverho uuden maailman intron alussa (alle Medium-grafiikka) */
 #cloudVeil{position:fixed;inset:0;z-index:8990;pointer-events:none;overflow:hidden}
 #cloudVeil .cvBg{position:absolute;inset:0;background:linear-gradient(#d4dce8,#eef2f7 45%,#cfd8e4);transition:opacity 1.2s ease .15s}
-#cloudVeil .cvSun{position:absolute;left:50%;top:45%;width:90vmax;height:90vmax;margin:-45vmax 0 0 -45vmax;border-radius:50%;opacity:0;transform:scale(.4);
+#cloudVeil .cvSun{position:absolute;left:50%;top:45%;width:calc(max(var(--vw,1vw),var(--vh,1vh))*90);height:calc(max(var(--vw,1vw),var(--vh,1vh))*90);margin:calc(max(var(--vw,1vw),var(--vh,1vh))*-45) 0 0 calc(max(var(--vw,1vw),var(--vh,1vh))*-45);border-radius:50%;opacity:0;transform:scale(.4);
   background:radial-gradient(circle,rgba(255,250,235,.9) 0%,rgba(255,236,200,.45) 18%,rgba(255,220,170,.12) 40%,transparent 62%);transition:opacity 1s ease .2s,transform 2.4s ease-out;will-change:opacity,transform}
-#cloudVeil canvas{position:absolute;top:-9vh;height:118vh;width:68vw;will-change:transform,opacity;transform-origin:50% 50%}
-#cloudVeil .cL{left:-6vw}#cloudVeil .cR{right:-6vw}
+#cloudVeil canvas{position:absolute;top:calc(var(--vh,1vh)*-9);height:calc(var(--vh,1vh)*118);width:calc(var(--vw,1vw)*68);will-change:transform,opacity;transform-origin:50% 50%}
+#cloudVeil .cL{left:calc(var(--vw,1vw)*-6)}#cloudVeil .cR{right:calc(var(--vw,1vw)*-6)}
 #cloudVeil .l0{transition:transform 2.7s cubic-bezier(.45,0,.2,1),opacity 1.1s ease 1.5s}
 #cloudVeil .l1{transition:transform 2.3s cubic-bezier(.45,0,.2,1),opacity 1s ease 1.2s}
 #cloudVeil .l2{transition:transform 1.9s cubic-bezier(.45,0,.2,1),opacity .9s ease .9s}
@@ -593,7 +600,7 @@ button:focus,select:focus{outline:none}
 #splash.out{opacity:0;pointer-events:none}
 #splash .spStage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1s ease;pointer-events:none;text-align:center}
 #splash .spStage.on{opacity:1}
-#splash .spStudioN{font:600 clamp(40px,6vw,74px) 'Cinzel',serif;letter-spacing:.18em;color:#f2ead8;opacity:0;transform:translateY(8px);transition:opacity 1.4s ease .2s,transform 1.8s ease .2s,letter-spacing 3s ease}
+#splash .spStudioN{font:600 clamp(40px,calc(var(--vw,1vw)*6),74px) 'Cinzel',serif;letter-spacing:.18em;color:#f2ead8;opacity:0;transform:translateY(8px);transition:opacity 1.4s ease .2s,transform 1.8s ease .2s,letter-spacing 3s ease}
 #splash .spStudioS{font:700 15px var(--font-b);letter-spacing:.6em;color:#b8a888;margin-top:12px;opacity:0;transition:opacity 1.2s ease 1s}
 #splash .spStudio.on .spStudioN{opacity:1;transform:none;letter-spacing:.24em}#splash .spStudio.on .spStudioS{opacity:1}
 #splash .spCopy{position:absolute;bottom:28px;left:16px;right:16px;font:500 12px/1.6 var(--font-b);color:#7a7060;opacity:0;transition:opacity 1.2s ease 1.4s}
@@ -603,12 +610,12 @@ button:focus,select:focus{outline:none}
 #splash .spStudio::before{content:'';flex:1 1 0;min-height:0}
 #splash .spStudio .spCopy{position:static;flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;width:100%}
 #splash .spStudio .spCopy>div{padding:10px 16px 28px}
-#splash #spLogo{width:min(820px,88vw);height:auto;opacity:0;transform:scale(1.06);filter:drop-shadow(0 10px 18px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,140,50,.15));transition:opacity 2.6s ease .2s,transform 4.5s ease-out .2s}
+#splash #spLogo{width:min(820px,calc(var(--vw,1vw)*88));height:auto;opacity:0;transform:scale(1.06);filter:drop-shadow(0 10px 18px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,140,50,.15));transition:opacity 2.6s ease .2s,transform 4.5s ease-out .2s}
 #splash .spTitle.on #spLogo{opacity:1;transform:scale(1)}
 #splash .spShade{position:absolute;inset:0;background:linear-gradient(0deg,#000 40%,rgba(0,0,0,0) 70%);background-size:100% 260%;background-position:0 -160%;opacity:0}
 #splash .spTitle.on .spShade{animation:spShade 2s ease-in 4.2s forwards}
 @keyframes spShade{0%{opacity:1;background-position:0 -160%}100%{opacity:1;background-position:0 100%}}
-#splash .spWarn b{font:700 clamp(24px,3.2vw,34px) 'Cinzel',serif;color:#f2e6cc;margin-top:18px;letter-spacing:.04em}
+#splash .spWarn b{font:700 clamp(24px,calc(var(--vw,1vw)*3.2),34px) 'Cinzel',serif;color:#f2e6cc;margin-top:18px;letter-spacing:.04em}
 #splash .spWarn p{font:500 17px/1.6 var(--font-b);color:#c8bba0;margin:12px 16px 0}#splash .spWarn em{color:#ffb35a;font-style:normal}
 #splash .spDev{width:150px;color:#e8a44a;filter:drop-shadow(0 0 10px rgba(232,164,74,.4))}
 #splash.trans{background:#000}
@@ -616,7 +623,7 @@ button:focus,select:focus{outline:none}
 #loadScr.enter .lsCenter,#loadScr.enter .lsTitle{animation:ldEnter 1.1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ldEnter{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 /* v1.59 aloitusjakso: studiot allekkain yhtä isoina, Esc-ohje; suorituskykytestin paneeli latausnäytöllä */
-#splash .spStudioN.n2{transition-delay:.7s}#splash .spAmp{font:500 clamp(20px,2.4vw,30px) 'Cinzel',serif;color:#b8a888;margin:6px 0;opacity:0;transition:opacity 1.2s ease .45s}
+#splash .spStudioN.n2{transition-delay:.7s}#splash .spAmp{font:500 clamp(20px,calc(var(--vw,1vw)*2.4),30px) 'Cinzel',serif;color:#b8a888;margin:6px 0;opacity:0;transition:opacity 1.2s ease .45s}
 #splash .spStudio.on .spAmp{opacity:1}
 #splash .spEsc{max-width:620px;margin-top:18px !important;padding:10px 14px;border:1px solid rgba(232,164,74,.35);border-radius:6px;background:rgba(232,164,74,.06);font-size:15px !important}
 #splash kbd{font:700 12px var(--font-b);padding:1px 7px;border:1px solid #8a6a44;border-radius:3px;color:#ffb35a;margin:0 2px}
@@ -637,7 +644,7 @@ button:focus,select:focus{outline:none}
 #splash .spPerf canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #splash .spPerf .ppShade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(0,0,0,.55) 100%),linear-gradient(0deg,rgba(0,0,0,.75),transparent 45%);transition:background .8s ease}
 #splash .spPerf.res .ppShade{background:rgba(5,4,4,.82)}
-#splash .ppPanel{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:18px 22px;text-align:center;
+#splash .ppPanel{position:absolute;left:50%;bottom:calc(var(--vh,1vh)*9);transform:translateX(-50%);width:min(560px,calc(calc(var(--vw,1vw)*100) - 32px));box-sizing:border-box;padding:18px 22px;text-align:center;
   border:1px solid rgba(232,164,74,.45);border-radius:8px;background:rgba(20,14,9,.82);box-shadow:0 0 30px rgba(255,140,50,.15);transition:bottom .8s ease}
 #splash .spPerf.res .ppPanel{bottom:calc(50% - 110px)}
 #splash .ppPanel b{display:block;font:800 24px 'Cinzel',serif;color:#f2e6cc}#splash .ppPanel b small{font:600 16px var(--font-b);color:#ffb35a}
@@ -651,10 +658,10 @@ button:focus,select:focus{outline:none}
 #splash .ppPanel .pRow{display:flex;justify-content:space-between;font:700 13px var(--font-b);color:#b8a888}#splash .ppPanel #ppF{color:#ffb35a}
 #splash .ppPanel .pRec{font:700 18px var(--font-b);color:#f2e6cc}
 /* v1.63: HIIDENMAA-otsikko: vain häivytys sisään (1,6 s) ja ulos (1,3 s) – ei pyyhkäisyvarjoa, skaalausta eikä vaiheen omaa häivytystä
-   (ennen otsikko "paljastui monta kertaa"). Kesto --td asetetaan boot.js:ssä (7,2 s ensikäynnillä, 4,6 s palaavalla). */
+   (ennen otsikko "paljastui monta kertaa"). Kesto --td asetetaan boot.js:ssä (v3.61: 8,2 s ensikäynnillä, 6,1 s palaavalla). */
 #splash .spTitle{transition:none}
 #splash .spShade{display:none}
-#splash #spLogo{transform:none;transition:none;opacity:0}
+#splash #spLogo{transform:translateZ(0);backface-visibility:hidden;transition:none;opacity:0}   /* v3.61 oma kerros: häivytys ei nyi */
 @keyframes spLogoIn{from{opacity:0}to{opacity:1}}@keyframes spLogoOut{from{opacity:1}to{opacity:0}}
 /* v1.64: varoitusruudun alaosaan Windows-yhteensopivuus (valkoinen Windows 11 -tyylinen ikoni tekstin vieressä) */
 #splash .spWin{position:absolute;left:0;right:0;bottom:56px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px var(--font-b);color:#e8e2d4;letter-spacing:.04em;opacity:0;transition:opacity 1s ease .6s}
@@ -666,14 +673,14 @@ button:focus,select:focus{outline:none}
    (0,5 s ruudun mustana), musta savu (8 pehmeää läiskää) väistyy ulospäin ja reunojen varjo (.spVig) avautuu keskeltä; lopussa varjo
    tummenee reunoilta ensin, savu valuu takaisin keskelle ja lopuksi täysi musta. Vain opacity/transform → kevyt. */
 #splash .spStudio{z-index:2}
-#splash .spTitle.on #spLogo{animation:spLogoIn 2.4s ease-out var(--tw,1500ms) both,spLogoOut 1.4s ease-in calc(var(--td,6200ms) - 1.5s) forwards}
+#splash .spTitle.on #spLogo{animation:spLogoIn 2.8s cubic-bezier(.37,0,.25,1) var(--tw,1500ms) both,spLogoOut 2.4s cubic-bezier(.45,0,.55,1) calc(var(--td,8200ms) - 2.5s) forwards}   /* v3.61 käyttäjä: pehmeä sisään ja ulos, näkyvissä 1 s ja häivytys 1 s pidempään */
 #splash .spTitle .spFull,#splash .spTitle .spVig{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}
 #splash .spTitle .spFull{background:#000}
 #splash .spTitle .spVig{background:radial-gradient(ellipse 62% 58% at 50% 50%,transparent 18%,rgba(0,0,0,.75) 55%,#000 82%)}
 #splash .spTitle.on .spFull{animation:spOut 1.4s ease var(--tw,1500ms) both,spIn .8s ease-in calc(var(--td,6200ms) - .85s) forwards}
 #splash .spTitle.on .spVig{animation:spOut 2.6s ease calc(var(--tw,1500ms) + .5s) both,spIn 1.2s ease-in calc(var(--td,6200ms) - 1.9s) forwards}
 #splash .spSm{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#splash .spSm i{position:absolute;left:50%;top:50%;width:44vmax;height:26vmax;margin:-13vmax 0 0 -22vmax;border-radius:50%;opacity:0;will-change:transform,opacity;
+#splash .spSm i{position:absolute;left:50%;top:50%;width:calc(max(var(--vw,1vw),var(--vh,1vh))*44);height:calc(max(var(--vw,1vw),var(--vh,1vh))*26);margin:calc(max(var(--vw,1vw),var(--vh,1vh))*-13) 0 0 calc(max(var(--vw,1vw),var(--vh,1vh))*-22);border-radius:50%;opacity:0;will-change:transform,opacity;
   background:radial-gradient(closest-side,rgba(0,0,0,.96),rgba(0,0,0,.82) 45%,rgba(0,0,0,0))}
 #splash .spTitle.on .spSm i{animation:spSmOut 3s cubic-bezier(.3,.6,.4,1) var(--tw,1500ms) both,spSmIn 1.6s ease-in calc(var(--td,6200ms) - 1.7s) forwards}
 @keyframes spOut{from{opacity:1}to{opacity:0}}@keyframes spIn{from{opacity:0}to{opacity:1}}
@@ -686,11 +693,11 @@ button:focus,select:focus{outline:none}
    syttyy kierroksena, keskellä 9 riimua tavaa H-I-I-D-E-N-M-A-A (0,15 s välein), sitten ne sulautuvat päällekkäin sinetiksi, joka leimahtaa:
    kipinät, kaksi paineaaltoa ja valkoinen välähdys → latausnäyttö. Muuten vain opacity/transform. */
 #splash .spTrans{background:radial-gradient(circle at 50% 50%,#24130a 0%,#0b0604 50%,#000 85%);transition:opacity .4s ease;overflow:hidden}
-#splash .stGlow{position:absolute;left:50%;top:50%;width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;border-radius:50%;opacity:0;will-change:opacity,transform;
+#splash .stGlow{position:absolute;left:50%;top:50%;width:calc(min(var(--vw,1vw),var(--vh,1vh))*90);height:calc(min(var(--vw,1vw),var(--vh,1vh))*90);margin:calc(min(var(--vw,1vw),var(--vh,1vh))*-45) 0 0 calc(min(var(--vw,1vw),var(--vh,1vh))*-45);border-radius:50%;opacity:0;will-change:opacity,transform;
   background:radial-gradient(circle,rgba(255,170,80,.42) 0%,rgba(255,120,40,.16) 32%,rgba(255,90,20,0) 62%)}
 #splash .spTrans.on .stGlow{animation:stGlow 3.5s ease forwards}
 @keyframes stGlow{0%{opacity:0;transform:scale(.6)}22%{opacity:.7;transform:scale(1)}74%{opacity:.6;transform:scale(.95)}80%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.6)}}
-#splash .stRing{position:absolute;left:50%;top:50%;width:min(76vmin,560px);height:min(76vmin,560px);transform:translate(-50%,-50%);overflow:visible;opacity:0;will-change:transform,opacity}
+#splash .stRing{position:absolute;left:50%;top:50%;width:min(calc(min(var(--vw,1vw),var(--vh,1vh))*76),560px);height:min(calc(min(var(--vw,1vw),var(--vh,1vh))*76),560px);transform:translate(-50%,-50%);overflow:visible;opacity:0;will-change:transform,opacity}
 #splash .spTrans.on .stRing{animation:stRing 3.5s cubic-bezier(.3,.6,.3,1) forwards}
 @keyframes stRing{0%{opacity:0;transform:translate(-50%,-50%) rotate(-40deg) scale(.9)}12%{opacity:1}76%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}84%{opacity:.9;transform:translate(-50%,-50%) rotate(6deg) scale(1.08)}100%{opacity:0;transform:translate(-50%,-50%) rotate(14deg) scale(1.5)}}
 #splash .stRing circle{fill:none}
@@ -707,7 +714,7 @@ button:focus,select:focus{outline:none}
 @keyframes stRuneOn{0%{opacity:0;fill:#fff}40%{opacity:1;fill:#fff6e6}100%{opacity:.85;fill:#ffb35a}}
 @keyframes stFade{to{opacity:1}}
 #splash .stCyc,#splash .stFin{position:absolute;left:50%;top:50%;width:0;height:0}
-#splash .stCyc span,#splash .stFin span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:400 min(19vmin,150px)/1 serif;color:#fff1d6;opacity:0;will-change:opacity,transform;
+#splash .stCyc span,#splash .stFin span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:400 min(calc(min(var(--vw,1vw),var(--vh,1vh))*19),150px)/1 serif;color:#fff1d6;opacity:0;will-change:opacity,transform;
   text-shadow:0 0 10px #ffd08a,0 0 26px #ffa040,0 0 60px #ff6a1a}
 #splash .spTrans.on .stCyc span{animation:stCyc .3s ease calc(.45s + var(--i)*.15s) both}
 @keyframes stCyc{0%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}30%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
@@ -715,7 +722,7 @@ button:focus,select:focus{outline:none}
 #splash .stSp i{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#fff0d0;box-shadow:0 0 6px #ffb35a,0 0 12px #ff7a1a;opacity:0;will-change:transform,opacity}
 #splash .spTrans.on .stSp i{animation:stSpark var(--t) cubic-bezier(.1,.7,.3,1) 2.7s forwards}
 @keyframes stSpark{0%{opacity:1;transform:translate(0,0) scale(1.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
-#splash .stWave{position:absolute;left:50%;top:50%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:2px solid rgba(255,220,170,.9);box-shadow:0 0 18px rgba(255,160,70,.6),inset 0 0 18px rgba(255,160,70,.45);opacity:0;will-change:transform,opacity}
+#splash .stWave{position:absolute;left:50%;top:50%;width:calc(min(var(--vw,1vw),var(--vh,1vh))*30);height:calc(min(var(--vw,1vw),var(--vh,1vh))*30);margin:calc(min(var(--vw,1vw),var(--vh,1vh))*-15) 0 0 calc(min(var(--vw,1vw),var(--vh,1vh))*-15);border-radius:50%;border:2px solid rgba(255,220,170,.9);box-shadow:0 0 18px rgba(255,160,70,.6),inset 0 0 18px rgba(255,160,70,.45);opacity:0;will-change:transform,opacity}
 #splash .spTrans.on .stWave{animation:stWave .85s cubic-bezier(.15,.6,.35,1) 2.7s forwards}
 #splash .spTrans.on .stWave.w2{animation-delay:2.85s;animation-duration:.75s}
 @keyframes stWave{0%{opacity:1;transform:scale(.25)}100%{opacity:0;transform:scale(4.2)}}
@@ -724,8 +731,8 @@ button:focus,select:focus{outline:none}
 @keyframes stFlash{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}
 #splash .ppPanel .pDet{font-size:13.5px;color:#b8a888;margin-top:4px}
 /* v1.69: lopetus – ᚺ syttyy sinisenä keskelle, muut HIIDENMAA-riimut liukuvat sen alta sivuille oransseina kaartuvaksi riviksi (ei päällekkäin) */
-#splash .stFin span{text-shadow:0 0 8px #ffd08a,0 0 20px #ff8a2a;font-size:min(8.5vmin,64px);color:#ffcf8a}
-#splash .stFin span.h{font-size:min(20vmin,160px);color:#eaf6ff;text-shadow:0 0 10px #bfe6ff,0 0 26px #5ab4ff,0 0 64px #1f6aff;z-index:2}
+#splash .stFin span{text-shadow:0 0 8px #ffd08a,0 0 20px #ff8a2a;font-size:min(calc(min(var(--vw,1vw),var(--vh,1vh))*8.5),64px);color:#ffcf8a}
+#splash .stFin span.h{font-size:min(calc(min(var(--vw,1vw),var(--vh,1vh))*20),160px);color:#eaf6ff;text-shadow:0 0 10px #bfe6ff,0 0 26px #5ab4ff,0 0 64px #1f6aff;z-index:2}
 #splash .spTrans.on .stFin span.h{animation:stH 1.65s cubic-bezier(.2,.7,.3,1) 1.9s both}
 #splash .spTrans.on .stFin span:not(.h){animation:stSide 1.25s cubic-bezier(.2,.75,.25,1) calc(2.08s + var(--d)) both}
 @keyframes stH{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}22%{opacity:1;transform:translate(-50%,-50%) scale(1)}55%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}62%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
@@ -733,15 +740,15 @@ button:focus,select:focus{outline:none}
 #deadS .deadTip{max-width:560px;margin:4px auto 18px;padding:10px 14px;border:1px solid rgba(232,164,74,.45);border-left:3px solid #e8a44a;border-radius:4px;background:rgba(40,24,10,.55);font:500 16px/1.5 var(--font-b);color:#e8dcc0;text-align:left}
 #deadS .deadTip b{color:#ffb35a}
 /* v1.72: suorituskykytestin yläilmoitus (näkyy testin ja tuloksen ajan) */
-#splash .ppTop{position:absolute;left:50%;top:5vh;transform:translateX(-50%);width:min(640px,calc(100vw - 32px));box-sizing:border-box;padding:10px 16px;text-align:center;
+#splash .ppTop{position:absolute;left:50%;top:calc(var(--vh,1vh)*5);transform:translateX(-50%);width:min(640px,calc(calc(var(--vw,1vw)*100) - 32px));box-sizing:border-box;padding:10px 16px;text-align:center;
   font:500 14.5px/1.5 var(--font-b);color:#d8cdb4;background:rgba(10,7,4,.72);border:1px solid rgba(232,164,74,.3);border-radius:6px;opacity:0;transition:opacity .8s ease .6s}
 #splash .spPerf.on .ppTop{opacity:1}
 #splash .spPerf.res .ppTop{opacity:0;transform:translate(-50%,-12px);transition:opacity .6s ease,transform .6s ease}   /* v1.73: vain testin ajan, häipyy tuloksen tullessa */
 #splash .ppTop b{color:#f2e6cc;font-weight:700}#splash .ppTop em{font-style:normal;color:#ffb35a;font-weight:700}
-@media (max-height:620px){#splash .ppTop{font-size:12.5px;top:8px;padding:6px 10px}#splash .spPerf.res .ppPanel{bottom:12px}#splash .ppPanel{padding:12px 16px}}
+@media (max-height:620px){:where(html:not(.rot)) #splash .ppTop{font-size:12.5px;top:8px;padding:6px 10px}:where(html:not(.rot)) #splash .spPerf.res .ppPanel{bottom:12px}:where(html:not(.rot)) #splash .ppPanel{padding:12px 16px}}@media (max-width:620px){:where(html.rot) #splash .ppTop{font-size:12.5px;top:8px;padding:6px 10px}:where(html.rot) #splash .spPerf.res .ppPanel{bottom:12px}:where(html.rot) #splash .ppPanel{padding:12px 16px}}
 /* v1.75: kaikki toiminnot -ponnahdusikkuna */
 #allKeys{z-index:70}
-#allKeys .akBox{width:min(980px,94vw);max-width:none;box-sizing:border-box;max-height:86vh;overflow:auto;padding:16px 20px}
+#allKeys .akBox{width:min(980px,calc(var(--vw,1vw)*94));max-width:none;box-sizing:border-box;max-height:calc(var(--vh,1vh)*86);overflow:auto;padding:16px 20px}
 #allKeys .akHead{display:flex;align-items:center;justify-content:space-between;gap:12px}#allKeys .akHead b{font:700 22px 'Cinzel',serif;color:#f2e6cc}
 #allKeys .akGrid{columns:3 270px;column-gap:24px;margin-top:6px}#allKeys .akCat{break-inside:avoid;margin-bottom:6px}
 #allKeys .akCat h3{margin:10px 0 4px;font:700 12px var(--font-b);letter-spacing:.2em;text-transform:uppercase;color:#e8a44a}
@@ -763,14 +770,14 @@ button:focus,select:focus{outline:none}
 #menu.mfFade #menuFx,#menu.mfFade ~ #menuFx{opacity:0;transition:none}
 #menu.mfFade .mHero,#menu.mfFade .menuBtns{animation:none}
 /* v1.77: nuoliteksti hotbarin yläpuolella */
-#ammoT{position:absolute;z-index:6;left:50%;bottom:calc(108px + env(safe-area-inset-bottom,0px));transform:translate(-50%,6px);display:flex;align-items:center;gap:7px;padding:4px 12px;border-radius:14px;
+#ammoT{position:absolute;z-index:6;left:50%;bottom:calc(108px + var(--sab,env(safe-area-inset-bottom,0px)));transform:translate(-50%,6px);display:flex;align-items:center;gap:7px;padding:4px 12px;border-radius:14px;
   background:rgba(12,9,6,.62);border:1px solid rgba(232,164,74,.35);font:600 14px var(--font-b);color:#f2e6cc;opacity:0;transition:opacity .4s ease,transform .4s ease;pointer-events:none;white-space:nowrap;text-shadow:0 1px 3px #000}
 #ammoT.on{opacity:1;transform:translate(-50%,0)}
 #ammoT b{color:#ffb35a}#ammoT .ic{width:20px;height:20px;background-size:contain;background-repeat:no-repeat}
 #ammoT.sm{font-size:12px;padding:2px 9px}#ammoT.sm .ic{width:15px;height:15px}
 #ammoT.none{color:#ffb0a0;border-color:rgba(224,97,79,.6)}
 /* v1.77: pikapaikan nimi (ohut, harvinaisuusväri, 1 s + häivytys) */
-#hotName{position:absolute;z-index:6;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:300 15px var(--font-b);letter-spacing:.06em;white-space:nowrap;pointer-events:none;opacity:0;
+#hotName{position:absolute;z-index:6;bottom:calc(80px + var(--sab,env(safe-area-inset-bottom,0px)));transform:translateX(-50%);font:300 15px var(--font-b);letter-spacing:.06em;white-space:nowrap;pointer-events:none;opacity:0;
   text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.7)}
 #hotName.on{animation:hnShow 1.45s ease forwards}
 @keyframes hnShow{0%{opacity:0;transform:translate(-50%,4px)}10%{opacity:1;transform:translate(-50%,0)}70%{opacity:1}100%{opacity:0}}
@@ -785,12 +792,12 @@ button:focus,select:focus{outline:none}
 /* v1.92 DEV Ä-valikon isot pikanapit */
 .devBig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px}.devBigB{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;text-align:left;min-height:62px}
 .devBigB b{font-size:16px}.devBigB span{font-size:11.5px;opacity:.75;line-height:1.25}.devBigB.on{background:rgba(70,150,80,.55);border-color:#8fe08a}.devBigB.on span{opacity:1}
-.devBigB.act{background:rgba(150,60,50,.45);border-color:#e88a7a}@media (max-width:700px){.devBig{grid-template-columns:1fr 1fr}}
+.devBigB.act{background:rgba(150,60,50,.45);border-color:#e88a7a}@media (max-width:700px){:where(html:not(.rot)) .devBig{grid-template-columns:1fr 1fr}}@media (max-height:700px){:where(html.rot) .devBig{grid-template-columns:1fr 1fr}}
 /* ===== v1.94 EEPPINEN POMOPALKKI: teemat bbT-kivi / jaa / kalma / aarni (--bc pääväri, --bd tumma, --bl vaalea, rgb-kolmikkoina) ===== */
 #bossbar,#bbVig{--bc:127,255,240;--bd:20,38,38;--bl:225,255,250}
 #bossbar.bbT-kivi,#bbVig.bbT-kivi{--bc:127,255,240;--bd:20,38,38;--bl:225,255,250}#bossbar.bbT-jaa,#bbVig.bbT-jaa{--bc:150,215,255;--bd:12,28,48;--bl:240,250,255}
 #bossbar.bbT-kalma,#bbVig.bbT-kalma{--bc:255,58,42;--bd:42,6,12;--bl:255,205,175}#bossbar.bbT-aarni,#bbVig.bbT-aarni{--bc:150,255,110;--bd:14,34,10;--bl:255,226,100}
-#bossbar{width:min(660px,78vw);top:calc(14px + env(safe-area-inset-top,0px));z-index:6;pointer-events:none}
+#bossbar{width:min(660px,calc(var(--vw,1vw)*78));top:calc(14px + var(--sat,env(safe-area-inset-top,0px)));z-index:6;pointer-events:none}
 #bossbar.bbIn{animation:bbIn 1s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes bbIn{0%{opacity:0;transform:translateX(-50%) translateY(-24px) scaleX(.5);filter:blur(6px)}100%{opacity:1;transform:translateX(-50%) translateY(0) scaleX(1);filter:blur(0)}}
 #bossbar .bbFrame{position:relative;padding:4px 46px 14px;background:radial-gradient(ellipse at 50% 120%,rgba(var(--bc),.16),transparent 70%),linear-gradient(180deg,rgba(var(--bd),.15),rgba(var(--bd),.88) 40%,rgba(0,0,0,.9));
@@ -863,7 +870,7 @@ button:focus,select:focus{outline:none}
 #splitDlg .spOk{width:100%}
 #splitDlg .spH{margin-top:6px;font-size:11.5px;color:var(--dim)}
 /* v2.52 äänten avaus: kaiutinmerkki + teksti alareunassa (boot.js), kunnes käyttäjä napauttaa; sitten "äänet päällä" ja häivytys */
-#sndHint{position:fixed;left:50%;bottom:6vh;transform:translate(-50%,12px);z-index:100001;display:flex;align-items:center;gap:10px;padding:10px 20px 10px 16px;border-radius:999px;
+#sndHint{position:fixed;left:50%;bottom:calc(var(--vh,1vh)*6);transform:translate(-50%,12px);z-index:100001;display:flex;align-items:center;gap:10px;padding:10px 20px 10px 16px;border-radius:999px;
   background:rgba(14,10,7,.74);border:1px solid rgba(232,180,110,.32);box-shadow:0 6px 24px rgba(0,0,0,.5);color:#ecd8bc;font:500 17px 'Alegreya Sans',sans-serif;letter-spacing:.02em;
   opacity:0;transition:opacity .6s ease,transform .6s ease,color .4s,border-color .4s;pointer-events:none}
 #sndHint.in{opacity:1;transform:translate(-50%,0)}
@@ -895,7 +902,7 @@ button:focus,select:focus{outline:none}
 #menu .seeBtn.dis,#menu .seeBtn:disabled{cursor:not-allowed;color:#9a958c;border-color:#6a665f;background:radial-gradient(circle at 34% 28%,#5c5a56 0%,#3a3936 55%,#1f1e1c 100%);
   box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.12);filter:grayscale(1);opacity:.75;transform:none}
 #menu .seeBtn.dis .seIris{fill:#77746e}#menu .seeBtn.dis .seGl{fill:#bdb9b1}#menu .seeBtn.dis:hover{transform:none;box-shadow:0 4px 10px rgba(0,0,0,.55)}
-@media (max-width:700px){#menu .seeBtn{right:6px;top:64px;width:44px;height:44px}}
+@media (max-width:700px){:where(html:not(.rot)) #menu .seeBtn{right:6px;top:64px;width:44px;height:44px}}@media (max-height:700px){:where(html.rot) #menu .seeBtn{right:6px;top:64px;width:44px;height:44px}}
 #menu.seeThru{background:none!important}#menu.seeThru #menuFx{opacity:0!important}
 #menu.seeThru .mView{background:none;box-shadow:none;border-color:rgba(232,164,74,.3);-webkit-backdrop-filter:none;backdrop-filter:none}
 #menu.seeThru .mView::before,#menu.seeThru .mView::after{opacity:.2}
@@ -925,7 +932,7 @@ button:focus,select:focus{outline:none}
 #tut{position:fixed;inset:0;z-index:58;pointer-events:none}
 #tut .tutRing{position:fixed;border:2px solid #f0c060;border-radius:10px;box-shadow:0 0 0 3px rgba(240,192,96,.25),0 0 22px rgba(240,192,96,.55),inset 0 0 18px rgba(240,192,96,.25);animation:tutPulse 1.6s ease-in-out infinite;transition:left .25s,top .25s,width .25s,height .25s}
 @keyframes tutPulse{0%,100%{box-shadow:0 0 0 3px rgba(240,192,96,.2),0 0 16px rgba(240,192,96,.45)}50%{box-shadow:0 0 0 7px rgba(240,192,96,.12),0 0 30px rgba(240,192,96,.7)}}
-#tut .tutCard{position:fixed;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));pointer-events:auto;padding:14px 16px 12px;border-radius:8px;
+#tut .tutCard{position:fixed;transform:translateX(-50%);width:min(440px,calc(calc(var(--vw,1vw)*100) - 24px));pointer-events:auto;padding:14px 16px 12px;border-radius:8px;
   background:linear-gradient(180deg,rgba(34,27,19,.97),rgba(22,18,13,.97));border:1px solid #b88a3c;box-shadow:0 10px 30px rgba(0,0,0,.6);color:#efe4cc;font-size:15px;line-height:1.45}
 #tut .tutCard.up::before,#tut .tutCard.dn::after{content:'';position:absolute;left:50%;margin-left:-9px;border:9px solid transparent}
 #tut .tutCard.up::before{top:-18px;border-bottom-color:#b88a3c}#tut .tutCard.dn::after{bottom:-18px;border-top-color:#b88a3c}
@@ -942,7 +949,7 @@ button:focus,select:focus{outline:none}
 #tut .tutChk span.ok::after{content:' ✔';color:#a8e090}
 #tut.tMove .tutCard{top:12%!important;bottom:auto!important;left:50%!important}
 #tut.tMove .tutRing{display:none}
-#tutTip{position:fixed;left:50%;top:14%;transform:translate(-50%,-8px);z-index:55;max-width:min(520px,calc(100vw - 24px));padding:9px 14px;border-radius:7px;pointer-events:none;
+#tutTip{position:fixed;left:50%;top:14%;transform:translate(-50%,-8px);z-index:55;max-width:min(520px,calc(calc(var(--vw,1vw)*100) - 24px));padding:9px 14px;border-radius:7px;pointer-events:none;
   background:rgba(24,19,13,.92);border:1px solid #b88a3c;color:#efe4cc;font-size:14px;line-height:1.4;opacity:0;transition:opacity .4s,transform .4s}
 #tutTip.on{opacity:1;transform:translate(-50%,0)}
 #tutTip b{display:block;font-family:'Uncial Antiqua',serif;font-weight:400;color:#f0c060;font-size:14px;margin-bottom:2px}
@@ -979,6 +986,15 @@ button:focus,select:focus{outline:none}
 #bQuit .qFill{position:absolute;inset:0;transform-origin:left center;transform:scaleX(var(--qp));background:linear-gradient(90deg,rgba(224,97,79,.15),rgba(224,97,79,.6));pointer-events:none}
 #bQuit.holding{box-shadow:0 0 12px rgba(224,97,79,.4)}
 #menu:not([data-view="main"]) #bQuit{display:none}
+/* v3.60 mykistys (käyttäjä): sama himmeä pyöreä nappi Poistu-ruksin yläpuolella; mykistettynä (.on) näkyvämpi, kaiutin yliviivattu */
+#bMute.muteX{position:fixed;right:18px;bottom:62px;z-index:5;display:flex;align-items:center;gap:0;height:38px;padding:0;border-radius:19px;border:1px solid rgba(232,164,74,.28);background:rgba(20,12,8,.45);color:#e8d9c0;opacity:.5;cursor:pointer;overflow:hidden;user-select:none;transition:opacity .2s,border-color .2s,background .2s;font:inherit}
+#bMute .qX{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#e8a44a;flex:none}
+#bMute .qTxt{max-width:0;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:700;transition:max-width .25s,padding .25s;padding-left:0}
+#bMute:hover,#bMute:focus-visible{opacity:1;border-color:rgba(232,164,74,.7);background:rgba(28,16,10,.85)}
+#bMute:hover .qTxt,#bMute:focus-visible .qTxt{max-width:240px;padding-left:14px}
+#bMute .mN{display:none}#bMute.on .mW{display:none}#bMute.on .mN{display:inline}
+#bMute.on{opacity:.85;border-color:rgba(224,97,79,.6)}#bMute.on .qX{color:#e0614f}
+#menu:not([data-view="main"]) #bMute{display:none}
 #quitScr{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#1d1914 0%,#0b0a08 75%);color:#eee5d3;font-family:'Alegreya Sans',sans-serif}
 #quitScr .qBox{text-align:center;padding:28px 34px}
 #quitScr h2{font-family:'Uncial Antiqua',serif;font-size:30px;margin:8px 0 6px;color:#e8a44a}
@@ -990,10 +1006,10 @@ button:focus,select:focus{outline:none}
 #potP .props{width:100%;font-size:13px} #potP .props td:first-child{color:var(--dim);padding-right:10px;white-space:nowrap;vertical-align:top}
 .potBar{height:10px;background:#1e130a;border:1px solid #6e4a28;border-radius:2px;margin:10px 0;overflow:hidden} .potBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8742c,#e8a44a);transition:width .35s}
 .potBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-#potRec{display:flex;flex-direction:column;gap:6px;max-height:min(60vh,520px);overflow:auto}
+#potRec{display:flex;flex-direction:column;gap:6px;max-height:min(calc(var(--vh,1vh)*60),520px);overflow:auto}
 .potRow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#2f1d0e;border:1px solid #6e4a28;padding:6px 8px;border-radius:3px}
 .potRow b{font-size:14px} .potRow small{display:block;font-size:11px;color:var(--dim)} .potRow .rq{font-size:12px} .potRow.na{opacity:.75} .potRow .btn{white-space:nowrap}
-@media (max-width:760px){#potP{grid-template-columns:1fr}}
+@media (max-width:760px){:where(html:not(.rot)) #potP{grid-template-columns:1fr}}@media (max-height:760px){:where(html.rot) #potP{grid-template-columns:1fr}}
 
 /* v3.02 rakennusvalikon tietoikkuna (#binfo, buildinfo.js): kapea, valikon korkuinen, tummempi */
 #binfo{position:fixed;z-index:40;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px;background:linear-gradient(180deg,#2a1a0d,#1d1209);border:3px solid #160d05;box-shadow:inset 0 0 0 1px #5a3c20,0 16px 40px rgba(0,0,0,.65);color:var(--bone);border-radius:4px;overflow:auto;animation:biIn .22s ease-out}
@@ -1019,7 +1035,7 @@ button:focus,select:focus{outline:none}
 .smSlot img{width:70%;height:70%} .smSlot span{position:absolute;right:4px;bottom:2px;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000} .smSlot em{position:absolute;left:3px;top:1px;font-size:10px;font-style:normal;color:var(--dim)}
 .smSlot.cur{border-color:#ff9a3a;box-shadow:inset 0 0 12px rgba(255,120,40,.45)} .smSlot.cur em{color:#ffb060} .smSlot.empty{cursor:default;opacity:.6}
 .smOut{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:8px;background:#1a1716;border:1px solid #4a4540;border-radius:3px;font-size:13px}
-@media (max-width:760px){#smeltP{grid-template-columns:1fr}}
+@media (max-width:760px){:where(html:not(.rot)) #smeltP{grid-template-columns:1fr}}@media (max-height:760px){:where(html.rot) #smeltP{grid-template-columns:1fr}}
 .warnTxt{color:#ffab7a}
 /* v3.06 käyttäjä: TEEMOITETUT VALIKOT – tausta sen mukaan, mistä valikko avattiin (data-st) */
 #inv[data-st="tyopenkki"]{background:linear-gradient(180deg,rgba(255,220,160,.06),transparent 30%),repeating-linear-gradient(90deg,#3e2a18 0,#3e2a18 118px,#2e1f12 118px,#2e1f12 121px),#3a2716;border-color:#7a5a36;box-shadow:inset 0 0 0 2px #5a3e22,0 20px 60px rgba(0,0,0,.7)}
@@ -1033,7 +1049,7 @@ button:focus,select:focus{outline:none}
 #chest[data-st="loyto"]{background:radial-gradient(ellipse at 50% 0%,rgba(230,180,80,.16),transparent 60%),repeating-linear-gradient(180deg,#2e2014 0,#2e2014 30px,#24180e 30px,#24180e 32px);border:3px solid #6a5022;box-shadow:inset 0 0 0 2px #3a2a12,0 20px 60px rgba(0,0,0,.7)}
 #chest[data-st="kivi"]{background:repeating-linear-gradient(0deg,#3a3936 0,#3a3936 24px,#2a2927 24px,#2a2927 26px),#33322f;border:3px solid #1c1b19;box-shadow:inset 0 0 0 2px #55534e,0 20px 60px rgba(0,0,0,.7)}
 /* v3.06 onkiminen (fish.js): tärppi, väsytys, vesien nimet, kalastajan kirja */
-#fishHud{position:fixed;left:50%;top:auto;bottom:calc(108px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);   /* v3.39 käyttäjä: alas pikapaikkojen päälle, esinenimen (#hotName 80 px) yläpuolelle – ei päällekkäin */min-width:220px;text-align:center;font-size:13px;color:var(--fg);pointer-events:none;text-shadow:0 1px 3px #000}
+#fishHud{position:fixed;left:50%;top:auto;bottom:calc(108px + var(--sab,env(safe-area-inset-bottom,0px)));transform:translateX(-50%);   /* v3.39 käyttäjä: alas pikapaikkojen päälle, esinenimen (#hotName 80 px) yläpuolelle – ei päällekkäin */min-width:220px;text-align:center;font-size:13px;color:var(--fg);pointer-events:none;text-shadow:0 1px 3px #000}
 #fishHud.wait{opacity:.7}
 #fishHud.bite b{display:block;font:900 44px 'Uncial Antiqua',serif;color:#ffd24a;animation:fishPulse .3s infinite alternate;line-height:1} #fishHud.bite span{font-weight:700;color:#ffe9a8}
 @keyframes fishPulse{from{transform:scale(1)}to{transform:scale(1.25)}}
@@ -1045,11 +1061,11 @@ button:focus,select:focus{outline:none}
 #wbName small{display:block;font:600 13px 'Alegreya Sans',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#d8ecf6;opacity:.85;font-style:normal;margin-bottom:2px} #wbName b{font-weight:600}   /* v3.24 */
 #wbName{text-align:center;font-size:17px}#wbName.big{font-size:30px;top:16%}#wbName.big.on{animation:wbFade 5.6s ease forwards}
 #wbName.on{animation:wbFade 4.5s ease forwards} @keyframes wbFade{0%{opacity:0}18%{opacity:.85}70%{opacity:.85}100%{opacity:0}}
-#fishP{max-width:min(720px,calc(100vw - 32px));background:linear-gradient(180deg,rgba(60,90,110,.12),transparent 40%),var(--panel)}
+#fishP{max-width:min(720px,calc(calc(var(--vw,1vw)*100) - 32px));background:linear-gradient(180deg,rgba(60,90,110,.12),transparent 40%),var(--panel)}
 .fishT{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} .fishT th{text-align:left;color:var(--dim);font-weight:600;border-bottom:1px solid var(--line)} .fishT td{padding:3px 6px 3px 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .fishT tr.na{opacity:.55} .fishT .ic{display:inline-block;width:22px;height:22px;background-size:contain;vertical-align:middle;margin-right:6px} .fishT .ic.q{background:none;text-align:center;color:var(--dim)}
 .fishCols{display:grid;grid-template-columns:1fr 1fr;gap:16px} .fishCols ul{margin:4px 0;padding-left:16px;font-size:13px} .fishCols .fg{list-style:none;padding-left:0} .fishCols .fg li.ok{color:#9ad06a}
-@media (max-width:640px){.fishCols{grid-template-columns:1fr}}
+@media (max-width:640px){:where(html:not(.rot)) .fishCols{grid-template-columns:1fr}}@media (max-height:640px){:where(html.rot) .fishCols{grid-template-columns:1fr}}
 /* v3.07 käyttäjä: EI SELAIMEN OMAA VIERITYSPALKKIA – kaikki vieritettävät saavat pelin teeman mukaisen liukurin (DEV-valikot poikkeus).
    Tietoikkuna ei vieritä sivuttain (leveys lukittu, pitkät sanat rivittyvät). */
 :where(:not(#devP):not(#devMP):not(#devIP))::-webkit-scrollbar{width:9px;height:9px}
@@ -1081,10 +1097,13 @@ body.noActH #prompt{display:none!important}
 /* v3.10 Ohjaus › Ammattilaisille ja vertailuun: harmaa ja läpikuultava */
 .proSec{margin-top:26px;opacity:.5;filter:grayscale(1);transition:opacity .2s}.proSec:hover{opacity:.8} .proSec.soft{margin-top:14px}   /* v3.14 intron kevennykset harmaina */
 /* v3.13 maailmat: 6 paikkaa kiinteänä 3 × 2 -ruudukkona (ei vieritystä), pito-palkit, kopiointi-ilmoitus */
-@media (min-width:701px){#menu[data-view="worlds"] .mvBody{overflow:hidden;padding-top:12px;padding-bottom:14px}
-  #menu .worlds{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-  #menu .world{min-height:0;padding:12px 14px 12px;gap:8px}#menu .world .wInfo b{font-size:18px}#menu .world .wInfo span{font-size:12px;margin-top:2px}
-  #menu .world .wBtns .btn{padding:6px 8px}#menu .wNew{padding:10px 12px;gap:10px}#menu .wNew input.search{height:40px}#menu .wNew .mbtn{min-height:52px}}
+@media (min-width:701px){:where(html:not(.rot)) #menu[data-view="worlds"] .mvBody{overflow:hidden;padding-top:12px;padding-bottom:14px}
+  :where(html:not(.rot)) #menu .worlds{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  :where(html:not(.rot)) #menu .world{min-height:0;padding:12px 14px 12px;gap:8px}:where(html:not(.rot)) #menu .world .wInfo b{font-size:18px}:where(html:not(.rot)) #menu .world .wInfo span{font-size:12px;margin-top:2px}
+  :where(html:not(.rot)) #menu .world .wBtns .btn{padding:6px 8px}:where(html:not(.rot)) #menu .wNew{padding:10px 12px;gap:10px}:where(html:not(.rot)) #menu .wNew input.search{height:40px}:where(html:not(.rot)) #menu .wNew .mbtn{min-height:52px}}@media (min-height:701px){:where(html.rot) #menu[data-view="worlds"] .mvBody{overflow:hidden;padding-top:12px;padding-bottom:14px}
+  :where(html.rot) #menu .worlds{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  :where(html.rot) #menu .world{min-height:0;padding:12px 14px 12px;gap:8px}:where(html.rot) #menu .world .wInfo b{font-size:18px}:where(html.rot) #menu .world .wInfo span{font-size:12px;margin-top:2px}
+  :where(html.rot) #menu .world .wBtns .btn{padding:6px 8px}:where(html.rot) #menu .wNew{padding:10px 12px;gap:10px}:where(html.rot) #menu .wNew input.search{height:40px}:where(html.rot) #menu .wNew .mbtn{min-height:52px}}
 #menu .world{user-select:none;cursor:pointer;overflow:hidden}
 #menu .world::before,.holdBtn::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--qp,0)*100%);background:linear-gradient(90deg,#e8a44a,#ffd28a);box-shadow:0 0 10px rgba(255,190,100,.6);pointer-events:none;z-index:3}
 .holdBtn{position:relative;overflow:hidden}.holdBtn.holding{border-color:#ffd28a}
@@ -1093,9 +1112,9 @@ body.noActH #prompt{display:none!important}
 #keyDlgB .btn.big{padding:12px 34px;font-size:17px;min-width:150px}
 
 /* v3.14 Kalastajan pöytä, pakki, wow-ilmoitus (tackle.js) */
-#tkP{max-width:min(1180px,calc(100vw - 32px));width:1180px;background:linear-gradient(180deg,rgba(60,90,110,.14),transparent 45%),var(--panel)}
+#tkP{max-width:min(1180px,calc(calc(var(--vw,1vw)*100) - 32px));width:1180px;background:linear-gradient(180deg,rgba(60,90,110,.14),transparent 45%),var(--panel)}
 #tkBody{display:grid;grid-template-columns:1.25fr 1fr .9fr;gap:14px;align-items:start}
-@media (max-width:900px){#tkBody{grid-template-columns:1fr}}
+@media (max-width:900px){:where(html:not(.rot)) #tkBody{grid-template-columns:1fr}}@media (max-height:900px){:where(html.rot) #tkBody{grid-template-columns:1fr}}
 #tkBody .ic{display:inline-block;width:26px;height:26px;background-size:contain;background-repeat:no-repeat;vertical-align:middle;flex:none}
 #tkBody .ic.q{background:none;text-align:center;color:var(--dim);line-height:26px}
 .tkRods{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -1115,7 +1134,7 @@ body.noActH #prompt{display:none!important}
 #chest[data-st="pakki"]{background:linear-gradient(180deg,rgba(60,90,110,.16),transparent 45%),var(--panel)}
 #fishHud.tkHint{opacity:.62;font-size:12px}
 #tkWow{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;text-align:center;pointer-events:none;padding:18px 34px 16px;border-radius:6px;
-  background:radial-gradient(ellipse at center,rgba(20,40,52,.92),rgba(12,18,22,.82));border:1px solid #6aa8c8;box-shadow:0 0 40px rgba(95,200,230,.35);animation:tkWowIn .9s cubic-bezier(.2,1.4,.4,1) both;max-width:calc(100vw - 32px)}
+  background:radial-gradient(ellipse at center,rgba(20,40,52,.92),rgba(12,18,22,.82));border:1px solid #6aa8c8;box-shadow:0 0 40px rgba(95,200,230,.35);animation:tkWowIn .9s cubic-bezier(.2,1.4,.4,1) both;max-width:calc(calc(var(--vw,1vw)*100) - 32px)}
 #tkWow .tw1{font:400 34px 'Uncial Antiqua',serif;color:#e8f4fa;text-shadow:0 0 18px rgba(130,210,240,.8)}
 #tkWow .tw2{font-size:14px;color:#cfe0e8;margin:8px 0 10px;line-height:1.45}
 #tkWow .tw3{font:400 24px 'Uncial Antiqua',serif;color:#ffd24a;text-shadow:0 0 14px rgba(255,190,60,.8);animation:tkWowGlow 1.4s ease-in-out infinite alternate}
@@ -1125,9 +1144,9 @@ body.noActH #prompt{display:none!important}
 @keyframes tkWowGlow{from{text-shadow:0 0 8px rgba(255,190,60,.5)}to{text-shadow:0 0 22px rgba(255,210,90,1)}}
 
 /* v3.15 Kalastajan kirja: nahkakannet, aukeama, sivunumerot, kääntyvä lehti */
-#fishP.fbPanel{max-width:min(1100px,calc(100vw - 24px));width:1100px;overflow:hidden;padding:18px 18px 12px;background:radial-gradient(ellipse at 50% 40%,#4a2c18,#2a170c 75%);border:2px solid #6a4428;box-shadow:0 0 0 3px #1a0e06,0 12px 40px rgba(0,0,0,.7),inset 0 0 40px rgba(0,0,0,.6)}
+#fishP.fbPanel{max-width:min(1100px,calc(calc(var(--vw,1vw)*100) - 24px));width:1100px;overflow:hidden;padding:18px 18px 12px;background:radial-gradient(ellipse at 50% 40%,#4a2c18,#2a170c 75%);border:2px solid #6a4428;box-shadow:0 0 0 3px #1a0e06,0 12px 40px rgba(0,0,0,.7),inset 0 0 40px rgba(0,0,0,.6)}
 #fishP.fbPanel .close{z-index:5}
-.fbBook{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;perspective:2200px;min-height:min(70vh,640px);height:min(70vh,640px)}   /* v3.22 kiinteä korkeus: sivun vaihto ei venytä ikkunaa */
+.fbBook{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;perspective:2200px;min-height:min(calc(var(--vh,1vh)*70),640px);height:min(calc(var(--vh,1vh)*70),640px)}   /* v3.22 kiinteä korkeus: sivun vaihto ei venytä ikkunaa */
 .fbPg{position:relative;overflow:hidden;box-sizing:border-box;background:linear-gradient(90deg,#efe3c4,#f6ecd2 12%,#f3e7c8 88%,#e2d2ac);color:#2e2014;padding:22px 28px 34px;font-family:'Alegreya Sans',sans-serif;box-shadow:inset 0 0 30px rgba(120,80,30,.18)}
 .fbPg.L{border-radius:6px 0 0 6px;background:linear-gradient(90deg,#e8d9b6,#f3e8cc 10%,#f6ecd2 85%,#d8c49a)} .fbPg.R{border-radius:0 6px 6px 0;background:linear-gradient(90deg,#d8c49a,#f6ecd2 15%,#f3e8cc 90%,#e8d9b6)}
 .fbIn{height:100%;overflow:hidden} .fbIn h3{font:400 24px 'Uncial Antiqua',serif;color:#4a2a14;margin:0 0 8px;border-bottom:1px solid rgba(90,60,30,.3);padding-bottom:4px} .fbIn h4{margin:10px 0 4px;color:#5a3a1a}
@@ -1155,7 +1174,7 @@ body.noActH #prompt{display:none!important}
 .fbLeaf{position:absolute;top:0;bottom:0;width:50%;box-sizing:border-box;overflow:hidden;background:linear-gradient(90deg,#efe3c4,#f6ecd2);padding:22px 28px;color:#2e2014;box-shadow:0 0 20px rgba(0,0,0,.35);backface-visibility:hidden;z-index:3}
 .fbLeaf.fw{left:50%;transform-origin:left center;animation:fbFw .38s ease-in forwards} .fbLeaf.bw{left:0;transform-origin:right center;animation:fbBw .38s ease-in forwards}
 @keyframes fbFw{from{transform:rotateY(0)}to{transform:rotateY(-178deg)}} @keyframes fbBw{from{transform:rotateY(0)}to{transform:rotateY(178deg)}}
-@media (max-width:760px){.fbBook{grid-template-columns:1fr}.fbPg.R{display:none}}
+@media (max-width:760px){:where(html:not(.rot)) .fbBook{grid-template-columns:1fr}:where(html:not(.rot)) .fbPg.R{display:none}}@media (max-height:760px){:where(html.rot) .fbBook{grid-template-columns:1fr}:where(html.rot) .fbPg.R{display:none}}
 
 /* v3.16 tasonimikkeet, DEV-sivut */
 #invLvl{position:absolute;right:16px;bottom:7px;display:flex;gap:8px;align-items:baseline;font-size:12px;white-space:nowrap;pointer-events:none;color:var(--bone);text-shadow:0 1px 2px #000}   /* v3.28 nimike + taso repun oikeassa alakulmassa (reunasisennyksessä, ei peitä mitään) */
@@ -1176,7 +1195,7 @@ body.noActH #prompt{display:none!important}
 body:not(.showBH) #menu .mbtn.bhUsed small.bh,body:not(.showBH) #menu .mbtn.bhUsed .bh{display:none}
 /* v3.27 SAALISLAPPU: liukuu vasemmalta (kurkistaa 0,4 s), pysyy 6 s, liukuu pois; enintään 3 allekkain (fishphys.js lappu) – vasemman reunan väli tilarivin ja chatin välissä */
 #lappuBox{position:absolute;left:0;top:33%;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:4}
-#lappuBox .lappu{display:flex;align-items:center;gap:10px;max-width:min(440px,70vw);padding:8px 16px 8px 12px;border-radius:0 6px 6px 0;
+#lappuBox .lappu{display:flex;align-items:center;gap:10px;max-width:min(440px,calc(var(--vw,1vw)*70));padding:8px 16px 8px 12px;border-radius:0 6px 6px 0;
   background:linear-gradient(90deg,rgba(46,34,22,.95),rgba(30,23,16,.9));border:1px solid rgba(232,164,74,.35);border-left:none;box-shadow:0 4px 16px rgba(0,0,0,.5),inset 0 0 18px rgba(232,164,74,.06);
   transform:translateX(-105%);opacity:0;transition:transform .42s cubic-bezier(.2,.9,.3,1.15),opacity .3s}
 #lappuBox .lappu.on{transform:translateX(0);opacity:1}
@@ -1186,7 +1205,7 @@ body:not(.showBH) #menu .mbtn.bhUsed small.bh,body:not(.showBH) #menu .mbtn.bhUs
 #lappuBox .lappu.rec{border-color:rgba(255,210,90,.75);box-shadow:0 0 18px rgba(255,200,80,.35),0 4px 16px rgba(0,0,0,.5)}
 #lappuBox .lappu .mG{color:#a8a296}#lappuBox .lappu .mW{color:#fff}
 /* v3.27 SYVÄLLE NIELLYT KOUKKU: minipeli (punainen alue liikkuu, viiva hiirellä) */
-#hookG{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:min(380px,80vw);padding:10px 14px;background:rgba(19,17,14,.86);border:1px solid rgba(232,164,74,.5);border-radius:6px;text-align:center;z-index:5}
+#hookG{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:min(380px,calc(var(--vw,1vw)*80));padding:10px 14px;background:rgba(19,17,14,.86);border:1px solid rgba(232,164,74,.5);border-radius:6px;text-align:center;z-index:5}
 #hookG .hgT{font-weight:800;font-size:14px;margin-bottom:8px;color:#f3e6c4}
 #hookG .hgBar{position:relative;height:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #hookG .hgZ{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#d8443a,#9a2a22);opacity:.85}
@@ -1204,7 +1223,7 @@ body:not(.showBH) #menu .mbtn.bhUsed small.bh,body:not(.showBH) #menu .mbtn.bhUs
 #plaqueInfo .plR{display:flex;justify-content:space-between;gap:16px;padding:1px 0}#plaqueInfo .plR span{color:#cdb67a}#plaqueInfo .plR b{color:#fff6dc}
 /* v3.27 kalastajan nimi (näppäimistöllä, toimii hiiren lukituksessa) */
 #nameDlg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:9000}
-#nameDlg .ndBox{min-width:min(360px,86vw);padding:16px 20px;background:rgba(28,22,14,.96);border:1px solid #d4a83a;border-radius:6px;text-align:center;color:#f3e6c4}
+#nameDlg .ndBox{min-width:min(360px,calc(var(--vw,1vw)*86));padding:16px 20px;background:rgba(28,22,14,.96);border:1px solid #d4a83a;border-radius:6px;text-align:center;color:#f3e6c4}
 #nameDlg .ndT{font:400 20px 'Uncial Antiqua',serif;color:#ffe08a}#nameDlg .ndS{font-size:12.5px;opacity:.8;margin:4px 0 10px}
 #nameDlg .ndI{font-size:20px;font-weight:700;padding:6px 10px;border-bottom:2px solid #d4a83a;min-height:30px}#nameDlg .ndI i{animation:ndBlink 1s steps(1) infinite;font-style:normal;color:#ffe08a}
 #nameDlg .ndH{font-size:11.5px;opacity:.7;margin-top:8px}@keyframes ndBlink{50%{opacity:0}}
@@ -1248,7 +1267,7 @@ html.mob #hotbar .slot.mbTap{filter:brightness(1.35);transform:scale(.94)}
 #mb_crouch{right:158px;bottom:6px;width:46px;height:46px}
 #mb_run{right:150px;bottom:62px;width:46px;height:46px}
 /* yläreuna keskellä (tavoitteen ja minikartan välissä): palkki, ⋯-valikko, DEV, rakentaminen */
-#mobTop{zoom:var(--mbK,1);position:absolute;left:50%;transform:translateX(-50%);top:4px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;max-width:calc(56vw / var(--mbK,1))}   /* v3.57 isommat napit: rivi mahtuu myös kapeaan puhelimeen */
+#mobTop{zoom:var(--mbK,1);position:absolute;left:50%;transform:translateX(-50%);top:calc(4px + 2px / var(--mbK,1));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;max-width:calc(calc(var(--vw,1vw)*56) / var(--mbK,1))}   /* v3.57 isommat napit: rivi mahtuu myös kapeaan puhelimeen; v3.60 käyttäjä: 2 px irti yläreunasta (zoomista riippumatta) */
 #mobTop .mobG{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
 /* yläreunan napit: tiiviit pyöristetyt neliöt rivissä (Reppu, Rakenna, Lisää, Valikko; alla Lisää-rivi, DEV ja rakentaminen) */
 #mobTop .mb{width:42px;height:42px;border-radius:9px;border-width:1px;background:rgba(14,12,10,.55)}#mobTop .mb i{font-size:18px}#mobTop .mb s{font-size:7.5px;margin-top:2px}   /* v3.57 isommat (ennen 36) */
@@ -1268,9 +1287,9 @@ html.mob #hotbar .slot.mbTap{filter:brightness(1.35);transform:scale(.94)}
 #mobRot .mrIco{font-size:54px;display:flex;color:#f3e6c4;animation:mrTurn 2.2s ease-in-out infinite}#mobRot .mrT{font-family:'Uncial Antiqua',serif;font-size:24px;color:#e8a44a}#mobRot .mrN{font-size:15px;opacity:.75}
 @keyframes mrTurn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 /* HUD puhelimella: palkit pikapalkin yläpuolelle (vasen alakulma jää joystickille), viestit ylös keskelle, paino ja taso ylös */
-html.mob #bars{left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));flex-direction:row;width:auto;gap:8px}
+html.mob #bars{left:50%;transform:translateX(-50%);bottom:calc(76px + var(--sab,env(safe-area-inset-bottom,0px)));flex-direction:row;width:auto;gap:8px}
 html.mob #bars .bar{width:150px}
-html.mob #msgs{bottom:auto;top:72px;left:50%;transform:translateX(-50%);align-items:center;max-width:44vw;pointer-events:none}
+html.mob #msgs{bottom:auto;top:72px;left:50%;transform:translateX(-50%);align-items:center;max-width:calc(var(--vw,1vw)*44);pointer-events:none}
 html.mob #msgs>div:nth-last-child(n+5){display:none}   /* puhelimella viestit ylös keskelle (vasemmalla tila loppuu), enintään 4 kerrallaan */
 /* paino + taso yhtenä ruutuna vasemmassa reunassa tavoitteen alla (paikka mobHudPos, mobile.js), tilavaikutukset niiden alla */
 html.mob #weight,html.mob #lvlbox{left:16px;right:auto;bottom:auto;width:124px;box-sizing:border-box;font-size:11px;background:rgba(19,17,14,.75);padding:3px 8px;margin:0}
@@ -1298,7 +1317,7 @@ html.mob kbd.mkI .mbS,html.mob .kb.mkI .mbS{width:1em;height:1em;filter:none}
 /* valikot ja paneelit: kohtuullinen koko, isot vieritetään */
 html.mob .screen,html.mob .dlg,html.mob #splitDlg{zoom:var(--mobK,1)}
 html.mob #menu{overflow-y:auto}
-html.mob .panel:not(#inv){zoom:var(--mobK,1);max-height:calc((100vh - var(--sat,0px) - var(--sab,0px)) / var(--mobK,1) - 16px);max-width:calc((100vw - var(--sal,0px) - var(--sar,0px)) / var(--mobK,1) - 120px)}
+html.mob .panel:not(#inv){zoom:var(--mobK,1);max-height:calc((calc(var(--vh,1vh)*100) - var(--sat,0px) - var(--sab,0px)) / var(--mobK,1) - 16px);max-width:calc((calc(var(--vw,1vw)*100) - var(--sal,0px) - var(--sar,0px)) / var(--mobK,1) - 120px)}
 /* reppu: tilastot pois, matalampi → isommat ruudut sormelle */
 html.mob #inv{height:452px;left:calc(50% + var(--invX,0px))}   /* v3.50 siirto oikealle: vasen reuna jää Sulje/Pudota-napeille (fitInv) */
 html.mob #invSide{display:none}
@@ -1306,41 +1325,50 @@ html.mob #invGrid{height:auto}
 html.mob #buildhint{bottom:128px}
 html.mob .sld{touch-action:none}
 html.mob .spH{display:none}
-@media (max-width:700px){html.mob #bars .bar{width:96px}html.mob #bars{gap:5px}}
+@media (max-width:700px){html.mob:not(.rot) #bars .bar{width:96px}html.mob:not(.rot) #bars{gap:5px}}@media (max-height:700px){html.mob.rot #bars .bar{width:96px}html.mob.rot #bars{gap:5px}}
 
 /* ===== v3.50 MOBIILI: turva-alueet, iPhone, aloitusnappi, intro (vain html.mob / html.mobB – tietokoneella ei vaikutusta) ===== */
 html.mob,html.mobB{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+/* v3.60 käyttäjä: PAKOTETTU VAAKA (boot.js ROT). Pystyssä koko sivu (body) käännetään 90°; --rW/--rH = todellinen näkymä, --vw/--vh = käännetty (vaaka) näkymä.
+   Turva-alueet kierretään: rot90 (yläreuna vasemmalle) vasen = todellinen ylä, oikea = ala, ylä = oikea, ala = vasen; rotm päinvastoin. */
+html.rot{overflow:hidden;background:#000}
+html.rot body{position:fixed;left:0;top:0;margin:0;width:var(--rH);height:var(--rW);transform-origin:0 0}
+html.rot90 body{transform:translateX(var(--rW)) rotate(90deg)}
+html.rotm body{transform:translateY(var(--rH)) rotate(-90deg)}
+html.mobB.rot90,html.mob.rot90{--sal:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-left,0px)}
+html.mobB.rotm,html.mob.rotm{--sal:env(safe-area-inset-bottom,0px);--sar:env(safe-area-inset-top,0px);--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-right,0px)}
 /* HUD ja valikot loven ja pyöristettyjen kulmien sisäpuolelle (zoomattu elementti skaalaa omat reunansa → jaetaan kertoimella) */
 html.mob #hud{left:calc(var(--sal) / var(--hudK,1));right:calc(var(--sar) / var(--hudK,1))}
-html.mob .screen{padding-left:calc(clamp(16px,7vw,110px) + var(--sal) / var(--mobK,1));padding-right:calc(clamp(16px,7vw,110px) + var(--sar) / var(--mobK,1))}
-html.mob #menu .mView{left:calc(clamp(16px,6vw,100px) + var(--sal) / var(--mobK,1));right:calc(clamp(16px,5vw,90px) + var(--sar) / var(--mobK,1));top:calc(clamp(14px,4vh,40px) + var(--sat) / var(--mobK,1));bottom:calc(clamp(14px,4vh,40px) + var(--sab) / var(--mobK,1))}   /* v3.52 alivalikot turva-alueen sisään */
+html.mob .screen{padding-left:calc(clamp(16px,calc(var(--vw,1vw)*7),110px) + var(--sal) / var(--mobK,1));padding-right:calc(clamp(16px,calc(var(--vw,1vw)*7),110px) + var(--sar) / var(--mobK,1))}
+html.mob #menu .mView{left:calc(clamp(16px,calc(var(--vw,1vw)*6),100px) + var(--sal) / var(--mobK,1));right:calc(clamp(16px,calc(var(--vw,1vw)*5),90px) + var(--sar) / var(--mobK,1));top:calc(clamp(14px,calc(var(--vh,1vh)*4),40px) + var(--sat) / var(--mobK,1));bottom:calc(clamp(14px,calc(var(--vh,1vh)*4),40px) + var(--sab) / var(--mobK,1))}   /* v3.52 alivalikot turva-alueen sisään */
 html.mob .wTut{display:none!important}   /* v3.52 opastus ohitetaan mobiilissa → valinta pois */
 html.mob #bQuit.quitX{right:calc(18px + var(--sar) / var(--mobK,1));bottom:calc(16px + var(--sab) / var(--mobK,1))}
+html.mob #bMute.muteX{right:calc(18px + var(--sar) / var(--mobK,1));bottom:calc(62px + var(--sab) / var(--mobK,1))}
 /* repun pito: ruutu täyttyy reunasta, kun pitkä painallus etenee (puolitus kohderuutuun) */
 html.mob .slot.mbHold{animation:mbHold .52s linear forwards}
 @keyframes mbHold{from{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}to{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 0 10px rgba(255,255,255,.35)}}
 /* intro puhelimella: otsikko ja kartan nimi näytön korkeuden mukaan, eivät mene päällekkäin */
-html.mob #introT b{font-size:clamp(34px,13vh,92px)}
-html.mob #introT small{font-size:clamp(10px,3.2vh,18px);letter-spacing:.32em}
-html.mob #introT i{margin:6px auto;width:min(360px,46vw)}
+html.mob #introT b{font-size:clamp(34px,calc(var(--vh,1vh)*13),92px)}
+html.mob #introT small{font-size:clamp(10px,calc(var(--vh,1vh)*3.2),18px);letter-spacing:.32em}
+html.mob #introT i{margin:6px auto;width:min(360px,calc(var(--vw,1vw)*46))}
 html.mob #introT .skip{right:calc(18px + var(--sar));bottom:calc(14px + var(--sab));font-size:11px}
 /* aloitusjakso puhelimella (boot.js html.mobB): tekstit pienemmiksi matalalle vaakanäytölle */
 html.mobB #splash .spStage{padding-left:var(--sal);padding-right:var(--sar)}
-/* v3.59: iPhonen Safarissa vh = korkeus ilman palkkeja (liian iso) → svh = näkyvä korkeus (kotinäytöllä sama kuin vh, joten se ei muutu) */
-html.mobB #splash .spWarn b{font-size:clamp(18px,5.5vh,30px);font-size:clamp(18px,5.5svh,30px);margin-top:10px}
-html.mobB #splash .spWarn p{font-size:clamp(12px,3.6vh,16px);font-size:clamp(12px,3.6svh,16px);line-height:1.5;margin-top:8px}
-html.mobB #splash .spWarn .spEsc{font-size:clamp(11px,3.2vh,14px);font-size:clamp(11px,3.2svh,14px);max-width:min(560px,80vw)}
-html.mobB #splash .spDev{width:clamp(80px,26vh,150px);width:clamp(80px,26svh,150px)}
-html.mobB #splash .spStudioN{font-size:clamp(28px,11vh,74px);font-size:clamp(28px,11svh,74px)}
-html.mobB #splash .spStudioS,html.mobB #splash .spCopy{font-size:clamp(9px,2.8vh,13px);font-size:clamp(9px,2.8svh,13px)}
+/* v3.59: iPhonen Safarissa vh = korkeus ilman palkkeja (liian iso) → v3.60: mobiilissa --vh = näkyvä korkeus (boot.js ROT), joten vh-muunnos riittää */
+html.mobB #splash .spWarn b{font-size:clamp(18px,calc(var(--vh,1vh)*5.5),30px);margin-top:10px}
+html.mobB #splash .spWarn p{font-size:clamp(12px,calc(var(--vh,1vh)*3.6),16px);line-height:1.5;margin-top:8px}
+html.mobB #splash .spWarn .spEsc{font-size:clamp(11px,calc(var(--vh,1vh)*3.2),14px);max-width:min(560px,calc(var(--vw,1vw)*80))}
+html.mobB #splash .spDev{width:clamp(80px,calc(var(--vh,1vh)*26),150px)}
+html.mobB #splash .spStudioN{font-size:clamp(28px,calc(var(--vh,1vh)*11),74px)}
+html.mobB #splash .spStudioS,html.mobB #splash .spCopy{font-size:clamp(9px,calc(var(--vh,1vh)*2.8),13px)}
 html.mobB #splash .spStudio .spCopy>div{padding-bottom:max(14px,var(--sab,0px))}
-html.mobB #splash #spLogo{width:min(820px,76vw,196vh);width:min(820px,76vw,196svh)}   /* v3.59 käyttäjä: logo hieman pienempi, mahtuu myös Safarin palkkien kanssa */
-html.mobB #splash .ppPanel{max-width:calc(100vw - 32px - var(--sal) - var(--sar))}
+html.mobB #splash #spLogo{width:min(820px,calc(var(--vw,1vw)*76),calc(var(--vh,1vh)*196))}   /* v3.59 käyttäjä: logo hieman pienempi, mahtuu myös Safarin palkkien kanssa */
+html.mobB #splash .ppPanel{max-width:calc(calc(var(--vw,1vw)*100) - 32px - var(--sal) - var(--sar))}
 /* aloitusnappi: koko näytön päällä ennen aloitusjaksoa; napautus avaa äänet ja musiikin (boot.js gateShow) */
 #mobGate{position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;background:#000;opacity:0;transition:opacity .5s ease;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #mobGate.in{opacity:1}#mobGate.out{opacity:0;transition:opacity .6s ease;pointer-events:none}
-#mobGate .mgB{padding:clamp(11px,3.6vh,15px) clamp(26px,8vh,38px);border:1.5px solid rgba(240,226,194,.8);border-radius:10px;background:transparent;
-  font:600 clamp(16px,5.2vh,21px) var(--font-b);letter-spacing:.06em;color:#f0e2c2;white-space:nowrap;transition:transform .12s ease,background .12s ease}
+#mobGate .mgB{padding:clamp(11px,calc(var(--vh,1vh)*3.6),15px) clamp(26px,calc(var(--vh,1vh)*8),38px);border:1.5px solid rgba(240,226,194,.8);border-radius:10px;background:transparent;
+  font:600 clamp(16px,calc(var(--vh,1vh)*5.2),21px) var(--font-b);letter-spacing:.06em;color:#f0e2c2;white-space:nowrap;transition:transform .12s ease,background .12s ease}
 #mobGate.press .mgB{transform:scale(.96);background:rgba(240,226,194,.12)}
 /* v3.52 puhelin: nimen kysyminen tekstikentällä ja napeilla (fish.js angMob) */
 #nameDlg .ndIn{display:block;width:100%;box-sizing:border-box;margin:12px 0 10px;font-size:18px;text-align:center}
@@ -1365,5 +1393,36 @@ html.mobB #splash .ppPanel{max-width:calc(100vw - 32px - var(--sal) - var(--sar)
 @keyframes faWait{from{opacity:1}to{opacity:.55}}
 /* v3.57 käyttäjä (iPhone): iso kartta lähes koko ruudun kokoiseksi (saa peittää HUDin), selite 15 % isompana. Paneelin zoom = --mobK, joten px jaetaan sillä. */
 html.mob #mapP.panel{padding:8px;max-width:none;max-height:none}
-html.mob #bigmap{--mapS:min(calc((100vh - var(--sat,0px) - var(--sab,0px)) / var(--mobK,1) - 58px),calc((100vw - var(--sal,0px) - var(--sar,0px)) / var(--mobK,1) - 150px));width:var(--mapS);height:var(--mapS)}
+html.mob #bigmap{--mapS:min(calc((calc(var(--vh,1vh)*100) - var(--sat,0px) - var(--sab,0px)) / var(--mobK,1) - 58px),calc((calc(var(--vw,1vw)*100) - var(--sal,0px) - var(--sar,0px)) / var(--mobK,1) - 150px));width:var(--mapS);height:var(--mapS)}
 html.mob #mapP .legend{font-size:13.8px;margin-top:5px}
+/* v3.61 LOPPUTEKSTIT (ending.js): mustavalkoinen ruutu, valokiilat ja pöly (kanvaasi), taustalla valuvat kuvat, rullaava lista, lopuksi HIIDENMAA-logo */
+#endS{position:fixed;inset:0;z-index:9400;background:#000;opacity:0;overflow:hidden;cursor:none;color:#ececec;font-family:var(--font-cr);-webkit-user-select:none;user-select:none;touch-action:none}
+#endS[hidden]{display:none}
+#endS .enCt{position:absolute;inset:0;opacity:0;will-change:opacity}
+#endS .enBack{position:absolute;inset:-8%;background:center/cover no-repeat;filter:grayscale(1) blur(18px) brightness(.5);opacity:0;transition:opacity 3.5s ease;will-change:opacity}
+#endS .enPhs{position:absolute;inset:0;overflow:hidden}
+#endS .enPh{position:absolute;left:0;top:0;overflow:hidden;opacity:0;will-change:transform,opacity;box-shadow:0 0 50px 10px rgba(0,0,0,.85);outline:1px solid rgba(255,255,255,.12)}
+#endS .enPh img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05) brightness(.95);will-change:transform}
+#endS .enPh::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6))}
+#endS .enFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#endS .enVig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 72% at 50% 50%,transparent 35%,rgba(0,0,0,.8) 100%)}
+#endS .enRoll{position:absolute;left:50%;top:0;width:min(520px,calc(var(--vw,1vw)*36));text-align:center;will-change:transform;text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9);line-height:1.5}   /* v3.61 käyttäjä: pieni keskitetty teksti, isot välit */
+#endS .enLogoS{display:block;width:min(240px,calc(var(--vw,1vw)*20));height:auto;margin:0 auto;filter:grayscale(1) drop-shadow(0 4px 10px rgba(0,0,0,.9))}
+#endS .enPre{margin-top:10px;font-family:var(--font-ch);font-weight:600;font-size:min(11px,calc(var(--vh,1vh)*2.2));letter-spacing:.24em;text-transform:uppercase;color:#9a9a9a}
+#endS .enSec{margin-top:min(270px,calc(var(--vh,1vh)*42))}   /* v3.62 käyttäjä: osastojen välit roolivälien mukaan (n. 12 riviä) */
+#endS .enH{font-family:var(--font-ch);font-size:clamp(13px,calc(var(--vh,1vh)*3.1),16px);font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#f2f2f2;margin-bottom:min(48px,calc(var(--vh,1vh)*7.5))}
+#endS .enG{margin-top:min(84px,calc(var(--vh,1vh)*13))}   /* v3.62–v3.63 käyttäjä: ryhmien väliin n. 4 riviä */
+#endS .enH+.enG{margin-top:0}
+#endS .enR{margin-top:min(17px,calc(var(--vh,1vh)*2.7))}   /* v3.63 saman ryhmän tehtävät vierekkäin (n. 1 rivi) */
+#endS .enR:not(:has(.enRole)){margin-top:min(8px,calc(var(--vh,1vh)*1.3))}   /* nimilistan jatko (Testaajat) */
+#endS .enG>.enR:first-child{margin-top:0}
+#endS .enRole{font-family:var(--font-ch);font-weight:600;font-size:clamp(9px,calc(var(--vh,1vh)*2.1),10.5px);letter-spacing:.16em;text-transform:uppercase;color:#8e8e8e;margin-bottom:3px}
+#endS bdi{unicode-bidi:isolate}
+#endS .enN{font-size:clamp(11.5px,calc(var(--vh,1vh)*2.7),14px);font-weight:500;letter-spacing:.02em;color:#e2e2e2}
+#endS .enN.big{font-family:var(--font-ch);font-size:clamp(13px,calc(var(--vh,1vh)*3.1),16px);font-weight:800;letter-spacing:.08em;color:#fff}
+#endS .enPy{font-size:.86em;color:#9a9a9a}
+#endS .enSm{margin-top:min(26px,calc(var(--vh,1vh)*4));font-size:min(11px,calc(var(--vh,1vh)*2.2));color:#8c8c8c;font-style:italic}
+#endS .enCopy{font-family:var(--font-ch);font-size:min(11px,calc(var(--vh,1vh)*2.2));color:#7d7d7d;letter-spacing:.1em}
+#endS .enFin .enH{font-size:min(16px,calc(var(--vh,1vh)*3.1));color:#d0d0d0}
+#endS .enN.fin{font-family:var(--font-d);font-size:min(34px,calc(var(--vh,1vh)*6.5));color:#fff;line-height:1.25;text-shadow:0 0 24px rgba(255,255,255,.4),0 3px 14px #000}
+#endS .enLogo{position:absolute;left:50%;top:50%;width:min(820px,calc(var(--vw,1vw)*80));height:auto;opacity:0;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,140,50,.12));will-change:opacity,transform;backface-visibility:hidden}

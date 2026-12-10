@@ -144,7 +144,7 @@ function killMob(m){m.dead=true;m.deadT=0;m.ashDeath=m.burnT>0||!!m.fireHit;if(m
   P.kills++;bump('kills');bump('k_'+m.type);addXp(Math.round(m.def.hp/(m.type==='vartija'?2:5))+3,m.def.n);
   for(const [id,lo,hi] of [...m.def.drops,...(m.rv&&REALM_LOOT[m.realm]||[])]){const c=rint(rng,lo,hi);if(c>0){if(m.def.ai==='boss'||m.def.ai==='rboss')(m.bossLoot||(m.bossLoot=[])).push([id,c]);else spawnDrop(id,c,m.pos.x,m.pos.y+1,m.pos.z);}}   // v0.91: ulottuvuusversioilla lisäsaalis; v1.90 pomon saalis ilmestyy kuolema-animaatiossa
   if(m.archer&&Math.random()<.5)spawnDrop('nuolet',2+(Math.random()*4|0),m.pos.x,m.pos.y+1,m.pos.z);   // v1.42 jousikalmo pudottaa joskus nuolia
-  if(m.type==='vartija'&&!m.devSpawn){flags.boss=1;bossDefeated();}   /* v1.94: palkin piilotus/KUKISTETTU hoitaa bossBarTick */   // v1.91: DEV-luotu vartija ei kirjaa voittoa
+  if(m.type==='vartija'&&!m.devSpawn){const fin=!flags.won;flags.boss=1;if(fin&&typeof endBegin==='function')endBegin(m);bossDefeated();}   /* v3.61 ensimmäinen voitto → loppujakso (ending.js) */   /* v1.94: palkin piilotus/KUKISTETTU hoitaa bossBarTick */   // v1.91: DEV-luotu vartija ei kirjaa voittoa
   if(m.dunIdx!==undefined){dunKilled[m.dunIdx]=1;mobRespQueue('barrow',m.dunIdx,m.type);}   // v3.00 uusiutuu 20 min jonossa
   if(m.sinetti&&!flags.sinetti){flags.sinetti=1;spawnDrop('sinetti',1,m.pos.x,m.pos.y+1,m.pos.z);msg('Ylimyksen vyöltä putoaa Kalmon sinetti!','loot');}   // v2.62
   onMobKilled(m);
@@ -211,7 +211,7 @@ function fireBow(){
 let HURT_K=1;
 function hurtPlayer(dmg,fx,fz){if((state==='paused'&&!pauseRun)||state==='intro')return;   /* v3.13 käyttäjä: Käynnissä-tilassa valikon takana maailma on aito (kuin AFK) – vahinko ja kuolema */   // v1.43: valikon takana käynnissä oleva maailma ei vahingoita
   dmg*=HURT_K;
-  if(P.dead||P.invul>0||P.spawnProt>0||devOn('god'))return;
+  if(P.dead||P.invul>0||P.spawnProt>0||godOn())return;
   let d=dmg;const dx=fx-P.pos.x,dz=fz-P.pos.z,l=Math.hypot(dx,dz)||1;
   if(P.blocking){const facing=(Math.sin(P.yaw)*dx+Math.cos(P.yaw)*dz)/l;let sh=equipped('shield');if(sh&&!shieldOk(sh))sh=null;const blk=sh?ITEMS[sh.id].block*(1+.1*((sh.q||1)-1)):.3;
     if(facing>.2){const cost=d*(sh?SHIELD_COST[sh.id]||.9:.9);if(P.stam>=cost){P.stam-=cost;P.stamDelay=1;d*=1-Math.min(.95,blk);sfx('block');plSnd('lyonnit','torjunta');if(sh)shieldWear(sh);burst(P.pos.x+dx/l*.7,P.pos.y+1.2,P.pos.z+dz/l*.7,0xffe08a,6,3);}else{P.stam=0;P.stagger=1.2;msg('Torjunta murtui!','warn');}}}
@@ -282,7 +282,7 @@ function pieceLabel(p){if(PIECES[p.t].store)return 'Avaa '+PIECES[p.t].n.toLower
   case 'ahjo':return 'Käytä ahjoa';
   default:return null;}}
 const E_ANIM_T=.42;   // v3.06 E-toiminnon käsiliike (player.js)
-function interact(){if(P.insp)inspectStop();
+function interact(){if(ENDG.lock)return;   /* v3.61 loppujakso */if(P.insp)inspectStop();
   if(P.dead)return;const t=lookTarget;if(!t){if(typeof fishRelease==='function'&&fishRelease())return;   /* v3.27 kala kädessä veden äärellä → vapautus */if(typeof tkNoTarget==='function'&&tkNoTarget())return;resinNoTarget();return;}   /* v3.14 mato koukkuun vapa kädessä */P.eT=playTime;
   if(t.kind==='resin'){resinInteract(t.n);return;}   // v2.91
   if(t.kind==='care'){careInteract(t);return;}   // v3.08 farm.js

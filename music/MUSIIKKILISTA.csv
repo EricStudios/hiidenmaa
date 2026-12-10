@@ -1,20 +1,22 @@
 ﻿Nro,Ryhmä,Ääni (tiedostonimi),Tila,Tiedostot nyt,Milloin soi,Hakusanat (englanniksi)
-1,🎵 Valikko ja tauko,teema,✅ valmis (1),teema,Hiidenmaan teema: soi kerran HIIDENMAA-logosta päävalikkoon; myöhemmin päävalikossa harvemmin,epic orchestral nordic main theme
-2,🎵 Valikko ja tauko,lepohetki,✅ valmis (1),lepohetki,päävalikko teeman jälkeen (yleisin) ja taukovalikko; maailmassa joskus metsissä ja niityillä,calm nordic folk ambient
-3,🎵 Valikko ja tauko,tauko,✅ valmis (1),tauko,"taukovalikko (15 s jälkeen, yleisin) ja päävalikko","calm pause menu music, soft nordic"
-4,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",toivo,✅ valmis (1),toivo,"päivällä niityillä (yleisin), rannoilla; harvoin myös taukovalikossa","hopeful nordic folk, sunny meadow"
-5,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",aurinko,✅ valmis (1),aurinko,harvinainen: aurinkoinen päivä niityllä tai vuoren huipulla,"bright sunny nordic music, rare"
-6,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",herkka,✅ valmis (1),herkka,"lyhyt herkkä kappale tavallisissa biomeissa (metsät, niityt, suo, kangas, rannat, vuoret)",tender short nordic piano folk
-7,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",yon_rauha,✅ valmis (1),yon_rauha,"yöllä, kun on lämmin tai suojassa (nuotio, koti, katos); joskus myös niityillä ja metsissä","calm night music, warm campfire"
-8,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",yon_uhka,✅ valmis (1),yon_uhka,"yöllä, kun vihollisia jahtaa lähellä (voi alkaa hiljaisuuden keskeltä)","dark tense night music, enemies near"
-9,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",vuoristo,✅ valmis (1),vuoristo,vuoristossa ja tuntureilla (iloinen ja rauhallinen),calm cheerful mountain nordic music
-10,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",kalmanummi,✅ valmis (1),kalmanummi,Kalmanummella,eerie grey moor music
-11,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",kalavesi,✅ valmis (1),kalavesi,"kalastaessa (voi alkaa hiljaisuuden keskeltä), rannoilla ja merellä","calm lake fishing music, nordic"
-12,🌀 Ulottuvuudet ja Hautakumpu (alkaa sisään astuessa),syvyys,✅ valmis (1),syvyys,ulottuvuuksissa ja Hautakummussa (erityisesti Routaluola),deep stone dark ambient
-13,🌀 Ulottuvuudet ja Hautakumpu (alkaa sisään astuessa),kammo,✅ valmis (1),kammo,ulottuvuuksissa (erityisesti Kalmankammio ja Aarnihauta) ja Aarnimetsässä,scary dark ambient
-14,🌀 Ulottuvuudet ja Hautakumpu (alkaa sisään astuessa),kammo_rauha,✅ valmis (1),kammo_rauha,hiljainen kammo: vain Routaluolassa ja harvoin (v3.47),eerie calm dark ambient
-15,⚔️ Pomotaistelut,syvyyksien_valtiaat,✅ valmis (1),syvyyksien_valtiaat,"ulottuvuuksien pomot (Jäätär, Kalmaherra, Aarnihirviö): alkaa pomon herätessä, toistuu taistelun ajan (v3.48: entinen Vartijan taistelu)","epic boss battle music, nordic drums"
-16,⚔️ Pomotaistelut,vartijan_legenda,✅ valmis (1),vartijan_legenda,"Kalmanvartija: alkaa pomon herätessä, toistuu taistelun ajan (v3.48 käyttäjän uusi kappale)",legendary epic final boss battle music
-17,⚔️ Pomotaistelut,vartija_puolivali,⬜ puuttuu,lisää: vartija_puolivali.mp3,Kalmanvartija alle puolet terveydestä (puuttuessa vartijan_legenda jatkuu),"epic final boss battle music, climax"
-18,⚔️ Pomotaistelut,vartijan_voitto,✅ valmis (1),vartijan_voitto,Kalmanvartija kaatuu: voittotunnus soi kerran,triumphant victory fanfare
-19,🏆 Tapahtumat,ennatyskala,✅ valmis (1),ennatyskala,uusi ennätyskala (saalislappu): lyhyt teema soi kerran loppuun (ei pomotaistelun aikana),"short triumphant fishing fanfare, nordic folk, joyful"
+1,🎵 Valikko ja tauko,teema,✅ valmis (1),teema,Hiidenmaan teema: v3.61 vain pitkässä introssa (alkaa 1 s ennen HIIDENMAA-logoa); myöhemmin päävalikossa harvemmin,epic orchestral nordic main theme
+2,🎵 Valikko ja tauko,paavalikko,✅ valmis (1),paavalikko,"v3.61 päävalikon oma kappale: alkaa, kun käynnistyksen latausnäyttö päättyy (lyhyt ja pitkä intro); sen jälkeen päävalikon soittolistassa","nordic main menu music, warm orchestral"
+3,🎵 Valikko ja tauko,lepohetki,✅ valmis (1),lepohetki,päävalikko teeman jälkeen (yleisin) ja taukovalikko; maailmassa joskus metsissä ja niityillä,calm nordic folk ambient
+4,🎵 Valikko ja tauko,tauko,✅ valmis (1),tauko,"taukovalikko (15 s jälkeen, yleisin) ja päävalikko","calm pause menu music, soft nordic"
+5,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",toivo,✅ valmis (1),toivo,"päivällä niityillä (yleisin), rannoilla; harvoin myös taukovalikossa","hopeful nordic folk, sunny meadow"
+6,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",aurinko,✅ valmis (1),aurinko,harvinainen: aurinkoinen päivä niityllä tai vuoren huipulla,"bright sunny nordic music, rare"
+7,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",herkka,✅ valmis (1),herkka,"lyhyt herkkä kappale tavallisissa biomeissa (metsät, niityt, suo, kangas, rannat, vuoret)",tender short nordic piano folk
+8,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",yon_rauha,✅ valmis (1),yon_rauha,"yöllä, kun on lämmin tai suojassa (nuotio, koti, katos); joskus myös niityillä ja metsissä","calm night music, warm campfire"
+9,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",yon_uhka,✅ valmis (1),yon_uhka,"yöllä, kun vihollisia jahtaa lähellä (voi alkaa hiljaisuuden keskeltä)","dark tense night music, enemies near"
+10,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",vuoristo,✅ valmis (1),vuoristo,vuoristossa ja tuntureilla (iloinen ja rauhallinen),calm cheerful mountain nordic music
+11,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",kalmanummi,✅ valmis (1),kalmanummi,Kalmanummella,eerie grey moor music
+12,"🗺️ Maailma (satunnaisesti: 1/3 musiikkia, 2/3 hiljaisuutta)",kalavesi,✅ valmis (1),kalavesi,"kalastaessa (voi alkaa hiljaisuuden keskeltä), rannoilla ja merellä","calm lake fishing music, nordic"
+13,🌀 Ulottuvuudet ja Hautakumpu (alkaa sisään astuessa),syvyys,✅ valmis (1),syvyys,ulottuvuuksissa ja Hautakummussa (erityisesti Routaluola),deep stone dark ambient
+14,🌀 Ulottuvuudet ja Hautakumpu (alkaa sisään astuessa),kammo,✅ valmis (1),kammo,ulottuvuuksissa (erityisesti Kalmankammio ja Aarnihauta) ja Aarnimetsässä,scary dark ambient
+15,🌀 Ulottuvuudet ja Hautakumpu (alkaa sisään astuessa),kammo_rauha,✅ valmis (1),kammo_rauha,hiljainen kammo: vain Routaluolassa ja harvoin (v3.47),eerie calm dark ambient
+16,⚔️ Pomotaistelut,syvyyksien_valtiaat,✅ valmis (1),syvyyksien_valtiaat,"ulottuvuuksien pomot (Jäätär, Kalmaherra, Aarnihirviö): alkaa pomon herätessä, toistuu taistelun ajan (v3.48: entinen Vartijan taistelu)","epic boss battle music, nordic drums"
+17,⚔️ Pomotaistelut,vartijan_legenda,✅ valmis (1),vartijan_legenda,"Kalmanvartija: alkaa pomon herätessä, toistuu taistelun ajan (v3.48 käyttäjän uusi kappale)",legendary epic final boss battle music
+18,⚔️ Pomotaistelut,vartija_puolivali,⬜ puuttuu,lisää: vartija_puolivali.mp3,Kalmanvartija alle puolet terveydestä (puuttuessa vartijan_legenda jatkuu),"epic final boss battle music, climax"
+19,⚔️ Pomotaistelut,vartijan_voitto,✅ valmis (1),vartijan_voitto,"Kalmanvartija kaatuu: voittokappale soi kerran (v3.61 käyttäjän uusi ~52 s kappale, tyhjä alku pois); sen päätyttyä lopputekstit","epic triumphant victory theme, final boss defeated"
+20,🏆 Tapahtumat,ennatyskala,✅ valmis (1),ennatyskala,uusi ennätyskala (saalislappu): lyhyt teema soi kerran loppuun (ei pomotaistelun aikana),"short triumphant fishing fanfare, nordic folk, joyful"
+21,🏆 Tapahtumat,lopputekstit,✅ valmis (1),lopputekstit,v3.61 lopputekstit Kalmanvartijan kaatumisen jälkeen: soi kerran koko kappaleen (lista kestää kappale + 15 s),"emotional ending credits music, nordic orchestral, heartfelt"

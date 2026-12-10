@@ -1846,14 +1846,19 @@
    "cutv": 1
   },
   "mu/pomot/vartijan_voitto_0": {
-   "h": "2547f80014",
-   "src": "ac87fb0c922c",
-   "dur": 14.05,
+   "h": "6b8d07ff57",
+   "src": "82d5de81bfb2",
+   "dur": 53.55,
    "pv": 9,
-   "gain": -8.6,
-   "raw": 14.08,
+   "gain": -5.7,
+   "raw": 53.56,
    "f": "../music/valmiit/pomot_valmis/vartijan_voitto_0.mp3",
-   "cut": [],
+   "cut": [
+    [
+     14.9,
+     7.1
+    ]
+   ],
    "cutv": 1
   },
   "mu/tapahtumat/ennatyskala_0": {
@@ -1865,6 +1870,26 @@
    "raw": 7.76,
    "f": "../music/valmiit/tapahtumat_valmis/ennatyskala_0.mp3",
    "cut": [],
+   "cutv": 1
+  },
+  "mu/tapahtumat/lopputekstit_0": {
+   "h": "81f8b925dd",
+   "src": "780c4f6b331e",
+   "dur": 104.09,
+   "pv": 9,
+   "gain": -5.7,
+   "raw": 104.12,
+   "f": "../music/valmiit/tapahtumat_valmis/lopputekstit_0.mp3",
+   "cut": [
+    [
+     8.3,
+     5.9
+    ],
+    [
+     56.1,
+     6.2
+    ]
+   ],
    "cutv": 1
   },
   "mu/ulottuvuudet/kammo_0": {
@@ -2099,6 +2124,86 @@
     [
      193.2,
      7.1
+    ]
+   ],
+   "cutv": 1
+  },
+  "mu/valikko/paavalikko_0": {
+   "h": "353853259c",
+   "src": "d5941114d8d8",
+   "dur": 206.08,
+   "pv": 9,
+   "gain": -4.3,
+   "raw": 206.09,
+   "f": "../music/valmiit/valikko_valmis/paavalikko_0.mp3",
+   "cut": [
+    [
+     12.8,
+     8.7
+    ],
+    [
+     22.3,
+     6.6
+    ],
+    [
+     30.3,
+     4.6
+    ],
+    [
+     40.2,
+     4.4
+    ],
+    [
+     49.2,
+     4.4
+    ],
+    [
+     59.1,
+     6.3
+    ],
+    [
+     96.5,
+     6.6
+    ],
+    [
+     106.1,
+     4.6
+    ],
+    [
+     116.2,
+     6.1
+    ],
+    [
+     126.0,
+     4.7
+    ],
+    [
+     147.0,
+     4.0
+    ],
+    [
+     155.4,
+     13.3
+    ],
+    [
+     162.7,
+     5.4
+    ],
+    [
+     173.8,
+     7.4
+    ],
+    [
+     183.0,
+     4.5
+    ],
+    [
+     193.9,
+     5.2
+    ],
+    [
+     199.0,
+     5.7
     ]
    ],
    "cutv": 1

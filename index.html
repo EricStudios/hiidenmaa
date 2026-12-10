@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Hiidenmaa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=Uncial+Antiqua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=3.59">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=3.63">
 </head>
 <body>
 
@@ -57,13 +57,13 @@
   /* v1.60: valmis → kaksi ruutua odotusta (selain ehtii hengähtää), sitten vaalea leimahdus ja koristepartikkelit (.done, vain opacity/transform),
      1,7 s myöhemmin häivytys. Latauksen aikana (.loading) näkyy vain riimujen oranssi täyttyminen ja palkki. */
   window.__ldDone=function(){window.__ldSet(1);var s=document.getElementById('loadScr');if(!s||s.classList.contains('done')||s.dataset.fin)return;s.dataset.fin='1';
-    requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.remove('loading');s.classList.add('done');/* v2.59: latausnäytön ääni vain myöhemmissä latauksissa (tallennuksen jatkaminen, uusi maailma, karttavaihto) – pelin käynnistyksessä vain, jos asetus Latausnäytön ääni aina */{var M=(typeof SET!=='undefined'&&SET.ldSndM)||'all',lt=!!(s.dataset.later||window.__ldSndOnce);/* v2.99 oletus aina; asetus: ei käynnistyksessä / vain käynnistyksessä / ei koskaan */if(window.__bootSnd&&(M==='all'||(M==='later'&&lt)||(M==='start'&&!lt)))window.__bootSnd('lataus','lataus_valmis');}window.__ldSndOnce=0;setTimeout(function(){s.classList.add('out');window.__ldBusy=0;if(window.__ldAfter){try{window.__ldAfter();}catch(e){}window.__ldAfter=null;}setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},1400);},1700);});});};})();
+    requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.remove('loading');s.classList.add('done');/* v2.59: latausnäytön ääni vain myöhemmissä latauksissa (tallennuksen jatkaminen, uusi maailma, karttavaihto) – pelin käynnistyksessä vain, jos asetus Latausnäytön ääni aina */{var M=(typeof SET!=='undefined'&&SET.ldSndM)||'all',lt=!!(s.dataset.later||window.__ldSndOnce);/* v2.99 oletus aina; asetus: ei käynnistyksessä / vain käynnistyksessä / ei koskaan */if(window.__bootSnd&&(M==='all'||(M==='later'&&lt)||(M==='start'&&!lt)))window.__bootSnd('lataus','lataus_valmis');}window.__ldSndOnce=0;setTimeout(function(){s.classList.add('out');window.__ldBusy=0;/* v3.61 käynnistyksen lataus päättyi päävalikkoon → päävalikon kappale */if(!s.dataset.later){try{if(state==='menu'&&window.__mus&&window.__mus.menu)window.__mus.menu();}catch(e){}}if(window.__ldAfter){try{window.__ldAfter();}catch(e){}window.__ldAfter=null;}setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},1400);},1700);});});};})();
 </script>
 <!-- v1.55/v1.60: ensikäynnin aloitusjakso (studio → HIIDENMAA → varoitus → suorituskykytesti → siirtymä latausnäyttöön). Ohjaus: js/boot.js. -->
 <div id="splash" hidden>
   <div class="spStage spStudio"><div class="spStudioN">EricStudios</div><div class="spAmp">&amp;</div><div class="spStudioN n2">KSPK-tech</div>
     <div class="spCopy"><div>© 2026 EricStudios · KSPK-tech. Kaikki oikeudet pidätetään.<br>Hiidenmaa on itsenäinen peli. Kaikki hahmot, paikat ja tapahtumat ovat kuvitteellisia.<br><span id="spVer"></span></div></div></div>
-  <div class="spStage spTitle"><svg id="spLogo" viewBox="0 0 1000 230" aria-label="Hiidenmaa"></svg><div class="spSm"><i style="--x:-39vw;--y:-6vh;--dx:-99vw;--dy:-31vh;--s:1.06"></i><i style="--x:-28vw;--y:-8vh;--dx:-73vw;--dy:-37vh;--s:1.02"></i><i style="--x:-19vw;--y:-7vh;--dx:-51vw;--dy:-13vh;--s:0.90"></i><i style="--x:-7vw;--y:2vh;--dx:-12vw;--dy:9vh;--s:1.01"></i><i style="--x:8vw;--y:-8vh;--dx:27vw;--dy:-30vh;--s:0.91"></i><i style="--x:14vw;--y:-3vh;--dx:41vw;--dy:-19vh;--s:1.08"></i><i style="--x:28vw;--y:-2vh;--dx:73vw;--dy:-19vh;--s:0.87"></i><i style="--x:36vw;--y:3vh;--dx:92vw;--dy:5vh;--s:1.08"></i></div><i class="spVig"></i><i class="spFull"></i></div>
+  <div class="spStage spTitle"><svg id="spLogo" viewBox="0 0 1000 230" aria-label="Hiidenmaa"></svg><div class="spSm"><i style="--x:calc(var(--vw,1vw)*-39);--y:calc(var(--vh,1vh)*-6);--dx:calc(var(--vw,1vw)*-99);--dy:calc(var(--vh,1vh)*-31);--s:1.06"></i><i style="--x:calc(var(--vw,1vw)*-28);--y:calc(var(--vh,1vh)*-8);--dx:calc(var(--vw,1vw)*-73);--dy:calc(var(--vh,1vh)*-37);--s:1.02"></i><i style="--x:calc(var(--vw,1vw)*-19);--y:calc(var(--vh,1vh)*-7);--dx:calc(var(--vw,1vw)*-51);--dy:calc(var(--vh,1vh)*-13);--s:0.90"></i><i style="--x:calc(var(--vw,1vw)*-7);--y:calc(var(--vh,1vh)*2);--dx:calc(var(--vw,1vw)*-12);--dy:calc(var(--vh,1vh)*9);--s:1.01"></i><i style="--x:calc(var(--vw,1vw)*8);--y:calc(var(--vh,1vh)*-8);--dx:calc(var(--vw,1vw)*27);--dy:calc(var(--vh,1vh)*-30);--s:0.91"></i><i style="--x:calc(var(--vw,1vw)*14);--y:calc(var(--vh,1vh)*-3);--dx:calc(var(--vw,1vw)*41);--dy:calc(var(--vh,1vh)*-19);--s:1.08"></i><i style="--x:calc(var(--vw,1vw)*28);--y:calc(var(--vh,1vh)*-2);--dx:calc(var(--vw,1vw)*73);--dy:calc(var(--vh,1vh)*-19);--s:0.87"></i><i style="--x:calc(var(--vw,1vw)*36);--y:calc(var(--vh,1vh)*3);--dx:calc(var(--vw,1vw)*92);--dy:calc(var(--vh,1vh)*5);--s:1.08"></i></div><i class="spVig"></i><i class="spFull"></i></div>
   <div class="spStage spWarn"><svg class="spDev" viewBox="0 0 120 60" aria-hidden="true"><rect x="2" y="16" width="78" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
       <g fill="currentColor"><rect x="10" y="24" width="8" height="7" rx="1"/><rect x="21" y="24" width="8" height="7" rx="1"/><rect x="32" y="24" width="8" height="7" rx="1"/><rect x="43" y="24" width="8" height="7" rx="1"/><rect x="54" y="24" width="8" height="7" rx="1"/><rect x="65" y="24" width="8" height="7" rx="1"/>
       <rect x="10" y="34" width="8" height="7" rx="1"/><rect x="21" y="34" width="8" height="7" rx="1"/><rect x="32" y="34" width="8" height="7" rx="1"/><rect x="43" y="34" width="8" height="7" rx="1"/><rect x="54" y="34" width="8" height="7" rx="1"/><rect x="65" y="34" width="8" height="7" rx="1"/><rect x="20" y="44" width="42" height="6" rx="1"/></g>
@@ -75,53 +75,54 @@
   <div class="spStage spTrans"><div class="stGlow"></div>
     <svg class="stRing" viewBox="0 0 400 400" aria-hidden="true"><circle class="g" cx="200" cy="200" r="150"/><circle class="c1" cx="200" cy="200" r="150"/><circle class="c2" cx="200" cy="200" r="176"/>
       <g class="tk"><line transform="rotate(0.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(7.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(15.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(22.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(30.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(37.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(45.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(52.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(60.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(67.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(75.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(82.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(90.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(97.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(105.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(112.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(120.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(127.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(135.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(142.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(150.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(157.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(165.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(172.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(180.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(187.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(195.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(202.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(210.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(217.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(225.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(232.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(240.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(247.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(255.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(262.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(270.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(277.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(285.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(292.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(300.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(307.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(315.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(322.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(330.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(337.5 200 200)" x1="200" y1="58" x2="200" y2="62"/><line transform="rotate(345.0 200 200)" x1="200" y1="54" x2="200" y2="62"/><line transform="rotate(352.5 200 200)" x1="200" y1="58" x2="200" y2="62"/></g><g class="rn"><text transform="rotate(0 200 200)" x="200" y="38" style="--d:0">ᚠ</text><text transform="rotate(15 200 200)" x="200" y="38" style="--d:1">ᚢ</text><text transform="rotate(30 200 200)" x="200" y="38" style="--d:2">ᚦ</text><text transform="rotate(45 200 200)" x="200" y="38" style="--d:3">ᚨ</text><text transform="rotate(60 200 200)" x="200" y="38" style="--d:4">ᚱ</text><text transform="rotate(75 200 200)" x="200" y="38" style="--d:5">ᚲ</text><text transform="rotate(90 200 200)" x="200" y="38" style="--d:6">ᚷ</text><text transform="rotate(105 200 200)" x="200" y="38" style="--d:7">ᚹ</text><text transform="rotate(120 200 200)" x="200" y="38" style="--d:8">ᚺ</text><text transform="rotate(135 200 200)" x="200" y="38" style="--d:9">ᚾ</text><text transform="rotate(150 200 200)" x="200" y="38" style="--d:10">ᛁ</text><text transform="rotate(165 200 200)" x="200" y="38" style="--d:11">ᛃ</text><text transform="rotate(180 200 200)" x="200" y="38" style="--d:12">ᛇ</text><text transform="rotate(195 200 200)" x="200" y="38" style="--d:13">ᛈ</text><text transform="rotate(210 200 200)" x="200" y="38" style="--d:14">ᛉ</text><text transform="rotate(225 200 200)" x="200" y="38" style="--d:15">ᛊ</text><text transform="rotate(240 200 200)" x="200" y="38" style="--d:16">ᛏ</text><text transform="rotate(255 200 200)" x="200" y="38" style="--d:17">ᛒ</text><text transform="rotate(270 200 200)" x="200" y="38" style="--d:18">ᛖ</text><text transform="rotate(285 200 200)" x="200" y="38" style="--d:19">ᛗ</text><text transform="rotate(300 200 200)" x="200" y="38" style="--d:20">ᛚ</text><text transform="rotate(315 200 200)" x="200" y="38" style="--d:21">ᛜ</text><text transform="rotate(330 200 200)" x="200" y="38" style="--d:22">ᛞ</text><text transform="rotate(345 200 200)" x="200" y="38" style="--d:23">ᛟ</text></g></svg>
-    <div class="stCyc"><span style="--i:0">ᚺ</span><span style="--i:1">ᛁ</span><span style="--i:2">ᛁ</span><span style="--i:3">ᛞ</span><span style="--i:4">ᛖ</span><span style="--i:5">ᚾ</span><span style="--i:6">ᛗ</span><span style="--i:7">ᚨ</span><span style="--i:8">ᚨ</span></div><div class="stFin"><span class="h">ᚺ</span><span style="--tx:-30.4vmin;--ty:19.1vmin;--rot:-26.0deg;--d:0.15s">ᛁ</span><span style="--tx:-22.8vmin;--ty:14.4vmin;--rot:-19.5deg;--d:0.10s">ᛁ</span><span style="--tx:-15.2vmin;--ty:10.7vmin;--rot:-13.0deg;--d:0.05s">ᛞ</span><span style="--tx:-7.6vmin;--ty:8.2vmin;--rot:-6.5deg;--d:0.00s">ᛖ</span><span style="--tx:7.6vmin;--ty:8.2vmin;--rot:6.5deg;--d:0.00s">ᚾ</span><span style="--tx:15.2vmin;--ty:10.7vmin;--rot:13.0deg;--d:0.05s">ᛗ</span><span style="--tx:22.8vmin;--ty:14.4vmin;--rot:19.5deg;--d:0.10s">ᚨ</span><span style="--tx:30.4vmin;--ty:19.1vmin;--rot:26.0deg;--d:0.15s">ᚨ</span></div><div class="stSp"><i style="--dx:37.2vmin;--dy:-0.4vmin;--t:0.97s"></i><i style="--dx:34.8vmin;--dy:9.9vmin;--t:0.83s"></i><i style="--dx:31.9vmin;--dy:17.2vmin;--t:0.85s"></i><i style="--dx:16.7vmin;--dy:22.3vmin;--t:0.72s"></i><i style="--dx:21.2vmin;--dy:36.5vmin;--t:0.88s"></i><i style="--dx:11.4vmin;--dy:44.2vmin;--t:0.99s"></i><i style="--dx:-6.8vmin;--dy:37.7vmin;--t:0.66s"></i><i style="--dx:-11.2vmin;--dy:34.8vmin;--t:0.62s"></i><i style="--dx:-18.4vmin;--dy:24.7vmin;--t:0.61s"></i><i style="--dx:-29.1vmin;--dy:19.1vmin;--t:0.94s"></i><i style="--dx:-37.3vmin;--dy:10.8vmin;--t:0.80s"></i><i style="--dx:-35.1vmin;--dy:-1.4vmin;--t:0.71s"></i><i style="--dx:-42.2vmin;--dy:-18.1vmin;--t:0.94s"></i><i style="--dx:-26.3vmin;--dy:-18.8vmin;--t:0.69s"></i><i style="--dx:-19.0vmin;--dy:-19.8vmin;--t:0.91s"></i><i style="--dx:-18.8vmin;--dy:-38.6vmin;--t:0.75s"></i><i style="--dx:-1.4vmin;--dy:-42.9vmin;--t:0.60s"></i><i style="--dx:3.2vmin;--dy:-44.1vmin;--t:0.79s"></i><i style="--dx:17.6vmin;--dy:-29.1vmin;--t:0.63s"></i><i style="--dx:28.2vmin;--dy:-30.6vmin;--t:0.71s"></i><i style="--dx:25.6vmin;--dy:-20.3vmin;--t:0.99s"></i><i style="--dx:27.7vmin;--dy:-6.3vmin;--t:0.70s"></i></div><i class="stWave"></i><i class="stWave w2"></i><i class="stFlash"></i></div>
+    <div class="stCyc"><span style="--i:0">ᚺ</span><span style="--i:1">ᛁ</span><span style="--i:2">ᛁ</span><span style="--i:3">ᛞ</span><span style="--i:4">ᛖ</span><span style="--i:5">ᚾ</span><span style="--i:6">ᛗ</span><span style="--i:7">ᚨ</span><span style="--i:8">ᚨ</span></div><div class="stFin"><span class="h">ᚺ</span><span style="--tx:calc(min(var(--vw,1vw),var(--vh,1vh))*-30.4);--ty:calc(min(var(--vw,1vw),var(--vh,1vh))*19.1);--rot:-26.0deg;--d:0.15s">ᛁ</span><span style="--tx:calc(min(var(--vw,1vw),var(--vh,1vh))*-22.8);--ty:calc(min(var(--vw,1vw),var(--vh,1vh))*14.4);--rot:-19.5deg;--d:0.10s">ᛁ</span><span style="--tx:calc(min(var(--vw,1vw),var(--vh,1vh))*-15.2);--ty:calc(min(var(--vw,1vw),var(--vh,1vh))*10.7);--rot:-13.0deg;--d:0.05s">ᛞ</span><span style="--tx:calc(min(var(--vw,1vw),var(--vh,1vh))*-7.6);--ty:calc(min(var(--vw,1vw),var(--vh,1vh))*8.2);--rot:-6.5deg;--d:0.00s">ᛖ</span><span style="--tx:calc(min(var(--vw,1vw),var(--vh,1vh))*7.6);--ty:calc(min(var(--vw,1vw),var(--vh,1vh))*8.2);--rot:6.5deg;--d:0.00s">ᚾ</span><span style="--tx:calc(min(var(--vw,1vw),var(--vh,1vh))*15.2);--ty:calc(min(var(--vw,1vw),var(--vh,1vh))*10.7);--rot:13.0deg;--d:0.05s">ᛗ</span><span style="--tx:calc(min(var(--vw,1vw),var(--vh,1vh))*22.8);--ty:calc(min(var(--vw,1vw),var(--vh,1vh))*14.4);--rot:19.5deg;--d:0.10s">ᚨ</span><span style="--tx:calc(min(var(--vw,1vw),var(--vh,1vh))*30.4);--ty:calc(min(var(--vw,1vw),var(--vh,1vh))*19.1);--rot:26.0deg;--d:0.15s">ᚨ</span></div><div class="stSp"><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*37.2);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-0.4);--t:0.97s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*34.8);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*9.9);--t:0.83s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*31.9);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*17.2);--t:0.85s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*16.7);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*22.3);--t:0.72s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*21.2);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*36.5);--t:0.88s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*11.4);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*44.2);--t:0.99s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-6.8);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*37.7);--t:0.66s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-11.2);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*34.8);--t:0.62s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-18.4);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*24.7);--t:0.61s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-29.1);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*19.1);--t:0.94s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-37.3);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*10.8);--t:0.80s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-35.1);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-1.4);--t:0.71s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-42.2);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-18.1);--t:0.94s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-26.3);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-18.8);--t:0.69s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-19.0);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-19.8);--t:0.91s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-18.8);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-38.6);--t:0.75s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*-1.4);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-42.9);--t:0.60s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*3.2);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-44.1);--t:0.79s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*17.6);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-29.1);--t:0.63s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*28.2);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-30.6);--t:0.71s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*25.6);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-20.3);--t:0.99s"></i><i style="--dx:calc(min(var(--vw,1vw),var(--vh,1vh))*27.7);--dy:calc(min(var(--vw,1vw),var(--vh,1vh))*-6.3);--t:0.70s"></i></div><i class="stWave"></i><i class="stWave w2"></i><i class="stFlash"></i></div>
   <div class="spSkip">Ohita: mikä tahansa näppäin</div>
 </div>
 <script>/* v1.60: pelin skriptit (latausjärjestys!) ladataan js/boot.js:ssä vasta aloitusjakson ja testin jälkeen. Ensimmäinen = three.js. */
 window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-  'js/core.js?v=3.59',
-  'js/world.js?v=3.59',
-  'js/render.js?v=3.59',
-  'js/collision.js?v=3.59',
-  'js/items.js?v=3.59',
-  'js/audio.js?v=3.59',
-  'js/models.js?v=3.59',
-  'js/bossmodels.js?v=3.59',
-  'js/resources.js?v=3.59',
-  'js/landmarks.js?v=3.59',
-  'js/pieces.js?v=3.59',
-  'js/mobs.js?v=3.59',
-  'js/dungeons.js?v=3.59',
-  'js/story.js?v=3.59',
-  'js/state.js?v=3.59',
-  'js/effects.js?v=3.59',
-  'js/settings.js?v=3.59',
-  'js/input.js?v=3.59',
-  'js/actions.js?v=3.59',
-  'js/resin.js?v=3.59',
-  'js/pot.js?v=3.59',
-  'js/farm.js?v=3.59',
-  'js/smelt.js?v=3.59',
-  'js/fish.js?v=3.59',
-  'js/tackle.js?v=3.59',
-  'js/fishbook.js?v=3.59',
-  'js/fishphys.js?v=3.59',
-  'js/inspect.js?v=3.59',
-  'js/building.js?v=3.59',
-  'js/environment.js?v=3.59',
-  'js/player.js?v=3.59',
-  'js/ai.js?v=3.59',
-  'js/camera.js?v=3.59',
-  'js/ui.js?v=3.59',
-  'js/buildinfo.js?v=3.59',
-  'js/progress.js?v=3.59',
-  'js/tutorial.js?v=3.59',
-  'js/save.js?v=3.59',
-  'js/menubg.js?v=3.59',
-  'js/mobile.js?v=3.59',
-  'js/main.js?v=3.59'];</script>
-<script src="js/boot.js?v=3.59"></script>
+  'js/core.js?v=3.63',
+  'js/world.js?v=3.63',
+  'js/render.js?v=3.63',
+  'js/collision.js?v=3.63',
+  'js/items.js?v=3.63',
+  'js/audio.js?v=3.63',
+  'js/models.js?v=3.63',
+  'js/bossmodels.js?v=3.63',
+  'js/resources.js?v=3.63',
+  'js/landmarks.js?v=3.63',
+  'js/pieces.js?v=3.63',
+  'js/mobs.js?v=3.63',
+  'js/dungeons.js?v=3.63',
+  'js/story.js?v=3.63',
+  'js/state.js?v=3.63',
+  'js/effects.js?v=3.63',
+  'js/settings.js?v=3.63',
+  'js/input.js?v=3.63',
+  'js/actions.js?v=3.63',
+  'js/resin.js?v=3.63',
+  'js/pot.js?v=3.63',
+  'js/farm.js?v=3.63',
+  'js/smelt.js?v=3.63',
+  'js/fish.js?v=3.63',
+  'js/tackle.js?v=3.63',
+  'js/fishbook.js?v=3.63',
+  'js/fishphys.js?v=3.63',
+  'js/inspect.js?v=3.63',
+  'js/building.js?v=3.63',
+  'js/environment.js?v=3.63',
+  'js/player.js?v=3.63',
+  'js/ai.js?v=3.63',
+  'js/camera.js?v=3.63',
+  'js/ui.js?v=3.63',
+  'js/buildinfo.js?v=3.63',
+  'js/progress.js?v=3.63',
+  'js/tutorial.js?v=3.63',
+  'js/save.js?v=3.63',
+  'js/menubg.js?v=3.63',
+  'js/ending.js?v=3.63',
+  'js/mobile.js?v=3.63',
+  'js/main.js?v=3.63'];</script>
+<script src="js/boot.js?v=3.63"></script>
 <div id="game"></div>
 <div id="uwTint"></div><div id="drownV"></div><div id="hurt"></div>
 <div id="introT" hidden><b>Hiidenmaa</b><i></i><small id="introMap"></small><span class="skip">Ohita: napsauta hiirellä</span></div>
@@ -246,10 +247,12 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
 <div id="menu" class="screen" data-view="main">
   <!-- v3.02 käyttäjä: Poistu pelistä = himmeä ruksi oikeassa alakulmassa, teksti hiiren ollessa päällä, pidä pohjassa 1 s -->
   <button id="bQuit" class="quitX" aria-label="Poistu pelistä (pidä pohjassa 1 s)"><span class="qFill" aria-hidden="true"></span><span class="qTxt">Poistu pelistä <small>pidä pohjassa 1 s</small></span><span class="qX" aria-hidden="true">✕</span></button>
+  <!-- v3.60 käyttäjä: mykistys Poistu-ruksin yläpuolella kaikilla alustoilla = kaikkien äänten voimakkuus (master) 0 % ja takaisin; toisto ei muutu -->
+  <button id="bMute" class="muteX" aria-label="Mykistä äänet" aria-pressed="false"><span class="qTxt">Mykistä äänet</span><span class="qX" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor" stroke="none"/><path class="mW" d="M16 8.6a4.8 4.8 0 0 1 0 6.8M18.6 6a8.5 8.5 0 0 1 0 12"/><path class="mN" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></span></button>
   <canvas id="menuFx"></canvas>
   <!-- v1.46: päänäkymä (ei vieritystä) ja vaihtuva leveä näkymä (Maailmat / Näppäimet / Asetukset), Takaisin-painike tai P -->
   <div class="inner mHome">
-    <h1 class="title mTitle"><small>Selviytymispeli · versio 3.59 <span class="eaTag">Early Access 1.3</span></small><span class="tWord" data-text="Hiidenmaa">Hiidenmaa</span><span class="tRunes" aria-hidden="true">ᚺᛁᛁᛞᛖᚾᛗᚨᚨ</span></h1>
+    <h1 class="title mTitle"><small>Selviytymispeli · versio 3.63 <span class="eaTag">Early Access 1.3</span></small><span class="tWord" data-text="Hiidenmaa">Hiidenmaa</span><span class="tRunes" aria-hidden="true">ᚺᛁᛁᛞᛖᚾᛗᚨᚨ</span></h1>
     <p class="lede">Haaksirikko jätti sinut saarelle, jota yhdeksän talven ajan on hallinnut kivinen Kalmanvartija. Kaada puita, rakenna suoja ennen yötä, tao kuparista ase ja herätä vartija kivikehässä.</p>
     <div class="menuBtns">
       <p class="note" id="mapName" style="margin:0 0 6px"></p>
@@ -283,7 +286,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
 <div id="deadS" class="screen" hidden>
   <div class="inner">
     <svg class="deadSkull" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5C18.7 5 9 14.5 9 27.2c0 7.6 3.5 12.8 8.4 15.9v6.6c0 2 1.6 3.6 3.6 3.6h2.2v4.2c0 1.1.9 2 2 2h2.4c1.1 0 2-.9 2-2v-4.2h4.8v4.2c0 1.1.9 2 2 2h2.4c1.1 0 2-.9 2-2v-4.2H43c2 0 3.6-1.6 3.6-3.6v-6.6c4.9-3.1 8.4-8.3 8.4-15.9C55 14.5 45.3 5 32 5z" fill="currentColor"/><ellipse cx="22.5" cy="29" rx="6.6" ry="7.4" fill="#120d09"/><ellipse cx="41.5" cy="29" rx="6.6" ry="7.4" fill="#120d09"/><path d="M32 36.5l-4.2 7.2h8.4z" fill="#120d09"/><path d="M27 11.5c-6 2-10 6.5-11 12.5" stroke="rgba(255,255,255,.18)" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
-    <h1 class="title" id="deadT" style="font-size:clamp(34px,5.4vw,50px)">Kaaduit</h1>
+    <h1 class="title" id="deadT" style="font-size:clamp(34px,calc(var(--vw,1vw)*5.4),50px)">Kaaduit</h1>
     <p class="deadCause" id="deadC"></p>
     <p class="lede" id="deadG">Tavarasi jäivät hautakasaan kuolinpaikalle. Hae ne takaisin – kasa näkyy kartalla.</p>
     <div class="deadTipBox" id="deadTipBox" hidden><b class="dtHead">Vinkki</b><p class="deadTip" id="deadTip" hidden></p></div>
@@ -303,7 +306,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
 <script>
 /* v1.26 käynnistysvahti: näyttää virheet ruudulla (versio mukana) ja ohjeen, jos peli ei käynnisty 20 s:ssa.
    Syy: v1.23:ssa peli kaatui käynnistyksessä hiljaa (musta ruutu); raw.githack/selain voi myös näyttää vanhaa versiota välimuistista. */
-window.HV='3.59';(function(){function box(t){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,720px);padding:10px 14px;background:rgba(60,12,10,.94);border:1px solid #e0614f;border-radius:4px;color:#f3e6d8;font:600 13px/1.4 sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);}
+window.HV='3.63';(function(){function box(t){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;max-width:min(calc(var(--vw,1vw)*92),720px);padding:10px 14px;background:rgba(60,12,10,.94);border:1px solid #e0614f;border-radius:4px;color:#f3e6d8;font:600 13px/1.4 sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);}
   b.dataset.m=(b.dataset.m?b.dataset.m+'\n':'')+t;b.textContent=b.dataset.m+'\n(Hiidenmaa versio '+window.HV+'. Jos versio on vanha, paina Ctrl+F5 tai käytä commit-linkkiä.)';}
   window.__bootBox=box;var n=0;window.addEventListener('error',function(e){/* v1.38: 'Script error.' ilman tiedostoa = toisen sivuston skripti (yleensä selainlaajennus, esim. kääntäjä); ei näytetä pelaajalle */if(/^Script error\.?$/.test(e.message||'')&&!e.filename){window.__xerr=(window.__xerr||0)+1;return;}if(++n>3)return;box('Virhe: '+(e.message||e)+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''));});
   /* v1.60: ajastin alkaa vasta kun pelin lataus alkaa (aloitusjakso ja testi kestävät pitkään); jos boot.js puuttuu, heti */

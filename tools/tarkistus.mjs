@@ -778,7 +778,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
     ck('ääni',FB_TURN_V===.7&&/'kartta',\{v:FB_TURN_V\}/.test(fbTurn.toString()));
     const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules].map(r=>r.cssText);}catch(er){return [];}}).join('\n');
-    ck('kirja',/\.fbBook \{[^}]*height: min\(70vh, 640px\)/.test(css)&&/\.fbLeaf \{[^}]*box-sizing: border-box/.test(css)&&/#fishP\.fbPanel \{[^}]*overflow: hidden/.test(css));
+    ck('kirja',/\.fbBook \{[^}]*height: min\((70vh|calc\(var\(--vh, ?1vh\) ?\* ?70\)), ?640px\)/.test(css)&&/\.fbLeaf \{[^}]*box-sizing: border-box/.test(css)&&/#fishP\.fbPanel \{[^}]*overflow: hidden/.test(css));
     ck('tietoikkuna',BINFO_DELAY===.6&&BINFO_HIDE===10&&BINFO_FADE>0&&/biFade/.test(binfoHideSoon.toString())&&/if\(t\)\{clearTimeout/.test(binfoHover.toString()));
     ck('koko',/#build \{[^}]*min-height: min\(560px/.test(css));
     return e.length?'virhe: '+e.join(', '):true;});
@@ -1329,7 +1329,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       g.children[1].material.depthTest===false&&g.children[1].material.stencilFunc===THREE.EqualStencilFunc&&Math.abs(terrainH(ex-.25,ez)-y)<.01&&barrowMound(ex-1,ez)===0;
     const pv=dayN,v=[];for(let n=1;n<=300;n++){dayN=n;moorDayN=-1;v.push(moorDay());}dayN=pv;moorDayN=-1;const full=v.filter(x=>x===1).length/300;
     const pk=moorK;moorK=1;moorSatSet();const f1=renderer.domElement.style.filter;moorK=0;moorSatSet();const f0=renderer.domElement.style.filter;moorK=pk;moorSatSet();
-    const b=MOOR_P===.6&&MOOR_LO===.55&&full>.48&&full<.72&&v.every(x=>x===1||x>=.55&&x<=.8)&&/saturate\(0\.58\)/.test(f1)&&f0===''&&/moorK=lerp\(moorK,bh==='moor'\?moorDay\(\):0/.test(updateEnvironment.toString())&&MOOR_FAR===52&&MOOR_GREY===.7&&MOOR_IN===.2&&/moorK\*\.5/.test(updateSky.toString()+updateEnvironment.toString())&&/lerp\(fr,MOOR_FAR,moorK\)/.test(updateEnvironment.toString());
+    const b=MOOR_P===.6&&MOOR_LO===.55&&full>.48&&full<.72&&v.every(x=>x===1||x>=.55&&x<=.8)&&/saturate\(0\.58\)/.test(f1)&&f0===''&&/moorK=lerp\(moorK,bh==='moor'\?moorDay\(\)\*\(1-MOOR_HEAL\):0/.test(updateEnvironment.toString())&&MOOR_FAR===52&&MOOR_GREY===.7&&MOOR_IN===.2&&/moorK\*\.5/.test(updateSky.toString()+updateEnvironment.toString())&&/lerp\(fr,MOOR_FAR,moorK\)/.test(updateEnvironment.toString());
     const sv=Object.assign({},SET);Object.assign(SET,PRESETS[7]);applyGfx();const u=cloudDeck.material===deckSoftMat&&cloudDeck.geometry===deckSoftGeo;
     Object.assign(SET,PRESETS[3]);applyGfx();const lo=cloudDeck.material===deckOld.mat;Object.assign(SET,sv);applyGfx();
     const c=u&&lo&&deckSoftMat.map.wrapS===THREE.RepeatWrapping&&DECK_SOFT_R<1000;
@@ -1833,7 +1833,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v1.94 viimeinen pomo: rauharuutu, 2 s sulkemisesta ilmoitus ja tyhjennetyt maailman arkut täyttyvät 8 esineellä',()=>{const fc=fo('fc'),W=worldChests(),sv=JSON.stringify(fc),pp=flags.peacePend;
     fc[W[0].key]=Array(8).fill(null);fc[W[1].key]=[{id:'kivi',n:1,q:1},...Array(7).fill(null)];delete fc[W[2].key];flags.peacePend=1;peaceRefill();
     const a=fc[W[0].key].filter(Boolean),ok=a.length===8&&new Set(a.map(x=>x.id)).size===8&&fc[W[1].key].filter(Boolean).length===1&&!fc[W[2].key]&&!flags.peacePend;
-    const src=bossVictory.toString()+peaceTick.toString();const ok2=/allBossesDown\(\)/.test(src)&&/setTimeout\(peaceRefill,2000\)/.test(src)&&/winS'\)\.hidden/.test(src)&&/rauhallinen/.test(src);
+    const src=bossVictory.toString()+peaceTick.toString()+winShow.toString();   /* v3.61 ruutu winShow:ssa */const ok2=/allBossesDown\(\)/.test(src)&&/setTimeout\(peaceRefill,2000\)/.test(src)&&/winS'\)\.hidden/.test(src)&&/rauhallinen/.test(src);
     const fc2=JSON.parse(sv);for(const k in fc)delete fc[k];Object.assign(fc,fc2);flags.peacePend=pp;return ok&&ok2||`virhe ${ok}${ok2}`;});
   t('v3.49 mobiiliversio: tietokoneella pois (ei luokkaa, ei nappeja), asetus päälle → kosketusohjaus, näppäinopasteet kuvakkeiksi, pois → ennallaan',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('funktiot',typeof mobApply==='function'&&typeof mobKd==='function'&&typeof mobTick==='function'&&typeof mobTapAct==='function'&&typeof mobFix==='function');
@@ -1896,10 +1896,75 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       F.hard=true;F.mode='run';fpArcTick(.1);const wt=el.classList.contains('wait')&&!el.classList.contains('easy');FS.st=sf;FS.fx=sx;FS.sp=ss;state=st;fpArcTick(.1);ck('merkit '+ez+wt,ez&&wt);}
     ck('teksti',/taaksepäin/.test(ITEMS.onki.d));
     return e.length?'virhe '+e.join(' | '):true;});
-  t('v3.59 aloitusjakso Safarissa: tekijänoikeusteksti ei mene nimien päälle (virtauksessa), mobiilissa svh-koot, logo pienempi, otsikko Mobiiliversio',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
+  t('v3.61 loppujakso: Kalmanvartijan kaatuessa kuolemattomuus, valikot/tauko/tallennus/ilmoitukset estetty; lopuksi kaikki palautuu',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('kytkentä',typeof endBegin==='function'&&/endBegin\(m\)/.test(killMob.toString())&&/godOn\(\)/.test(hurtPlayer.toString())&&/godOn\(\)/.test(playerDie.toString())&&/ENDG\.noSave/.test(saveGame.toString())&&/ENDG\.lock/.test(togglePanel.toString())&&/ENDG\.lock/.test(pauseGame.toString())&&/ENDG\.mute/.test(msg.toString())&&/ENDG\.lock/.test(interact.toString()));
+    ck('voittoruutu',typeof winShow==='function'&&/END\.ph/.test(bossVictory.toString())&&/ENDG\.lock/.test(peaceTick.toString()));
+    const st=state,op=openPanel;if(op)closePanels(true);endBegin({});ck('lukot',ENDG.god&&ENDG.lock&&ENDG.noSave&&ENDG.mute&&godOn());ck('ei tallennusta',saveGame(true)===false);
+    togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
+    END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.64 voittokappale käynnistyy aina Kalmanvartijan kaatuessa (myös ilman pomopalkkia) ja kiinalainen nimi eri kuin kutsumanimi',()=>{const e=[];
+    if(!/MUS_FB\.vd=\{t:playTime/.test(endBegin.toString()))e.push('endBegin ei käynnistä voittokappaletta');
+    if(/米若岚|凯文峰|诺晓雪/.test(Object.values(CR_N).join(' ')))e.push('vanhat äänteelliset nimet');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.63 lopputekstit: 1–4 nimeä / tehtävä, tarkat tehtävät ryhmissä (iso väli ryhmien välissä), nimiä Aasiasta vähintään 6 kirjoitusjärjestelmällä',()=>{const e=[];let roles=0,el=0,grp=0;const all=[];
+    for(const [h,groups] of CREDITS){if(!Array.isArray(groups)||!groups.every(g=>Array.isArray(g)&&g.every(r=>Array.isArray(r)&&Array.isArray(r[1]))))e.push('rakenne '+h);
+      for(const g of groups){grp++;for(const [r,ns] of g){if(r)roles++;if(ns.length<1||ns.length>4)e.push('nimiä '+(r||h)+' '+ns.length);for(const x of ns){all.push(x);if(x===EL)el++;}}}}
+    if(roles<170)e.push('tehtäviä '+roles);if(grp<60)e.push('ryhmiä '+grp);if(el<12)e.push('Elia '+el);
+    const tx=all.join(' '),sc={han:/[\u4e00-\u9fff]/,kana:/[\u3040-\u30ff]|[\u4e00-\u9fff].*\([A-Z][a-zō]+ [A-Z]/,hangul:/[\uac00-\ud7af]/,thai:/[\u0e00-\u0e7f]/,deva:/[\u0900-\u097f]/,beng:/[\u0980-\u09ff]/,hebr:/[\u0590-\u05ff]/,geo:/[\u10a0-\u10ff]/};
+    const n=Object.keys(sc).filter(k=>sc[k].test(tx)).length;if(n<6)e.push('kirjoitusjärjestelmiä '+n);
+    if(!/class="enG"/.test(endRollHtml())||!/<bdi>/.test(endRollHtml()))e.push('html');
+    const cs=[...document.styleSheets].flatMap(x=>{try{return [...x.cssRules]}catch(_){return []}}).map(r=>r.cssText).join('\n');if(!/#endS \.enG\s*\{[^}]*margin-top/.test(cs))e.push('css enG');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.61 lopputekstit: kokonaan suomeksi, kymmeniä rooleja, kansainväliset ja kiinalaiset nimet ("Elia" 艾力尔 (Àilì\'ěr) monessa kohtaa), pieni logo ylhäällä, kesto kappale + 15 s, kuvat sivuilla hitaammin',()=>{const e=[];
+    let roles=0,el=0;for(const [h,rows] of CREDITS){if(/[A-Za-z]/.test(h)&&!/^[A-ZÄÖÅa-zäöå ,–-]+$/.test(h))e.push('otsikko '+h);for(const g of rows)for(const [r,ns] of g){if(r)roles++;for(const x of ns)if(x===EL)el++;}}
+    if(roles<80)e.push('rooleja '+roles);if(el<8)e.push('Elia '+el);if(EL!=='“Elia” 艾力尔 (Àilì\'ěr)')e.push('Elia-merkintä');
+    const html=endRollHtml();if(!/enLogoS/.test(html)||!/Suurimmat kiitokset:/.test(html)||!/class="enPy"/.test(html)||!/[一-鿿]/.test(html))e.push('html');
+    if(!(END_IMG_N>=20))e.push('kuvia '+END_IMG_N);for(let i=1;i<=END_IMG_N;i++){const r=new XMLHttpRequest();r.open('HEAD','img/credits/c'+String(i).padStart(2,'0')+'.jpg',false);r.send();if(r.status!==200)e.push('kuva '+i);}
+    if(!/vT\*\.42/.test(endImgsTick.toString()))e.push('parallaksi');if(END_T.extra!==15||!/lopputekstit_0/.test(endPh.toString()))e.push('kesto');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.61 Kalmanummi paranee (usva ja harmaus pois, maa tummanvihreäksi, kukat alttarilla) ja kuvakaappaukset (3/maailma, IndexedDB)',()=>{const e=[];
+    if(!HEAL_U||!HEAL_U.tMoor.value||!/uHeal/.test(terrHook(true).toString()+'')&&!/uHeal/.test(String(terrHook)))e.push('varjostin');
+    if(!/MOOR_HEAL/.test(updateEnvironment.toString()))e.push('usva');const mh=flags.moorHeal;flags.moorHeal=1;healTick(0);if(HEAL_U.uHeal.value!==1||MOOR_HEAL!==1||!FLOWER.n||FLOWER.n<300)e.push('parannus '+FLOWER.n);
+    if(GRASS_DEF[GRASS_BIOMES.indexOf('moor')]!==GRASS_MOOR1)e.push('ruoho');flags.moorHeal=mh;healTick(0);if(HEAL_U.uHeal.value!==(mh?1:0))e.push('palautus');
+    if(typeof shotGrab!=='function'||!/SHOT\.want\)shotGrab\(\)/.test(frame.toString())||!/indexedDB/.test(shotDb.toString()))e.push('kuvakaappaus');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.61 musiikki: voittokappale → lopputekstit (kerran), päävalikon kappale latauksen jälkeen, teema vain pitkässä introssa 1 s aiemmin, logo pidempään ja pehmeämmin, toiston jäähdytys',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
+    const e=[],bs=g('js/boot.js'),css=g('css/style.css'),ix=g('index.html'),man=JSON.parse(g('sounds/manifest.json')).sounds;
+    for(const k of ['mu/tapahtumat/lopputekstit_0','mu/pomot/vartijan_voitto_0','mu/valikko/paavalikko_0'])if(!man[k])e.push('manifesti '+k);
+    if(!(man['mu/pomot/vartijan_voitto_0']&&man['mu/pomot/vartijan_voitto_0'].dur>45))e.push('voitto ~53 s');
+    if(!/c==='cred'\?'once'/.test(bs.replace(/c==='vend'\|\|c==='rec'\|\|/,''))||!/lopputekstit_/.test(bs))e.push('cred');
+    if(!/function muMenu/.test(bs)||!/__mus\.menu\(\)/.test(ix))e.push('päävalikko');if(!/paavalikko_',3\]/.test(bs))e.push('soittolista');
+    if(!/\['spTitle',8200\]/.test(bs)||!/\['spTitle',6100\]/.test(bs)||!/ST\[i\]\[1\]-1000/.test(bs))e.push('intro');
+    if(!/spLogoIn 2\.8s[^;]*spLogoOut 2\.4s[^;]*- 2\.5s/.test(css))e.push('logo');if(!/function muRecentK/.test(bs)||!/MU\.hist/.test(bs))e.push('jäähdytys');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.60 mykistysnappi Poistu-ruksin yläpuolella kaikilla alustoilla: master 0 % ja takaisin edelliseen, toisto ennallaan; mobiilin yläreunan napit 2 px alempana',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
+    const css=g('css/style.css'),e=[];const b=$('#bMute');if(!b||!b.closest('#menu'))return '#bMute puuttuu valikosta';if(typeof muteToggle!=='function'||typeof muteSync!=='function')return 'muteToggle puuttuu';
+    const v0=SET.volMaster,m0=SET.muteV;try{SET.volMaster=.7;SET.muteV=undefined;muteSync();if(b.classList.contains('on'))e.push('tila alussa');
+      muteToggle();if(SET.volMaster!==0||SET.muteV!==.7||!b.classList.contains('on')||volK('music')!==0||volK('ui')!==0||b.getAttribute('aria-pressed')!=='true')e.push('mykistys');
+      muteToggle();if(SET.volMaster!==.7||b.classList.contains('on')||!(volK('music')>0))e.push('palautus');
+      SET.volMaster=0;SET.muteV=0;muteToggle();if(SET.volMaster!==1)e.push('palautus 0 → 100 %');}finally{SET.volMaster=v0;SET.muteV=m0;saveSet();muteSync();}
+    if(!/#bMute\.muteX\{position:fixed;right:18px;bottom:62px/.test(css)||!/html\.mob #bMute\.muteX\{right:calc\(18px \+ var\(--sar\) \/ var\(--mobK,1\)\);bottom:calc\(62px/.test(css)||!/#menu:not\(\[data-view="main"\]\) #bMute\{display:none\}/.test(css))e.push('css');
+    if(!/<svg[^>]*>[\s\S]*class="mN"/.test(b.innerHTML))e.push('kuvake (svg, ei emoji)');
+    if(!/#mobTop\{[^}]*top:calc\(4px \+ 2px \/ var\(--mbK,1\)\)/.test(css))e.push('yläreunan napit 2 px');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.60 mobiiliversio aina vaakaan: pystyssä sivu kierretään 90° (näennäinen vaakanäkymä, kosketus ja mitat muunnettu), 180° kääntö selaimen tai liikeanturin mukaan, työpöytä ennallaan',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
+    const css=g('css/style.css'),bj=g('js/boot.js'),ih=g('index.html'),e=[];const R=window.__rot;
+    if(!R||typeof R.a!=='number')return '__rot puuttuu';if(!(window.__mobB&&window.__mobB.on)&&(R.a!==0||document.documentElement.classList.contains('rot')))e.push('työpöytä kierretty');
+    for(const k of ['Touch.prototype','MouseEvent.prototype','getBoundingClientRect','elementFromPoint','elementsFromPoint','deviceorientation','requestPermission','hiidenmaa_rotpref','hiidenmaa_rotgs','orientationchange'])if(bj.indexOf(k)<0)e.push('boot '+k);
+    if(!/const Q=window\.__rot;if\(Q&&Q\.apply&&Q\.on!==on\)/.test(mobApply.toString()))e.push('asetus pois → ei kiertoa');
+    if(!/ROT\.v2r=function/.test(bj)||!/ROT\.on&&H>W\*1\.05\?ROT\.pref:0/.test(bj))e.push('boot v2r/want');
+    if(!/html\.rot body\{position:fixed;left:0;top:0;margin:0;width:var\(--rH\);height:var\(--rW\)/.test(css))e.push('css body');
+    if(!/html\.rot90 body\{transform:translateX\(var\(--rW\)\) rotate\(90deg\)\}/.test(css)||!/html\.rotm body\{transform:translateY\(var\(--rH\)\) rotate\(-90deg\)\}/.test(css))e.push('css kierto');
+    if(!/html\.mob\.rot90\{--sal:env\(safe-area-inset-top/.test(css)||!/html\.mob\.rotm\{--sal:env\(safe-area-inset-bottom/.test(css))e.push('turva-alueet');
+    const a=(css.match(/:where\(html:not\(\.rot\)\)/g)||[]).length,b=(css.match(/:where\(html\.rot\)/g)||[]).length;if(a<20||a!==b)e.push('media-peilaus '+a+'/'+b);
+    for(const [f,s] of [['css',css],['index',ih]]){const m=s.replace(/var\(--v[wh],1v[wh]\)/g,'').match(/\d(vw|vh|svh|dvh|lvh|vmin|vmax)\b/g);if(m)e.push(f+' raaka yksikkö '+m.slice(0,3).join(' '));}
+    if(/env\(safe-area/.test(css.replace(/var\(--sa[lrtb],env\(safe-area-inset-[a-z]+,0px\)\)/g,'').replace(/--sa[lrtb]:env\(safe-area-inset-[a-z]+,0px\)/g,'')))e.push('suora env (käytä var(--saX,env(…)))');
+    return e.length?'virhe '+e.join(','):true;});
+  t('v3.59 aloitusjakso Safarissa: tekijänoikeusteksti ei mene nimien päälle (virtauksessa), mobiilissa svh-koot, logo pienempi, otsikko Mobiiliversio (v3.60 koot --vh)',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
     const css=g('css/style.css'),bj=g('js/boot.js'),ih=g('index.html'),e=[];
     if(!/#splash \.spStudio::before\{content:'';flex:1 1 0/.test(css)||!/#splash \.spStudio \.spCopy\{position:static;flex:1 1 0/.test(css))e.push('virtaus');
-    if(!/html\.mobB #splash \.spStudioN\{[^}]*11svh/.test(css)||!/html\.mobB #splash #spLogo\{[^}]*min\(820px,76vw,196svh\)/.test(css))e.push('svh/logo');
+    if(!/html\.mobB #splash \.spStudioN\{[^}]*calc\(var\(--vh,1vh\)\*11\)/.test(css)||!/html\.mobB #splash #spLogo\{[^}]*min\(820px,calc\(var\(--vw,1vw\)\*76\),calc\(var\(--vh,1vh\)\*196\)\)/.test(css))e.push('vh/logo');   // v3.60: svh → --vh (näkyvä korkeus)
     if(!/<b>Mobiiliversio<\/b>/.test(bj)||/Puhelinversio/.test(bj))e.push('otsikko');if(!/<div class="spCopy"><div>/.test(ih))e.push('html');
     return e.length?'virhe '+e.join(','):true;});
   t('v3.58 aloitusnäytön ohje puhelimen mukaan (iPhone Jaa, Android Chrome Asenna sovellus, Samsung Lisää sivu, kotinäytöltä avattuna ei ohjetta)',()=>{const h=window.__homeTip;if(typeof h!=='function')return 'homeTip puuttuu';

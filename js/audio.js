@@ -675,7 +675,7 @@ function ambThunder(d){AMB.thT=Math.max(.05,d);AMB.thV=d<.35?1:clamp(1.1-d*.2,.4
 function ambTick(dt){const a=actx;if(!a||a.state!=='running'||!soundOn||!CRE.ok){for(const k in AMB.L){ambStop(AMB.L[k].h);delete AMB.L[k];}return;}
   dt=Math.min(dt,.25);uwAudioTick();const vol=volK('amb'),now=a.currentTime,live=sndLive();   /* v3.08 myös Käynnissä-tila */
   // taukovalikko: kaikki hiljenevät 1 s ja palaavat (silmukat jatkuvat)
-  const dk=live||state==='paused'?(live?1:0):1;if(dk!==AMB.duck){AMB.duck=dk;if(AMB.gain)AMB.gain.gain.setTargetAtTime(dk,now,AMB_DUCK/3);}
+  const dk=live||state==='paused'||state==='end'?(live?1:0):1;if(dk!==AMB.duck){AMB.duck=dk;if(AMB.gain)AMB.gain.gain.setTargetAtTime(dk,now,AMB_DUCK/3);}
   if(state==='paused')return;
   // paikan vaihto: vanhat pois 0,3 s, uudet 1 s:n päästä
   const pl=P.inDun?'d:'+ambPlace():'w';if(pl!==AMB.place){if(AMB.place!==null){for(const k in AMB.L){ambStop(AMB.L[k].h,AMB_CUT);delete AMB.L[k];}AMB.hold=AMB_HOLD;}AMB.place=pl;}
@@ -703,8 +703,8 @@ function sndBus(a){if(!SBUS.f){SBUS.f=a.createBiquadFilter();SBUS.f.type='lowpas
 /* v3.07 käyttäjä: häivytys VAIN päävalikossa/tauolla. Pelin paneeleissa (reppu, työpenkki, arkku, pata…) äänet soivat, mutta UI_G (−30 %) ja pieni alipäästö UI_LP. */
 const DEAD_FADE=2.2,UI_G=.7,UI_LP=4200,RUN_G=.3,RUN_LP=1400;   // v3.08 käyttäjä: päävalikko pelin pyöriessä taustalla (Käynnissä-tila) −70 % ja voimakkaampi alipäästö
 function sndLive(){return state==='play'||state==='ui'||(state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun);}
-function gameSndTick(){const a=actx;if(!a||!SBUS.m)return;const run=state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun,dead=state==='dead',on=run||(state!=='menu'&&state!=='paused'&&!dead),tg=on?(run?RUN_G:state==='ui'?UI_G:1):0;   /* v3.08 kuolemaruudussa hidas häivytys */if(tg===SBUS.tg)return;SBUS.tg=tg;
-  const t=a.currentTime;SBUS.m.gain.cancelScheduledValues(t);SBUS.m.gain.setValueAtTime(SBUS.m.gain.value,t);SBUS.m.gain.setTargetAtTime(tg,t,tg>0?.15:state==='dead'?DEAD_FADE:.2);}
+function gameSndTick(){const a=actx;if(!a||!SBUS.m)return;const run=state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun,dead=state==='dead',on=run||(state!=='menu'&&state!=='paused'&&state!=='end'&&!dead),tg=on?(run?RUN_G:state==='ui'?UI_G:1):0;   /* v3.08 kuolemaruudussa hidas häivytys */if(tg===SBUS.tg)return;SBUS.tg=tg;
+  const t=a.currentTime;SBUS.m.gain.cancelScheduledValues(t);SBUS.m.gain.setValueAtTime(SBUS.m.gain.value,t);SBUS.m.gain.setTargetAtTime(tg,t,tg>0?.15:state==='dead'||state==='end'?DEAD_FADE:.2);}   // v3.61 lopputekstit: pelin äänet häipyvät
 function uwAudioTick(){const a=actx;if(!a||!SBUS.f)return;const uw=typeof CAM_UW!=='undefined'&&CAM_UW>0&&!P.inDun&&(state==='play'||state==='ui'||state==='paused'),ui=state==='ui',run=state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun,key=(uw?1:0)+(ui?2:0)+(run?4:0);if(key===SBUS.uw)return;SBUS.uw=key;
   const t=a.currentTime;SBUS.f.frequency.cancelScheduledValues(t);SBUS.f.frequency.setTargetAtTime(uw?UW_LP:run?RUN_LP:ui?UI_LP:22000,t,.1);SBUS.g.gain.setTargetAtTime(uw?UW_G:1,t,.1);}   // v3.07 paneelissa pieni alipäästö
 creInit();   // v2.52: manifesti ja valikko-/introäänet heti (maailman intro sivun uudelleenlatauksen jälkeen)

@@ -3,7 +3,28 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.59, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.63, 10.12.2026)
+
+- **Versio 3.63 – lopputekstien sisältö uusiksi** (käyttäjä 10.12.: "monta nimeä yhden tehtävän alle 1–4", "tosi yksityiskohtaisia tehtäviä … ammattisanastoa", "samaan aiheeseen liittyvät
+  vierekkäin, sitten iso väli eri ryhmään", "paljon nimiä … Aasian maista vaikka 6 eri maasta, eri kirjoitusjärjestelmiä, suuri osa ruotsalaisia, suomalaisia ja amerikkalaisia").
+  21 osastoa, 85 ryhmää, 259 tehtävää, 184 eri nimeä, Elia 20 kertaa. Sama PR.
+
+- **Versio 3.62 – lopputekstien välit** (käyttäjä 10.12.: "isommat välit eri credits henkilöiden väliin jopa 4 riviä jokaisen pienempiin väleihin ja sen mukaan"): roolien väli
+  n. 4 riviä (84 px), otsikon ja 1. roolin väli 48 px, osastojen väli 270 px. Kesto ennallaan → rullaus 126 → 202 px/s (1100 × 620). Sama PR.
+
+- **Versio 3.61 – loppujakso, lopputekstit, Kalmanummen parantuminen, uusi päävalikon musiikki** (käyttäjä 10.12.: kaksi uutta kappaletta + "kun voittaa sen viimeisen bossin …
+  credits … ei voi skipata … autotallennus … suurimmat kiitokset … Hiidenmaa logo … kuolemattomuus"; tarkennukset: "kuolemattomuus alkaa heti kun boss alkaa kuolla", "credit lista ja toimenpiteet
+  alkaa kun voittobiisi päättyy", "harmaalta biomilta 20 sekunnissa fadeaa pois sumu … maa tummanvihreäksi … alttarin ympärille kukkia", lista "pienifonttinen, keskellä, isot välit,
+  kokonaan suomeksi, kymmeniä rooleja, kansainvälisiä ja kiinalaisia nimiä (“Elia” 艾力尔 (Àilì'ěr) monessa kohtaa), pieni logo ylhäällä, kuvat sivuilla jäävät rullauksesta jälkeen";
+  lisäksi uusi **päävalikon kappale** latauksen jälkeen, teema vain pitkässä introssa 1 s aiemmin, logo 1 s pidempään ja häivytys 1 s pidempi ja pehmeämpi).
+  Uusi tiedosto `js/ending.js`. Vanha 15 s voittotunnus talteen `music/odottaa/voittotunnus_vanha.mp3`. Käyttäjä tuo myöhemmin lisää maailman kappaleita (metsät, niityt) – toistoa
+  vähennetty jo nyt jäähdytyksellä (`muRecentK`). Sama PR kuin v3.60.
+
+- **Versio 3.60 – mobiiliversio aina vaakaan, mykistysnappi** (käyttäjä 10.12.: "pakottaa aina sen vaakaan … ei edes mahdollisuutta pelata pystyssä … mutta voi kääntyä ympäri,
+  jos puhelimen kääntää 180 astetta" + tarkennus "jos puhelin kääntää niin kääntyy automaattisesti niinkuin normaalisti, mutta ei pystyasentoja"; nimitys **Mobiiliversio**, ei puhelinversio).
+  Pystyssä koko sivu kierretään 90° (näennäinen vaakanäkymä `window.__rot`, boot.js) → peli näyttää täsmälleen samalta kuin vaakaan käännettynä. 180° kääntö: selain itse
+  (kierto vapaana, Androidilla lisäksi natiivi vaakalukitus) tai liikeanturi (iPhonen pystylukitus päällä; iPhone kysyy kerran liikeluvan). Lisäksi **mykistysnappi** Poistu-ruksin
+  yläpuolella kaikilla alustoilla (master 0 % ja takaisin) ja mobiilin yläreunan napit 2 px alempana (osuma-alueet testattu). Sama PR kuin v3.58–v3.59.
 
 - **Versio 3.59 – väsytys "kävele taaksepäin ja odota"** (käyttäjä 10.12.: "kohta 3 peli on outo ja epäselvä … tee vaan että kävele taaksepäin ja odota … vain haastavimmissa kaloissa,
   paino ja koko top 15 %"). Korvaa v3.54:n "vapa vastaan kala" -mallin: ei kalaa kohti kävelyä eikä katseen puolta. Tavallinen kala (85 %) tulee kävelemällä taaksepäin ilman vaaraa;
@@ -529,6 +550,75 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.63 (käyttäjä 10.12.: lopputekstien tehtävät, ryhmät ja nimet)
+- `CREDITS`-rakenne: [osasto, [ryhmä, …], iso, huomautus], ryhmä = [[tehtävä, [1–4 nimeä]], …]. HTML `.enG` (ryhmä) > `.enR` (tehtävä). Välit: ryhmien välissä `min(84px, 13 vh)` (n. 4 riviä),
+  ryhmän tehtävien välissä `min(17px, 2,7 vh)` (n. 1 rivi), nimettömän jatkorivin (Testaajat) välissä 8 px, osastojen välissä 270 px.
+- Tarkat ammattitehtävät, esim. Ääni: Foley-äänitys / askeleet ja pinnat / kankaat ja varusteet, kenttä-äänitys, vokalisaatiot, SFX-editointi, transienttien rajaus ja trimmaus, iskuäänten
+  kerrostus, äänekkyyden normalisointi (LUFS), dynamiikka ja limitointi, taajuuskorjaus (EQ), silmukoiden saumaus ja ristihäivytys, ambienssit ja huonesävyt, spatiaalinen ääni,
+  etäisyysvaimennus, konvoluutiokaiku, miksaus, masterointi, integrointi. Uudet osastot: Visuaaliset tehosteet; Maailma ja tasosuunnittelu; Tasapainotus ja pelitalous; Lokalisointi ja kieli;
+  Julkaisu, markkinointi ja yhteisö; Hallinto ja tuki.
+- Nimet: toistuvat kansainväliset nimet `CR_N`-taulukossa (yksi kirjoitusasu). Aasia: Kiina (“kutsumanimi” merkit (pinyin)), Taiwan (perinteiset merkit), Japani, Korea (hangul), Thaimaa,
+  Intia (devanagari), Bangladesh (bengali), Mongolia (kyrillinen), Israel (heprea), Iran (persia), Georgia, Vietnam; enemmistö suomalaisia, ruotsalaisia ja amerikkalaisia keksittyjä nimiä.
+  `endName` käärii nimen `<bdi>`-elementtiin (oikealta vasemmalle kirjoitetut nimet eivät sekoita sulkeita).
+- Rullan korkeus 21 602 → 29 701 px (1100 × 620), vieritys 202 → 277 px/s (kesto ennallaan). Tarkistusrivi v3.63.
+
+### v3.62 (käyttäjä 10.12.: lopputekstien välit)
+- `#endS .enR` margin-top `min(84px, 13 vh)` (n. 4 nimiriviä, ennen 26 px), `.enH` margin-bottom `min(48px, 7,5 vh)` (ennen 26 px), `.enSec` `min(270px, 42 vh)` (ennen 150 px),
+  `.enSm` margin-top `min(26px, 4 vh)`. Saman roolin nimet pysyvät tiiviisti allekkain. Rullan korkeus 13 305 → 21 602 px; kesto ei muutu (kappale + 15 s), joten vieritys nopeutuu.
+
+### v3.61 (käyttäjä 10.12.: loppujakso ja lopputekstit, Kalmanummen parantuminen, uudet kappaleet)
+- **Musiikki:** `lopputekstit` (tapahtumat, 104,1 s, kerran, konteksti `cred`), uusi `vartijan_voitto` (~53,6 s; raakatiedoston 6,5 s tyhjä alku poistui käsittelyssä, alkaa 0,7 s kohdalla;
+  vanha 15 s tunnus `music/odottaa/voittotunnus_vanha.mp3`) ja `paavalikko` (valikko, 206 s). `process_sounds.py`: `MUSIC_EV` + kuvaukset; xlsx-tiedosto palautettu (aikaleima).
+- **Päävalikko ja intro** (boot.js, index.html): päävalikon kappale alkaa, kun KÄYNNISTYKSEN latausnäyttö häipyy (`__ldDone` → `__mus.menu()` = `muMenu`, vain `state==='menu'`; teema häivytetään `MUC.OUT`).
+  Teema (`teema`) vain pitkässä introssa ja 1 s ennen logoa (`spStudio`-vaiheen lopussa); lyhyessä introssa ei musiikkia ennen valikkoa. Logovaihe 6,2 → 8,2 s (lyhyt 4,1 → 6,1 s), CSS `spLogoIn 2.8s`
+  pehmeä käyrä, `spLogoOut 2.4s` alkaa `td − 2,5 s` (näkyvissä +1 s, häivytys +1 s), logo omalle kerrokselle (`translateZ(0)`). Päävalikon soittolista: paavalikko 3, lepohetki 3, tauko 2, teema 1.
+- **Toiston jäähdytys** (boot.js `muRecentK`, `MU.hist`): maailman/ulottuvuuden/valikon arvonnassa alle 10 min sitten soinut ×0,12, alle 25 min ×0,45, alle 45 min ×0,8 (+ kaksi viimeisintä ohitetaan kuten ennen).
+- **Loppujakso** (`js/ending.js`, ladataan menubg.js:n jälkeen): Kalmanvartijan ENSIMMÄINEN kaatuminen (`killMob`: `!flags.won`, ei DEV-luotu) → `endBegin`: `ENDG` (core.js) god/lock/noSave/mute.
+  `godOn()` korvaa `devOn('god')`:n (hurtPlayer, tuli, hukkuminen, playerDie, puun kaatuminen) + putoamis- ja nälkävahinko estetty. Estetty: `togglePanel`, `pauseGame`, Esc, `interact`,
+  `saveGame` (palauttaa false → poistuminen = pomo palaa maahan, `bossPending`), `msg`/`msgH` (jono `endMsgQ`: ei keräysviestejä eikä Kalmanvartija-viestiä), aluebanneri, vinkit, `peaceTick`.
+  Voittoruutu `winShow(peace)` (ai.js, ennen `bossVictory`:n sisällä) → loppujaksossa `END.peace` talteen. Vaiheet `END.ph`: 1 peli jatkuu, kunnes voittokappale on soinut loppuun
+  (`__mus.state.track`, varalla 12 s + kesto); 2 `state='end'`, hallinta pois, maailma pysähtyy ja häipyy mustaan 3 s; 3 lopputekstit (kesto = kappale + 15 s, autotallennus 4 s ennen loppua:
+  `flags.won`, `flags.endPend`, `flags.moorHeal`); 4 tekstit mustaan 2,5 s; 5 logo 4,5 s esiin + 3 s + 6,5 s pois (otsikkoääni); 6 häivytys peliin 3,5 s; sitten lukot pois, `state='play'` ja
+  voittoruutu. Ruudun sulkemisen jälkeen jonon ilmoitukset ja 10 s kohdalla "Kalmanvartijan saaliit ovat yhä keräämättä Kalmankehällä." (pomon saalis merkitty `d.endL`, effects.js).
+  `flags.endPend` latauksessa → voittoruutu. Pelin äänet hiljenevät tilassa `end` (gameSndTick, ambTick). DEV Ö › Kalmanvartija: Lopputekstit (esikatselu) ja Paranna nummi / Nummi harmaaksi.
+- **Lopputekstit:** mustavalkoinen `#endS` (z 9400): koko ruudun valokiilat + pöly (2D-kanvaasi ½-tarkkuudella), sumennettu taustakuva, vinjetti; keskellä pieni teksti (nimet 13 px, otsikot 15 px,
+  roolit 11 px versaalina), isot välit (osastot ~150 px), ylhäällä pieni harmaa HIIDENMAA-logo (`__logoSvg('R')`). `CREDITS` = [otsikko, [[rooli, [nimet]]], iso, huomautus]: 19 osastoa, yli 80 roolia,
+  keksityt nimet (suomalaiset pelisanoista, kansainväliset harvinaisin yhdistelmin, kiina “kutsumanimi” merkit (pinyin), japani, korea, kyrillinen, kreikka, arabia, hindi …; `EL` = “Elia” 艾力尔 (Àilì'ěr)
+  yli 8 kohdassa). Lopuksi "Suurimmat kiitokset:" + seikkailijan nimi (`pName`) tai "Sinulle". Rullaus tasaisesti, viimeinen lohko pysähtyy keskelle 9 s ennen loppua.
+  Kuvat sivuilla vuorotellen, nousevat alhaalta ylös ~42 % tekstin nopeudesta (`endImgsTick`), 23 pelistä renderöityä kuvaa `img/credits/c01–c23.jpg` (mustavalkoiset 960×540, työkalu
+  `tools/lopputekstikuvat/`) + pelaajan 3 omaa kuvakaappausta kohdissa 2, 9, 16.
+- **Kuvakaappaukset** (`SHOT`, ending.js): 3 / maailma (avain paikka + kartta + seed) IndexedDB:ssä `hiidenmaa_kuvat`; ensimmäinen 4 min pelin jälkeen, sitten 9 min välein, täynnä vanhin vaihtuu
+  30 min välein; vain päivällä, ulkona, ei paneelia, ei veden alla eikä vihollisia 20 m sisällä. `shotGrab` heti `renderer.render`:in jälkeen (main.js) → 640×360 JPEG.
+- **Kalmanummen parantuminen** (voittokappaleen alkaessa 20 s, `flags.moorHeal` pysyvä): `MOOR_HEAL` (environment.js) kertoo usvan/harmauden tavoitteen (1 − heal) ja rajaa `moorK`:n →
+  sumu, taivaan harmaus ja kankaan saturaatiosuodin pois; maaston varjostin (`HEAL_U`: `uHeal` + nummen maski `tMoor` HN × HN, render.js `terrHook`) sekoittaa nummen värin tummanvihreäksi
+  (vec3(.22,.37,.15), hienovaihtelu); nummen ruoho `GRASS_DEF` → `GRASS_MOOR1` (vihreä, tiheämpi); alttarin ympärille 950 kukkaa (2,3–21 m, varsi + 5-terälehtinen kukinto, 8 väriä,
+  instanssit), kasvavat alttarilta ulospäin (easeOutBack).
+- **Fontit:** lopputeksteissä otsikot, roolit ja tekijänoikeusrivi Cinzel (`--font-ch`), nimet EB Garamond (`--font-cr`, uusi Google-fontti; kiina/kyrillinen/kreikka varafonteilla), ladataan
+  `endFonts`-kutsulla jo pomon kaatuessa (ei fontin vaihtoa kesken rullauksen). Viimeinen nimi Uncial Antiqua.
+- **Kivilogo** boot.js `window.__logoSvg(sf)` (tunnusten pääte), määritelty ennen aloitusjakson varhaista paluuta (muuten puuttuisi ilman introa, KORJAUKSET 131).
+- Tarkistus: rivit v3.61 (loppujakso, lopputekstit, parantuminen + kuvakaappaukset, musiikki); v2.49- ja v1.94-rivit päivitetty (`MOOR_HEAL`, `winShow`).
+
+### v3.60 (käyttäjä 10.12.: mobiiliversio aina vaakaan; mykistysnappi; yläreunan napit 2 px alas)
+- **Aina vaakaan** (`js/boot.js` heti `window.__mobB`:n jälkeen, vain kun `MB.on`): `ROT = window.__rot` (`a` ∈ {0, 90, −90} = CSS-kierto myötäpäivään, `pref` = suunta pystyssä, `gs` = anturin merkki).
+  Kun näkymä on pysty (korkeus > 1,05 × leveys), `html.rot` + `rot90`/`rotm`: `body` kiinteä `--rH` × `--rW` ja kierretty (`translateX(var(--rW)) rotate(90deg)` / `translateY(var(--rH)) rotate(-90deg)`).
+  **Näennäinen vaakanäkymä:** `innerWidth`/`innerHeight` vaihdetaan päittäin, `Touch`/`MouseEvent` `clientX`/`clientY` muunnetaan, `getBoundingClientRect` ja `elementFromPoint(s)` muunnetaan
+  → pelin koodi (mobile.js, ui.js, renderer) näkee vaakanäkymän eikä tarvitse muutoksia. Muunnokset: rot90 näennäinen (x, y) = (cy, rW − cx), todellinen = (rW − y, x); rot −90 näennäinen = (rH − cy, cx), todellinen = (y, rH − x).
+- **Suunta:** vaakanäkymässä muistetaan puoli `screen.orientation.angle` (90 → 90, 270 → −90), jolloin pystyyn käännettäessä sisältö pysyy laitteessa samassa asennossa. Pystylukituksella
+  (iPhone) suunta vaihtuu liikeanturista: `deviceorientation` gamma |g| > 55° 350 ms → puoli; merkki kalibroidaan vaakanäkymässä (`hiidenmaa_rotgs`), puoli muistiin `hiidenmaa_rotpref`.
+  iPhone: `DeviceOrientationEvent.requestPermission` kerran ensimmäisestä kosketuksesta kierrettynä. Android: manifestin `orientation: landscape` + koko näytön `screen.orientation.lock('landscape')` (ennallaan).
+- **CSS (sääntö):** näkymäyksiköt aina muodossa `calc(var(--vw,1vw)*N)` / `calc(var(--vh,1vh)*N)` (114 kohtaa muunnettu + index.html:n 121 inline-tyyliä; `--vw`/`--vh` = näennäinen 1 %,
+  mobiilissa myös ilman kiertoa = näkyvä korkeus, joten v3.59:n `svh`-kaksoismäärittelyt poistettu). Leveys/korkeus-mediakyselyt peilattu: alkuperäinen `:where(html:not(.rot))` ja kopio
+  `:where(html.rot)` leveys ↔ korkeus vaihdettuna (21 lohkoa). Turva-alueet vain `var(--saX,env(…))`; kierrettynä `--sal`… vaihdetaan reunoittain (`html.mob.rot90`/`rotm`).
+- Asetus Mobiiliversio pois → kierto loppuu heti (`mobApply` asettaa `__rot.on`). `#mobRot` "Käännä puhelin vaakaan" jää vain varalle (mobiiliversio pakotettu päälle tietokoneella).
+- **Mykistysnappi** (käyttäjä: "sulkemisnapin yläpuolelle mute nappi … master volume 0 % toggle ja takaisin … kaikissa käyttöjärjestelmissä … toisto ei muutu"): `#bMute` valikossa `#bQuit`:n
+  yläpuolella (bottom 62 px, mobiilissa turva-alueen mukaan), oma SVG-kaiutin (yliviivattu mykistettynä, ei emojia), `muteToggle`/`muteSync`/`muteOn` (main.js): `SET.volMaster` 0 ↔ edellinen
+  (`SET.muteV`, 0 → 100 %), tallentuu asetuksiin (myös boot.js:n äänet lukevat sen), musiikki `__mus.apply()`. Liukuri Asetukset › Äänet näyttää saman arvon, `setMenuView('main')` päivittää napin.
+- **Mobiilin yläreunan napit 2 px alas** (käyttäjä: "varmista … yläreunan napit pelissä ja niiden hitbox ja ota yläreunasta irti 2 pikseliä"): `#mobTop` top `calc(4px + 2px / var(--mbK,1))` = tarkalleen +2 px
+  zoomista riippumatta (852×393: 4 → 6 px, 667×375: 3,1 → 5,1 px). Testattu kosketuksin: Reppu, Lisää, Valikko, Kartta, Taso keskeltä ja ruudun yläreunasta (y = 1 px), jokainen napin sisäpiste osuu omaan nappiinsa.
+- Testit (emulaatio, iPhone-UA): kierretty pysty 393×852 = vaaka 852×393 pikselilleen (valikko, peli, aloitusjakso; erot vain animaatioissa), joystick/katse/napit samat tulokset, 180° kääntö anturilla,
+  kierto pois/päälle asetuksesta, tietokoneen asettelu 1280×720 ja 1024×600 ennallaan. Oikealla puhelimella testaamatta.
+- Tarkistus: rivit v3.60 (aina vaakaan, mykistys + yläreunan napit); v3.59- ja v3.23-rivien CSS-haut päivitetty uuteen yksikkömuotoon.
 
 ### v3.59 (käyttäjä 10.12.: väsytys selkeäksi – "kävele taaksepäin ja odota", peli vain haastavimmilla kaloilla; Safarin aloitusjakso)
 - **Uusi väsytysmalli** (`fpFxStep` fishphys.js, korvaa v3.54:n): ainoa ohjaus on **kävely taaksepäin** (pelaajan nopeus poispäin kalasta `bv`, fpPull mittaa `P.pos`-muutoksesta).
@@ -4853,6 +4943,12 @@ kanssa; (3) Ultra-asetuksella jopa ~830 piirtokutsua.
 - Ensimmäinen pelattava versio yhtenä HTML-tiedostona.
 
 ## Ideajono
+
+### 🎵 Musiikki (v3.61)
+- **Käyttäjä tuo lisää maailman kappaleita** (metsät, niityt: liikaa toistoa). Kun tulevat: `music/raw/maailma/<nimi>.mp3` → `MUSIC_EV` + ryhmäkuvaus (`process_sounds.py`) →
+  `MUS_BIO`-soittolistaan (main.js) painoineen. Jäähdytys `muRecentK` on jo käytössä.
+- `pomot/vartija_puolivali.mp3` on yhä 288 tavun paikkamerkki (puolivälin kappaletta ei ole annettu) – `vartijan_legenda` jatkuu sen tilalla.
+- Lopputekstien ideat: oma "kiitos pelaajille" -lista (pelaajan nimi muiden joukossa), lopputekstit uudelleen katsottavissa Edistyminen-paneelista voiton jälkeen.
 
 ### 📱 Mobiili v3.49 jälkeen (ehdotuksia, kysy käyttäjältä)
 - ~~PWA~~ manifesti + kuvakkeet tehty v3.50; puuttuu vielä service worker (pelaaminen ilman verkkoa).

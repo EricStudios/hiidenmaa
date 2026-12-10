@@ -886,6 +886,16 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.60 – mobiiliversio aina vaakaan, mykistysnappi
+- **Mobiiliversio on aina vaakanäkymässä.** Jos puhelinta pidetään pystyssä, peli piirretään silti vaakaan (sivuttain), täsmälleen samannäköisenä kuin vaakaan käännettynä.
+  Pystynäkymää ei ole.
+- **Kääntyy automaattisesti kuten tavallisesti:** kun puhelimen kääntää 180° (vaaka toisin päin), peli kääntyy mukana – selain hoitaa sen, kun automaattinen kierto on päällä
+  (Androidilla koko näytön tilassa ja kotinäytöltä avattuna järjestelmän vaakalukitus). iPhonen pystylukituksen ollessa päällä kääntö tulee liikeanturista; iPhone kysyy kerran luvan liikkeen ja suunnan käyttöön.
+- Kun mobiiliversio on asetuksista pois, sivua ei kierretä.
+- **Mykistysnappi** valikon oikeassa alakulmassa Poistu-ruksin yläpuolella (kaikilla alustoilla): kaiutin = äänet päällä, yliviivattu kaiutin = mykistetty. Painallus asettaa kaikkien äänten
+  voimakkuuden (master) 0 %:iin ja seuraava palauttaa edellisen arvon (jos se oli 0 %, 100 %). Äänet soivat kuten ennenkin, vain hiljaa. Tila säilyy ja näkyy Asetukset › Äänet ja musiikki -liukurissa.
+- Mobiilin yläreunan napit (Reppu, Lisää, Valikko ja Lisää-rivi) ovat 2 px irti yläreunasta. Kosketus napin yläpuolelta ruudun reunasta osuu yhä nappiin.
+
 ## v3.59 – väsytys: kävele taaksepäin ja odota
 - Koukussa oleva kala tuodaan rantaan **kävelemällä taaksepäin**. Muuta ohjausta ei ole (ei kalaa kohti kävelyä, ei katseen suuntaa, nappi ei tee mitään).
 - **Tavallinen kala** seuraa rauhassa eikä katkaise siimaa. Tähtäimen alla näkyy vain kaksi vihreää nuolta alas (= kävele taaksepäin).
@@ -1208,6 +1218,24 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ## v3.09 – maailmalista
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
+
+## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **Pelin loppu:** Kalmanvartijan ensimmäinen kaatuminen Kalmankehällä (ei DEV-luotu). Heti kun pomon terveys loppuu: pelaaja kuolematon (`ENDG.god`, myös putoaminen ja nälkä), eikä mikään
+  valikko, paneeli, tauko, Esc, E-toiminto, ilmoitus, aluebanneri tai vinkki aukea; peliä ei tallenneta (poistuminen → pomo on latauksessa taas maan alla).
+  Ilmoitukset jonossa ja näytetään pelin jatkuessa (ei keräysviestejä).
+- **Voittokappale** (~53,6 s) soi pelissä; pelaaja voi kerätä saaliit. Samalla Kalmanummi paranee 20 s: usva ja harmaus häviävät, maa vaalenee tummanvihreäksi, ruoho vihertyy
+  ja alttarin ympärille kasvaa 950 kirjavaa kukkaa (2–21 m, alttarilta ulospäin). Pysyvä (`flags.moorHeal`).
+- Kappaleen loputtua: hallinta pois, maailma pysähtyy ja häipyy mustaan (3 s). **Lopputekstit** = lopputekstien kappale (104 s) + 15 s, ei ohitettavissa: mustavalkoinen kuva, valokiilat ja pöly
+  koko ruudulla, pieni HIIDENMAA-logo listan yläpäässä, keskellä pieni suomenkielinen teksti (otsikot Cinzel, nimet EB Garamond, otsikko 2 px nimiä isompi), isot välit (osastojen välissä n. 12 riviä; saman tehtävän nimet allekkain).
+  21 osastoa, 85 ryhmää ja 259 tarkkaa tehtävää (v3.63; 1–4 nimeä tehtävää kohden, samaan aiheeseen liittyvät tehtävät tiiviisti peräkkäin, ryhmien välissä n. 4 riviä), 184 nimeä, keksityt kansainväliset nimet (kiinalaiset muodossa “Kutsumanimi” merkit (pinyin)). Sivuilla 23 mustavalkoista pelikuvaa + pelaajan 3 omaa kuvaa nousevat
+  hitaammin kuin teksti. Lopussa "Suurimmat kiitokset:" + seikkailijan nimi (tai "Sinulle"). Automaattitallennus 4 s ennen loppua.
+- Sitten musta 2,5 s → HIIDENMAA-logo esiin 4,5 s, näkyvissä 3 s, häipyy 6,5 s → häivytys takaisin peliin 3,5 s → kuolemattomuus pois → voittoruutu "Hiidenmaa on vapaa" → jonon ilmoitukset.
+  10 s pelin jatkumisesta muistutus, jos pomon saaliita on yhä keräämättä.
+- **Kuvakaappaukset:** peli ottaa itse 3 kuvaa / maailma (selaimen IndexedDB): 4 min pelin jälkeen ja 9 min välein, sitten vanhin vaihtuu 30 min välein. Vain päivällä ulkona, ei paneelia
+  eikä vihollisia 20 m sisällä. Puuttuvat korvataan valmiilla kuvilla.
+- **Musiikki:** päävalikon oma kappale alkaa, kun käynnistyksen latausnäyttö häipyy. Intron teema vain pitkässä introssa (1 s ennen logoa); lyhyessä introssa ei musiikkia. Intron logo
+  näkyy 1 s pidempään ja häipyy 1 s hitaammin (pehmeät käyrät). Satunnaisesti soivat kappaleet: alle 10 min sitten soinut ×0,12 todennäköisyys, alle 25 min ×0,45, alle 45 min ×0,8.
+- DEV Ö › Kalmanvartija: Lopputekstit (esikatselu) ja Paranna nummi / Nummi harmaaksi.
 
 ## DEV-työkalut (vain DEV-tilassa)
 - Ä = DEV-valikko. Isot napit alussa (v1.92): Kuolemattomuus, Lento (alkaa heti), Seinien läpi, Lukitse aika ja sää, Näkymätön (v2.15: olennot eivät huomaa sinua, lyönti suututtaa), Pysäytä maailma
