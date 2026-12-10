@@ -839,3 +839,7 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 ## 127. Onkikala jäi rannalle siiman päähän (v3.54)
 - Ongella (ei kelaa) rantaan raahattu kala nousi käteen vain alle 4 m päästä; pitkällä siimalla (15 m) kala jäi maahan kauas. Korjaus: maalla vasen vetää siimaa käsin (`FPX.HAND_V`).
 
+## 128. Piilotetun tavoitteen ohje painolaatikon alla puhelimella (v3.57)
+- Kun tavoite piilotetaan (Tehtävä-nappi), `#hudHint` näkyy tavoitteen paikalla, mutta `mobHudPos` siirsi painon ja tason ylös tavoitteen puuttuessa → päällekkäin.
+  Korjaus: `mobHudPos` laskee alkukorkeuden myös `#hudHint`:n alareunasta (ei `.below`-tilassa).
+

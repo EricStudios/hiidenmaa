@@ -3,7 +3,10 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.56, 9.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.57, 10.12.2026)
+
+- **Versio 3.57 – mobiilin käytettävyys** (käyttäjän iPhone-testi kotinäyttöversiolla; v3.53–v3.56 = PR #61 yhdistetty): iso kartta lähes koko ruudulle, kartan tekstit +15 %,
+  pelin HUD +5 %, yläreunan napit isommat ja kosketus valitsee lähimmän napin, DEV-pikaonkinappi (U:n vastine) Lisää › DEV-riviin. Vain puhelimella, fysiikka ennallaan.
 
 - **Versiot 3.53–3.55 – realistinen onginta ja uusi väsytys "vapa vastaan kala"** (käyttäjä 9.12., suunnitelma `docs/KALASTUS_SUUNNITELMA.md` › v3.53–v3.55;
   3 vastausta: väsytys uusitaan, malli "vapa vastaan kala", suunnitelma + toteutus). v3.53 = koho ja tärppi. v3.54 = uusi väsytys (kireyskaari, ei kahden viivan peliä),
@@ -516,6 +519,17 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.57 (käyttäjä 10.12., iPhone kotinäytöllä: kartta isommaksi, HUD +5 %, pikakalastus DEV-napista, "3 nappia ylhäällä vaikea painaa")
+- **Iso kartta** puhelimella lähes koko ruudun korkuinen (`html.mob #bigmap` `--mapS`: näkymän korkeus − turva-alueet − 58 px, leveys − Sulje-sarake; paneelin zoom `--mobK` huomioitu),
+  saa peittää HUDin. Kartan tekstit 15 % isompina (`MAPFK`/`mapFs` ui.js – drawBigMap asettaa, drawMinimap nollaa; vesien nimet fish.js), selite 13,8 px. Kartan ohje "Nipistys = zoom".
+- **HUD +5 %** puhelimella (`MOB_HUD_UP` 1,05 `mobHudK`:ssa, yläraja 1,05). Päällekkäisyydet tarkistettu 667×375, 852×393 (lovi) ja 932×430 (lovi).
+  Korjattu: piilotetun tavoitteen ohje (`#hudHint`) jäi painolaatikon alle → `mobHudPos` huomioi sen (KORJAUKSET 128).
+- **Yläreunan napit** 36 → 42 px, väli 3 → 6 px, rivin enimmäisleveys `calc(56vw / --mbK)` (Lisää-rivi mahtuu iPhone SE:hen yhdelle riville).
+  **Osuma sormen alueelta** (`mobBtnAt`): ehdokkaat = näkyvät napit, joiden reuna on enintään `MOB_HIT_RT` 14 px (yläreuna) / `MOB_HIT_R` 8 px (muut) päässä tai `touch.radiusX`;
+  valitaan napin kokoon suhteutettuna lähin keskipiste → napautus nappien väliin tai reunan ohi osuu lähimpään.
+- **DEV Pikaonki** -nappi (`dFish`, DEV-rivi Lisää-valikon alla; näkyy kun Ä › Kalastus › Pikakalastus käytössä, palaa kun päällä): `mobFishFast` = tietokoneen U. Opaste "U kytkee" → "Pikaonki-nappi".
+- Tarkistus: rivi v3.57.
 
 ### v3.56 (käyttäjä 9.12.: "chat-ilmoitukset … lyhyemmäksi ja ytimekkäiksi")
 - 22 yli 70 merkin ilmoitusta lyhennetty (actions, ai, dungeons, farm, input, mobile, player, pot, resin, save, ui), esim. soihtu "Sade sammutti soihdun – sytytä toisesta liekistä.",

@@ -1883,6 +1883,15 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       finally{Math.random=sv;Object.assign(FS,fs);FS.deepK=1;}}
     {const r=ripple(0,0,1,.5);ck('rengas',r&&r.m&&RIP.a.length>=1);if(r)r.t=r.T;}
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.57 mobiili (iPhone): iso kartta lähes koko ruudulle + tekstit 15 % isompina, HUD +5 %, yläreunan napit isommat + lähin nappi sormen alueelta, DEV-pikaonkinappi; tietokone ennallaan',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('kartta',/MAPFK=typeof MOB!=='undefined'&&MOB\.on\?1\.15:1/.test(drawBigMap.toString())&&/MAPFK=1/.test(drawMinimap.toString())&&typeof mapFs==='function');
+    {const r=new XMLHttpRequest();r.open('GET','css/style.css',false);r.send();const c=r.responseText;ck('css',/html\.mob #bigmap\{--mapS/.test(c)&&/html\.mob #mapP \.legend\{font-size:13\.8px/.test(c)&&/#mobTop \.mb\{width:42px;height:42px/.test(c));}
+    ck('hud',MOB_HUD_UP===1.05&&/MOB_HUD_UP/.test(mobHudK.toString())&&(MOB.on||mobHudK()===1));
+    ck('osuma',typeof mobBtnAt==='function'&&MOB_HIT_RT>MOB_HIT_R&&/mobBtnAt\(/.test(mobTouchStart.toString()));
+    ck('pikaonki',!!MOB_BY.dFish&&MOB_BY.dFish[3]==='d'&&typeof mobFishFast==='function'&&/fishFastOK/.test(mobFishFast.toString())&&mobKeyAct('U')&&mobKeyAct('U')[1]==='Pikaonki');
+    ck('tavoiteohje',/hudHint/.test(mobHudPos.toString()));
+    ck('tietokone',MOB.on||(typeof MAPFK!=='undefined'&&(drawBigMap(),MAPFK===1)));
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.56 chat-ilmoitukset lyhyitä ja ytimekkäitä (käyttäjä 9.12.): mikään msg-teksti ei ylitä 90 merkkiä (paitsi kirje), lyhennetyt eivät palaa',()=>{const e=[];
     for(const f of (window.__GJS||[])){if(!/^js\//.test(f))continue;const r=new XMLHttpRequest();r.open('GET',f.split('?')[0],false);r.send();if(r.status!==200)continue;const src=r.responseText,rx=/\bmsg\((['`])((?:\\.|(?!\1).)*?)\1/g;let m;
       while((m=rx.exec(src))){const v=m[2].replace(/\$\{[^}]*\}/g,'X');if(v.length>90&&!/^Kirje:/.test(v))e.push(f.split('/').pop()+': '+v.slice(0,40));}}
