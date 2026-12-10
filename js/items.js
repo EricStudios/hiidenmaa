@@ -202,7 +202,7 @@ const RECIPES=[
 /* v3.14 KALASTUSVARUSTEET (käyttäjä; logiikka tackle.js). Vapa = RUNKO (onki / kuparivapa / hiidenvapa), johon Kalastajan pöydällä kiinnitetään siima, koukku,
    kela ja koho (+ viehe, kun vavassa on kela). Kela tekee vavasta VIRVELIN (heitto 6–30 m, kelaus pohjassa, tärppi kelatessa). Osat ovat esineitä (tk = osan tyyppi).
    Rungon arvot: k = tärppiväli (pienempi = useammin), big = isojen kalojen keskipaino +%, bw = isojen lajien yleisyys, ten = siiman kestävyyden kerroin. */
-Object.assign(ITEMS.onki,{rod:{k:1,ten:1,big:0,bw:1},d:'Puinen vavan runko. Osat (siima, koukku, kela, koho, viehe) vaihdetaan Kalastajan pöydällä. Vasen heittää veteen; kun koho nykii, vasen nostaa kalan ja vasen uudelleen ottaa sen. Mato: E vapa kädessä.'});
+Object.assign(ITEMS.onki,{rod:{k:1,ten:1,big:0,bw:1},d:'Puinen vavan runko. Osat (siima, koukku, kela, koho, viehe) vaihdetaan Kalastajan pöydällä. Vasen heittää veteen; kun koho painuu, vasen iskee (vastaisku). Koukussa olevan kalan tuot rantaan kävellen, ja vasen ottaa sen. Mato: E vapa kädessä.'});
 Object.assign(ITEMS.kuparivapa,{rod:{k:.95,ten:1.1,big:.1,bw:1.1},d:'Kuparisilattu runko: isot kalat keskimäärin 10 % painavampia ja isot lajit hieman yleisempiä. Osat vaihdetaan Kalastajan pöydällä.'});
 Object.assign(ITEMS.hiidenvapa,{rod:{k:.9,ten:1.2,big:.2,bw:1.2},d:'Hiidenkiven siruista taottu runko: isot kalat keskimäärin 20 % painavampia, isot lajit yleisempiä ja siima kestää enemmän. (Harvinainen)'});
 const TK_LINE_USES=10;   // v3.33 käyttäjä: 1 siimakerä = 10 uutta siimaa, kulumismittari kuten kilvellä

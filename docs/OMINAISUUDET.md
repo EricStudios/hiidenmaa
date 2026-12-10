@@ -886,6 +886,14 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v3.58 – vastaisku ja väsytys kävellen
+- Kun koho on vedessä, kalastusnappi on **vastaisku** (puhelimella teksti "Vastaisku", tietokoneella vasen hiiri): terävä nosto, joka kiinnittää tärpänneen kalan.
+  Liian aikaisin kala ei tartu, myöhässä koukku on syvällä. Ilman tärppiä nosto vetää siiman tyhjänä ylös.
+- **Kun kala on koukussa, nappi ei tee mitään.** Kala tuodaan rantaan kävelemällä: kireällä (punainen kaari) kävele kalaa kohti, jolloin siima löystyy;
+  löysällä tai kalan väsyttyä kävele poispäin rannalle, jolloin kala tulee perässä. Vapa on katseen suunnassa: käännä katse kalan syöksyn vastakkaiselle puolelle
+  (nuoli vihreä), niin kala kääntyy ja väsyy. Kelallisen vavan jarru antaa siimaa itsestään.
+- Rannalle vedetty kala vedetään luokse ja nousee käteen itsestään; vasen ottaa sen.
+
 ## v3.57 – mobiili: kartta, HUD, napit
 - Puhelimella iso kartta aukeaa lähes koko ruudun kokoisena, ja sen tekstit ovat 15 % isompia. Zoom nipistämällä, kaksoisnapautus keskittää.
 - Pelin HUD on puhelimella 5 % isompi (ei päällekkäisyyksiä).

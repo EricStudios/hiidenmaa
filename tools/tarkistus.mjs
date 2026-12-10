@@ -1883,6 +1883,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       finally{Math.random=sv;Object.assign(FS,fs);FS.deepK=1;}}
     {const r=ripple(0,0,1,.5);ck('rengas',r&&r.m&&RIP.a.length>=1);if(r)r.t=r.T;}
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.58 kalastus: koho vedessä nappi = vastaisku (mobiilissa teksti Vastaisku), koukussa olevaan kalaan nappi ei vaikuta – rantaan kävellen, rannalla kala nousee itsestään',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    ck('nappi pois',FPX.BTN===0&&/!!FPX\.BTN&&mouseL/.test(fpPull.toString())&&/!!FPX\.BTN/.test(virvReeling.toString()));
+    ck('ranta itsestään',/!wet&&FS\.pt>\.6&&h2<4\)\)fishLift/.test(fpPull.toString())&&/fish&&!wet0&&FS\.pt>\.6\)\{FS\.L=/.test(fpPull.toString()));
+    ck('vastaisku',/Vastaisku/.test(mobTick.toString())&&/fpStrike/.test(fishClick.toString()));
+    ck('ohje',/vastaisku/.test(ITEMS.onki.d)&&/iskee/.test(MOB_TXT.map(x=>String(x[0])).join(' ')));
+    return e.length?'virhe '+e.join(','):true;});
   t('v3.57 mobiili (iPhone): iso kartta lähes koko ruudulle + tekstit 15 % isompina, HUD +5 %, yläreunan napit isommat + lähin nappi sormen alueelta, DEV-pikaonkinappi; tietokone ennallaan',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('kartta',/MAPFK=typeof MOB!=='undefined'&&MOB\.on\?1\.15:1/.test(drawBigMap.toString())&&/MAPFK=1/.test(drawMinimap.toString())&&typeof mapFs==='function');
     {const r=new XMLHttpRequest();r.open('GET','css/style.css',false);r.send();const c=r.responseText;ck('css',/html\.mob #bigmap\{--mapS/.test(c)&&/html\.mob #mapP \.legend\{font-size:13\.8px/.test(c)&&/#mobTop \.mb\{width:42px;height:42px/.test(c));}

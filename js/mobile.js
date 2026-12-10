@@ -159,7 +159,7 @@ const MOB_TXT=[[/hiiren vasemmalla/g,'lyöntinapilla'],[/hiiren oikealla/g,'Toin
   [/Tab-näppäimellä/g,'Reppu-napilla'],[/\s*\(Q \/ Shift\+Q\)/g,''],
   /* "vasen/oikea" hiiren nappina (ei käsi/olka/kulma): vasen nostaa → lyöntinappi nostaa; "E laittaa" → "Käytä-nappi laittaa" */
   [/\b([Vv])asen (?:hiiri|klikkaus|napsautus)/g,(m,v)=>v==='V'?'Lyöntinappi':'lyöntinappi'],[/\b([Oo])ikea (?:klikkaus|napsautus)/g,(m,v)=>v==='O'?'Toinen-nappi':'Toinen-nappi'],
-  [/\b([Vv])asen (?=(?:nostaa|pohjassa|uudelleen|heittää|kelaa|syö|kaivaa|asettaa|lataa|ampuu|lyö)(?=[\s,.·:;)!]|$))/g,(m,v)=>v==='V'?'Lyöntinappi ':'lyöntinappi '],
+  [/\b([Vv])asen (?=(?:nostaa|pohjassa|uudelleen|heittää|kelaa|syö|kaivaa|asettaa|lataa|ampuu|lyö|iskee|ottaa)(?=[\s,.·:;)!]|$))/g,(m,v)=>v==='V'?'Lyöntinappi ':'lyöntinappi '],
   [/\b([Oo])ikea (?=(?:syö|pohjassa|puolittaa)(?=[\s,.·:;)!]|$))/g,'Toinen-nappi '],
   [/(^|[\s(·,:])([A-ZÄÖÅ])(?= [a-zäöå]{3,})/g,(m,a,k)=>{const x=mobKeyAct(k);return x?a+x[1]+'-nappi':m;}]];
 const MOB_TXT_RX=/[Pp]aina (?:Enter|Esc|[A-ZÄÖÅ])\b|Enter = |[Hh]iire|[Nn]apsaut|\((?:[A-ZÄÖÅ]|Tab|Esc)\)|[Rr]ulla|välilyön|Tab-näppäimellä|Shift\+Q|[Vv]asen [a-zäö]|[Oo]ikea [a-zäö]|(?:^|[\s(·,:])[A-ZÄÖÅ] [a-zäöå]{3}/;
@@ -300,9 +300,9 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
     if(id==='mobX'){$('#mb_more').classList.toggle('lit',MOB.more);try{localStorage.setItem('hiidenmaa_mobmore',MOB.more?'1':'0');}catch(e){}}}
   {const f=!!(DEV&&DEVF.fishFast);if(MOB.ffLit!==f){MOB.ffLit=f;const b=$('#mb_dFish');if(b)b.classList.toggle('lit',f);}}
   const cw=curWeapon()||{},sc=cw.cat,wid=String(w&&w.id||'');
-  const lab=sc==='bow'?['bow','Jousi']:sc==='hammer'?['hammer','Rakenna']:sc==='rod'?['rod','Onki']:sc==='fish'?['fish','Kala']:sc==='shovel'?['pick','Kaiva']:
+  const lab=sc==='bow'?['bow','Jousi']:sc==='hammer'?['hammer','Rakenna']:sc==='rod'?(typeof FS!=='undefined'&&(FS.st==='wait'||FS.st==='bite')&&!FS.spin?['rod','Vastaisku']:['rod','Onki']):sc==='fish'?['fish','Kala']:sc==='shovel'?['pick','Kaiva']:
     /kirves/.test(wid)?['axe','Kaada']:/hakku/.test(wid)?['pick','Hakkaa']:['sword','Lyö'];
-  if(MOB.vis.atkL!==lab[0]){MOB.vis.atkL=lab[0];$('#mb_atk').innerHTML=`<i>${mobSvg(lab[0])}</i><s>${lab[1]}</s>`;}
+  {const lk=lab[0]+lab[1];if(MOB.vis.atkL!==lk){MOB.vis.atkL=lk;$('#mb_atk').innerHTML=`<i>${mobSvg(lab[0])}</i><s>${lab[1]}</s>`;}}
   const sh=!!equipped('shield'),sl=sc==='hammer'?['list','Valitse']:sc==='fish'?['eat','Syö']:sc==='shovel'?['path','Polku']:sh?['shield','Torju']:['half','Toinen'];
   if(MOB.vis.secL!==sl[0]){MOB.vis.secL=sl[0];$('#mb_sec').innerHTML=`<i>${mobSvg(sl[0])}</i><s>${sl[1]}</s>`;}
   const rc=(MOB.run?1:0)+(MOB.crouch?2:0);if(MOB.vis.rc!==rc){MOB.vis.rc=rc;$('#mb_run').classList.toggle('lit',MOB.run);$('#mb_crouch').classList.toggle('lit',MOB.crouch);}

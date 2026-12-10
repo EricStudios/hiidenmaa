@@ -3,7 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.57, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.58, 10.12.2026)
+
+- **Versio 3.58 – vastaisku ja väsytys kävellen** (käyttäjä 10.12.: "kalastusnappi muuttuu vastaisku … sitten nappi ei tee mitään enää, vain kävellen raahaaminen rantaan"; v3.57 = PR #62 yhdistetty).
+  Koho vedessä: vasen / puhelimen nappi "Vastaisku" = terävä nosto, joka kiinnittää kalan. Koukussa nappi ei tee mitään (`FPX.BTN` 0): kala tuodaan rantaan kävelemällä,
+  vapa käännetään katseella syöksyä vastaan, kelan jarru antaa siimaa itsestään. Rannalla kala vedetään luokse ja nousee käteen itsestään; vasen ottaa sen.
 
 - **Versio 3.57 – mobiilin käytettävyys** (käyttäjän iPhone-testi kotinäyttöversiolla; v3.53–v3.56 = PR #61 yhdistetty): iso kartta lähes koko ruudulle, kartan tekstit +15 %,
   pelin HUD +5 %, yläreunan napit isommat ja kosketus valitsee lähimmän napin, DEV-pikaonkinappi (U:n vastine) Lisää › DEV-riviin. Vain puhelimella, fysiikka ennallaan.
@@ -519,6 +523,18 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.58 (käyttäjä 10.12.: vastaisku, "sitten nappi ei tee mitään enää, vain kävellen raahaaminen rantaan" + "selitä nykyinen taistelu")
+- **Vastaisku:** kun koho on vedessä (`wait`/`bite`, ei viehe), puhelimen lyöntinapin teksti on **Vastaisku** (`mobTick`; tietokoneella vasen kuten ennen). Tärpin aikana = `fpStrike`
+  (ajoitus ennallaan: liian aikaisin ei tartu, myöhässä koukku syvällä), muuten tyhjä nosto. Napin välimuisti avaimella kuvake+teksti (`MOB.vis.atkL`), muuten sama kuvake ei päivittänyt tekstiä.
+- **Koukussa nappi ei tee mitään** (`FPX.BTN` 0; 1 palauttaa vanhan noston/kelauksen): `fpPull` `hold=!!FPX.BTN&&mouseL…`. Kala tuodaan **kävelemällä** (raahaus taaksepäin,
+  löysäys kalaa kohti), vapa käännetään **katseella** syöksyn vastakkaiselle puolelle, kelallisella vavalla jarru luistaa itsestään. Virvelin kampi ei pyöri väsytyksessä (`virvReeling`).
+- **Rannalla:** maalle vedetty kala (`!wet0`, `FS.pt` > 0,6) vedetään käsin luokse (`HAND_V` 2,4 m/s) myös kelalla, ja se nousee käteen itsestään (alle 2 m, `fishLift`); vasen ottaa (`hang` → `fishTake`).
+- Tekstit: onki-esineen kuvaus ja ensimmäisen vavan vinkki (vastaisku, kala rantaan kävellen); `MOB_TXT` tuntee verbit "iskee"/"ottaa" (→ "lyöntinappi iskee").
+- **Simulaatio** (`docs/testit/vasytys_sim.mjs`, uudet pelaajat: hyvä = katse syöksyä vastaan, kävely kalaa kohti kireällä, raahaus löysällä/väsyneellä; huono = katse suoraan, raahaa koko ajan):
+  onki + pellava hyvä 100 % (ahven 7 s, hauki 8 kg 17 s, lohi 19 s), huono menettää isot (hauki 8 kg 3 %, lohi 0 %); virveli + kupari hyvä 100 %, huono lohi 32 %; hiidenvapa hyvä 100 % (7–8 s).
+  Selaintesti: ahven, lahna 1,4 kg ja hauki 6 kg käteen 10–15 s, nappi ei vaikuttanut.
+- Tarkistus: rivi v3.58.
 
 ### v3.57 (käyttäjä 10.12., iPhone kotinäytöllä: kartta isommaksi, HUD +5 %, pikakalastus DEV-napista, "3 nappia ylhäällä vaikea painaa")
 - **Iso kartta** puhelimella lähes koko ruudun korkuinen (`html.mob #bigmap` `--mapS`: näkymän korkeus − turva-alueet − 58 px, leveys − Sulje-sarake; paneelin zoom `--mobK` huomioitu),

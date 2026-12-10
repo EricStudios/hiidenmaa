@@ -9,9 +9,11 @@ let seed=1;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;
 function run(kg,S,lineKg,virv,good,maxT=180){const dt=1/30,F=M.fpFxNew(kg,S,0,12,0,0);let L=12,lift=0,px=0,pz=0,t=0,tired=-1,maxT_=0;
   for(;t<maxT;t+=dt){const out=Math.atan2(F.x-px,F.z-pz),r=Math.hypot(F.x-px,F.z-pz);
     let look=out,hold=false,walk=0;
-    if(good){look=F.mode==='run'&&F.lat?out-F.lat*.6:out+.35;hold=virv?(F.T<.72&&!F.slip):(F.T<.55&&F.mode!=='run');if(F.T>.8)hold=false;
-      if(!virv&&F.T>.9&&F.mode!=='roll')walk=1.5;else if(!virv&&(F.mode==='roll'||F.T<.45&&F.mode!=='run'))walk=-1.6;}   // hyvä: vapa vastaan kala, hellittää punaisella, raahaa kun kala ei syöksy
-    else{hold=true;look=out;if(!virv)walk=-1.2;}   // huono: vapa suoraan kalaan, pitää koko ajan ja raahaa
+    /* v3.58: nappi ei tee mitään väsytyksessä (FPX.BTN 0) → ohjaus vain kävelyllä ja katseella */
+    if(good){look=F.mode==='run'&&F.lat?out-F.lat*.6:out+.35;
+      if(F.T>.8&&F.mode!=='roll')walk=2.5;else if(F.mode==='roll'||F.T<.5)walk=-1.6;}   // hyvä: vapa vastaan kala, antaa siimaa kävelemällä kohti punaisella, raahaa vihreällä
+    else{look=out;walk=-1.2;}   // huono: vapa suoraan kalaan, raahaa koko ajan
+    hold=!!M.FPX.BTN&&hold;
     if(walk){const k=walk*dt/Math.max(.5,r);px+=(F.x-px)*k;pz+=(F.z-pz)*k;}
     if(!virv){lift=hold?Math.min(1,lift+dt*.9):Math.max(0,lift-dt*M.FPX.LOWER_V);}
     const Le=Math.max(.5,L-(virv?0:lift*2.2));
