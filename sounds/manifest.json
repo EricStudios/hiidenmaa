@@ -1822,41 +1822,41 @@
    "cutv": 1
   },
   "mu/pomot/vartijan_legenda_0": {
-   "h": "28f1fc5be8",
-   "src": "6270091037ab",
+   "h": "2e73933a89",
+   "src": "d02a87966e60",
    "dur": 188.68,
    "pv": 9,
-   "gain": -7.6,
+   "gain": -7.5,
    "raw": 188.69,
    "f": "../music/valmiit/pomot_valmis/vartijan_legenda_0.mp3",
    "cut": [
     [
      10.3,
-     5.1
+     5.2
     ],
     [
      22.0,
-     4.4
+     4.3
     ],
     [
      59.5,
-     4.0
+     4.1
     ]
    ],
    "cutv": 1
   },
   "mu/pomot/vartijan_voitto_0": {
-   "h": "6b8d07ff57",
-   "src": "82d5de81bfb2",
+   "h": "c0f407f8a1",
+   "src": "ebf9eb892304",
    "dur": 53.55,
    "pv": 9,
-   "gain": -5.7,
-   "raw": 53.56,
+   "gain": -5.8,
+   "raw": 53.57,
    "f": "../music/valmiit/pomot_valmis/vartijan_voitto_0.mp3",
    "cut": [
     [
      14.9,
-     7.1
+     6.9
     ]
    ],
    "cutv": 1
@@ -1873,8 +1873,8 @@
    "cutv": 1
   },
   "mu/tapahtumat/lopputekstit_0": {
-   "h": "81f8b925dd",
-   "src": "780c4f6b331e",
+   "h": "2174b95b16",
+   "src": "a836d2a1f224",
    "dur": 104.09,
    "pv": 9,
    "gain": -5.7,
@@ -2129,8 +2129,8 @@
    "cutv": 1
   },
   "mu/valikko/paavalikko_0": {
-   "h": "386341e898",
-   "src": "5b7a48fbea12",
+   "h": "1ea2eb7dfe",
+   "src": "3ac8514fa025",
    "dur": 206.08,
    "pv": 9,
    "gain": -4.3,

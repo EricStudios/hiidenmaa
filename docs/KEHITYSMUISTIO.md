@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.67, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.68, 10.12.2026)
+
+- **Versio 3.68 – kaikkien Game DVR -kappaleiden katkot korjattu** (käyttäjä 10.12.: "aika hyvä, tee korjaukset samalla tavalla myös kappaleisiin, joiden raw-alkuperä on
+  Game DVR -näytöntallenne … lopuksi kaikki korjatut audiot peliin ja PR"). Game DVR -tallenteita (metatieto `artist=Microsoft Game DVR`) oli 4: paavalikko (v3.67),
+  **vartijan_legenda** (pomotaistelu, 5 katkoa 4 kohdassa), **vartijan_voitto** (3 katkoa 2 kohdassa), **lopputekstit** (6 katkoa 3 kohdassa). Muut 17 kappaletta ovat Sunon
+  latauksia – niihin ei koskettu. Työkalu parani (näytetaajuus 48 kHz, taso energian mukaan, särinän jatko) → paavalikko ajettiin samalla uudelleen. Alkuperäiset `music/odottaa/`.
+  v3.67 (PR #68, ei vielä yhdistetty) + v3.68 samassa PR:ssä.
 
 - **Versio 3.67 – päävalikon kappaleen katkot korjattu** (käyttäjä 10.12.: "päävalikon uudessa kappaleessa useita pätkimis- ja lagikohtia … nauhoitettu
   näytöntallennuksella, kone rasituksessa … 6–11 s ja myöhemmin lisää"; "hidastempoista musiikkia, viuluja, jousisoittimia, ehkä puhallin"). 7 hiljaista 10/20 ms:n aukkoa
@@ -570,6 +576,20 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ## Versioloki
 
+### v3.68 (käyttäjä 10.12.: muiden Game DVR -kappaleiden pätkiminen)
+- **Tunnistus:** raw-tiedoston metatieto `artist=Microsoft Game DVR` (otsikko "Create/Library | Suno - Google Chrome"): `pomot/vartijan_legenda` (48 kHz), `pomot/vartijan_voitto`,
+  `tapahtumat/lopputekstit` (+ paavalikko). Muut kappaleet (Sunon latauksia, `comment=made with suno`) ennallaan. Sama vika: tasan 10/20/30 ms:n hiljaiset puskurit 10 ms:n ruudukossa.
+- **Kohdat (pelin aika):** vartijan_legenda (raw − 6,793 s) 21,59 / 104,20 / 130,67 (30 ms) + 130,76 / 159,13 s; vartijan_voitto (raw − 6,41 s) 14,98 + 15,02 / 47,96 s;
+  lopputekstit (raw − 5,223 s) 13,83 / 47,82 + 47,87 + 47,91 / 81,16 + 81,21 s. Kahden menetelmän (puskuriruudukko + kaistaverhokäyrä) tulokset samat.
+- **Työkalun parannukset** (`tools/korjaa_katkot.py`): 1) toimii tiedoston omalla näytetaajuudella (`setup`/`ns`, puskuri 10 ms; legenda 48 kHz ilman uudelleennäytteistystä);
+  2) taso energian mukaan (`g = √(E_ympäristö/E_lähde)`, ennen pienimmän neliösumman kerroin): testissä tiheässä pomokappaleessa korjaus jäi ennen 2,8 dB liian hiljaiseksi,
+  nyt −0,2 dB, spektriero 4,05 → 3,79 dB (paavalikko −1,3 → −0,3 dB); 3) `burst_end`: aukon jälkeinen diskanttisärinä (kaista ≥ 4/8/12 kHz yli 4 × ympäristön, enintään 10 ms)
+  kuuluu korjattavaan alueeseen (voitto 21,44 s ja lopputekstit 19,07 / 86,46 s jäi ennen 3–9 ms:n särähdys). Paavalikko ajettiin uudelleen (97,47 / 117,40 / 201,92 s särinän jäänteet pois).
+- **Tarkistus:** kaikissa 4:ssä 0 katkoa (raw + pelin tiedosto), saumojen jyrkkyys 13–229 → 3,6–7,5 (normaali musiikki 99,99 % = 6,6–14,9); diskanttipoikkeamat korjausten
+  reunoilla poissa (jäljellä vain alle 3 ms:n kuoppia ~55–60 dB pääsisällön alla). Pelin tiedostot: kestot ennallaan (188,69 / 53,57 / 104,12 / 206,09 s), RMS ±1 %.
+  Pelitesti: valikko soittaa paavalikon (h 1ea2eb7dfe), voittotunnus (`vend`) ja lopputekstit (`cred`) uudet versiot, kaikki 4 dekoodautuvat, ei konsolivirheitä.
+- Repo: `tools/__pycache__/` pois versionhallinnasta (`.gitignore`). Tarkistusrivi v3.67 laajennettu kaikkiin neljään (ei vanhaa viallista raakaa).
+
 ### v3.67 (käyttäjä 10.12.: päävalikon kappaleen pätkiminen)
 - **Vikatyyppi:** näytöntallennuksen (selain + Game DVR, kuormittunut kone) puskurikatkot – tasan 10 ms (441 näytettä; 117,34 s:ssa 20 ms) hiljaisuutta, reunoilla naksahdus,
   kahdessa kohdassa 2–6 ms vääristymää perässä. Kaikki samassa 10 ms:n puskuriruudukossa (raw-alku 431 + 441·n). Ei toistuvia pätkiä, ei "huutavaa" ääntä, ei tempohyppyjä:
@@ -581,7 +601,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   AR-interpolointi (LSAR) 6,0 dB (tylsentää jousien kirkkautta), yhdistelmä 7,2 dB, korjaamaton aukko 15,2 dB; häivytys 1–3 ms ei tuota naksahdusta (jyrkkyys = aito ääni).
 - **Tarkistus:** korjatussa ei yhtään ruudukkoaukkoa / kaistan aukkoa; saumojen jyrkkyys 30–182 → 3,7–7,9 (normaali musiikki 99,99 % ≈ 15); muualla ero vain MP3-uudelleenkoodausta.
   `process_sounds.py`: paavalikko_0 206,08 s ennallaan, vahvistus −4,3 dB, lopetuskohdat samat; AANILISTA_MENU.xlsx sai samalla puuttuneet v3.61-rivit. Peli soittaa uuden (h 386341e898).
-- Muut kappaleet: käyttäjä tarkistaa ensin tämän korjauksen laadun – ei kosketa muihin ennen lupaa (KORJAUKSET 138). Tarkistusrivi v3.67.
+- Muut kappaleet: käyttäjä tarkisti laadun ("aika hyvä") → v3.68 muut Game DVR -kappaleet (KORJAUKSET 138). Tarkistusrivi v3.67.
 
 ### v3.66 (käyttäjä 10.12.: käynnistysmusiikin ajoitus)
 - **Lyhyt intro:** päävalikon kappale alkaa spTitle-vaiheen alussa, 0,5 s ennen logoa (`--tw` 500 ms; boot.js `next()` → `__mus.menu()`, käyttäjän tarkennus).
@@ -5015,6 +5035,8 @@ kanssa; (3) Ultra-asetuksella jopa ~830 piirtokutsua.
 ### 🎵 Musiikki (v3.61)
 - **Käyttäjä tuo lisää maailman kappaleita** (metsät, niityt: liikaa toistoa). Kun tulevat: `music/raw/maailma/<nimi>.mp3` → `MUSIC_EV` + ryhmäkuvaus (`process_sounds.py`) →
   `MUS_BIO`-soittolistaan (main.js) painoineen. Jäähdytys `muRecentK` on jo käytössä.
+- **Uusi kappale näytöntallenteena (Game DVR)?** Aja ensin `python3 tools/korjaa_katkot.py music/raw/<…>.mp3` (raportti); jos katkoja, alkuperäinen `music/odottaa/<nimi>_alkuperainen.mp3`
+  ja korjaus samalla nimellä raw-kansioon (KORJAUKSET 138). Sunon omat lataukset ovat ehjiä.
 - `pomot/vartija_puolivali.mp3` on yhä 288 tavun paikkamerkki (puolivälin kappaletta ei ole annettu) – `vartijan_legenda` jatkuu sen tilalla.
 - Lopputekstien ideat: oma "kiitos pelaajille" -lista (pelaajan nimi muiden joukossa), lopputekstit uudelleen katsottavissa Edistyminen-paneelista voiton jälkeen.
 

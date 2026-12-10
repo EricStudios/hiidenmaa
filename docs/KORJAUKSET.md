@@ -900,7 +900,7 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   kaikki maailmaan sidottu siirtyi loven leveyden (iPhone ~59 px) oikealle. **Korjaus:** `html.mob #floaters{left:calc(-1 * var(--sal));right:calc(-1 * var(--sar))}`.
 - Tarkistusrivi v3.66 (puhelin) – testi scratchpad `rot/hk4.mjs` (iPhone-emulaatio, --sal 59 px, vaaka + pysty).
 
-## 138. Näytöntallennuksella nauhoitetun kappaleen pätkiminen (paavalikko, v3.67)
+## 138. Näytöntallennuksella nauhoitetun kappaleen pätkiminen (paavalikko v3.67; vartijan_legenda, vartijan_voitto, lopputekstit v3.68)
 - **Oire:** kappaleessa lyhyitä katkoja/naksahduksia ("pätkii, lagaa"). **Syy:** kappale nauhoitettu näytöntallennuksella (raw-metatiedot: "Create | Suno - Google Chrome",
   "Microsoft Game DVR") kuormittuneella koneella → selaimen äänipuskuri jäi välillä toimittamatta: tasan 10 ms (441 näytettä) tai 20 ms hiljaisuutta, reunoilla naksahdus.
   Ääni on kadonnut (vaihe jatkuu), ei viivästynyt.
@@ -909,5 +909,12 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
   parhaiten sopivalla kohdalla (±6 s, 2 ms:n häivytys). **Älä leikkaa aukkoja pois** (ääni on kadonnut → rytmi nykäisisi) **äläkä käytä AR-interpolointia** (tylsentää).
 - **Työnkulku:** alkuperäinen raw talteen `music/odottaa/<nimi>_alkuperainen.mp3` (ei raw-kansioon – työkalu ottaa kaikki raw-tiedostot), korjattu samalla nimellä raw-kansioon,
   `python3 tools/process_sounds.py`. Tulos on MP3 VBR ~245 kb/s, jottei jatkokäsittely heikennä laatua.
-- **Muut kappaleet:** käyttäjä 10.12.: "älä koske muihin kappaleisiin vielä, tarkistan laadun ensin" → EI korjata ennen lupaa. Pelkkä lukeva raportti ehti 7 maailman kappaleeseen (aurinko, herkka, kalavesi, kalmanummi, toivo, vuoristo, yon_rauha) ennen pysäytystä: ei katkoja; muita ei tarkistettu.
-- Tarkistusrivi v3.67: manifestin paavalikko ei saa olla vanha viallinen raw (src `d5941114d8d8`).
+- **Mitkä kappaleet:** Game DVR -tallenteet tunnistaa metatiedosta: `ffprobe -show_entries format_tags=artist` → `Microsoft Game DVR`. v3.68: paavalikko, pomot/vartijan_legenda
+  (48 kHz), pomot/vartijan_voitto, tapahtumat/lopputekstit – kaikissa katkoja, kaikki korjattu; alkuperäiset `music/odottaa/*_alkuperainen.mp3`. Sunon lataukset (`comment=made with suno`)
+  ovat ehjiä – ei kosketa. Käyttäjä hyväksyi menetelmän paavalikon perusteella ("aika hyvä").
+- **v3.68 työkalun opit:** a) näytetaajuus tiedostosta (48 kHz:n puskuri 480 näytettä) – älä pakota 44,1 kHz:iin; b) taso **energian** mukaan, ei pienimmän neliösumman
+  kertoimella (se kertoo myös korrelaation → tiheässä/kohinamaisessa äänessä r 0,4–0,7 → korjaus 2–3 dB liian hiljainen, kerroin jäi alarajaan 0,70); c) aukon jälkeen
+  MP3-pakkaus jättää 3–10 ms:n diskanttisärinän, jota toisen derivaatan raja ei huomaa → `burst_end` (≥ 4/8/12 kHz yli 4 × ympäristön). Tarkistus: korjausalueen reunojen
+  kaistaenergia (2,5 ms:n ikkuna) ympäristöön verrattuna – ei piikkejä; jäljelle jäävät alle 3 ms:n kuopat ~60 dB pääsisällön alla eivät kuulu.
+- Tarkistusrivi v3.67: manifestin neljä kappaletta eivät saa olla vanhoja viallisia raakoja (src paavalikko `d5941114d8d8`, vartijan_legenda `6270091037ab`,
+  vartijan_voitto `82d5de81bfb2`, lopputekstit `780c4f6b331e`).
