@@ -711,6 +711,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('v3.94 istuessa ei kehotetta',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(t)return 'kehote '+t.label;}finally{P.sit=sv;}if(!/P\.sit\)\{sitStand/.test(interact.toString()))return 'E nousee';return true;})()===true);
     ck('v3.94 leirin hirsi ja tarkka katse',(()=>{if(!SEATS.leiripenkki||!CAMPS.length||!CAMPS.every(c=>!c.bench||c.bench.seat&&c.bench.seat.t==='leiripenkki'))return 'leirin penkki';
       if(!/kind==='seat'/.test(interact.toString())||!/look===2/.test(findInteract.toString())||!(SEAT_LOOK[0]<.27&&SEAT_LOOK[1]<.35))return 'tarkka katse';if(!/S\.p\.camp/.test(sitHold.toString()))return 'sitHold';return true;})()===true);
+    // v3.98 käyttäjä: päällekkäiset pinnat välkkyvät (juhlapöytä) – kaikki rakennusosat ja käsiesineet rakennetaan ja haetaan samantasoiset pinnat (js/zfight.js, KORJAUKSET 154)
+    ck('v3.98 ei päällekkäisiä pintoja',(()=>{if(typeof zfightScan!=='function'||typeof zfightFix!=='function')return 'zfight.js puuttuu';const bad=[];
+      for(const t of Object.keys(PIECES)){const r=zfightScan(buildPieceMesh(t,0));if(r.length)bad.push(t+'('+r.length+')');}
+      for(const id of Object.keys(ITEMS)){let m=null;try{m=makeHeld(id);}catch(e){}if(m&&m.isObject3D&&zfightScan(m).length)bad.push('käsi '+id);}
+      for(const t of ['metso','ylimys']){if(!MOBDEF[t])continue;const f=MOBDEF[t].fig();zfightFix(f.g,'m|'+t);if(zfightScan(f.g).length)bad.push('olento '+t);}
+      return bad.length?bad.slice(0,8).join(', '):true;})()===true);
     // v3.97 käyttäjä: rakennusten korjaus kohdistuu tähtäimen osoittamaan osaan; F/Korjaa korjaa vasaralla (ennen equipped().cat → aina tarkastelu, KORJAUKSET 153)
     ck('v3.97 korjaus tähtäimen kohteeseen',(()=>{if(/equipped\('weapon'\);if\(w&&w\.cat==='hammer'/.test(inspectStart.toString()))return 'inspectStart equipped().cat';
       const sv=inv.slice();try{for(let i=0;i<inv.length;i++)inv[i]=null;invAdd('vasara',1);inv.find(x=>x&&x.id==='vasara').eq=true;if(curWeapon().cat!=='hammer')return 'vasara';

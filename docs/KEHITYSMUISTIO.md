@@ -3,8 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.97, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.98, 11.12.2026)
 
+- **Versio 3.98 – päällekkäiset pinnat (z-fighting) pois** (käyttäjä 11.12.: "uusissa itemeissä on semmoisia että objektit jakaa saman pinnan … ainakin juhlapöytä … katso kaikki mahdolliset tällaisten virheiden välttäminen").
+  1. Uusi tiedosto `js/zfight.js` (ladataan render.js:n jälkeen): `zfightScan` + `zfightFix` (pienempi osa tasoittain `ZF_GROW` 4 mm vain päällekkäisen pinnan akselilla, välimuisti `ZF_CACHE`). Käytössä rakennusosissa, käsiesineissä, olennoissa, arkuissa, upponeessa arkussa ja haarniskoissa (vain haarniskan osat). KORJAUKSET 154.
+  2. Työkalu `tools/zfight.mjs` (RAW=1 ilman korjausta, EXTRA=1 olennot + maailman paikat, ONLY=…): ennen 46 kohdetta / 233 paria, nyt ZFIGHT OK. Ensimmäinen rakennus per tyyppi ≤ 21 ms (haku), sen jälkeen välimuistista.
+  3. Kohopenkin kivireunus: kulmakivet kerran, joka toinen 12 mm matalampi.
+  4. Tarkistusrivi 'v3.98 ei päällekkäisiä pintoja' (kaikki PIECES + käsiesineet + metso/ylimys).
 - **Versio 3.97 – rakennusten korjaus tähtäimen kohteeseen** (käyttäjä 11.12.: "rakennusten korjaus. Ei varmaan mobiililla tiedä mitä haluaa korjata. Tee niin että korjaa sen mihin kursori osoittaa. Katso että toimii kaikilla järjestelmillä").
   1. **Vika (KORJAUKSET 153):** F/Korjaa ei korjannut millään alustalla v2.98:sta lähtien – `equipped('weapon').cat` on aina tyhjä → F tarkasteli vasaraa. Nyt `curWeapon().cat` (input.js, inspect.js).
   2. **Kohde näkyy:** building.js `REP`/`repairTick` (main.js, 0,1 s välein `lookedPiece` = kameran keskisäde = tähtäin): vaurioitunut osa saa sykkivän ääriviivan (`REP_COL_OK` kulta = aineet riittävät, `REP_COL_NO` punainen), #buildhint rivi `repairHintHtml` (nimi, kunto %, hinta). Ehjä osa ei saa ääriviivaa.
@@ -707,6 +712,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.98 (käyttäjä 11.12.: päällekkäiset pinnat)
+- js/zfight.js (uusi, `__GJS` render.js:n jälkeen), kutsut pieces.js `buildPieceMesh`, models.js `makeHeld`/`buildArmor`, mobs.js `spawnMob`, landmarks.js `makeChest`, fish.js `sunkBuild`; kohopenkin kivet; tools/zfight.mjs. Juhlapöydän vertailukuva: liinat eivät enää läikity. tarkistus KAIKKI OK.
 
 ### v3.97 (käyttäjä 11.12.: rakennusten korjaus)
 - input.js/inspect.js `curWeapon().cat` (KORJAUKSET 153); building.js `REP`, `repairCost`, `repairNeed`, `repairOutline`, `repairTick`, `repairHintHtml`; main.js kutsu; ui.js #buildhint-rivi; mobile.js `mb_brep`/`mb_brem` kohteen mukaan; css `.repH`. Tarkistusrivi 'v3.97 korjaus tähtäimen kohteeseen'.

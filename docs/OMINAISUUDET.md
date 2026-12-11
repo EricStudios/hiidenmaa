@@ -1248,6 +1248,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.98:** Mallien päällekkäiset pinnat eivät enää välky (esim. juhlapöydän liinat, ovet, ikkunat, kalusteet, haarniskojen koristeet, metson pyrstö): peli erottaa samassa tasossa olevat osat muutaman millimetrin verran. Kohopenkin kivireunuksessa joka toinen kivi on hieman matalampi.
 - **v3.97:** Rakennusten korjaus (vasara + F / puhelimella Korjaa) kohdistuu tähtäimen osoittamaan osaan. Vaurioitunut kohde saa ääriviivan (kulta = korjattavissa, punainen = aineet puuttuvat), ja ohjerivillä näkyy nimi, kunto ja korjauksen hinta (vaurion osuus rakennusaineista, vähintään 1). Puhelimella Korjaa- ja Pura-napit näkyvät, kun tähtäin osoittaa rakennusta, myös ilman valittua rakennusosaa.
 - **v3.96:** Puhelimella pomon terveyspalkki on noin 70 % tietokoneen koosta ja heti yläreunan nappien (Reppu, Lisää, Valikko) alla. Tietokoneella ennallaan.
 - **v3.95:** Ongella (vapa ilman kelaa) ei kuulu kelausääniä (veivaus, jarru): vain heitto, koho veteen ja siima poikki sekä kalan omat äänet. Virvelin (kela) äänet ennallaan.
