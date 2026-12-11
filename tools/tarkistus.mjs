@@ -672,6 +672,14 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       try{P.pos.set(-HALF+25,water.position.y-3,-HALF+25);CAM_UW=0;if(whaleSea())return 'pinnalla';CAM_UW=2;if(water.position.y-terrainH(P.pos.x,P.pos.z)>WHALE_DEEP&&!inlandWater(P.pos.x,P.pos.z)&&!whaleSea())return 'meri';return true;}finally{P.pos.copy(sp);CAM_UW=cu;}})()===true);
     ck('v3.86 koristekalusteet',(()=>{const T=['ruokapoyta','puupenkki','varpuruukku','seinakilpi','seinaryijy'];for(const t of T){const d=PIECES[t];if(!d||d.cat!=='kalusto'||!PIECE_INFO[t])return 'puuttuu '+t;if(!buildPieceMesh(t,0).children.length)return 'malli '+t;}
       if(!PIECES.seinakilpi.wallMount||!PIECES.seinaryijy.wallMount||pieceBoxes('ruokapoyta',0).length!==1)return 'ripustus/törmäys';if(new Set(T.map(t=>Object.keys(PIECES[t].req).sort().join())).size!==5)return 'reseptit eivät ole monipuolisia';return true;})()===true);
+    // v3.87 käyttäjä: pudotettu esine pursotettuna yhtenä kappaleena (1 piirto, ei 7 tasoa) + viisi sisustusesinettä lisää
+    ck('v3.87 pudotus pursotettuna',(()=>{const ids=['kivi','puu','nuolet','naru'];for(const id of ids){const m=dropMesh(id);if(!m.isMesh||m.children.length||!m.userData.ico)return 'ei yksi kappale '+id;
+      const g=m.geometry;if(!g.index||g.index.count<36||!g.getAttribute('color')||m.material.alphaTest)return 'geometria '+id;if(dropMesh(id).geometry!==g)return 'välimuisti '+id;
+      const n=g.getAttribute('normal');let side=0;for(let i=0;i<n.count;i++)if(Math.abs(n.getZ(i))<.1)side++;if(side<8)return 'reunat puuttuvat '+id;}return true;})()===true);
+    ck('v3.87 sisustusesineet',(()=>{const T=['astiahylly','kangaspuut','kantele','hirvensarvet','tapionveistos'];for(const t of T){const d=PIECES[t];if(!d||d.cat!=='kalusto'||!PIECE_INFO[t]||!d.lvl)return 'puuttuu '+t;
+      for(const k in d.req)if(!ITEMS[k])return 'aine '+k;if(!buildPieceMesh(t,0).children.length)return 'malli '+t;if(!SRCH_RULES.some(([re,w])=>re.test(t)&&/sisustus/.test(w)))return 'haku '+t;}
+      if(!PIECES.kantele.wallMount||!PIECES.hirvensarvet.wallMount||!PIECES.astiahylly.wallMount||pieceBoxes('kangaspuut',0).length!==1||pieceBoxes('tapionveistos',0).length!==1)return 'ripustus/törmäys';
+      const all=['ruokapoyta','puupenkki','varpuruukku','seinakilpi','seinaryijy',...T];if(new Set(all.map(t=>Object.keys(PIECES[t].req).sort().join())).size!==10)return 'reseptit eivät ole monipuolisia';return true;})()===true);
     // v3.84 käyttäjä: karhu ei jää loikka-asentoon ilmaan, olento ei leiju alamäessä (KORJAUKSET 143)
     // v3.85 käyttäjä: kattojen reunat liittyvät siististi (kulmakatot, harjapuu, räystäät vain reunoilla)
     ck('v3.85 kattokulmat ja liitokset',(()=>{const K=['kattokulma','kattosisakulma','kattokulma_loiva','kattosisakulma_loiva','kivikattokulma','kivikattosisakulma','kivikattokulma_loiva','kivikattosisakulma_loiva'];

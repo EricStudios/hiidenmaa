@@ -27,6 +27,11 @@ const PIECE_INFO={
   ruokapoyta:{p:()=>[['Käyttö','koriste']],d:'Pitkä ruokapöytä liinoineen ja puolukkakulhoineen. Asettuu ruudukkoon ja seinää vasten.'},
   puupenkki:{p:()=>[['Käyttö','koriste']],d:'Naruin sidottu puupenkki pöydän viereen tai seinän vierustalle.'},
   varpuruukku:{p:()=>[['Käyttö','koriste']],d:'Kiviruukussa kasvaa puolukanvarpu marjoineen – vihreää tupaan.'},
+  astiahylly:{p:()=>[['Käyttö','koriste'],['Ripustus','seinään tai pylvääseen']],d:'Kaksi hyllylautaa kulhoineen ja savikannuineen. Kodin tunnelmaa.'},
+  kangaspuut:{p:()=>[['Käyttö','koriste'],['Koko','1,6 × 1,7 m']],d:'Kivipainoin kiristetyt pystykangaspuut, kangas puolivalmiina.'},
+  kantele:{p:()=>[['Käyttö','koriste'],['Ripustus','seinään tai pylvääseen']],d:'Viisikielinen kantele narussa seinällä. Kupariset kielet.'},
+  hirvensarvet:{p:()=>[['Käyttö','koriste'],['Ripustus','seinään tai pylvääseen']],d:'Hirven lapiosarvet kilpilaudalla – metsästäjän ylpeys.'},
+  tapionveistos:{p:()=>[['Käyttö','koriste'],['Korkeus','2,2 m']],d:'Metsän valtiaan Tapion puuveistos sammalviittoineen. Pihan vartija.'},
   seinakilpi:{p:()=>[['Käyttö','koriste'],['Ripustus','seinään tai pylvääseen']],d:'Maalattu kilpi ja ristikkäiset keihäät seinälle. Ei käy taisteluun.'},
   seinaryijy:{p:()=>[['Käyttö','koriste'],['Ripustus','seinään tai pylvääseen']],d:'Kuvioitu nahkaryijy tangossa, hapsut ja metson sulat reunoilla.'},
 };

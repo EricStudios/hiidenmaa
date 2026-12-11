@@ -3,7 +3,12 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.86, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.87, 11.12.2026)
+
+- **Versio 3.87 – pudotetut esineet pursotettuina + 5 sisustusesinettä** (käyttäjä 11.12.: "teen se uudenlainen dropattu item juttu … ja lisäksi vielä 5 sisustusitemiä lisää. Tärkeät semmoiset ja pelin teemaan sopivat"):
+  1. **Pudotettu esine** (`dropMesh` → `icoExtrude`, state.js): kuvakkeen 64×64-alfasta (raja `ICOX_A` 115 ≈ vanha alphaTest .45) rakennetaan YKSI BufferGeometry: etu- ja takapinta kuvakkeen muotoisina suorakaiteina (rivit yhdistetty pystysuunnassa), reunapikseleiden sivupalat yhdistettyinä juoksuina; sivujen UV osuu reunapikselin keskelle → väri samasta tekstuurista, tummennus pistevärillä `ICOX_SIDE` .74. Paksuus 2 × `ICOX_T` (6 cm, kuten ennen ±3,3 cm), koko `ICOX_S` .5 m. Materiaali ilman alphaTestiä (ei välkettä/katoavia reunoja kaukana), varjo päällä. Geometria välimuistissa `_icoXGeo` lajeittain, materiaali `_icoMat` – `removeDrop` ei vapauta niitä (älä lisää dispose-kutsua!). 7 piirtoa → 1 (+1 varjossa), noin 300–1300 kolmiota. Vanha `_icoGeo` poistettu. Asetus `SET.drop3d` false = kevyt kuutio ennallaan; 3D-mallit (`dropModel`) ennallaan.
+  2. **Sisustus** (Kalusto, pieces.js + `PIECE_INFO` + `SRCH_RULES`): astiahylly (puu 5, kivi 2, kulho; taso 2; seinälle), kangaspuut (puu 10, naru 4, nahka; 3; painoin kiristetyt pystykangaspuut), kantele (puu 4, kupari, pihka; 3; seinälle), hirvensarvet (luu 6, puu 3, naru; 4; seinälle, lapiot `ExtrudeGeometry`-muodosta), Tapion veistos (puu 8, tervaspuu 2, sulka; 5; 2,2 m). Kaikki 10 koristereseptiä erilaisia (tarkistusrivi).
+  3. **Testit:** tarkistus KAIKKI OK (uudet rivit `v3.87 pudotus pursotettuna`, `v3.87 sisustusesineet`), full157 kartat 0 ja 3, eristetyt kuvat pudotuksista ja kalusteista.
 
 - **Versio 3.86 – musiikit, kalastusäänet, valas, 5 koristekalustetta, BETA 1.0** (käyttäjä 11.12.: "musiikit joista käsittelet lagit … käsittele uudet äänet … lisää koristeellisia huonekaluja 5 … kato ettei //-virheitä … pää menuun BETA 1.0 … early access lätkä pois"):
   1. **Musiikit** (Game DVR, 48 kHz): `tools/korjaa_katkot.py` korjasi niittylehto 7 ja aarniyo 10 aukkoa (alkuperäiset `music/odottaa/*_alkuperainen.mp3`). Aarniyon ~38,0 s 0,1 s tauko on alkuperäisessäkin pehmeästi hiipuva → musiikkia, ei katko. `niittylehto` (Niityt ja lehdot): Rantaniitty/Koivulehto 2,5, Hietaranta 0,8, Jäkäläkangas 0,6, yöllä ×0,5. `aarniyo` (Aarnimetsän yö): Aarnimetsä yöllä 4 (päivällä ei). **Ulottuvuudesta pois pomon kaaduttua hämärässä** (`musDusk` dayT 0,72–0,86; dungeons.js `exitRealm` → main.js `musDuskExit`): 60 % (`MUS_DUSK_P`) todennäköisyydellä aarniyo alkaa (hiljaisuudessa `kick`, soivan kappaleen jälkeen `endSoon`) ja on soittolistan kärjessä `MUS_DUSK_W` 30 / `MUS_DUSK_T` 240 s.
@@ -652,6 +657,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.87 (käyttäjä 11.12.: pursotetut pudotukset, 5 sisustusesinettä)
+- `icoExtrude`/`ICOX_*`/`_icoXGeo` (state.js), 7 tasoa → 1 kappale. Kalusto: astiahylly, kangaspuut, kantele, hirvensarvet, tapionveistos. Tarkistusrivit v3.87 ×2.
 
 ### v3.86 (käyttäjä 11.12.: musiikit, kalastusäänet, valas, koristekalusteet, BETA 1.0)
 - `niittylehto`/`aarniyo` + `musDuskExit`; `LOOP_SEG`/`LOOP_LEN`/`FILT_EV`, `jarru_nykii`, `PEAK_EV` kala_pomppii; `tkCrank`/`tkDrag`/`tkLoopTick`; `PL_ALIAS`/`plAlias`; `FP_SPLASH_*`; `whaleTick`/`whaleSea`; 5 kalustetta; BETA 1.0 (`.mBetaT`/`.mVer`), Early Access pois. KORJAUKSET 147–148. Tarkistusrivit v3.86.
@@ -5208,9 +5216,8 @@ kanssa; (3) Ultra-asetuksella jopa ~830 piirtokutsua.
 
 ## Ideajono
 
-### 📦 Pudotetut esineet kevyemmiksi (käyttäjä kysyi v3.86)
-- Nyt `dropMesh` (state.js) = 7 päällekkäistä kuvatasoa (7 piirtokutsua + varjot / esine, sivulta raot). Parempi: kuvakkeen alfasta pursotettu yksi kappale
-  (etu- ja takapinta + reunapikseleiden sivupalat reunan värillä, välimuisti esinelajeittain) → 1 piirto, umpinainen. Tee omana eränä, testaa monta pudotusta (kuolinpaikka) + mobiili.
+### 📦 Pudotetut esineet kevyemmiksi – ✅ TEHTY v3.87 (`icoExtrude`)
+- Jatkoidea: sama pursotus käsissä pidettäviin litteisiin esineisiin (jos niitä tulee).
 
 ### 🎵 Musiikki (v3.61)
 - **Käyttäjä tuo lisää maailman kappaleita** (metsät, niityt: liikaa toistoa). Kun tulevat: `music/raw/maailma/<nimi>.mp3` → `MUSIC_EV` + ryhmäkuvaus (`process_sounds.py`) →
