@@ -385,7 +385,7 @@ function update(dt){
   if(!fz){updateMobs(dt);creTick(dt);updateProjs(dt);updateDrops(dt);updateFx(dt);updateStations(td);doorTick(dt);spawner(dt);survival(td);resinTick(dt,td);fishTick(dt);tkTick(dt);}   /* v3.06 onkiminen (fish.js) */
   if(!lkT){if(td>dt)weather.until-=td-dt;updateWeather();}else weather.until=Math.max(weather.until,playTime+1);
   updateEnvironment(dt);updateCamera(dt);updateBenchRings();updateChunkVis();updateGrass();
-  if(state==='play'){lookTarget=findInteract();updateGhost();}else if(ghost)ghost.visible=false;
+  if(state==='play'){lookTarget=findInteract();updateGhost();}else if(ghost)ghost.visible=false;repairTick(dt);   /* v3.97 korjattavan kohteen ääriviiva (building.js) */
   lightT-=dt;if(lightT<=0){lightT=.4;updateLights();}
   slowT-=dt;if(slowT<=0){slowT=1;exploreTick();updateGoals();pickFarTick(1);mobRespawnTick();   /* v3.00 */farmSync();   /* v3.06 taimet ja pellot (uusiutuminen: nukkuessa, pickFarTick) */}
   saveT+=dt;if(saveT>120){saveT=0;saveGame(true);ptSave();}   // v1.35 (kohta 21): automaattitallennus 2 min välein

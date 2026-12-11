@@ -1013,3 +1013,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Riski (huomattu suunnitellessa):** kosketustapahtumat (`touchmove`/`touchend`) kohdistuvat elementtiin, jossa kosketus alkoi. Jos repun ruudut piirretään uudelleen (`renderInv`, innerHTML), alkuperäinen elementti irtoaa DOMista, eikä `document`-kuuntelija enää saa vetoa tai nostoa → haamu jää ruudulle.
 - **Ratkaisu:** `mobile.js` lisää `touchmove`/`touchend`/`touchcancel`-kuuntelijat suoraan kosketuksen kohteeseen (`e.target`, passive:false) ja poistaa ne lopussa; `uiBtnHeld()` palauttaa tosi, kun `MOB.sd.on`, joten paneeli ei piirry uudelleen kesken vedon. Pudotus yhteisellä `slotDragDrop`illa (sama kuin hiiri).
 - **Muista:** uusi puhelimen veto-ele paneelissa → kuuntelijat kohteeseen ja uudelleenpiirto tauolle vedon ajaksi.
+
+## 153. Vasaran F-korjaus ei korjannut, vaan tarkasteli vasaraa (v2.98–v3.96)
+- **Oire (käyttäjä 11.12.):** "rakennusten korjaus … ei varmaan mobiililla tiedä mitä haluaa korjata". Korjaus ei tehnyt mitään millään alustalla; puhelimella Korjaa-nappia ei edes näkynyt ilman valittua rakennusosaa.
+- **Syy:** `input.js` ja `inspect.js` tarkistivat `equipped('weapon').cat==='hammer'` – `equipped()` palauttaa repun paikan (`{id,n,eq…}`), jossa ei ole `cat`-kenttää, joten ehto oli aina epätosi → F kutsui `inspectStart()` (vasaran tarkastelu) eikä `repairLooked()`ia. Lisäksi mobiilin `mobB`-nappiryhmä näkyi vain `isBuilding()` (valittu osa).
+- **Ratkaisu (v3.97):** käsiesineen luokka aina `curWeapon().cat` (tai `ITEMS[s.id].cat`). Korjattava kohde näkyy: `REP`/`repairTick` (building.js) – tähtäimen kohdalla oleva vaurioitunut osa saa ääriviivan (kulta/punainen) ja #buildhint rivin `repairHintHtml`; mobiilissa Korjaa näkyy, kun kohde on, ja Pura, kun tähtäin osoittaa rakennusosaa.
+- **Muista:** `equipped()` = repun paikka, ei esineen määrittely – luokka/ominaisuudet `ITEMS[s.id]`:stä. Tarkistusrivi 'v3.97 korjaus tähtäimen kohteeseen'.

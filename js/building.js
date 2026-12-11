@@ -260,12 +260,31 @@ function placeBuild(){
 }
 // Vasaralla korjaus: kuluma pois, maksaa vauriota vastaavan osuuden rakennusaineista (vähintään 1).
 function lookedPiece(){const {o,d}=camRay();raycaster.set(o,d);raycaster.far=camDist+7;const hits=raycaster.intersectObjects(pieceRoots,true);return hits.length?hits[0].object.userData.piece:null;}
+/* v3.97 käyttäjä: "korjaa sen mihin kursori osoittaa" – kohde näkyy kaikilla alustoilla: vasara kädessä tähtäimen kohdalla oleva vaurioitunut
+   rakennusosa saa ääriviivan (kulta = korjattavissa, punainen = aineet puuttuvat) ja #buildhint näyttää nimen, kunnon ja hinnan (ui.js repairHintHtml).
+   Korjaus (F / Korjaa-nappi) kohdistuu aina samaan osaan kuin ääriviiva (lookedPiece = kameran keskisäde = tähtäin). */
+const REP={p:null,t:0,line:null,ok:false,cost:null},REP_COL_OK=0xffd070,REP_COL_NO=0xff5a48,REP_DT=.1;
+function repairCost(p){const max=PIECES[p.t].hp,frac=1-p.hp/max,cost={};for(const [id,n] of Object.entries(PIECES[p.t].req))cost[id]=Math.max(1,Math.ceil(n*frac));return cost;}
+function repairNeed(p){return !!p&&p.hp<PIECES[p.t].hp-.5;}
+function repairOutline(p){let L=REP.line;if(!L){const g=new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1));L=REP.line=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:REP_COL_OK,transparent:true,opacity:.95,depthTest:false,depthWrite:false,fog:false}));
+    L.renderOrder=999;L.frustumCulled=false;L.userData.noRay=1;scene.add(L);}
+  if(!p){L.visible=false;return;}
+  if(L.userData.p!==p||L.userData.hp!==p.hp){const m=p.mesh,q=m.quaternion.clone(),b=new THREE.Box3();m.quaternion.identity();m.updateMatrixWorld(true);b.setFromObject(m);m.quaternion.copy(q);m.updateMatrixWorld(true);
+    const c=b.getCenter(new V3()).sub(m.position),sz=b.getSize(new V3());L.userData.p=p;L.userData.hp=p.hp;L.userData.c=c;L.scale.set(Math.max(.05,sz.x)+.06,Math.max(.05,sz.y)+.06,Math.max(.05,sz.z)+.06);}
+  L.quaternion.copy(p.mesh.quaternion);L.position.copy(L.userData.c).applyQuaternion(p.mesh.quaternion).add(p.mesh.position);
+  L.material.color.setHex(REP.ok?REP_COL_OK:REP_COL_NO);L.material.opacity=.7+.25*Math.sin(playTime*6);L.visible=true;}
+function repairHintHtml(){const p=REP.p,k=Math.round(p.hp/PIECES[p.t].hp*100),kb=typeof MOB!=='undefined'&&MOB.on?'':`<span class="kb">${typeof keyLabel==='function'?keyLabel(BIND.repair):'F'}</span>`;
+  return `<div class="repH">${kb}Korjaa <b>${PIECES[p.t].n}</b> (kunto ${k} %) · <span style="color:${REP.ok?'var(--gold,#e8c070)':'var(--bad)'}">${reqText(REP.cost)}</span></div>`;}
+function repairTick(dt){const w=state==='play'&&!P.dead&&!openPanel?curWeapon():null,on=!!(w&&w.cat==='hammer');
+  if(!on){REP.look=null;if(REP.p||REP.line&&REP.line.visible){REP.p=null;repairOutline(null);}return;}
+  if((REP.t-=dt)<=0){REP.t=REP_DT;const p=lookedPiece();REP.look=p;REP.p=repairNeed(p)?p:null;if(REP.p){REP.cost=repairCost(REP.p);REP.ok=hasReq(REP.cost);}}
+  if(REP.p&&!pieces.includes(REP.p))REP.p=null;if(REP.look&&!pieces.includes(REP.look))REP.look=null;repairOutline(REP.p);}
 function repairLooked(){
-  const w=curWeapon();if(w.cat!=='hammer')return;const p=lookedPiece();if(!p)return;
+  const w=curWeapon();if(w.cat!=='hammer')return;const p=lookedPiece();if(!p){msg('Osoita tähtäimellä korjattavaa rakennusta.','warn');return;}
   const max=PIECES[p.t].hp;if(p.hp>=max-.5){msg(`${PIECES[p.t].n} on ehjä.`);return;}
-  const frac=1-p.hp/max,cost={};for(const [id,n] of Object.entries(PIECES[p.t].req))cost[id]=Math.max(1,Math.ceil(n*frac));
+  const cost=repairCost(p);
   if(!hasReq(cost)){msg(`Korjaukseen tarvitaan: ${reqText(cost)}`,'warn');return;}
-  payReq(cost);p.hp=max;setPieceDamage(p);sfx('build');plSnd('rakentaminen','korjaus');burst(p.x,p.y+1,p.z,0xe8c070,8,3);msg(`${PIECES[p.t].n} korjattu.`,'loot');}
+  payReq(cost);p.hp=max;setPieceDamage(p);REP.t=0;sfx('build');plSnd('rakentaminen','korjaus');burst(p.x,p.y+1,p.z,0xe8c070,8,3);msg(`${PIECES[p.t].n} korjattu.`,'loot');}
 function removeLooked(){
   const w=curWeapon();if(w.cat!=='hammer'){return;}
   const {o,d}=camRay();raycaster.set(o,d);raycaster.far=camDist+7;const hits=raycaster.intersectObjects(pieceRoots,true);if(!hits.length)return;

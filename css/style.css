@@ -1457,3 +1457,5 @@ html.mob #bossbar .track{height:12px;margin-top:3px}
 html.mob #bossbar .bbGlint{width:42px}
 html.mob #bossbar .bbDeco{left:32px;right:32px;top:calc(100% - 9px);height:8px;background-size:auto 8px}
 html.mob #bossbar .bbPhase{font-size:22px;letter-spacing:5px;margin-top:5px}
+/* v3.97 korjattavan kohteen rivi vasaran ohjeessa (building.js repairHintHtml) */
+#buildhint .repH{white-space:nowrap}#buildhint .repH+*{margin-top:2px}

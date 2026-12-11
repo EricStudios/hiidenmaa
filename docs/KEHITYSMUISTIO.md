@@ -3,8 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.96, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.97, 11.12.2026)
 
+- **Versio 3.97 – rakennusten korjaus tähtäimen kohteeseen** (käyttäjä 11.12.: "rakennusten korjaus. Ei varmaan mobiililla tiedä mitä haluaa korjata. Tee niin että korjaa sen mihin kursori osoittaa. Katso että toimii kaikilla järjestelmillä").
+  1. **Vika (KORJAUKSET 153):** F/Korjaa ei korjannut millään alustalla v2.98:sta lähtien – `equipped('weapon').cat` on aina tyhjä → F tarkasteli vasaraa. Nyt `curWeapon().cat` (input.js, inspect.js).
+  2. **Kohde näkyy:** building.js `REP`/`repairTick` (main.js, 0,1 s välein `lookedPiece` = kameran keskisäde = tähtäin): vaurioitunut osa saa sykkivän ääriviivan (`REP_COL_OK` kulta = aineet riittävät, `REP_COL_NO` punainen), #buildhint rivi `repairHintHtml` (nimi, kunto %, hinta). Ehjä osa ei saa ääriviivaa.
+  3. **Puhelin:** Korjaa-nappi näkyy vasara kädessä aina, kun tähtäin osoittaa vaurioitunutta osaa, Pura kun se osoittaa rakennusosaa – myös ilman valittua rakennusta (kuten F/X tietokoneella); muut rakennusnapit vain rakentaessa.
+  4. Tyhjään osoitettaessa viesti "Osoita tähtäimellä korjattavaa rakennusta." Testattu PC, Galaxy, iPhone vaaka + kierretty pysty: tähtäin = säde, oikea seinä korjautuu, viereinen ei.
 - **Versio 3.96 – puhelimen pomopalkki pienempi** (käyttäjä 11.12.: "bossien hp bar näytön yläällä scala pienemmäksi ja aika lähellä ylänappeja … vain mobiiliversiolla"). style.css `html.mob #bossbar…` ~70 % (leveys min(460px, 54 vw), nimi 19px, palkki 12px, riimut 21px, vaihe 22px); mobile.js `MOB_BB_GAP` 1 px (oli 4) – palkki heti Reppu/Lisää/Valikko-nappien alla. Tietokone ennallaan. Tarkistusrivi 'v3.96 mobiilin pomopalkki'.
 - **Versio 3.95 – onki ei soita kelausääniä** (käyttäjä 11.12.: "ONGELLA EI TOISTETA KELAUS ÄÄNIÄ (virvelillä äänet hyvä) ongessa siis vain heitto ja koho veteen äänet ja siimapoikki"). Syy: kalan tarttuessa `fishHook` soitti aina `onkiminen/kelaus` (alias → `kalastus/veivaus`). Nyt `fishReelSnd` (fish.js) ja tackle.js `tkReelOn` – veivaus, jarrun luisto ja nykäys vain, kun vavassa on kela (`FS.rod.reel`); `tkCrank`/`tkDrag` eivät tee mitään ilman kelaa. Virvelin äänet ennallaan. Tarkistusrivi 'v3.95 onki ei kelaa ääniä'.
 - **Versio 3.94 – istuminen: leirin hirsi, ei nousukehotetta, tarkka katse** (käyttäjä 11.12., kuva iPhonelta: "hylätyn leirin hirren päälle pääsee istumaan … kun istuu ei ole opastetta miten mennään seisomaan, ei millään käyttöjärjestelmällä … istumiselle vinkki vain jos katsoo kohtisuoraan istumispaikkaa, pieni error sallittu"):
@@ -702,6 +707,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.97 (käyttäjä 11.12.: rakennusten korjaus)
+- input.js/inspect.js `curWeapon().cat` (KORJAUKSET 153); building.js `REP`, `repairCost`, `repairNeed`, `repairOutline`, `repairTick`, `repairHintHtml`; main.js kutsu; ui.js #buildhint-rivi; mobile.js `mb_brep`/`mb_brem` kohteen mukaan; css `.repH`. Tarkistusrivi 'v3.97 korjaus tähtäimen kohteeseen'.
 
 ### v3.96 (käyttäjä 11.12.: puhelimen pomopalkki)
 - style.css `html.mob #bossbar` pienemmät mitat, mobile.js `MOB_BB_GAP`. Kuvat Galaxy/iPhone vaaka + kierretty pysty: palkki 260×42 px (oli 375×58) iPhone 13:lla, kiinni napeissa. tarkistus KAIKKI OK.

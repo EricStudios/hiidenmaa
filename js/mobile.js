@@ -301,7 +301,10 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
   if(!play)return;
   {const n=performance.now();if(n-(MOB.posT||0)>250){MOB.posT=n;mobMsgPos();mobHudPos();}}
   const w=equipped('weapon'),hammer=(curWeapon()||{}).cat==='hammer',bld=typeof isBuilding==='function'&&isBuilding();
-  const V={mobB:bld,mobX:MOB.more,mobD:!!DEV&&MOB.more,mb_build:hammer,mb_book:invCount('kalakirja')>0,mb_dDn:!!P.flying,mb_dFish:!!DEV&&!!DEVF.fishFastOK,mb_drop:!bld,mb_insp:!hammer};
+  /* v3.97 käyttäjä: vasara kädessä Korjaa näkyy, kun tähtäin osoittaa vaurioitunutta osaa, ja Pura, kun se osoittaa rakennusosaa – myös ilman valittua
+     rakennusta (kuten tietokoneen F/X). Muut rakennusnapit vain rakentaessa. */
+  const rp=hammer&&typeof REP!=='undefined'&&!!REP.p,rl=hammer&&typeof REP!=='undefined'&&!!REP.look;
+  const V={mobB:bld||rp||rl,mb_brot:bld,mb_bsnap:bld,mb_bvs:bld,mb_bup:bld,mb_bdn:bld,mb_brem:bld||rl,mb_brep:bld||rp,mobX:MOB.more,mobD:!!DEV&&MOB.more,mb_build:hammer,mb_book:invCount('kalakirja')>0,mb_dDn:!!P.flying,mb_dFish:!!DEV&&!!DEVF.fishFastOK,mb_drop:!bld,mb_insp:!hammer};
   for(const id in V)if(MOB.vis[id]!==V[id]){MOB.vis[id]=V[id];const el=document.getElementById(id);if(el)el.hidden=!V[id];
     if(id==='mobX'){$('#mb_more').classList.toggle('lit',MOB.more);try{localStorage.setItem('hiidenmaa_mobmore',MOB.more?'1':'0');}catch(e){}}}
   {const f=!!(DEV&&DEVF.fishFast);if(MOB.ffLit!==f){MOB.ffLit=f;const b=$('#mb_dFish');if(b)b.classList.toggle('lit',f);}}

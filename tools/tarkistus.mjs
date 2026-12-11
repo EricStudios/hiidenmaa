@@ -711,6 +711,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('v3.94 istuessa ei kehotetta',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(t)return 'kehote '+t.label;}finally{P.sit=sv;}if(!/P\.sit\)\{sitStand/.test(interact.toString()))return 'E nousee';return true;})()===true);
     ck('v3.94 leirin hirsi ja tarkka katse',(()=>{if(!SEATS.leiripenkki||!CAMPS.length||!CAMPS.every(c=>!c.bench||c.bench.seat&&c.bench.seat.t==='leiripenkki'))return 'leirin penkki';
       if(!/kind==='seat'/.test(interact.toString())||!/look===2/.test(findInteract.toString())||!(SEAT_LOOK[0]<.27&&SEAT_LOOK[1]<.35))return 'tarkka katse';if(!/S\.p\.camp/.test(sitHold.toString()))return 'sitHold';return true;})()===true);
+    // v3.97 käyttäjä: rakennusten korjaus kohdistuu tähtäimen osoittamaan osaan; F/Korjaa korjaa vasaralla (ennen equipped().cat → aina tarkastelu, KORJAUKSET 153)
+    ck('v3.97 korjaus tähtäimen kohteeseen',(()=>{if(/equipped\('weapon'\);if\(w&&w\.cat==='hammer'/.test(inspectStart.toString()))return 'inspectStart equipped().cat';
+      const sv=inv.slice();try{for(let i=0;i<inv.length;i++)inv[i]=null;invAdd('vasara',1);inv.find(x=>x&&x.id==='vasara').eq=true;if(curWeapon().cat!=='hammer')return 'vasara';
+        if(inspectStart()!==false)return 'vasara tarkastelee';if(typeof repairTick!=='function'||typeof repairHintHtml!=='function'||typeof REP!=='object')return 'REP';
+        const p={t:'seina',hp:10};if(!repairNeed(p)||repairNeed({t:'seina',hp:PIECES.seina.hp}))return 'repairNeed';const c=repairCost(p);if(!c.puu)return 'hinta';
+        if(!/mb_brep:bld\|\|rp/.test(mobTick.toString()))return 'mobiilin Korjaa-nappi';}finally{for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();}return true;})()===true);
     // v3.96 käyttäjä: puhelimella pomopalkki pienempi ja kiinni yläreunan napeissa (tietokoneella ennallaan)
     ck('v3.96 mobiilin pomopalkki',(()=>{if(typeof MOB_BB_GAP!=='number'||MOB_BB_GAP>3)return 'rako';if(!/MOB_BB_GAP/.test(mobMsgPos.toString()))return 'mobMsgPos';let w=false,n=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules){if(r.selectorText==='html.mob #bossbar'&&/54\)/.test(r.cssText))w=true;if(r.selectorText==='html.mob #bossbar .name'&&/19px/.test(r.cssText))n=true;}}catch(e){}}if(!w||!n)return 'css html.mob #bossbar';return true;})()===true);
     // v3.95 käyttäjä: ongella (ei kelaa) ei kelaus- eikä jarruääniä; virvelillä kyllä
