@@ -3,8 +3,15 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.99, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.00, 11.12.2026)
 
+- **Versio 4.00 – musiikkilista pelin läpäisyn jälkeen** (käyttäjä 11.12.: "Kun pelin on läpäissyt … asetuksiin musiikki-kategorian alle alas musiikit: lista kaikista pelin kappaleista ja niitä voi toistaa … play-nappi ja kelaaminen 20 s … yhtä saa kerralla kuunnella. Fadet ja samat musiikkifysiikat … kun päättyy, palaa normaaliin toistoon … DEV-tilassa näkyy jo").
+  1. **Asetukset › Äänet ja musiikki › Musiikit** (settings.js `jbHTML`/`jbBind`/`jbSync`, tyylit `#jbList`): kaikki `mu/`-kappaleet ryhmittäin (Valikko, Maailma, Ulottuvuudet, Pomot, Tapahtumat; `JB_CAT`), toisto/pysäytys (SVG-kuvakkeet `JB_ICO`, ei emojeja), −20 s / +20 s vain soivalle, aika "0:42 / 3:08".
+  2. **Näkyvyys:** `jbUnlocked` = läpäisty (`JB_LS` = localStorage `hiidenmaa_won`: ending.js `endAutoSave` → `jbWon`, ladattu voitettu maailma `flags.won`, vanhat tallennukset käydään kerran läpi `/"won":1/`) tai DEV.
+  3. **Toisto (boot.js `__mus.jb`: `muJbPlay`/`muJbStop`/`muJbSeek`/`muJbBack`/`muJbCtx`/`muJbDrop`, ajat `MUJ`):** sama soitin, taso ja häivytykset; edellinen häipyy 1 s (`MUJ.OUT`), uusi 0,4 s sisään. Ennen kuuntelua soinut tilanne tallennetaan (`MU.jb.sv`); kun kappale loppuu tai pysäytetään, keskeytynyt kappale jatkuu kohdastaan 2 s:n päästä (`MUJ.BACK`) tai kontekstin tavallinen hiljaisuus/arvonta (`muAfter`). Kontekstin vaihtuessa (tauko → peli, biomi) kappale soi loppuun; pomo/voitto/ennätys/lopputekstit/pysäytys keskeyttää ja pomon jälkeen jatkuu kuuntelua edeltänyt kappale (`MU.jbSv` → `muSave`). Soi myös ilman kontekstia (`'jb'`), ohittaa taukoportin ja odotuksen (`MU.jbNext`). `muEndSoon` ei katkaise kuunneltavaa.
+  4. Mitattu selaimessa oikealla musiikilla (Range-palvelin): vaihto, ±20 s, loppu → valikon/maailman kappale jatkuu kohdastaan, pysäytys, tauko → peli, pomo keskeyttää ja jatko pomon jälkeen, ei kontekstia, lukitus/avaus. Puhelin (iPhone 13, SE) ok.
+  5. Tarkistusrivi 'v4.00 musiikkilista'. MU_TITLE + `paavalikko` "Päävalikko".
+  6. **Testivinkki:** Pythonin `http.server` ei tue Range-pyyntöjä → `<audio>`-kelaus palaa alkuun testissä (GitHub Pages/raw.githack tukevat). Testiin Range-palvelin (KORJAUKSET 156).
 - **Versio 3.99 – puhelimen ikkunat ja kalakirja mahtuvat näytölle** (käyttäjä 11.12., iPhone-kuva: kalakirjan sivut leikkautuivat ja ruksi oli sivun päällä; "Sovita kalakirjakin mobiiliversioon paremmin. Katso kaikkien muidenkin inventorymenujen avautuminen oikein. Skaalaus").
   1. **Vika (KORJAUKSET 155):** `html.mob .panel` max-height ei sisältänyt täytettä ja reunaa (content-box) → arkku, sulatusuuni ja Taso ja saavutukset olivat 10–25 px näyttöä korkeampia. Nyt `box-sizing:border-box` (vain html.mob).
   2. **Kalakirja (fishbook.js `fbFit`/`fbFitIn`, `FB_FIT_MIN` .62, `FB_FIT_PAD` 16):** aina aukeama (2 sivua), kirjan korkeus täyttää vapaan tilan (mitataan näytön pikseleinä, zoom + mobPanelFit-skaala huomioitu), sivun sisältö pienenee zoomilla mahtumaan, loput vieritettävissä sormella (ei palkkia). Ruksi kehyksessä sivujen yläpuolella. Kierto/koko muuttuu → mobTick kutsuu fbFit (`MOB.fbK`).
@@ -719,6 +726,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.00 (käyttäjä 11.12.: musiikkilista)
+- boot.js `__mus.jb` (MUJ, muJb*), muStart/muSet/muSave/muEndSoon/muNow kuuntelun ehdot; settings.js musiikkilista + avaus `JB_LS`; ending.js `jbWon`; style.css `#jbList`; tarkistus 'v4.00 musiikkilista'. Selaintesti (oikea musiikki, Range-palvelin) + puhelinkuvat; tarkistus KAIKKI OK.
 
 ### v3.99 (käyttäjä 11.12.: puhelimen kalakirja ja ikkunat)
 - style.css `html.mob .panel:not(#inv){box-sizing:border-box}` (KORJAUKSET 155), mobiilin kalakirjan tyylit (aukeama, ruksi kehyksessä, pienempi sivun täyte, `.fbIn` vieritys), `#progP .lv` nowrap; korjauksen reiluustesti (tarkistusrivi 'v3.99 korjaus sama kaikilla alustoilla'); fishbook.js `fbFit`/`fbFitIn` (fishBookRender + kääntyvä lehti), mobile.js mobTick `MOB.fbK`. Mittaus 5 puhelinta × 12 näkymää: ennen 3 ikkunaa yli näytön + kalakirja leikkautui, nyt kaikki OK. tarkistus KAIKKI OK.

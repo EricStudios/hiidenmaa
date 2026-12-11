@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.99';
+:root{--css-v:'4.00';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1472,3 +1472,12 @@ html.mob .fbIn{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;
 html.mob .fbIn::-webkit-scrollbar{display:none}
 html.mob .fbNav{margin-top:6px}
 html.mob #progP .lv>b,html.mob #progP .lv .num{white-space:nowrap}
+/* v4.00 musiikkilista (settings.js jbHTML, Äänet ja musiikki › Musiikit) */
+#jbList{display:flex;flex-direction:column;gap:2px;margin:4px 0 10px}
+#jbList .jbCat{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember);margin:10px 0 2px}
+#jbList .jbRow{display:grid;grid-template-columns:34px 1fr 96px auto auto;gap:8px;align-items:center;padding:4px 6px;border-bottom:1px solid var(--line);border-radius:3px}
+#jbList .jbRow.on{background:rgba(232,164,74,.12);box-shadow:inset 3px 0 0 var(--ember)}
+#jbList .jbRow .jbP{width:34px;height:28px;padding:0;display:flex;align-items:center;justify-content:center}
+#jbList .jbRow .jbP svg{width:14px;height:14px}
+#jbList .jbN{font-weight:600}#jbList .jbT{color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#jbList .jbB,#jbList .jbF{white-space:nowrap}

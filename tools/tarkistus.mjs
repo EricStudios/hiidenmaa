@@ -738,6 +738,18 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
           if(pc.hp<PIECES.seina.hp-.5)return how+' ei korjannut';pay.push((n0-invCount('puu'))+'/'+c.puu);}
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
+    // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.00 musiikkilista',(()=>{const M=window.__mus;if(!M||!M.jb||typeof jbHTML!=='function'||typeof jbUnlocked!=='function')return 'musiikkilista puuttuu';
+      if(M.jb.C.SEEK!==20)return 'kelaus ei 20 s';const n=Object.keys(M._bs.man||{}).filter(k=>k.indexOf('mu/')===0).length;if(!n||M.jb.list().length!==n)return 'lista ei sisällä kaikkia kappaleita';
+      if(M.jb.play('mu/eiole_0')!==false)return 'tuntematon kappale';
+      const src=[...document.scripts].map(s=>s.src).find(s=>/boot\.js/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'js/boot.js',false);x.send();const t=x.responseText;
+      for(const r of [/if\(h\.jb\)\{muJbBack\(\);return;\}muAfter/,/MU\.jbSv=MU\.jb\.sv/,/!MU\.jbNext&&MU\.gate/,/muJbCtx\(c,o,to,fo\)/,/h\.ending\|\|h\.jb\)return false/])if(!r.test(t))return 'boot.js: '+r;
+      if(!/jbIsWon\(\)\|\|!!DEV/.test(jbUnlocked.toString()))return 'DEV ei näytä listaa';
+      const ls=localStorage.getItem(JB_LS),js=jbScan,fw=flags.won,st0=started;try{started=true;localStorage.removeItem(JB_LS);jbScan=true;flags.won=0;if(jbIsWon())return 'näkyy ennen läpäisyä';if(!DEV&&jbHTML()!=='')return 'html ennen läpäisyä';
+        flags.won=1;if(!jbIsWon()||localStorage.getItem(JB_LS)!=='1')return 'voitettu maailma ei avaa';flags.won=0;if(!jbIsWon())return 'läpäisy ei muistu';if(!/id="jbList"/.test(jbHTML()))return 'lista ei näy';
+        localStorage.removeItem(JB_LS);localStorage.setItem(slotKey(5)+'_jbt','x');jbScan=false;}
+      finally{localStorage.removeItem(slotKey(5)+'_jbt');if(ls==null)localStorage.removeItem(JB_LS);else localStorage.setItem(JB_LS,ls);jbScan=js;flags.won=fw;started=st0;}
+      return /jbWon\(\)/.test(endAutoSave.toString())||'läpäisy ei tallennu';})()===true);
     // v3.96 käyttäjä: puhelimella pomopalkki pienempi ja kiinni yläreunan napeissa (tietokoneella ennallaan)
     ck('v3.96 mobiilin pomopalkki',(()=>{if(typeof MOB_BB_GAP!=='number'||MOB_BB_GAP>3)return 'rako';if(!/MOB_BB_GAP/.test(mobMsgPos.toString()))return 'mobMsgPos';let w=false,n=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules){if(r.selectorText==='html.mob #bossbar'&&/54\)/.test(r.cssText))w=true;if(r.selectorText==='html.mob #bossbar .name'&&/19px/.test(r.cssText))n=true;}}catch(e){}}if(!w||!n)return 'css html.mob #bossbar';return true;})()===true);
     // v3.95 käyttäjä: ongella (ei kelaa) ei kelaus- eikä jarruääniä; virvelillä kyllä

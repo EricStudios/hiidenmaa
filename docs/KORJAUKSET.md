@@ -1032,3 +1032,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** `html.mob .panel:not(#inv){box-sizing:border-box}`; fishbook.js `fbFit` asettaa kirjan korkeuden mitatusta vapaasta tilasta (näytön pikseleinä: koeasetus 100 px → kerroin, ei arvata zoomia) ja `fbFitIn` pienentää sivun sisältöä zoomilla (`FB_FIT_MIN`), loput vieritettävissä.
 - **Muista:** mobiilissa CSS-pikselit kerrotaan zoomilla (`--mobK`) – mittaa näytön pikseleinä `getBoundingClientRect`. Uusi kiinteäkorkuinen ikkuna → testaa pienellä puhelimella (iPhone SE vaaka 568×320). Tarkistusrivi 'v3.99 mobiilin paneelit ja kalakirja mahtuvat'.
 
+## 156. Musiikin kelaus palaa alkuun paikallisessa testissä (v4.00)
+- **Oire:** testissä `el.currentTime=…` (musiikkilistan ±20 s, keskeytyneen kappaleen jatko kohdastaan) hyppää alkuun.
+- **Syy:** Pythonin `http.server` ei tue HTTP Range -pyyntöjä → suoratoistettu `<audio>` ei ole kelattavissa. Pelissä (GitHub Pages, raw.githack) Range toimii.
+- **Ratkaisu:** musiikin kelaustestit Range-tukea antavalla palvelimella (esim. pieni SimpleHTTPRequestHandler, joka vastaa 206 + Content-Range). Älä "korjaa" peliä tämän takia.
+- **Muista:** musiikkilistan kuunneltu kappale (`h.jb`) ei ole pelin musiikkia: `muSave` palauttaa kuuntelua edeltäneen tilan (`MU.jbSv`), ja `muJbDrop` nollaa odottavan kuunneltavan (`MU.jbNext`/`MU.force`), ettei se ala tavallisena kappaleena.
+
