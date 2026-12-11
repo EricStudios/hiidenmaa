@@ -708,6 +708,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         setL(35);if(late.some(r=>!recipeKnown(r)))return 'piilossa tasolla 35';if(!/Kalmanuhri/.test(lvlUnlockRows()))return 'J-lista 35';
         if(!/recipeKnown/.test(renderInv.toString()))return 'haku ilman recipeKnown';}finally{flags.xp=sx;flags.seen=ss;LVL_M.xp=-1;}return true;})()===true);
     ck('v3.90 istuessa kehote Nouse',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(!t||t.label!=='Nouse')return 'kehote '+(t&&t.label);}finally{P.sit=sv;}return true;})()===true);
+    // v3.91 käyttäjä (Samsung): kyykkytähtäimen viivasto väärässä kohdassa – #hud on zoomattu (--hudK) ja siirretty turva-alueen verran
+    ck('v3.91 kyykkytähtäin näytön koordinaateissa',(()=>{if(!/hudZoomK\(\)/.test(updDropRet.toString())||!/mobSafe\(\)\.l/.test(updDropRet.toString()))return 'updDropRet';
+      let css=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules)if(r.selectorText==='html.mob #cross'&&/--sal/.test(r.cssText))css=true;}catch(e){}}if(!css)return 'css #cross';
+      const sv=document.documentElement.style.getPropertyValue('--hudK');try{document.documentElement.style.setProperty('--hudK','0.5');if(Math.abs(hudZoomK()-.5)>1e-6)return 'hudZoomK';}finally{document.documentElement.style.setProperty('--hudK',sv);}return true;})()===true);
     ck('v3.89 istuminen ja uni',(()=>{for(const t of ['tuoli','puupenkki','selkapenkki'])if(!SEATS[t])return 'istuin '+t;if(!PIECES.tuoli||PIECES.tuoli.cat!=='kalusto'||!PIECE_INFO.tuoli)return 'tuoli';
       if(!/sitStart/.test(interact.toString())&&!/sitStand/.test(interact.toString()))return 'E';if(!/sitHold/.test(updatePlayer.toString())||!/sitStand\(\)/.test(updatePlayer.toString()))return 'liike';
       if(!/,2000\)/.test(sleepAt.toString())||!/hold/.test(fadeTo.toString()))return 'uni 2 s';return true;})()===true);

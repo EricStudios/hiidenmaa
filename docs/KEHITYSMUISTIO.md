@@ -3,7 +3,10 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.90, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.91, 11.12.2026)
+
+- **Versio 3.91 – kyykkytähtäin oikeaan kohtaan puhelimella** (käyttäjä 11.12., Samsung-beta: "kun ampuu jousipyssyllä ja on kyykyssä … tähtäin on väärässä kohtaa, pelaajan takana tai pään kohdalla"): lentorataviivasto (`#dropRet`) muunnetaan #hud:n zoomista (`hudZoomK`) ja turva-alueen siirtymästä takaisin näytön pikseleihin (viewBox), keskitähtäin `html.mob #cross` turva-alueiden erotuksen verran (KORJAUKSET 151). Testi: Galaxy S24 vaaka/pysty, kameran reikä 36 px, iPhone 13 (lovi 47 px) ja tietokone → viivaston keskikohta = näytön keskikohta ±0,1 px ja ensimmäinen merkki täsmälleen lentoradan projektion korkeudella (ennen Galaxyllä 127 px vasemmalla ja 60 px ylempänä). Tietokoneen näkymä ennallaan (HUD 100 %).
+
 
 - **Versio 3.90 – myöhäiset esineohjeet piilossa tasoon 35, istuessa kehote "Nouse"** (käyttäjä 11.12.: "itemit joiden reseptit aukeaa 35 levelin jälkeen (ei rakennettavia) ei voi löytää hakemalla tai niitä ei suositella … ennen kuin on yli 35 level"):
   1. `RCP_HIDE_LVL` 35 / `recipeHidden` (progress.js) → `recipeKnown` (ui.js): tason ≥ 35 esineohjeet (nyt Kalmanuhri, taso 40) eivät näy valmistuksen haussa, välilehdillä, ehdotuksissa eikä J-paneelin tasolistassa ennen tasoa 35. Tasolta 35 ne näkyvät (lukittuna "Taso 40"). Rakennusosiin ei kosketa. J-listan tason 35 rivi ennen tasoa 35: "??? – jotain outoa paljastuu" (koetusten nimi paljastuu vasta tasolla 35).
@@ -680,6 +683,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.91 (käyttäjä 11.12.: Samsung, kyykkytähtäin)
+- `updDropRet` viewBox + `hudZoomK()` (ui.js), `html.mob #cross` (style.css). KORJAUKSET 151, tarkistusrivi v3.91.
 
 ### v3.90 (käyttäjä 11.12.: myöhäiset ohjeet piilossa)
 - `RCP_HIDE_LVL`/`recipeHidden` (progress.js) + `recipeKnown` (ui.js); J-listan koetusrivi piilossa ennen tasoa 35; `findInteract` → `{kind:'sit',label:'Nouse'}`. Tarkistusrivit v3.90 ×2.
