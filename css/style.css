@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.88';
+:root{--css-v:'3.89';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1407,6 +1407,9 @@ html.mob #mapP .legend{font-size:13.8px;margin-top:5px}
 /* v3.61 LOPPUTEKSTIT (ending.js): mustavalkoinen ruutu, valokiilat ja pöly (kanvaasi), taustalla valuvat kuvat, rullaava lista, lopuksi HIIDENMAA-logo */
 #endS{position:fixed;inset:0;z-index:9400;background:#000;opacity:0;overflow:hidden;cursor:none;color:#ececec;font-family:var(--font-cr);-webkit-user-select:none;user-select:none;touch-action:none}
 #endS[hidden]{display:none}
+#endSkip{position:fixed;right:28px;bottom:24px;z-index:9450;padding:9px 18px;font:600 14px 'Cinzel',serif;letter-spacing:.06em;color:#e6dcc4;background:rgba(20,16,12,.55);border:1px solid rgba(230,220,196,.35);border-radius:6px;cursor:pointer;opacity:.75}   /* v3.89 lopputekstien ohitus (cycle-kierrokset) */
+#endSkip:hover{opacity:1;background:rgba(40,32,24,.75)}
+#endSkip[hidden]{display:none}
 #endS .enCt{position:absolute;inset:0;opacity:0;will-change:opacity}
 #endS .enBack{position:absolute;inset:-8%;background:center/cover no-repeat;filter:grayscale(1) blur(18px) brightness(.5);opacity:0;transition:opacity 3.5s ease;will-change:opacity}
 #endS .enPhs{position:absolute;inset:0;overflow:hidden}

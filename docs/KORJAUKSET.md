@@ -996,3 +996,8 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Korjaus:** kallistus ulospäin (+0,12) ja ryhmä kauemmas seinästä (z 0,16). Seinäesineen kaikkien osien z ≥ 0 (paikallisesti).
 - **Muista:** uusi seinäesine → aja rakennustesti (todellinen säde seinään, `updateGhost` + `placeBuild`, tarkista `Box3.min.z` ≥ seinän pinta).
 
+## 150. Vanha tarkistusrivi kaatui uuteen myöhäiseen reseptiin (v3.89)
+- **Oire:** `tarkistus.mjs` v2.70 (tasopalkinnot) ilmoitti virheen, kun Kalmanuhri (resepti tasolla 40) lisättiin; samoin uusi rivi etsi koukkua väärästä funktiosta (`resinTick`, oikea `resinDetach`).
+- **Syy:** v2.70-rivi olettaa, että tavallisten (ei harvinaisten) reseptien taso on ≤ 7.
+- **Korjaus:** tarkoituksellinen myöhäinen resepti suljetaan riviltä nimeltä (`r.id!=='kalmanuhri'`). Uudet tasolla > 30 aukeavat reseptit → lisää sama poikkeus.
+- **Muista:** ylimmän tason `const`, jota AIEMMIN ladattu tiedosto käyttää latausaikana (IIFE), on määriteltävä siinä tiedostossa (TDZ) – esim. `POI_LIDS` on story.js:ssä, ei cycle.js:ssä.

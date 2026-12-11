@@ -139,18 +139,92 @@ function updateGoals(){fixFlags();
   checkAch();
   if(goalShown!==flags.goal){goalShown=flags.goal;const g=GOALS[flags.goal];$('#goalT').textContent=g.t;$('#goalD').textContent=g.d;if(g.id==='routa')flags.disc.portal1=1;if(g.id==='vartija')flags.disc.circle=1;}}
 
+/* ---------------- v3.89 HIIDEN KOETUKSET (käyttäjä: oudot ja vaikeat tehtävät tason 35 jälkeen) ----------------
+   20 koetusta paljastuu vasta tasolla ODD_LVL (ennen ne eivät näy missään). Laskenta alkaa paljastumisesta (flags.odq: on, c = edistyminen,
+   d = suoritetut, s = sisäinen tila). best-koetuksissa c = paras putki (ei laske). Kun tarinatehtävät on tehty, tehtäväruutu näyttää lähimmän
+   koetuksen (oddPick). Tapahtumat oddEv (syönti, tappo, hyppy, pihka, kylvö, läikytys, puu, kala, kuolema), jatkuvat oddTick (main.js). */
+const ODD_LVL=35;
+const ODDQ=[
+  {id:'kivi',n:'Kivettynyt',d:'Seiso täysin liikkumatta viisi minuuttia.',m:300,xp:2500,u:'s',best:1},
+  {id:'pyorre',n:'Pyörremyrsky',d:'Pyöritä katsettasi 100 kierrosta seisten paikallasi.',m:100,xp:1500,u:'krs'},
+  {id:'pihkametsa',n:'Pihkametsän kylväjä',d:'Istuta kymmenen pihkapuun siementä.',m:10,xp:5000},
+  {id:'pihka',n:'Pihkakuningas',d:'Kerää 150 pihkaa pihkapuista.',m:150,xp:4000},
+  {id:'paasto',n:'Paastoaja',d:'Ole syömättä kolme vuorokautta. Juomat ovat sallittuja.',m:3,xp:4000,u:'vrk',best:1},
+  {id:'painija',n:'Karhunpainija',d:'Kaada karhu paljain nyrkein.',m:1,xp:6000},
+  {id:'hylje',n:'Hylkeen keuhkot',d:'Pysy pää veden alla 10 sekuntia yhtäjaksoisesti ja nouse elossa pintaan.',m:10,xp:2000,u:'s',best:1},
+  {id:'uimari',n:'Saaren kiertäjä',d:'Ui syvässä vedessä yhteensä kaksi kilometriä.',m:2000,xp:3500,u:'m'},
+  {id:'huippu',n:'Pilvien yllä',d:'Seiso saaren korkeimmalla huipulla.',m:1,xp:2000},
+  {id:'torni',n:'Taivastikkaat',d:'Seiso omalla rakennelmallasi 25 metriä maanpinnan yläpuolella.',m:25,xp:4000,u:'m',best:1},
+  {id:'hiipija',n:'Hiiden hiipijä',d:'Hiivi kyykyssä yhteensä kilometri.',m:1000,xp:3000,u:'m'},
+  {id:'sirkka',n:'Heinäsirkka',d:'Hyppää 1 000 kertaa.',m:1000,xp:2500},
+  {id:'puolukka',n:'Puolukkasuu',d:'Syö 25 puolukkaa saman päivän aikana.',m:25,xp:2000,best:1},
+  {id:'lauma',n:'Laumankaataja',d:'Kaada kolme sutta 30 sekunnin sisällä.',m:3,xp:5000,best:1},
+  {id:'kuolematon',n:'Kuolematon',d:'Elä kymmenen vuorokautta kuolematta.',m:10,xp:6000,u:'vrk',best:1},
+  {id:'kompelo',n:'Kömpelö kantaja',d:'Läikytä täysi vesikulho 15 kertaa.',m:15,xp:1500},
+  {id:'metsuri',n:'Myrskyn metsuri',d:'Kaada 40 puuta saman päivän aikana.',m:40,xp:3500,best:1},
+  {id:'myrsky',n:'Ukonilman ongija',d:'Ongi kolme kalaa myrskyn aikana.',m:3,xp:4000},
+  {id:'kilpi',n:'Kilpimuuri',d:'Kulje 300 metriä kilpi ylhäällä.',m:300,xp:3000,u:'m'},
+  {id:'yovartija',n:'Yön vartija',d:'Kaada 25 kalmoa ulkona yöllä.',m:25,xp:5000},
+];
+const ODD_BY=Object.fromEntries(ODDQ.map(q=>[q.id,q])),ODD_T={x:0,z:0,yaw:0,top:null,init:0};
+const gameDay=()=>dayN+dayT,oddOn=()=>!!(flags.odq&&flags.odq.on),oddDoneN=()=>oddOn()?ODDQ.filter(q=>flags.odq.d[q.id]).length:0;
+function oddUnlock(){flags.odq={on:1,c:{},d:{},s:{}};msg('Hiiden koetukset paljastuivat: 20 outoa tehtävää (J).','quest');sfx('craft');}
+function oddCheck(id){const Q=flags.odq,q=ODD_BY[id];if(Q.d[id]||(Q.c[id]||0)<q.m)return;Q.d[id]=1;Q.c[id]=q.m;
+  msg(`Hiiden koetus: ${q.n}! (+${q.xp} XP)`,'quest');sfx('craft');addXp(q.xp,'Hiiden koetus');if(oddDoneN()===ODDQ.length)msg('Kaikki Hiiden koetukset suoritettu!','loot');}
+function oddAdd(id,n=1){if(!oddOn()||flags.odq.d[id]||!(n>0))return;const c=flags.odq.c;c[id]=(c[id]||0)+n;oddCheck(id);}
+function oddBest(id,v){if(!oddOn()||flags.odq.d[id])return;const c=flags.odq.c;if(v>(c[id]||0)){c[id]=v;oddCheck(id);}}
+function oddEv(k,a){if(!oddOn())return;const S=flags.odq.s;
+  if(k==='eat'){S.eatG=gameDay();if(a==='marjat'){if(S.berD!==dayN){S.berD=dayN;S.ber=0;}oddBest('puolukka',++S.ber);}}
+  else if(k==='kill'){const t=a.type;
+    if((t==='karhu'||t==='hiidenkarhu')&&P.atk&&!equipped('weapon')&&!(a.burnT>0))oddAdd('painija');
+    if(/susi$/.test(t)){S.wolf=(S.wolf||[]).filter(x=>playTime-x<30);S.wolf.push(playTime);oddBest('lauma',S.wolf.length);}
+    if(t==='kalmo'&&!a.dun&&!P.inDun&&isNight())oddAdd('yovartija');}
+  else if(k==='jump')oddAdd('sirkka');
+  else if(k==='resin')oddAdd('pihka',a);
+  else if(k==='rzplant')oddAdd('pihkametsa');
+  else if(k==='spill')oddAdd('kompelo');
+  else if(k==='tree'){if(S.treeD!==dayN){S.treeD=dayN;S.tree=0;}oddBest('metsuri',++S.tree);}
+  else if(k==='fish'){if(weather.cur==='myrsky')oddAdd('myrsky');}
+  else if(k==='die'){S.lifeG=gameDay();S.uw=0;}}
+function oddTop(){if(ODD_T.top)return ODD_T.top;const R=HALF;let b={x:0,z:0,h:-1e9};
+  for(let x=-R;x<=R;x+=4)for(let z=-R;z<=R;z+=4){const h=terrainH(x,z);if(h>b.h)b={x,z,h};}
+  for(let x=b.x-4;x<=b.x+4;x+=.5)for(let z=b.z-4;z<=b.z+4;z+=.5){const h=terrainH(x,z);if(h>b.h)b={x,z,h};}return ODD_T.top=b;}
+function oddTick(dt){if(!oddOn()){if(playerLevel()>=ODD_LVL&&state==='play'&&!P.dead)oddUnlock();return;}
+  const S=flags.odq.s,g=gameDay();if(S.eatG==null)S.eatG=g;if(S.lifeG==null)S.lifeG=g;
+  const d=Math.hypot(P.pos.x-ODD_T.x,P.pos.z-ODD_T.z);ODD_T.x=P.pos.x;ODD_T.z=P.pos.z;
+  let dy=camYaw-ODD_T.yaw;ODD_T.yaw=camYaw;dy=Math.abs(Math.atan2(Math.sin(dy),Math.cos(dy)));
+  if(!ODD_T.init||state!=='play'||P.dead||d>6||P.flying||devOn('noclip')){ODD_T.init=1;S.st=0;return;}
+  if(dt<=0)return;
+  oddBest('paasto',Math.floor((g-S.eatG)*100)/100);oddBest('kuolematon',Math.floor((g-S.lifeG)*100)/100);
+  if(P.swim&&!P.inDun)oddAdd('uimari',d);
+  if(P.crouch&&!P.inTent&&P.onGround)oddAdd('hiipija',d);
+  if(P.blocking)oddAdd('kilpi',d);
+  const still=P.onGround&&!P.swim&&!P.atk&&Math.hypot(P.vel.x,P.vel.z)<.05;
+  if(still&&Math.hypot(P.pos.x-(S.sx||0),P.pos.z-(S.sz||0))<.1){S.st=(S.st||0)+dt;oddBest('kivi',Math.floor(S.st));}else{S.st=0;S.sx=P.pos.x;S.sz=P.pos.z;}
+  if(still)oddAdd('pyorre',dy/(Math.PI*2));
+  if((P.underT||0)>0)S.uw=P.underT;else if(S.uw){oddBest('hylje',Math.floor(S.uw*10)/10);S.uw=0;}
+  if(!P.inDun&&P.onGround&&!P.swim){const T=oddTop();if(!flags.odq.d.huippu&&Math.hypot(P.pos.x-T.x,P.pos.z-T.z)<12&&P.pos.y>T.h-2.5)oddAdd('huippu');
+    const h=P.pos.y-terrainH(P.pos.x,P.pos.z);if(h>=3&&anyP(p=>Math.abs(p.x-P.pos.x)<4&&Math.abs(p.z-P.pos.z)<4&&Math.abs(p.y-P.pos.y)<4))oddBest('torni',Math.floor(h));}}
+const oddProg=q=>{const c=Math.min(q.m,(flags.odq.c[q.id]||0)),f=q.u==='vrk'||q.u==='krs'||q.u==='s'&&q.m<60?c.toFixed(1).replace('.',','):Math.floor(c);
+  return q.m===1?(flags.odq.d[q.id]?'tehty':'ei vielä'):`${q.best&&!flags.odq.d[q.id]?'paras ':''}${f} / ${q.m.toLocaleString('fi')}${q.u?' '+q.u:''}`;};
+function oddPick(){if(!oddOn())return null;let b=null,bf=-1;for(const q of ODDQ){if(flags.odq.d[q.id])continue;const f=(flags.odq.c[q.id]||0)/q.m;if(f>bf+.001){bf=f;b=q;}}return b;}
+function oddRows(){if(!oddOn())return '';const D=flags.odq.d;
+  return `<h3 style="margin-top:12px">Hiiden koetukset ${oddDoneN()}/${ODDQ.length}</h3>`+ODDQ.map(q=>`<div class="ach ${D[q.id]?'ok':''}"><b>${D[q.id]?'✔ ':''}${q.n}</b><span>${q.d} (${oddProg(q)})</span><em>+${q.xp.toLocaleString('fi')} XP</em></div>`).join('');}
+
 /* ---------------- EDISTYMISPANEELI (J) ---------------- */
 function renderProg(){const li=lvlInfo(),el=$('#progP');
   const done=ACH.filter(a=>flags.ach[a.id]).length;
   el.querySelector('#progBody').innerHTML=`<div class="lv"><b>Taso ${li.L}</b> <i class="lvlT">${lvlTitle(li.L)}</i><span class="num note">${li.need?`${li.xp} / ${li.need} XP`:'huipputaso'}</span><div class="track"><i style="width:${li.need?li.xp/li.need*100:100}%"></i></div></div>
   <div class="cols"><div><h3>Saavutukset ${done}/${ACH.length}</h3>${ACH.map(a=>{const ok=!!flags.ach[a.id],[c,m]=a.pr();return `<div class="ach ${ok?'ok':''}"><b>${ok?'✔ ':''}${a.n}</b><span>${a.d} ${ok?'':`(${Math.min(c,m)}/${m})`}</span><em>${bonText(a.b)}</em></div>`;}).join('')}</div>
   <div><h3>Tavoitteet</h3>${GOALS.map((g,i)=>`<div class="ach ${i<flags.goal?'ok':i===flags.goal?'cur':'fut'}"><b>${i<flags.goal?'✔ ':i===flags.goal?'▶ ':''}${g.t}</b>${i===flags.goal?`<span>${g.d}</span>`:''}</div>`).join('')}
+  ${oddRows()}
   <h3 style="margin-top:12px">Taso avaa</h3>${lvlUnlockRows()}</div></div>`;}
 // v2.70 tasoittain: palkinto + aukeavat reseptit
 function lvlUnlockRows(){const L=playerLevel(),o=[];for(let i=2;i<=LVL_REW_MAX;i++){const rs=RECIPES.filter(r=>r.lvl===i).map(r=>ITEMS[r.id].n+(ITEMS[r.id].rare?' ★':'')),rw=bonText(lvlRew(i));
   o.push(`<div class="ach ${L>=i?'ok':'fut'}"><b>${L>=i?'✔ ':''}Taso ${i}</b><span>${[rw,...rs].filter(Boolean).join(' · ')}</span></div>`);}
   /* v3.88 tason 30 jälkeen: hieno kaluste 5 tason välein (35…80), sankarin laatta 85, panssarin koristelu 90/100/110 */
-  const late=[];for(const d of Object.values(PIECES))if(d.lvl>LVL_REW_MAX)late.push([d.lvl,`Rakennusohje: ${d.n}`]);for(const o of ARMOR_ORN)late.push([o.lvl,`Panssarin koristelu: ${o.n}`]);
+  const late=[];for(const d of Object.values(PIECES))if(d.lvl>LVL_REW_MAX)late.push([d.lvl,`Rakennusohje: ${d.n}`]);for(const r of RECIPES)if(r.lvl>LVL_REW_MAX)late.push([r.lvl,`Ohje: ${ITEMS[r.id].n}`]);
+  late.push([ODD_LVL,'Hiiden koetukset (20 outoa tehtävää)']);CYC_LVL.forEach((l,i)=>late.push([l,`Pahuuden herätys: ${i+2}. kierros (pomot +${cycPct(cycKOf(i+1))} %)`]));for(const o of ARMOR_ORN)late.push([o.lvl,`Panssarin koristelu: ${o.n}`]);
   late.sort((x,y)=>x[0]-y[0]);for(const [l,t] of late)o.push(`<div class="ach ${L>=l?'ok':'fut'}"><b>${L>=l?'✔ ':''}Taso ${l}</b><span>${t}</span></div>`);
-  const top=late.length?late[late.length-1][0]:30;o.push(`<div class="ach ${L>top?'ok':'fut'}"><b>Tasot ${top+1}–${LVL_MAX}</b><span>vain kunnia ja nimikkeet</span></div>`);   // v3.16
+  const top=late.length?late[late.length-1][0]:30;if(top<LVL_MAX)o.push(`<div class="ach ${L>top?'ok':'fut'}"><b>Tasot ${top+1}–${LVL_MAX}</b><span>vain kunnia ja nimikkeet</span></div>`);   // v3.16
   o.push(`<h4 class="lvlTH">Nimikkeet</h4>`+LVL_TITLES.map(([l,n])=>`<div class="ach ${L>=l?'ok':'fut'}"><b>${L>=l?'✔ ':''}${n}</b><span>taso ${l}</span></div>`).join(''));return o.join('');}

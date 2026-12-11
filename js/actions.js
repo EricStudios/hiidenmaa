@@ -92,7 +92,7 @@ function doMeleeHit(w){
     n.hp-=(5+w.chop*4)*(1+.25*((w.q||1)-1));sfx(n.hp<=0?(n.isLog?'logBreak':'chopFinal'):n.isLog?'chopLog':'chop');shake(.08);{const q={x:n.isLog?P.pos.x+fx:n.x,y:n.y+1,z:n.isLog?P.pos.z+fz:n.z};plSnd('osumat','osuma_puu',{pos:q});if(n.hp<=0)plSnd('osumat',n.isLog?'tukki_hajoaa':'puu_kaatuu',n.isLog?{pos:q}:{pos:q,until:fallDur(n),fit:1,p:creakP(n),rk:TREE_RK});   /* v2.67 narina −50 % kuuluvuus */}   /* v2.25 */
     if(n.isLog)chopLog(n);else burst(n.x,n.y+1.2,n.z,0x8a5a32,5,3);
     if(n.hp<=0){if(n.isLog){removeLog(n);const c=Math.max(1,dropScale(n.dropId,Math.round(rint(rng,3,4)*n.s)));for(let j=0;j<c;j++){const t=(j+.5)/c;spawnDrop(n.dropId,1,n.ax+(n.bx-n.ax)*t,n.y+.8,n.az+(n.bz-n.az)*t);}burst(n.x,n.y+.4,n.z,0x6b4527,12,4);}
-      else{const rz=isResinTree(n);killNode(n);fallTree(n,undefined,true);bump('trees');n._seed={rz};}}}   // v3.06 siemen 5 % / pihkapuu 70 %
+      else{const rz=isResinTree(n);killNode(n);fallTree(n,undefined,true);bump('trees');oddEv('tree');n._seed={rz};}}}   // v3.06 siemen 5 % / pihkapuu 70 %
   else if(n.def.kind==='rock'){if(!w.pick){if(!hitMob){msg('Tarvitset hakun louhiaksesi kiveä.','warn');sfx('hit');plSnd('osumat','ei_tehoa');}return;}
     if(w.pick<(n.def.tier||1)){if(!hitMob){msg('Tarvitset paremman hakun.','warn');sfx('hit');plSnd('osumat','ei_tehoa');}return;}
     n.hp-=(9+w.pick*3)*(1+.25*((w.q||1)-1));sfx(n.hp<=0?'rockBreak':'pick');{const q={x:n.x,y:n.y+.8,z:n.z};plSnd('osumat','osuma_kivi',{pos:q});if(n.hp<=0)plSnd('osumat','kivi_hajoaa',{pos:q});}   /* v2.25 */burst(n.x,n.y+.8,n.z,n.type==='kuparisuoni'?0xd9874a:n.type==='rautasuoni'?0x8a4f3c:0x8f8d86,6,4);shake(.08);
@@ -141,10 +141,10 @@ function ammoId(){if(flags.ammo&&invCount(flags.ammo)>0)return flags.ammo;return
 function killMob(m){m.dead=true;m.deadT=0;m.ashDeath=m.burnT>0||!!m.fireHit;if(m.type==='emakko')orphanPiglets(m);if(m.fam)famEnd(m.fam);   /* v2.14 */
   if(m.def.ai==='boss'||m.def.ai==='rboss')sfx('slam',.6,.8);else if(!creSnd(m,'death')&&!CRE_SILENT.has(m.type))sfx('die');   /* v2.16: kivivartija hiljainen kunnes omat */   // v1.84 oma kuolinääni; v1.89 pomon kuolinääni soi vasta kuolema-animaatiossa
   if(m.sunKill){onMobKilled(m);return;}   // v1.50: auringossa tuhkaksi palanut – ei saalista, XP:tä eikä tappotilastoa
-  P.kills++;bump('kills');bump('k_'+m.type);addXp(Math.round(m.def.hp/(m.type==='vartija'?2:5))+3,m.def.n);
+  P.kills++;bump('kills');bump('k_'+m.type);oddEv('kill',m);cycKillXp(m);addXp(Math.round(m.def.hp/(m.type==='vartija'?2:5))+3,m.def.n);
   for(const [id,lo,hi] of [...m.def.drops,...(m.rv&&REALM_LOOT[m.realm]||[])]){const c=rint(rng,lo,hi);if(c>0){if(m.def.ai==='boss'||m.def.ai==='rboss')(m.bossLoot||(m.bossLoot=[])).push([id,c]);else spawnDrop(id,c,m.pos.x,m.pos.y+1,m.pos.z);}}   // v0.91: ulottuvuusversioilla lisäsaalis; v1.90 pomon saalis ilmestyy kuolema-animaatiossa
   if(m.archer&&Math.random()<.5)spawnDrop('nuolet',2+(Math.random()*4|0),m.pos.x,m.pos.y+1,m.pos.z);   // v1.42 jousikalmo pudottaa joskus nuolia
-  if(m.type==='vartija'&&!m.devSpawn){const fin=!flags.won;flags.boss=1;if(fin&&typeof endBegin==='function')endBegin(m);bossDefeated();}   /* v3.61 ensimmäinen voitto → loppujakso (ending.js) */   /* v1.94: palkin piilotus/KUKISTETTU hoitaa bossBarTick */   // v1.91: DEV-luotu vartija ei kirjaa voittoa
+  if(m.type==='vartija'&&!m.devSpawn){const fin=!flags.won;flags.boss=1;if((fin||cycN()>0)&&typeof endBegin==='function')endBegin(m);bossDefeated();}   /* v3.61 ensimmäinen voitto → loppujakso (ending.js) */   /* v1.94: palkin piilotus/KUKISTETTU hoitaa bossBarTick */   // v1.91: DEV-luotu vartija ei kirjaa voittoa
   if(m.dunIdx!==undefined){dunKilled[m.dunIdx]=1;mobRespQueue('barrow',m.dunIdx,m.type);}   // v3.00 uusiutuu 20 min jonossa
   if(m.sinetti&&!flags.sinetti){flags.sinetti=1;spawnDrop('sinetti',1,m.pos.x,m.pos.y+1,m.pos.z);msg('Ylimyksen vyöltä putoaa Kalmon sinetti!','loot');}   // v2.62
   onMobKilled(m);
@@ -210,7 +210,7 @@ function fireBow(){
 // v1.39 (lista 4, kohdat 8–9): vahinkokerroin sille, joka parhaillaan päivittyy (ai.js asettaa): pomot ×1,2, vartijat ×1,8.
 let HURT_K=1;
 function hurtPlayer(dmg,fx,fz){if((state==='paused'&&!pauseRun)||state==='intro')return;   /* v3.13 käyttäjä: Käynnissä-tilassa valikon takana maailma on aito (kuin AFK) – vahinko ja kuolema */   // v1.43: valikon takana käynnissä oleva maailma ei vahingoita
-  dmg*=HURT_K;
+  dmg*=HURT_K*cycDmgK();   // v3.89 herätetyt pomot iskevät kovempaa (cycle.js)
   if(P.dead||P.invul>0||P.spawnProt>0||godOn())return;
   let d=dmg;const dx=fx-P.pos.x,dz=fz-P.pos.z,l=Math.hypot(dx,dz)||1;
   if(P.blocking){const facing=(Math.sin(P.yaw)*dx+Math.cos(P.yaw)*dz)/l;let sh=equipped('shield');if(sh&&!shieldOk(sh))sh=null;const blk=sh?ITEMS[sh.id].block*(1+.1*((sh.q||1)-1)):.3;
@@ -228,7 +228,7 @@ const KYL_K=.5,KYL_FULL=.25;
 const LIQUID_FOOD=/keitto|puuro|pata$|risotto|hillo/;   // v3.08 ruoat, joita ei tarvitse purra (keitot, puurot, padat, risotto, hillo)
 /* v3.27 käyttäjä: raaka kala sairastuttaa todennäköisemmin (RAW_FISH_SICK) ja voi tuoda loisen (RAW_FISH_LOINEN): LOINEN_T s, nälkä kuluu LOINEN_K× nopeammin. */
 const RAW_FISH_SICK=.75,RAW_FISH_LOINEN=.5,LOINEN_T=[60,600],LOINEN_K=1.2;
-function eat(s){const f=ITEMS[s.id].food;
+function eat(s){const f=ITEMS[s.id].food;oddEv('eat',s.id);   /* v3.89 Hiiden koetukset */
   if(P.hunger>=99&&!f.raw&&!f.buff){P.buffs.vatsakipu=52;msg('Söit vaikka olit jo täynnä – vatsaa kivistää.','warn');}
   P.hunger=Math.min(100,P.hunger+f.h);if(P.hunger>=99.5){P.hunger=100;P.buffs.taysi=Math.max(P.buffs.taysi||0,60+(f.kyl?f.kyl*KYL_FULL:0));if(f.kyl)flags.potFull=1;}   /* v3.02 pataruoka pitää täyden vatsan pidempään */
   if(f.kyl)P.buffs.ravittu=Math.max(P.buffs.ravittu||0,f.kyl);   /* v2.00: täyteen syöty = 100, ja ensimmäinen pudotus vasta 60 s:n kuluttua */
@@ -265,7 +265,7 @@ function findInteract(){
   for(const g of graves)if((g.dim||'world')===curDim())consider(g.x,g.y+.5,g.z,{kind:'grave',g,label:fitsAll(g.items)?'Kerää tavarasi hautakasasta':'Reppuun ei mahdu kaikkea – tee tilaa'},3.2,true);
   return best;
 }
-function pieceLabel(p){if(PIECES[p.t].store)return 'Avaa '+PIECES[p.t].n.toLowerCase();if(bt(p.t)==='ovi')return p.data.open?'Sulje ovi':'Avaa ovi';switch(p.t){
+function pieceLabel(p){if(SEATS[p.t])return P.sit?null:'Istu';   /* v3.89 */if(PIECES[p.t].store)return 'Avaa '+PIECES[p.t].n.toLowerCase();if(bt(p.t)==='ovi')return p.data.open?'Sulje ovi':'Avaa ovi';switch(p.t){
   case 'tikkaat':case 'kivitikkaat':return 'Kiipeä: pidä W (alas S)';
   case 'ovi':return p.data.open?'Sulje ovi':'Avaa ovi';
   case 'nuotio':case 'grilli':{if(p.data.cook.some(c=>c.t>=c.need))return 'Ota ruoka tulelta';const raw=!p.data.camp&&Object.keys(COOKABLE).some(id=>invCount(id)>0),em=emberOn(p);   /* v2.98 leirin nuotio: ei paistoa */return p.data.out&&p.data.fuel>0?'Sytytä nuotio uudelleen':raw&&(fireLit(p)||em)&&p.data.cook.length<(FIRE_SLOTS[p.t]||2)?(em?'Paista hiilloksella (−20 %)':'Paista ruokaa'):em?`Hiilos ${fmtMin(p.data.ember)} – lisää polttoainetta`:`Polttoainetta ${fuelText(fireRem(p),p)} – lisää`;}   // v3.02 hiilos
@@ -283,7 +283,7 @@ function pieceLabel(p){if(PIECES[p.t].store)return 'Avaa '+PIECES[p.t].n.toLower
   default:return null;}}
 const E_ANIM_T=.42;   // v3.06 E-toiminnon käsiliike (player.js)
 function interact(){if(ENDG.lock)return;   /* v3.61 loppujakso */if(P.insp)inspectStop();
-  if(P.dead)return;const t=lookTarget;if(!t){if(typeof fishRelease==='function'&&fishRelease())return;   /* v3.27 kala kädessä veden äärellä → vapautus */if(typeof tkNoTarget==='function'&&tkNoTarget())return;resinNoTarget();return;}   /* v3.14 mato koukkuun vapa kädessä */P.eT=playTime;
+  if(P.dead)return;if(P.sit){sitStand();return;}   /* v3.89 E nousee */const t=lookTarget;if(!t){if(typeof fishRelease==='function'&&fishRelease())return;   /* v3.27 kala kädessä veden äärellä → vapautus */if(typeof tkNoTarget==='function'&&tkNoTarget())return;resinNoTarget();return;}   /* v3.14 mato koukkuun vapa kädessä */P.eT=playTime;
   if(t.kind==='resin'){resinInteract(t.n);return;}   // v2.91
   if(t.kind==='care'){careInteract(t);return;}   // v3.08 farm.js
   if(t.kind==='node'){const n=t.n,d=n.def,own=n.planted&&CROP_SEED[n.type];const c=own?GROUND_YIELD:rint(rng,d.n[0],d.n[1]);   /* v3.07 maahan istutettu: 2 + siemen (siemen vasta onnistuneen poiminnan jälkeen) */const left=invAdd(d.item,c);if(left>0){if(left<c)invRemove(d.item,c-left);msg('Reppu on täynnä – et voi poimia.','warn');return;}   /* v1.17: ei osittaista poimintaa (ennen loput hävisivät) */bump('picked');msg(`+${c-left} ${ITEMS[d.item].n}`,'loot');sfx('pickup');plSnd('kaytto','poiminta',PL_PICK());killNode(n);if(own)giveOrDrop(CROP_SEED[n.type],1,n.x,n.y+.5,n.z);return;}
@@ -294,6 +294,7 @@ function interact(){if(ENDG.lock)return;   /* v3.61 loppujakso */if(P.insp)inspe
     while(g.items.length<Math.max(16,g.items.length))g.items.push(null);if(openPanel)closePanels(true);togglePanel('chest');curChest={found:true,grave:g,title:'Hautakasa',data:{items:g.items}};sfx('pickup');plSnd('kaytto','arkku_auki');renderChest();
     msg('Kaikki ei mahdu reppuun – ota mitä tarvitset, loput jäävät kasaan.','warn');return;}
   if(t.kind==='piece'){const p=t.p;if(bt(p.t)==='ovi'){const a=p.rot*Math.PI/4,lz=(P.pos.x-p.x)*Math.sin(a)+(P.pos.z-p.z)*Math.cos(a);if(!setDoor(p,!p.data.open,p.data.open?p.data.dir:(lz>0?1:-1))){msg('Seisot oviaukossa – siirry, niin ovi sulkeutuu.','warn');return;}sfx('build');return;}   /* v2.60 ovi kääntyy 0,6 s */if(PIECES[p.t].store){openChest(p);return;}switch(p.t){
+    case 'tuoli':case 'puupenkki':case 'selkapenkki':sitStart(p);break;   // v3.89 istuminen (player.js)
     case 'nuotio':case 'grilli':fireInteract(p);break;
     case 'patanuotio':potOpen(p);break;   // v3.02 keittopadan ikkuna
     case 'vedenkeraaja':waterInteract(p);break;   // v3.06
@@ -342,7 +343,7 @@ function chopLog(lg){const dx=lg.bx-lg.ax,dz=lg.bz-lg.az,L2=dx*dx+dz*dz,t=clamp(
   if(k>=3)logCrack(lg,nt.th+(Math.random()-.5)*.8,nt.z+(Math.random()-.5)*.3,lg.len*(.08+Math.random()*.1));
   const wx=lg.ax+dx*t,wz=lg.az+dz*t,wy=lg.y+lg.rad*1.2;burst(wx,wy,wz,WOOD_IN,6,4);burst(wx,wy,wz,TRUNK_C[lg.src]||0x6b4527,3,3);}
 function useAltar(){
-  if(flags.boss){msg('Kehä on hiljainen. Vartija on poissa.');return;}
+  if(flags.boss){cycAltarUse();return;}   // v3.89 uusi kierros (cycle.js)
   if(boss)return;
   // v0.75: jos vartija on vajonnut takaisin maahan, kivet ovat yhä alttarilla (flags.altarSt) – herätys ei vaadi uusia kiviä
   if(!flags.altarSt){if(invCount('kruunusirpale')<3){msg('Tarvitset kolme Kalmankruunun sirpaletta (Aarnihauta).','warn');return;}invRemove('kruunusirpale',3);}   // v1.34 (kohta 8)
@@ -361,8 +362,8 @@ function showLore(t,txt){const el=$('#msgs');const d=document.createElement('div
 // v2.62 Hautakummun ylimys kantaa Kalmon sinettiä vyöllään (hehkuu himmeästi), kunnes se on pudonnut kerran (flags.sinetti).
 function sinettiCarry(m){m.sinetti=1;const T=m.f&&m.f.torso;if(!T)return;const s=sinettiMesh(.9);s.position.set(.13,-.4,.21);s.rotation.y=.25;s.traverse(o=>{o.castShadow=false;});T.add(s);m.sinMesh=s;}
 const dunKilled={};
-function fadeTo(cb){const f=$('#fade');f.style.opacity=1;setTimeout(()=>{cb();setTimeout(()=>f.style.opacity=0,120);},380);}
+function fadeTo(cb,hold){const f=$('#fade');f.style.transition='';f.style.opacity=1;setTimeout(()=>{cb();setTimeout(()=>{if(hold)f.style.transition='opacity 1.1s';f.style.opacity=0;},hold||120);},380);}   /* v3.89 hold = musta ruutu pysyy (ms), sitten hidas häivytys (nukkuminen 2 s) */
 function enterDungeon(){fadeTo(()=>{P.inDun=true;P.realm=null;P.spawnProt=3.2;P.pos.set(dunEntry.x+.6,DUN.y+.05,dunEntry.z);P.vy=0;camYaw=-Math.PI/2;P.yaw=Math.PI/2;
-  dunSpawns.forEach((s,i)=>{if(dunKilled[i])return;if(mobs.some(m=>m.dunIdx===i))return;const m=spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true,noBorn:1});m.dunIdx=i;if(s.type==='ylimys'&&!flags.sinetti)sinettiCarry(m);});
+  dunSpawns.forEach((s,i)=>{if(dunKilled[i])return;if(mobs.some(m=>m.dunIdx===i))return;const m=spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true,noBorn:1});m.dunIdx=i;if(s.type==='ylimys'&&!flags.sinetti){sinettiCarry(m);cycScale(m);}});
   msg('Hautakumpu. Ilma on kylmää ja seisovaa.');});}
 function exitDungeon(){fadeTo(()=>{P.inDun=false;P.realm=null;P.spawnProt=3.2;const L=LOC.barrow;P.pos.set(L.x+12.5,terrainH(L.x+12.5,L.z),L.z);P.vy=0;camYaw=-Math.PI/2;for(const m of [...mobs])if(m.dun)mobRemove(m);});}

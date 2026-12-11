@@ -162,6 +162,7 @@ function spawnMob(type,x,z,opts={}){
   // v1.39 (lista 4, kohta 25): vihollisten ja eläinten hp 100–160 %, vahvemmat hieman isompia (+0–10 %). Ei pomoille.
   if(def.ai!=='boss'&&def.ai!=='rboss'&&!opts.noVar){const k=1+Math.random()*.6;m.hp=m.maxHp=Math.round(def.hp*k);m.hpK=k;f.g.scale.multiplyScalar(1+(k-1)/6);}
   mobs.push(m);if(!opts.noBorn&&!def.rise&&def.ai!=='boss'&&def.ai!=='rboss'&&typeof bornStart==='function')bornStart(m);   // v2.14 syntyanimaatio
+  if((def.ai==='boss'||def.ai==='rboss')&&typeof cycScale==='function')cycScale(m);   // v3.89 herätetyt pomot (cycle.js)
   return m;
 }
 const BOSS_MERCY={vartija:5};   // v2.55: Kalmanvartija lakkaa paranemasta vasta 5. kuolemasta (muut 3)

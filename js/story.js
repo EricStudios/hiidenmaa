@@ -50,8 +50,9 @@ function buildPoiRock(k){const L=LOC[k],y=terrainH(L.x,L.z),r=mulberry32(k.charC
   chestUse(k,ch,L.x,y+.4,L.z,true);
   lightSources.push({x:L.x,y:y+2,z:L.z,c:0x7fd6cc,i:.8,on:()=>true});
 }
+const POI_LIDS={};   // v3.89 kohteiden arkkujen kannet (cycle.js sulkee ne uuden kierroksen alussa)
 function chestUse(k,mesh,x,y,z,noBox){
-  const fk='poi:'+k;
+  const fk='poi:'+k;POI_LIDS[k]=mesh;
   interactables.push({x,y:y+.6,z,r:2.6,label:()=>foundEmpty(fk)?'Arkku (tyhjä)':'Avaa arkku',use:()=>{const first=!fo('poi')[k];
     openFound(fk,LOC[k].name||'Arkku',first?POI_LOOT[k]||[['kupari',3]]:null);if(!first)return;
     const guards=mobs.filter(m=>m.siteK===k&&!m.dead&&dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<14*14);
@@ -120,10 +121,11 @@ function updateStory(dt){
   while(qi<QUESTS.length&&QUESTS[qi].done()){if(!quiet){msg(`Tehtävä suoritettu: ${QUESTS[qi].t}`,'loot');addXp(60,'Tehtävä');sfx('craft');}qi++;}
   flags.qi=qi;
   const q=QUESTS[qi],el=$('#quest');
-  if(!q){const key='end';if(key!==questKey){questKey=key;el.innerHTML='<div class="eyebrow">Tarina</div><div class="qt">Kaikki tehtävät suoritettu</div><div class="qd">Hiidenmaa on vapaa.</div>';}return;}
+  if(!q){const o=oddPick(),key=o?'odd|'+o.id+'|'+oddProg(o):'end';if(key!==questKey){questKey=key;   /* v3.89 tarinan jälkeen lähin Hiiden koetus */
+    el.innerHTML=o?`<div class="eyebrow">Hiiden koetus ${oddDoneN()+1}/${ODDQ.length}</div><div class="qt">${o.n}</div><div class="qd">${o.d}</div><div class="qh">${oddProg(o)} · +${o.xp.toLocaleString('fi')} XP</div>`:'<div class="eyebrow">Tarina</div><div class="qt">Kaikki tehtävät suoritettu</div><div class="qd">Hiidenmaa on vapaa.</div>';}return;}
   let h='';if(q.at&&flags.disc[q.at]){const L=LOC[q.at],dx=L.x-P.pos.x,dz=L.z-P.pos.z;h=P.inDun?'':`${DIRS[((Math.round(Math.atan2(dx,-dz)/(Math.PI/4))%8)+8)%8]}, ${Math.round(Math.hypot(dx,dz)/10)*10} m`;}
   const key=qi+'|'+h;if(key===questKey)return;questKey=key;
-  el.innerHTML=`<div class="eyebrow">Tehtävä ${qi+1}/${QUESTS.length}</div><div class="qt">${q.t}</div><div class="qd">${q.d}</div>${h?`<div class="qh">${LOC[q.at].name}: ${h}</div>`:''}`;
+  el.innerHTML=`<div class="eyebrow">Tehtävä ${qi+1}/${QUESTS.length}${cycN()>0?` · ${cycN()+1}. kierros`:''}</div><div class="qt">${q.t}</div><div class="qd">${q.d}</div>${h?`<div class="qh">${LOC[q.at].name}: ${h}</div>`:''}`;
 }
 
 /* ---------------- HYLÄTYT LEIRIT (v0.99, kohta 14) ---------------- */

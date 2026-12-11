@@ -57,7 +57,7 @@ function endManDur(k,d){try{const m=window.__mus&&window.__mus._bs&&window.__mus
 
 /* ---------------- käynnistys ---------------- */
 function endFonts(){try{if(document.fonts&&document.fonts.load){document.fonts.load('500 14px "EB Garamond"');document.fonts.load('800 16px "Cinzel"');document.fonts.load('600 10px "Cinzel"');}}catch(e){}}   // v3.61 fontit ladataan ennen tekstejä (ei vaihtoa kesken rullauksen)
-function endBegin(m){if(END.ph)return;endFonts();END.ph=1;END.t=0;END.healT=-1;END.seen=false;END.tv=0;END.peace=false;END.prev=false;END.saved=false;END.post=null;
+function endBegin(m){if(END.ph)return;endFonts();END.skip=!!flags.won;if(typeof cycFlowerReset==='function')cycFlowerReset();END.ph=1;   /* v3.89 uudet kierrokset: lopputekstit ohitettavissa */END.t=0;END.healT=-1;END.seen=false;END.tv=0;END.peace=false;END.prev=false;END.saved=false;END.post=null;
   ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];END.tl=null;END.wx=null;END.tlOn=false;END.bm=m||null;
   if(typeof weather!=='undefined'){weather.cur='selkea';weather.until=playTime+240+Math.random()*120;}   // v3.70 käyttäjä: kuolema → selkeä sää heti
   if(openPanel)closePanels(true);if(typeof tipDismiss==='function')tipDismiss();P.hp=Math.max(P.hp,1);
@@ -65,17 +65,22 @@ function endBegin(m){if(END.ph)return;endFonts();END.ph=1;END.t=0;END.healT=-1;E
   const M=window.__mus;if(typeof MUS_FB!=='undefined'&&!MUS_FB.vd&&M&&M.has&&M.has('mu/pomot/vartijan_voitto_')){MUS_FB.m=null;MUS_FB.vd={t:playTime,seen:false};}}
 // DEV: lopputekstien esikatselu (ei tallennusta, ei voittoruutua)
 function endPreview(){if(END.ph)return;endFonts();END.prev=true;END.peace=false;END.post=null;ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];if(openPanel)closePanels(true);endPh(2);}
+/* v3.89 käyttäjä: lopputekstit voi ohittaa toisesta kerrasta alkaen (nappi tai Esc) → tallennus, musiikki pois, suoraan häivytykseen peliin */
+function endSkipBtn(on){let b=document.getElementById('endSkip');if(on&&!b){b=document.createElement('button');b.id='endSkip';b.textContent='Ohita lopputekstit';b.onclick=e=>{e.stopPropagation();endSkipNow();};document.body.appendChild(b);}if(b)b.hidden=!on;}
+function endSkipNow(){if(!END.skip||END.ph<2||END.ph>=6)return;if(!END.saved&&!END.prev){END.saved=true;endAutoSave();}const M=window.__mus;if(M){if(M.queue)M.queue(null);M.stop(1.5);}
+  endImgsClear();endSkipBtn(false);if(END.ct)END.ct.style.opacity=0;if(END.logo)END.logo.style.opacity=0;END.el.style.opacity=1;endPh(6);}
+addEventListener('keydown',e=>{if(e.code==='Escape'&&END.skip&&END.ph>=2&&END.ph<6){e.preventDefault();endSkipNow();}},true);
 function endSkip3d(){return END.ph>=2&&END.op>=.999;}
 
 function endPh(n){END.ph=n;END.t=0;
   if(n===2){state='end';releaseLock();for(const k in keys)keys[k]=false;mouseL=mouseR=false;P.drawing=false;$('#hud').hidden=true;
-    if(typeof MUS_FB!=='undefined')MUS_FB.vd=null;if(window.__mus)window.__mus.stop(2.5);endBuild();END.el.hidden=false;END.ct.style.opacity=0;END.logo.style.opacity=0;}
+    if(typeof MUS_FB!=='undefined')MUS_FB.vd=null;if(window.__mus)window.__mus.stop(2.5);endBuild();END.el.hidden=false;END.ct.style.opacity=0;END.logo.style.opacity=0;endSkipBtn(!!END.skip&&!END.prev);}
   if(n===3){endCredMu();endRollStart();}
   if(n===4){const M=window.__mus;if(M){if(M.queue)M.queue(null);const st=M.state,rem=st?endManDur(st.track||'',0)-st.t:0;if(st&&st.ctx==='cred'&&st.playing&&rem>3&&M.endSoon)M.endSoon(4);}}   // v3.70 varmistus: myöhässä alkanut musiikki häipyy tekstien mukana (v3.72 ei loppuaan soivaa)
   if(n===5){if(window.__bootSnd)try{window.__bootSnd('aloitus','otsikko');}catch(e){}}
   if(n===7)endFinish();}
 
-function endFinish(){const prev=END.prev;END.ph=0;END.op=0;endWhite(0);if(END.el){END.el.hidden=true;END.el.style.opacity=0;}endImgsClear();
+function endFinish(){const prev=END.prev;END.ph=0;endSkipBtn(false);END.op=0;endWhite(0);if(END.el){END.el.hidden=true;END.el.style.opacity=0;}endImgsClear();
   ENDG.god=ENDG.lock=ENDG.noSave=ENDG.mute=0;state='play';
   if(prev){$('#hud').hidden=false;requestLock();return;}
   END.post={t:0,q:false};winShow(END.peace);}
@@ -113,9 +118,9 @@ const FLOWER={im:null,st:null,n:0,d:null,k:-1,cols:[0xffffff,0xfff07a,0xc58bff,0
 const GRASS_MOOR0=GRASS_DEF[GRASS_BIOMES.indexOf('moor')],GRASS_MOOR1=[.5,.85,0x2c5424,0x78a646];
 function healTick(dt){let k;
   if(END.healT>=0&&END.ph){END.healT+=dt;k=sstep(0,END_T.heal,END.healT);if(END.healT>=END_T.heal)flags.moorHeal=1;}
-  else k=flags&&flags.moorHeal?1:0;
+  else k=flags&&flags.moorHeal||CYC_W.on?1:0;   // v3.89 harmaa aalto (cycle.js) pitää parantuneen tilan, kunnes aalto on mennyt
   if(k!==END.healK){END.healK=k;HEAL_U.uHeal.value=k;MOOR_HEAL=k;const gm=GRASS_BIOMES.indexOf('moor'),gw=k>=.5?GRASS_MOOR1:GRASS_MOOR0;if(GRASS_DEF[gm]!==gw){GRASS_DEF[gm]=gw;grassDirty=true;}}
-  flowerTick(END.healT>=0&&END.ph?END.healT*END_FL_SPAN/END_WH.flower:k>0?1e3:-1);}   // v3.70 kukat 30 s:ssa
+  flowerTick(END.healT>=0&&END.ph?END.healT*END_FL_SPAN/END_WH.flower:k>0?1e3:-1);cycGreyTick(dt);}   // v3.70 kukat 30 s:ssa
 // alttarin ympärille kukkia (vartta + 5-terälehtinen kukinto, instanssit), kasvavat alttarilta ulospäin parantumisen aikana
 function flowerGeo(){const g=new THREE.BufferGeometry(),p=[],c=[],N=10;const cx=[1,.93,.6];
   for(let i=0;i<N;i++){const a0=i/N*TAU,a1=(i+1)/N*TAU,r0=i%2?.034:.1,r1=(i+1)%2?.034:.1,y0=i%2?0:.03,y1=(i+1)%2?0:.03;

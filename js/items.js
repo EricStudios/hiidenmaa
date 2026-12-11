@@ -21,6 +21,7 @@ const ITEMS={
   aarniavain:{n:'Aarniavain',w:.3,s:1,c:'#7aff9a',d:'Sammaleen peittämä vihreä avain. Aukaisee Aarnihaudan portin lukon.'},
   hiidenkivi:{n:'Hiidenkivi',w:2,s:10,c:'#7fd6cc',d:'Harvinainen, sisältä hehkuva kivi – siitä taotaan hiidenaseita ja -panssari. Saarelle on kätketty yhdeksän.'},
   kruunusirpale:{n:'Kalmankruunun sirpale',w:1,s:5,c:'#9aff7a',d:'Murtuneen kruunun hehkuva palanen Aarnihaudan syvyyksistä. Kalmankehän alttari kaipaa kolmea. (Harvinainen)'},
+  kalmanuhri:{n:'Kalmanuhri',w:2,s:5,c:'#9a8aa8',d:'Luista, taljasta ja pihkasta sidottu uhrilahja. Kalmankehän alttarilla se herättää pahuuden uudelleen.'},   // v3.89 cycle.js
   sydan:{n:'Vartijan sydän',w:3,s:1,c:'#5fe6d9',d:'Kivinen sydän, joka sykkii vielä hiljaa. Voittosi merkki.'},
   /* v2.80 KOLME LIHATYYPPIÄ (käyttäjä): harvinaisuus = saaliin vaarallisuus ja koko. Paistettuna merkittävästi enemmän kylläisyyttä (ennen 30),
      harvinaisempi liha täyttää enemmän. rar = harvinaisuusväri (itemRarity, ui.js). */
@@ -156,7 +157,8 @@ const RECIPES=[
   {id:'nahka',st:'tyopenkki',req:{saapas:1},n:2,lvl:2},
   {id:'sienirihma',st:'tyopenkki',req:{sieni:2},lvl:3},
   {id:'kauransiemen',st:'tyopenkki',req:{villikaura:1},n:2,lvl:3},
-  {id:'puukko',st:'ahjo',req:{rauta:3,puu:1},lvl:6},   // v2.91 kuten rautamiekka
+  {id:'puukko',st:'ahjo',req:{rauta:3,puu:1},lvl:6},
+  {id:'kalmanuhri',st:'tyopenkki',req:{karhuntalja:1,luu:20,pihka:10,tervaspuu:2},lvl:40},   // v3.89 pahuuden herätys (cycle.js)   // v2.91 kuten rautamiekka
   {id:'hiili',st:'nuotio',req:{puu:5},n:2,alku:1},
   {id:'kilpi',st:'tyopenkki',req:{puu:10,nahka:2},lvl:2},
   {id:'hakku',st:'tyopenkki',req:{puu:4,piikivi:5,nahka:2},lvl:2},
@@ -347,6 +349,7 @@ function icon(id){
       circ(24,30,12,'rgba(210,235,240,.55)','#3a4a50');g.save();g.beginPath();g.arc(24,30,10.5,0,TAU);g.clip();g.fillStyle=lc;g.fillRect(10,25,28,18);g.fillStyle=dk;g.fillRect(10,38,28,6);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(10,25,28,2);g.restore();
       g.fillStyle='rgba(210,235,240,.6)';g.fillRect(20,11,8,10);g.strokeStyle='#3a4a50';g.lineWidth=1.5;g.strokeRect(20,11,8,10);g.fillStyle='#8a5a32';g.fillRect(19,6,10,6);g.strokeStyle='#4a2e18';g.strokeRect(19,6,10,6);
       line(17,24,15,32,2.5,'rgba(255,255,255,.75)');circ(30,33,1.6,'rgba(255,255,255,.6)');break;}
+    case 'kalmanuhri':poly([[24,6],[36,16],[34,38],[14,38],[12,16]],'#6a5a48','#3a2e22');for(const y of [14,22,30])poly([[13,y],[35,y],[35,y+2],[13,y+2]],'#d8cfb8');circ(24,24,5,'#c9b07a');circ(24,24,2,'#5a3a2a');break;
     case 'sydan':circ(18,20,9,'#5fe6d9');circ(30,20,9,'#5fe6d9');poly([[10,24],[38,24],[24,40]],'#5fe6d9');circ(20,18,3,'#d8fffb');break;
     case 'liha':case 'paisti':case 'suurliha':case 'suurpaisti':{const k=id[0]==='s'?1.2:1;circ(28,22,12*k,d.c,'#4a2216');line(18,32,9,41,5,'#e7e1cf');circ(8,42,3.5,'#e7e1cf');if(id.endsWith('paisti'))line(22,18,34,24,2,'#c47a4a');break;}
     case 'pienliha':case 'pienpaisti':circ(30,20,8,d.c,'#4a2216');line(24,26,12,40,3.5,'#e7e1cf');circ(11,41,3,'#e7e1cf');if(id==='pienpaisti')line(26,17,34,21,2,'#c47a4a');break;

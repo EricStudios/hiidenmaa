@@ -487,7 +487,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v2.70 tasopalkinnot (HP 3/5/10/15/20, kestävyys 4/8/12/16, muuten kantokyky +5) ja reseptit aiemmin',()=>{const B=lvlBon(20),b5=lvlBon(5);
     const a=B.hp===70&&B.stam===20&&B.w===45&&b5.hp===20&&b5.stam===5&&b5.w===18&&lvlBon(1).hp===0;   /* v3.06 kantokyky uudelleen (60 → 200) */
     const R={jousi:2,puunuolet:2,miekka:3,kuparihakku:3,kuparipanssari:4,rautakirves:5,rautamiekka:6,rautapanssari:7,hiidenjousi:10,hiidenmiekka:12,hiidenpanssari:14};
-    const c=Object.entries(R).every(([k,v])=>RECIPE_BY[k].lvl===v)&&Math.max(...RECIPES.filter(r=>!ITEMS[r.id].rare&&ITEMS[r.id].rar!=='rare'&&!/^hiiden/.test(r.id)&&r.st!=='pata'&&r.id!=='keittopata').map(r=>r.lvl||1))<=7;   // v3.02 keittopata ja pataruoat tasoilla 10–13
+    const c=Object.entries(R).every(([k,v])=>RECIPE_BY[k].lvl===v)&&Math.max(...RECIPES.filter(r=>!ITEMS[r.id].rare&&ITEMS[r.id].rar!=='rare'&&!/^hiiden/.test(r.id)&&r.st!=='pata'&&r.id!=='keittopata'&&r.id!=='kalmanuhri').map(r=>r.lvl||1))<=7;   // v3.02 keittopata ja pataruoat tasoilla 10–13
     const d=/Taso 20/.test(lvlUnlockRows())&&/lvlBon/.test(String(maxStam))&&/lvlBon/.test(String(recalcMaxW));
     return a&&c&&d||`virhe ${a}${c}${d}`;});
   t('v2.71 opastus: oma pysäytys (ei DEV freeze), vaiheet näppäimillä, ohitus varmistaa, liikkuminen viimeisenä, valinta uudessa maailmassa ja asetuksissa, kertavinkit',()=>{
@@ -693,6 +693,19 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const f=makePlayer();buildArmor(f,'rautapanssari',0);const n0=f.armorParts.length;buildArmor(f,'rautapanssari',3);if(f.armorParts.length<=n0+20)return 'malli '+n0+'→'+f.armorParts.length;buildArmor(f,'nahkavaatteet',1);
       const sv=flags.xp;try{flags.xp=0;for(let i=1;i<85;i++)flags.xp+=needXp(i);LVL_M.xp=-1;const oi=ornInfo(s);if(!oi||oi.ok||!/Taso 90/.test(oi.why))return 'lukitus';flags.xp=0;for(let i=1;i<50;i++)flags.xp+=needXp(i);LVL_M.xp=-1;if(ornInfo(s))return 'näkyy liian aikaisin';}finally{flags.xp=sv;LVL_M.xp=-1;}
       if(!/orn:src\.orn/.test(playerDrop.toString()))return 'pudotus';if(!/a\.orn/.test(updateGear.toString()))return 'updateGear';return true;})()===true);
+    // v3.89 käyttäjä: Hiiden koetukset (20 kpl tasolta 35), istuminen, nukkumisen musta ruutu 2 s, pahuuden herätys (uusi kierros)
+    ck('v3.89 Hiiden koetukset',(()=>{if(ODDQ.length!==20||ODD_LVL!==35)return 'määrä/taso';if(new Set(ODDQ.map(q=>q.id)).size!==20)return 'id';if(ODDQ.some(q=>!(q.xp>=1500)||!(q.m>0)))return 'xp';
+      for(const [f,k] of [[eat,'eat'],[killMob,'kill'],[resinDetach,'resin'],[plantTry,'rzplant'],[playerDie,'die']])if(!f.toString().includes("oddEv('"+k))return 'koukku '+k;
+      if(!/oddEv\('jump'\)/.test(updatePlayer.toString()))return 'hyppy';if(!/oddRows\(\)/.test(renderProg.toString())||!/oddPick\(\)/.test(updateStory.toString()))return 'näkymä';
+      const sv=flags.odq,sx=flags.xp;try{delete flags.odq;if(oddOn())return 'auki liian aikaisin';flags.xp=0;for(let i=1;i<35;i++)flags.xp+=needXp(i);LVL_M.xp=-1;const st=state;state='play';oddTick(1/30);state=st;if(!oddOn())return 'ei avaudu 35';
+        const x0=flags.xp;for(let i=0;i<10;i++)oddEv('rzplant');if(!flags.odq.d.pihkametsa||flags.xp-x0<5000)return 'suoritus';}finally{if(sv)flags.odq=sv;else delete flags.odq;flags.xp=sx;LVL_M.xp=-1;}return true;})()===true);
+    ck('v3.89 istuminen ja uni',(()=>{for(const t of ['tuoli','puupenkki','selkapenkki'])if(!SEATS[t])return 'istuin '+t;if(!PIECES.tuoli||PIECES.tuoli.cat!=='kalusto'||!PIECE_INFO.tuoli)return 'tuoli';
+      if(!/sitStart/.test(interact.toString())&&!/sitStand/.test(interact.toString()))return 'E';if(!/sitHold/.test(updatePlayer.toString())||!/sitStand\(\)/.test(updatePlayer.toString()))return 'liike';
+      if(!/,2000\)/.test(sleepAt.toString())||!/hold/.test(fadeTo.toString()))return 'uni 2 s';return true;})()===true);
+    ck('v3.89 pahuuden herätys',(()=>{if(CYC_LVL.join()!=='40,80,150,250,400,600,800,999')return 'tasot';if(Math.abs(cycKOf(1)-1.5)>1e-9||Math.abs(cycKOf(2)-1.7)>1e-9||Math.abs(cycKOf(3)-1.8)>1e-9||Math.abs(cycKOf(4)-1.9)>1e-9)return 'kertoimet';
+      const r=RECIPES.find(r=>r.id==='kalmanuhri');if(!r||r.lvl!==40||!ITEMS.kalmanuhri)return 'uhri';if(!/cycAltarUse/.test(useAltar.toString()))return 'alttari';if(!/cycScale/.test(spawnMob.toString())||!/cycDmgK/.test(hurtPlayer.toString())||!/cycKillXp/.test(killMob.toString()))return 'pomot';
+      if(!/cycN\(\)>0/.test(killMob.toString())||typeof endSkipNow!=='function')return 'lopputekstit';if(!/uGreyR/.test(JSON.stringify(Object.keys(HEAL_U))))return 'aalto';if(!/curseK/.test(moorSatSet.toString()))return 'harmaa saari';
+      if(typeof POI_LIDS!=='object'||!/planLoot\(false\)/.test(cycStart.toString())||!/resetRealms/.test(cycStart.toString()))return 'nollaus';return true;})()===true);
     // v3.84 käyttäjä: karhu ei jää loikka-asentoon ilmaan, olento ei leiju alamäessä (KORJAUKSET 143)
     // v3.85 käyttäjä: kattojen reunat liittyvät siististi (kulmakatot, harjapuu, räystäät vain reunoilla)
     ck('v3.85 kattokulmat ja liitokset',(()=>{const K=['kattokulma','kattosisakulma','kattokulma_loiva','kattosisakulma_loiva','kivikattokulma','kivikattosisakulma','kivikattokulma_loiva','kivikattosisakulma_loiva'];
