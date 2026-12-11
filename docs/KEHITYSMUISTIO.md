@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.89, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.90, 11.12.2026)
+
+- **Versio 3.90 – myöhäiset esineohjeet piilossa tasoon 35, istuessa kehote "Nouse"** (käyttäjä 11.12.: "itemit joiden reseptit aukeaa 35 levelin jälkeen (ei rakennettavia) ei voi löytää hakemalla tai niitä ei suositella … ennen kuin on yli 35 level"):
+  1. `RCP_HIDE_LVL` 35 / `recipeHidden` (progress.js) → `recipeKnown` (ui.js): tason ≥ 35 esineohjeet (nyt Kalmanuhri, taso 40) eivät näy valmistuksen haussa, välilehdillä, ehdotuksissa eikä J-paneelin tasolistassa ennen tasoa 35. Tasolta 35 ne näkyvät (lukittuna "Taso 40"). Rakennusosiin ei kosketa. J-listan tason 35 rivi ennen tasoa 35: "??? – jotain outoa paljastuu" (koetusten nimi paljastuu vasta tasolla 35).
+  2. Istuessa toimintakehote on "Nouse" (`findInteract`), ei lähimmän kohteen nimi.
+  3. **Testit:** haku "kalm"/"uhri", välilehdet, ehdotukset ja J-lista tasoilla 34/35/40 + valmistus tasolla 40 – tietokone, iPhone 13 vaaka, Pixel 7 vaaka, iPhone 13 pysty (kierretty); mobiilin Käytä-nappi istuu/nousee, J-paneeli, tallennus; huippukoetus kävellen (+2 000 XP); kierros iPhonella (Ohita-nappi napautuksella → voittoruutu); rakennustesti 74/74; tarkistus KAIKKI OK; full157 kartat 0 ja 3.
+
 
 - **Versio 3.89 – Hiiden koetukset, istuminen, uni 2 s, pahuuden herätys (uusi kierros)** (käyttäjä 11.12.: "tee outoja ja vaikeita tehtäviä 35 levelin jälkeen … 20 … pihkan keräämiseen … istuta 10 pihkaista puuta … seiso paikallasi" + "tuolille istuminen … animaatiolla … nousee sille puolelle josta nousikin" + "nukkumisessa musta screen pysyisi mustana 2 sec" + "taso 40 … alttarille … herättää taas kaikki pomot … avaimet piiloon … 1.5x vaikeampia … lopputekstit voi ohittaa … 80, 150, 400 … 999"):
   1. **Hiiden koetukset** (progress.js `ODDQ` 20 kpl, `ODD_LVL` 35): paljastuvat vasta tasolla 35 (ennen eivät näy missään), laskenta alkaa paljastumisesta (`flags.odq` = on/c/d/s). Tapahtumat `oddEv` (syönti, tappo, hyppy, pihka, pihkapuun kylvö, läikytys, puu, kala, kuolema), jatkuvat `oddTick` (main.js update): paikallaan seisonta 5 min, katseen pyöritys 100 krs, paasto 3 vrk, veden alla 10 s, uinti 2 km, kyykky 1 km, kilpi 300 m, korkein huippu (`oddTop`), oma rakennelma 25 m, kuolematon 10 vrk … XP 1 500–6 000 (yht. 68 000 ≈ 25 tasoa). J-paneeli `oddRows`, tehtäväruutu näyttää tarinan jälkeen lähimmän koetuksen (`oddPick`).
@@ -674,6 +680,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.90 (käyttäjä 11.12.: myöhäiset ohjeet piilossa)
+- `RCP_HIDE_LVL`/`recipeHidden` (progress.js) + `recipeKnown` (ui.js); J-listan koetusrivi piilossa ennen tasoa 35; `findInteract` → `{kind:'sit',label:'Nouse'}`. Tarkistusrivit v3.90 ×2.
 
 ### v3.89 (käyttäjä 11.12.: koetukset, istuminen, uni, uusi kierros)
 - Hiiden koetukset `ODDQ`/`oddEv`/`oddTick`/`oddRows`/`oddPick` (progress.js); istuminen `SEATS`/`sitStart`/`sitStand`/`sitHold` + Tuoli; `fadeTo(cb,hold)`; `js/cycle.js` (`CYC_LVL`, `cycKOf`, `cycStart`, `cycScale`, `cycDmgK`, `cycKillXp`, `CYC_W`, `curseK`), Kalmanuhri, `#endSkip`. Tallennusmuoto ennallaan (v 12; uudet `flags.odq`, `flags.cyc`). Tarkistusrivit v3.89 ×3. KORJAUKSET 150.

@@ -36,6 +36,8 @@ function addXp(n,why){if(!n||P.dead)return;fixFlags();const b=playerLevel(),h0=m
     if(typeof heroPlaqueRefresh==='function')heroPlaqueRefresh();}}
 function xpFirst(key,n,why){fixFlags();if(flags.first[key])return;flags.first[key]=1;addXp(n,why);}
 const recipeOpen=r=>!r.lvl||playerLevel()>=r.lvl;
+/* v3.90 myöhäiset esineohjeet (taso ≥ RCP_HIDE_LVL) pysyvät tuntemattomina tasoon 35 asti: ei haussa, välilehdillä, ehdotuksissa eikä J-listassa (ui.js recipeKnown) */
+const RCP_HIDE_LVL=35,recipeHidden=r=>(r.lvl||0)>=RCP_HIDE_LVL&&playerLevel()<RCP_HIDE_LVL;
 
 /* ---------------- SAAVUTUKSET ---------------- */
 // b = pysyvä bonus: hp (enimmäisterveys), stam (enimmäiskestävyys), w (kantokyky), spd (nopeus, %-yksikköä)
@@ -223,8 +225,8 @@ function renderProg(){const li=lvlInfo(),el=$('#progP');
 function lvlUnlockRows(){const L=playerLevel(),o=[];for(let i=2;i<=LVL_REW_MAX;i++){const rs=RECIPES.filter(r=>r.lvl===i).map(r=>ITEMS[r.id].n+(ITEMS[r.id].rare?' ★':'')),rw=bonText(lvlRew(i));
   o.push(`<div class="ach ${L>=i?'ok':'fut'}"><b>${L>=i?'✔ ':''}Taso ${i}</b><span>${[rw,...rs].filter(Boolean).join(' · ')}</span></div>`);}
   /* v3.88 tason 30 jälkeen: hieno kaluste 5 tason välein (35…80), sankarin laatta 85, panssarin koristelu 90/100/110 */
-  const late=[];for(const d of Object.values(PIECES))if(d.lvl>LVL_REW_MAX)late.push([d.lvl,`Rakennusohje: ${d.n}`]);for(const r of RECIPES)if(r.lvl>LVL_REW_MAX)late.push([r.lvl,`Ohje: ${ITEMS[r.id].n}`]);
-  late.push([ODD_LVL,'Hiiden koetukset (20 outoa tehtävää)']);CYC_LVL.forEach((l,i)=>late.push([l,`Pahuuden herätys: ${i+2}. kierros (pomot +${cycPct(cycKOf(i+1))} %)`]));for(const o of ARMOR_ORN)late.push([o.lvl,`Panssarin koristelu: ${o.n}`]);
+  const late=[];for(const d of Object.values(PIECES))if(d.lvl>LVL_REW_MAX)late.push([d.lvl,`Rakennusohje: ${d.n}`]);for(const r of RECIPES)if(r.lvl>LVL_REW_MAX&&!recipeHidden(r))late.push([r.lvl,`Ohje: ${ITEMS[r.id].n}`]);
+  late.push([ODD_LVL,L>=ODD_LVL?'Hiiden koetukset (20 outoa tehtävää)':'??? – jotain outoa paljastuu']);CYC_LVL.forEach((l,i)=>late.push([l,`Pahuuden herätys: ${i+2}. kierros (pomot +${cycPct(cycKOf(i+1))} %)`]));for(const o of ARMOR_ORN)late.push([o.lvl,`Panssarin koristelu: ${o.n}`]);
   late.sort((x,y)=>x[0]-y[0]);for(const [l,t] of late)o.push(`<div class="ach ${L>=l?'ok':'fut'}"><b>${L>=l?'✔ ':''}Taso ${l}</b><span>${t}</span></div>`);
   const top=late.length?late[late.length-1][0]:30;if(top<LVL_MAX)o.push(`<div class="ach ${L>top?'ok':'fut'}"><b>Tasot ${top+1}–${LVL_MAX}</b><span>vain kunnia ja nimikkeet</span></div>`);   // v3.16
   o.push(`<h4 class="lvlTH">Nimikkeet</h4>`+LVL_TITLES.map(([l,n])=>`<div class="ach ${L>=l?'ok':'fut'}"><b>${L>=l?'✔ ':''}${n}</b><span>taso ${l}</span></div>`).join(''));return o.join('');}

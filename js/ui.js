@@ -451,7 +451,7 @@ function srchTags(kind,id){const k=kind+id;let t=_srch.get(k);if(t!=null)return 
   else{if(d.food)w.push('ruoka syötävä syödä');if(d.potion)w.push('juoma juoda');if(SRCH_CAT[d.cat])w.push(SRCH_CAT[d.cat]);const r=RECIPE_BY&&RECIPE_BY[id];if(r){const c=CRAFT_CATS.find(x=>x[0]===recipeCat(r));if(c)w.push(c[1]);if(r.alku)w.push('alkupeli');}else{const c=DEV_ICATS.find(x=>x[0]===itemCat(id));if(c&&c[0]!=='muut')w.push(c[1]);}if(d.tk)w.push('kalastus varuste');}
   t=fold(w.join(' '));_srch.set(k,t);return t;}
 const srchTag=(kind,id,q)=>srchTags(kind,id).split(/\s+/).some(x=>x.startsWith(q))||(q.length>=4&&srchTags(kind,id).includes(q));
-const recipeKnown=r=>Object.keys(r.req).some(id=>flags.seen[id])||!r.st;
+const recipeKnown=r=>!recipeHidden(r)&&(Object.keys(r.req).some(id=>flags.seen[id])||!r.st);   // v3.90 myöhäiset ohjeet piilossa tasoon 35
 // Varusteen vertailuryhmä ja teho: kirveet hakkuutehon, hakut louhinnan, aseet vahingon, haarniskat suojan, kilvet torjunnan mukaan.
 function gearKey(d){return d.cat==='weapon'?(d.chop?'chop':d.pick?'pick':'weapon'):d.cat;}
 function gearPow(d){return d.chop?d.chop*10+d.dmg*.01:d.pick?d.pick*10+d.dmg*.01:d.cat==='armor'?d.arm:d.cat==='shield'?d.block:d.dmg||1;}

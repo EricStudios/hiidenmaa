@@ -253,6 +253,7 @@ function maxStam(){return 100+(P.buffs.voima?25:0)+BON.stam+lvlBon().stam;}
 /* ---------------- INTERACTION ---------------- */
 let lookTarget=null;
 function findInteract(){
+  if(P.sit)return{kind:'sit',label:'Nouse'};   // v3.90 istuessa E/Käytä nousee: kehote sen mukaan
   const ray=camRay();let best=null,bs=1e9;
   // v1.40 (lista 4, kohta 23): arkut, tynnyrit, kirstut ja säkit vain kun tähtäin osuu tai on 15° sisällä (look)
   const consider=(x,y,z,obj,maxD=3.2,look)=>{const pd=dist2(x,z,P.pos.x,P.pos.z);if(pd>maxD*maxD)return;if(Math.abs(y-P.pos.y)>3)return;

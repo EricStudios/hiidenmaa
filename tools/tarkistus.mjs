@@ -699,6 +699,15 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       if(!/oddEv\('jump'\)/.test(updatePlayer.toString()))return 'hyppy';if(!/oddRows\(\)/.test(renderProg.toString())||!/oddPick\(\)/.test(updateStory.toString()))return 'näkymä';
       const sv=flags.odq,sx=flags.xp;try{delete flags.odq;if(oddOn())return 'auki liian aikaisin';flags.xp=0;for(let i=1;i<35;i++)flags.xp+=needXp(i);LVL_M.xp=-1;const st=state;state='play';oddTick(1/30);state=st;if(!oddOn())return 'ei avaudu 35';
         const x0=flags.xp;for(let i=0;i<10;i++)oddEv('rzplant');if(!flags.odq.d.pihkametsa||flags.xp-x0<5000)return 'suoritus';}finally{if(sv)flags.odq=sv;else delete flags.odq;flags.xp=sx;LVL_M.xp=-1;}return true;})()===true);
+    // v3.90 käyttäjä: tason 35+ esineohjeet eivät näy haussa/ehdotuksissa/J-listassa ennen tasoa 35
+    ck('v3.90 myöhäiset ohjeet piilossa',(()=>{if(RCP_HIDE_LVL!==35)return 'taso';const late=RECIPES.filter(r=>(r.lvl||0)>=35);if(!late.length)return 'ei myöhäisiä';
+      const sx=flags.xp,ss=flags.seen;const setL=l=>{flags.xp=0;for(let i=1;i<l;i++)flags.xp+=needXp(i);LVL_M.xp=-1;};
+      try{flags.seen=Object.assign({},ss);for(const r of late)for(const k in r.req)flags.seen[k]=1;setL(34);if(playerLevel()!==34)return 'taso34 '+playerLevel();
+        if(late.some(r=>recipeKnown(r)))return 'tunnettu tasolla 34';if(/Kalmanuhri/.test(lvlUnlockRows()))return 'J-lista 34';
+        const sg=suggestCrafts({tyopenkki:1});if([...sg.now,...sg.next].some(x=>x.r.lvl>=35))return 'ehdotus 34';
+        setL(35);if(late.some(r=>!recipeKnown(r)))return 'piilossa tasolla 35';if(!/Kalmanuhri/.test(lvlUnlockRows()))return 'J-lista 35';
+        if(!/recipeKnown/.test(renderInv.toString()))return 'haku ilman recipeKnown';}finally{flags.xp=sx;flags.seen=ss;LVL_M.xp=-1;}return true;})()===true);
+    ck('v3.90 istuessa kehote Nouse',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(!t||t.label!=='Nouse')return 'kehote '+(t&&t.label);}finally{P.sit=sv;}return true;})()===true);
     ck('v3.89 istuminen ja uni',(()=>{for(const t of ['tuoli','puupenkki','selkapenkki'])if(!SEATS[t])return 'istuin '+t;if(!PIECES.tuoli||PIECES.tuoli.cat!=='kalusto'||!PIECE_INFO.tuoli)return 'tuoli';
       if(!/sitStart/.test(interact.toString())&&!/sitStand/.test(interact.toString()))return 'E';if(!/sitHold/.test(updatePlayer.toString())||!/sitStand\(\)/.test(updatePlayer.toString()))return 'liike';
       if(!/,2000\)/.test(sleepAt.toString())||!/hold/.test(fadeTo.toString()))return 'uni 2 s';return true;})()===true);
