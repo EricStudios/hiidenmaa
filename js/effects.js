@@ -346,7 +346,9 @@ function bornPose(m,t){const f=m.f,g=f.g,sc=g.scale.y,yw=m.yaw;g.rotation.y=yw;
   const u=sstep(BORN_FADE,2.1,t);g.position.set(m.pos.x,m.pos.y-(f.bird?.2:.35)*sc*(1-u),m.pos.z);if(f.bird&&f.legs)for(const l of f.legs)l.rotation.x=-.9*(1-u);}
 function mobDeathAnim(m,dt){const f=m.f,g=f.g,t=m.deadT;
   if((m.def.ai==='boss'||m.def.ai==='rboss')&&!m.sunKill)return bossDeathAnim(m,dt);   // v1.89: pomoilla oma kuolema-animaatio
-  if(!m.da){m.da={dir:Math.random()<.5?-1:1,ash:!!m.ashDeath,pool:false,y0:m.pos.y,legs:(f.legs||[]).map(()=>(Math.random()-.5)*.8)};if(m.da.ash)m.da.flames=ashFlames(m);}
+  if(!m.da){m.lunge=null;if(f.lgPose){f.lgPose=0;g.rotation.x=0;}   // v3.84 kuolema kesken loikan: asento pois, ruumis maahan (ei jäänyttä ilmaan nousua)
+    const gy=m.boss?m.pos.y:Math.max(groundAt(m.pos.x,m.pos.z,m.def.r||.5,m.pos.y),m.dun?DUN.y:-1.4);
+    m.da={dir:Math.random()<.5?-1:1,ash:!!m.ashDeath,pool:false,y0:Math.min(m.pos.y,gy),legs:(f.legs||[]).map(()=>(Math.random()-.5)*.8)};if(m.da.ash)m.da.flames=ashFlames(m);}
   const D=m.da,big=m.def.r>1;if(!D.fallS&&t>.3){D.fallS=1;tgSnd(m,'kaatuminen');}   // v2.16 kaatumisen tömähdys (luurangoilla luiden romahdus)
   if(D.ash)return ashAnim(m,dt);
   const k=sstep(0,.6,t);g.rotation.z=D.dir*Math.PI/2*k*(f.quad||f.animal?.92:1);g.position.y=D.y0+Math.sin(k*Math.PI)*.15-(t>7?(t-7)*.35:0);

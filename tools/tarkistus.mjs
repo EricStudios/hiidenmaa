@@ -658,6 +658,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('ei kiihdy',!/tries/.test(hgSpeed.toString())&&!/zw-/.test(fpUnhookTick.toString())&&/kExp/.test(fpUnhookTick.toString()));
     ck('kidukset',/kiduksiin/.test(fpUnhookStart.toString())&&/Uistin/.test(fpUnhookStart.toString()));
     ck('hiiriohje',HG_HINT_N===10&&/hgMouse/.test(fpUnhookStart.toString())&&/off/.test(fpUnhookMove.toString())&&typeof hgHintN==='function');
+    // v3.84 käyttäjä: karhu ei jää loikka-asentoon ilmaan, olento ei leiju alamäessä (KORJAUKSET 143)
+    ck('v3.84 loikka ei jäädy',(()=>{if(typeof lungeLive!=='function'||LUNGE_LIVE>.3)return 'lungeLive';if(!/L\.at=playTime/.test(bearLunge.toString()))return 'bearLunge ei leimaa';
+      if(!/lungeLive\(m\)\)bearLungePose/.test(animMob.toString()))return 'animMob ei tarkista tuoreutta';if(!/m\.lunge=null/.test(mobDeathAnim.toString()))return 'kuolema ei nollaa loikkaa';
+      const mv=moveMob.toString();if(!(MOB_LAG_MAX<=.3&&/MOB_LAG_MAX/.test(mv)&&/MOB_SINK_MAX/.test(mv)))return 'maaston seuraus';
+      const t0=playTime,m={lunge:{t:.5,at:t0-1}};return !lungeLive(m)&&lungeLive({lunge:{t:.5,at:playTime}});})()===true);
     // v3.83 käyttäjä: kalakirjan kultainen laatta vain Ennätysluokasta alkaen, ei 'tuntematon', päivä ilman +1
     ck('v3.83 laatta vain parhaalle saaliille',(()=>{const src=fbPages.toString();if(typeof fbTopSp!=='function'||!/sp===top/.test(src)||!/Paras saalis/.test(src))return 'fbTopSp/laatta';if(!/b&&!pl\?/.test(src))return 'laatta ja Arvokkain-rivi toistavat';
       if(/tuntematon'\)/.test(src)||/\?\?0\)\+1/.test(src))return 'tuntematon tai päivä+1';const np=nauPlaqueTick.toString();if(!/\(f\.nm\|\|pName\(\)\)\?/.test(np)||/tuntematon/.test(np))return 'naulakon laatta';return true;})()===true);

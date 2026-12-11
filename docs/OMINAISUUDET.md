@@ -765,6 +765,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   20 % hiljempaa, ja kaikkien pelaajan äänten voimakkuus vaihtelee ±5 % joka kerta.
 - **v2.25 sudet:** suuttumis- ja jahtiääni 30 % hiljempaa ja kantama 20 % lyhyempi; ulvonta kuuluu 15 % lyhyemmälle (~128 m, yöulvonta 85–123 m).
 - **v2.25 karhun syöksyisku:** karhu ja hiidenkarhu kyyristyvät, ponnistavat takajaloilla ja loikkaavat 3–6 m:n päästä lyöden toisella käpälällä
+- **v3.84:** loikka keskeytyy siististi, jos tönäisy, auringossa syttyminen tai kuolema katkaisee sen (asento ei jää ilmaan; kuollut olento kaatuu maahan). Olentojen korkeus seuraa maata alamäessä tarkasti (enintään 0,25 m yläpuolelle, ennen jopa 0,76 m) eikä painu ylämäessä maan sisään yli 0,12 m.
   (vahinko ×1,15, tönäisy); enintään 4 s välein. Puita kaatava karhu ei tömähdä kaatamiinsa puihin.
 - **v2.25 pelaajan äänet kolmessa osassa:** `sounds/pelaaja_1_liike/` (askeleet, alastulo, vesi), `sounds/pelaaja_2_toiminnot/` (lyönnit, osumat,
   jousi, rakentaminen, käyttö, valikot), `sounds/pelaaja_3_aanet/` (kipu, kuolema, sydämen syke, hengästys, hytinä, vatsa, ähky, pahoinvointi,

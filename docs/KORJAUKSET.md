@@ -952,3 +952,10 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Korjaus 4:** skaala 0,7, `tkLureOrient` (nopeudesta kanta, rulla lajin mukaan, koukun heiluri `hp`), `tkTrebleMesh`.
 - **Testi:** tarkistusrivi v3.81; selaintesti 16 varusteyhdistelmää × 5 kartta/ranta (heitto → tärppi → väsytys → saalis, ei jumeja). **Testivinkki:** testipaikan lähellä oleva vihollinen voi tappaa hahmon → `pDeath` jää ja kuolinkamera kääntää heiton maahan; käytä `DEVF.god`.
 
+## 143. Hiidenkarhu jäi loikka-asentoon ilmaan; olennot leijuivat alamäessä (v3.84)
+- **Oire 1:** karhun loikan asento (`bearLungePose`, animMob) piirrettiin aina, kun `m.lunge` oli olemassa ja tila `chase`. Jos jokin muu haara ohitti `bearLunge`n (tönäisy `m.vel` > 0,5, auringossa syttyminen `sunBurnAI`, kuolema), loikan aika jäätyi kaaren keskelle → olento leijui loikka-asennossa (kuollessa ruumis 7,6 s ilmassa, auringossa koko palamisen ajan).
+- **Korjaus 1:** `bearLunge` leimaa `L.at=playTime`; asento vain `lungeLive(m)` (päivitetty alle `LUNGE_LIVE` 0,15 s sitten), muuten `m.lunge=null` ja `lgPose`/`rotation.x` nollaan. `mobDeathAnim` nollaa loikan ja laskee ruumiin maahan (`y0 = min(m.pos.y, groundAt)`).
+- **Oire 2:** olennon korkeus seurasi maata pehmeästi `kExp(10)` → nopea olento (loikka 22 m/s, juoksu 7,5 m/s) jäi alamäessä jopa 0,76 m ilmaan ja ylämäessä painui maan sisään.
+- **Korjaus 2:** `moveMob`: alas `MOB_DOWN_K` 25 ja enintään `MOB_LAG_MAX` 0,25 m maan yläpuolelle; ylös pehmeästi kuten ennen (kivet, askelmat), mutta ei maaston sisään yli `MOB_SINK_MAX` 0,12 m (ei luolastossa).
+- **Huom:** rivin keskelle lisätty `//`-kommentti katkaisi `bearLunge`n (`t is not defined`) – KORJAUKSET 49, käytä `/* */`.
+- **Testi:** tarkistusrivi v3.84; selaintesti 4 rinnettä (3,7–5,5 m / 8 m) + tönäisy, kuolema ja aurinko kesken loikan.
