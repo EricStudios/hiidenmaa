@@ -1008,3 +1008,7 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Korjaus:** `updDropRet` piirtää `<svg width=W/k height=H/k viewBox="sal 0 W H">`, jossa `k = hudZoomK()` (sama `--hudK` kuin tyylissä) ja `sal = mobSafe().l`. Näin viewBox palauttaa näytön pikselit. `html.mob #cross{left:calc(50% + (--sar − --sal) / (2·--hudK))}`.
 - **Muista:** maailmaan tai näytön keskelle sidottu HUD-grafiikka ei saa olettaa, että `#hud` = näyttö. Käytä `#floaters`ia (zoom 1/hudK, KORJAUKSET 137) tai muunna koordinaatit kuten yllä. Tietokoneella vika näkyy vain, jos HUD-koko ≠ 100 %.
 
+## 152. Sormiraahaus katkeaa, jos paneeli piirtyy uudelleen kesken vedon (v3.92)
+- **Riski (huomattu suunnitellessa):** kosketustapahtumat (`touchmove`/`touchend`) kohdistuvat elementtiin, jossa kosketus alkoi. Jos repun ruudut piirretään uudelleen (`renderInv`, innerHTML), alkuperäinen elementti irtoaa DOMista, eikä `document`-kuuntelija enää saa vetoa tai nostoa → haamu jää ruudulle.
+- **Ratkaisu:** `mobile.js` lisää `touchmove`/`touchend`/`touchcancel`-kuuntelijat suoraan kosketuksen kohteeseen (`e.target`, passive:false) ja poistaa ne lopussa; `uiBtnHeld()` palauttaa tosi, kun `MOB.sd.on`, joten paneeli ei piirry uudelleen kesken vedon. Pudotus yhteisellä `slotDragDrop`illa (sama kuin hiiri).
+- **Muista:** uusi puhelimen veto-ele paneelissa → kuuntelijat kohteeseen ja uudelleenpiirto tauolle vedon ajaksi.

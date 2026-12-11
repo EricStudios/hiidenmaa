@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.91, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.92, 11.12.2026)
+
+- **Versio 3.92 – esineiden raahaus sormella + kyykkytähtäimen napit puhelimella** (käyttäjä 11.12.: "mobiilille inventoryihin … dragaamalla liikuttaa itemeitä … jos liikuttaa sivuille niin ei puolita" + "tähtäimiä pystyy muuttamaan kyykyssä napista tietokoneella … toimii myös puhelimella, oma nappi ja myös vilkkumiselle"):
+  1. **Raahaus sormella** (mobile.js `MOB.sd`/`mobDragMove`/`mobDragEnd`, `MOB_DRAG_PX` 10): repun/arkun ruudusta alkava veto yli 10 px nostaa koko pinon sormen yläpuolelle (`#ghostIt.drag`), kohderuutu näyttää vihjeen (Siirrä/Yhdistä/Vaihda), nosto pudottaa. Veto peruu pitkän painalluksen puolituksen (`mobSlotH`) – myös jos pito ehti jo valita puolikkaan, raahaus siirtää koko pinon. Pudotus samalla säännöllä kuin hiirellä (`slotDragDrop`, ui.js). Kuuntelijat kosketuksen kohteeseen (paneeli ei piirry uudelleen kesken vedon: `uiBtnHeld` + `MOB.sd`, KORJAUKSET 152). Napautus–napautus-siirto ja pito-puolitus ennallaan.
+  2. **Tähtäinnapit** (`MOB_BTNS` `aimS`/`aimB`, ryhmä `#mobW` yläreunassa): näkyvät vain jousi kädessä kyykyssä; Tähtäin = `aimStyleNext` (napissa nykyinen tyyli), Vilkku = `aimBlinkToggle` (nappi palaa, kun päällä). Toimivat toisella sormella jousta jännittäessä. Kyykkyohje (`aimHint`) puhelimella nappien kuvakkeilla.
+  3. **Testit:** Galaxy S24 vaaka ja iPhone 13 pysty (kierretty) oikeilla kosketuksilla (CDP): siirto, pito + sivuveto (ei puolitusta), yhdistäminen, vaihto, napautus-siirto, pito-puolitus; jousi vedettynä + toinen sormi Tähtäin/Vilkku → tyyli 1→2, vilkku päälle, jousi pysyy vedettynä ja laukeaa; v3.91-tähtäin näytön keskellä; tietokoneen hiiriraahaus ennallaan; tarkistus KAIKKI OK; full157 kartat 0 ja 3.
+  4. Rajoitus: vaakapuhelimella pikapalkki on repun alla (pikapalkki = repun ensimmäinen rivi, siirto sinne repussa).
+
 
 - **Versio 3.91 – kyykkytähtäin oikeaan kohtaan puhelimella** (käyttäjä 11.12., Samsung-beta: "kun ampuu jousipyssyllä ja on kyykyssä … tähtäin on väärässä kohtaa, pelaajan takana tai pään kohdalla"): lentorataviivasto (`#dropRet`) muunnetaan #hud:n zoomista (`hudZoomK`) ja turva-alueen siirtymästä takaisin näytön pikseleihin (viewBox), keskitähtäin `html.mob #cross` turva-alueiden erotuksen verran (KORJAUKSET 151). Testi: Galaxy S24 vaaka/pysty, kameran reikä 36 px, iPhone 13 (lovi 47 px) ja tietokone → viivaston keskikohta = näytön keskikohta ±0,1 px ja ensimmäinen merkki täsmälleen lentoradan projektion korkeudella (ennen Galaxyllä 127 px vasemmalla ja 60 px ylempänä). Tietokoneen näkymä ennallaan (HUD 100 %).
 
@@ -683,6 +690,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.92 (käyttäjä 11.12.: raahaus sormella, tähtäinnapit)
+- mobile.js `MOB.sd`/`mobDragMove`/`mobDragEnd`/`mobDragHover`, `MOB_DRAG_PX` 10; ui.js `slotDragDrop` (yhteinen hiiren kanssa), `uiBtnHeld` huomioi `MOB.sd`; style.css `html.mob .panel .slot[data-g]{touch-action:none}`, `.mbDrag`, `#ghostIt.drag`.
+- `MOB_BTNS` `aimS`/`aimB` (ryhmä `w` → `#mobW`), kuvakkeet `MOB_ICO.aim`/`blink`, `aimHint` mobiilihaara. KORJAUKSET 152, tarkistusrivit v3.92.
 
 ### v3.91 (käyttäjä 11.12.: Samsung, kyykkytähtäin)
 - `updDropRet` viewBox + `hudZoomK()` (ui.js), `html.mob #cross` (style.css). KORJAUKSET 151, tarkistusrivi v3.91.

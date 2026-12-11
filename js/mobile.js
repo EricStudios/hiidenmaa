@@ -97,6 +97,8 @@ const MOB_ICO={
   scroll:'<path d="M7 4h11a2 2 0 0 1 2 2v1.5h-4"/><path d="M16 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5h10"/><path d="M7 4a2 2 0 0 0-2 2v10.5"/><path d="M8.5 9h4.5"/><path d="M8.5 13h4.5"/>',
   flag:'<path d="M5 21V4"/><path d="M5 4.5h12l-2.5 4 2.5 4H5"/>',
   lens:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+  aim:'<circle cx="12" cy="5.5" r="3"/><path d="M12 8.5v13"/><path d="M7.5 12.5h9"/><path d="M9 16.5h6"/><path d="M10.3 20h3.4"/>',   /* v3.92 kyykkytähtäimen tyyli (lentorata) */
+  blink:'<circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3"/><path d="M12 18.5v3"/><path d="M2.5 12h3"/><path d="M18.5 12h3"/><path d="M5.3 5.3l2.1 2.1"/><path d="M16.6 16.6l2.1 2.1"/><path d="M5.3 18.7l2.1-2.1"/><path d="M16.6 7.4l2.1-2.1"/>',   /* v3.92 tähtäimen vilkkuminen */
   drop:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   ring:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/>',
   rot:'<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
@@ -138,6 +140,8 @@ const MOB_BTNS=[
   ['bdn','down','Laske','b',{tap:()=>mobKey(BIND.down)}],
   ['brem','x','Pura','b',{tap:()=>mobKey(BIND.remove)}],
   ['brep','wrench','Korjaa','b',{tap:()=>mobKey(BIND.repair)}],
+  ['aimS','aim','Tähtäin','w',{tap:()=>{aimStyleNext();}}],   // v3.92 käyttäjä: kyykkytähtäimen tyyli (tietokoneella Z jousta jännittäessä)
+  ['aimB','blink','Vilkku','w',{tap:()=>{aimBlinkToggle();}}],   // v3.92 tähtäimen vilkkuminen (tietokoneella X jousta jännittäessä)
   ['dA','Ä','DEV','d',{tap:()=>mobKey('Quote')}],
   ['dO','Ö','Olennot','d',{tap:()=>mobKey('Semicolon')}],
   ['dAa','Å','Esineet','d',{tap:()=>mobKey('BracketLeft')}],
@@ -177,9 +181,9 @@ function mobObserve(){if(MOB.obs||typeof MutationObserver==='undefined'||!docume
   MOB.obs.observe(document.body,{subtree:true,childList:true,characterData:true});}
 function mobBuild(){if(MOB.ui)return;
   const ui=document.createElement('div');ui.id='mobUI';ui.hidden=true;
-  const grp={a:'mobA',m:'mobM',x:'mobX',b:'mobB',d:'mobD'};
+  const grp={a:'mobA',m:'mobM',x:'mobX',b:'mobB',d:'mobD',w:'mobW'};
   const gh=g=>{let x=`<div id="${grp[g]}" class="mobG">`;for(const b of MOB_BTNS)if(b[3]===g)x+=`<div class="mb${MOB_ICO[b[1]]?'':' mbT'}" data-b="${b[0]}" id="mb_${b[0]}"><i>${mobSvg(b[1])}</i><s>${b[2]}</s></div>`;return x+'</div>';};
-  ui.innerHTML='<div id="mobJoy"><div id="mobKnob"></div></div>'+gh('a')+'<div id="mobTop">'+gh('m')+gh('x')+gh('d')+gh('b')+'</div>';   /* yläreunan rivit: palkki, ⋯, DEV, rakentaminen */
+  ui.innerHTML='<div id="mobJoy"><div id="mobKnob"></div></div>'+gh('a')+'<div id="mobTop">'+gh('m')+gh('x')+gh('d')+gh('b')+gh('w')+'</div>';   /* yläreunan rivit: palkki, ⋯, DEV, rakentaminen */
   const gm=$('#game');if(gm&&gm.after)gm.after(ui);else document.body.appendChild(ui);   /* pelinäkymän päälle mutta HUD:n alle (pikapalkki napautettavissa) */
   MOB.ui=ui;MOB.joy=ui.querySelector('#mobJoy');MOB.knob=ui.querySelector('#mobKnob');
   const rot=document.createElement('div');rot.id='mobRot';rot.hidden=true;rot.innerHTML='<div class="mrIco">'+mobSvg('phone')+'</div><div class="mrT">Käännä puhelin vaakaan</div><div class="mrN">Hiidenmaata pelataan puhelimella vaaka-asennossa.</div>';
@@ -307,6 +311,9 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
   {const lk=lab[0]+lab[1];if(MOB.vis.atkL!==lk){MOB.vis.atkL=lk;$('#mb_atk').innerHTML=`<i>${mobSvg(lab[0])}</i><s>${lab[1]}</s>`;}}
   const sh=!!equipped('shield'),sl=sc==='hammer'?['list','Valitse']:sc==='fish'?['eat','Syö']:sc==='shovel'?['path','Polku']:sh?['shield','Torju']:['half','Toinen'];
   if(MOB.vis.secL!==sl[0]){MOB.vis.secL=sl[0];$('#mb_sec').innerHTML=`<i>${mobSvg(sl[0])}</i><s>${sl[1]}</s>`;}
+  /* v3.92 jousi kädessä ja kyykyssä: tähtäimen tyyli- ja vilkkumisnapit (nimi = nykyinen tyyli, vilkkuminen palaa) */
+  {const bw=sc==='bow'&&!bld&&typeof bowCrouch==='function'&&bowCrouch(),k=bw?AIM_ST[aimSt]+(aimBlink?1:0):'';if(MOB.vis.aimW!==k){MOB.vis.aimW=k;const gw=$('#mobW');if(gw)gw.hidden=!bw;
+    if(bw){$('#mb_aimS').innerHTML=`<i>${mobSvg('aim')}</i><s>${AIM_ST[aimSt]}</s>`;$('#mb_aimB').classList.toggle('lit',!!aimBlink);}}}
   const rc=(MOB.run?1:0)+(MOB.crouch?2:0);if(MOB.vis.rc!==rc){MOB.vis.rc=rc;$('#mb_run').classList.toggle('lit',MOB.run);$('#mb_crouch').classList.toggle('lit',MOB.crouch);}
   mobHitTick();
 
@@ -352,6 +359,26 @@ document.addEventListener('touchstart',e=>{if(!MOB.on||state!=='ui'||e.touches.l
   e.target.addEventListener('touchend',end,{passive:false,once:true});e.target.addEventListener('touchcancel',end,{once:true});
   if(!MOB.invTip&&openPanel==='inv'){MOB.invTip=1;try{if(!localStorage.getItem('hiidenmaa_mobinvtip')){localStorage.setItem('hiidenmaa_mobinvtip','1');msg('Vinkki: pidä kohderuutua pohjassa = puolet pinosta.');}}catch(_){}}},{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{if(mobSlotH&&e.touches.length&&Math.hypot(e.touches[0].clientX-mobSlotH.x,e.touches[0].clientY-mobSlotH.y)>10){clearTimeout(mobSlotH.t);mobSlotH.el.classList.remove('mbHold');mobSlotH=null;}},{capture:true,passive:true});
+/* v3.92 käyttäjä: RAAHAUS SORMELLA repussa ja arkussa – pino seuraa sormea (#ghostIt) ja siirtyy ruutuun, jonka päällä sormi nostetaan
+   (sama sääntö kuin hiirellä, ui.js slotDragDrop: pino/vaihto, pikapalkki, paneelin ulkopuolelle = pudotus). Raahaus siirtää AINA koko pinon:
+   liike yli MOB_DRAG_PX peruu puolituksen ajastimen, ja jos pito ehti jo valita puolikkaan, raahaus palauttaa koko pinon. Kun toinen pino on
+   valittuna, ruutu on kohde (napautus/pito kuten ennen), ei raahausta. */
+const MOB_DRAG_PX=10;
+function mobDragHover(x,y){const t=x==null?null:document.elementFromPoint(x,y),sl=t&&t.closest&&t.closest('.slot[data-g]');if(MOB.dragTgt&&MOB.dragTgt!==sl)MOB.dragTgt.classList.remove('tgt');MOB.dragTgt=null;
+  const D=MOB.sd;if(!sl||!D)return;const h=slotHint(D.g,D.i,sl.dataset.g,+sl.dataset.i,false);if(!h)return;sl.dataset.hint=h;sl.classList.add('tgt');MOB.dragTgt=sl;}
+document.addEventListener('touchstart',e=>{if(MOB.sd&&MOB.sd.on)return;MOB.sd=null;if(!MOB.on||state!=='ui'||e.touches.length>1)return;const sl=e.target.closest&&e.target.closest('.panel .slot[data-g]');if(!sl)return;
+  const g=sl.dataset.g,i=+sl.dataset.i,cs=curSel();if(!uxArr(g)[i]||(cs&&!(cs.g===g&&cs.i===i)))return;const t=e.touches[0];MOB.sd={g,i,x:t.clientX,y:t.clientY,on:false,id:t.identifier,el:sl};
+  /* kuuntelijat kosketettuun elementtiin: jos reppu piirretään uudelleen kesken vedon, irrotettu elementti saa yhä tapahtumat (dokumentti ei) */
+  const tg=e.target;tg.addEventListener('touchmove',mobDragMove,{passive:false});const fin=ev=>{tg.removeEventListener('touchmove',mobDragMove);tg.removeEventListener('touchend',fin);tg.removeEventListener('touchcancel',fin);mobDragEnd(ev);};
+  tg.addEventListener('touchend',fin,{passive:false});tg.addEventListener('touchcancel',fin,{passive:false});},{capture:true,passive:true});
+function mobDragMove(e){const D=MOB.sd;if(!D||!MOB.on)return;const t=[...e.touches].find(q=>q.identifier===D.id);if(!t)return;
+  if(!D.on){if(Math.hypot(t.clientX-D.x,t.clientY-D.y)<=MOB_DRAG_PX)return;if(state!=='ui'||!uxArr(D.g)[D.i]){MOB.sd=null;return;}
+    D.on=true;if(mobSlotH){clearTimeout(mobSlotH.t);mobSlotH.el.classList.remove('mbHold');mobSlotH=null;}   /* ei puolitusta raahatessa */
+    slotDrag={g:D.g,i:D.i,x:D.x,y:D.y,on:true,half:false};selectFor(D.g,D.i,false);D.el.classList.add('mbDrag');mobBuzz();}   /* ei uudelleenpiirtoa vedon aikana */
+  if(e.cancelable)e.preventDefault();mouseXY=[t.clientX,t.clientY];updGhost();mobDragHover(t.clientX,t.clientY);}
+function mobDragEnd(e){const D=MOB.sd;MOB.sd=null;if(!D||!D.on)return;D.el.classList.remove('mbDrag');const t=[...e.changedTouches].find(q=>q.identifier===D.id)||e.changedTouches[0];
+  if(e.cancelable)e.preventDefault();slotDrag=null;dragEat=true;setTimeout(()=>{dragEat=false;},300);mobDragHover(null);
+  if(e.type==='touchcancel'||!t||state!=='ui'){uxRerender();updGhost();return;}slotDragDrop({g:D.g,i:D.i,half:false},t.clientX,t.clientY,false);}
 /* selaimen omat eleet pois mobiilissa: sivun zoomaus (nipistys, iOS gesture), useamman sormen veto valikoissa */
 addEventListener('gesturestart',e=>{if(MOB.on)e.preventDefault();},{passive:false});
 addEventListener('gesturechange',e=>{if(MOB.on)e.preventDefault();},{passive:false});

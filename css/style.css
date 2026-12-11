@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.91';
+:root{--css-v:'3.92';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1326,6 +1326,9 @@ html.mob #invSide{display:none}
 html.mob #invGrid{height:auto}
 html.mob #buildhint{bottom:128px}
 html.mob .sld{touch-action:none}
+html.mob .panel .slot[data-g]{touch-action:none}   /* v3.92 raahaus sormella: ruudusta alkava veto ei vieritä paneelia */
+html.mob .slot.mbDrag{opacity:.35}   /* v3.92 raahattavan pinon lähtöruutu */
+html.mob #ghostIt.drag{width:56px;height:56px;margin:-84px 0 0 -28px;opacity:.95}   /* v3.92 haamu sormen yläpuolella (ei sormen alla piilossa) */
 html.mob .spH{display:none}
 @media (max-width:700px){html.mob:not(.rot) #bars .bar{width:96px}html.mob:not(.rot) #bars{gap:5px}}@media (max-height:700px){html.mob.rot #bars .bar{width:96px}html.mob.rot #bars{gap:5px}}
 
