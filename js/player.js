@@ -27,14 +27,16 @@ function updatePlayer(dt){
   const w=curWeapon();const wt=invWeight(),over=!devOn('weight')&&wt>MAXW;
   const fwd=_tmpV.set(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=_tmpV2.set(Math.cos(camYaw),0,-Math.sin(camYaw));
   let mx=0,mz=0;if(state==='play'&&P.stagger<=0){if(kd('fwd'))mx+=1;if(kd('back'))mx-=1;if(kd('right'))mz+=1;if(kd('left'))mz-=1;
-    if(typeof MOB!=='undefined'&&MOB.on&&Math.hypot(MOB.jx,MOB.jy)>.2){mx=-MOB.jy;mz=MOB.jx;}}   // v3.49 mobiilin joystick analogisena (suunta)
+    if(typeof MOB!=='undefined'&&MOB.on&&Math.hypot(MOB.jx,MOB.jy)>.2){mx=-MOB.jy;mz=MOB.jx;}}
+  if(playTime<(P.lockT||0)){mx=mz=0;}
+  if(P.sit&&state==='play'&&(mx||mz||kd('jump'))&&P.sit.t>SIT_T)sitStand();   // v3.89 istumasta nousu liikkeellä tai hypyllä   // v3.49 mobiilin joystick analogisena (suunta)
   let dx=fwd.x*mx+right.x*mz,dz=fwd.z*mx+right.z*mz;const dl=Math.hypot(dx,dz);if(dl>0){dx/=dl;dz/=dl;}
   P.blocking=state==='play'&&mouseR&&!!equipped('shield')&&w.cat!=='hammer'&&w.cat!=='bow'&&w.cat!=='shovel'&&P.stam>0&&!P.atk;   // v2.99 torjunta vain kilpi kädessä (ennen myös naru/tyhjä käsi)
   if(P.shTired){if(P.stam>=SHIELD_REST)P.shTired=false;else P.blocking=false;}   // v2.85 uupunut: kilpeä ei voi nostaa ennen kuin kestävyyttä on SHIELD_REST
   // v1.39 (lista 4, kohta 18): rikkinäisellä kilvellä ei voi torjua (kilpi on selässä kunnes ehjä)
   {const sh0=equipped('shield');if(P.blocking&&sh0&&sh0.shBrk!=null&&!shieldOk(sh0)){P.blocking=false;if(playTime-(P.shMsgT||-9)>1.5){P.shMsgT=playTime;const r=Math.max(0,SHIELD_FIX-(playTime-sh0.shBrk));msg(`Kilpi on rikki (${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')})`,'warn');}}}
   const armor=equipped('armor');
-  {const c0=P.crouch;P.inTent=!P.inDun&&!P.swim&&!devOn('noclip')&&!!tentCeil(P.pos.x,P.pos.z,P.pos.y);P.crouch=state==='play'&&kd('crouch')&&P.onGround&&!P.swim||P.inTent;   /* v2.98 teltassa pakotettu kyykky */if(c0&&!P.crouch)P.uncrouchT=playTime;}   // v1.39: kyykystä nousun hetki (eläimet säikähtävät 0,1 s viiveellä)
+  {const c0=P.crouch;P.inTent=!P.inDun&&!P.swim&&!devOn('noclip')&&!!tentCeil(P.pos.x,P.pos.z,P.pos.y);P.crouch=state==='play'&&kd('crouch')&&P.onGround&&!P.swim||P.inTent;   /* v2.98 teltassa pakotettu kyykky */if(P.sit)P.crouch=false;if(c0&&!P.crouch)P.uncrouchT=playTime;}   // v1.39: kyykystä nousun hetki (eläimet säikähtävät 0,1 s viiveellä)
   let speed=4.6;const wantRun=kd('run')&&!P.crouch;
   P.running=false;
   // v1.39 (lista 4, kohta 3): ylämäkeen juoksu ja hyppy kuluttavat kestävyyttä +30 % (rinne > ~6°, jyrkemmässä enintään +60 %)
@@ -74,7 +76,7 @@ function updatePlayer(dt){
   {const jd=state==='play'&&kd('jump');if(jd&&!P.jumpHeld){if(devOn('fly')&&playTime-(P.jumpTap||-9)<.35){P.flying=!P.flying;P.vy=0;msg(P.flying?'Lento päällä (välilyönti ylös, Shift alas).':'Lento pois.');P.jumpTap=-9;}else P.jumpTap=playTime;}P.jumpHeld=jd;if(!devOn('fly'))P.flying=false;}
   const vK=DEV&&keys.KeyV?6:1;   // v1.92: V pohjassa myös lento 6× nopeampi
   if(P.flying){const fs=(keys.ControlLeft||keys.ControlRight?32:16)*vK;P.vel.x=lerp(P.vel.x,dx*fs,kExp(6,dt));P.vel.z=lerp(P.vel.z,dz*fs,kExp(6,dt));}
-  if(state==='play'&&kd('jump')&&P.onGround&&!P.swim&&P.stam>=8&&!over&&!P.flying&&!P.inTent){P.vy=JUMP_V;P.onGround=false;P.stam-=8*(P.upK||1);P.stamDelay=.8;}
+  if(state==='play'&&kd('jump')&&P.onGround&&!P.swim&&P.stam>=8&&!over&&!P.flying&&!P.inTent){P.vy=JUMP_V;P.onGround=false;oddEv('jump');P.stam-=8*(P.upK||1);P.stamDelay=.8;}
   const lad=!P.swim&&!P.dead&&ladderAt(P.pos);P.onLadder=!!lad;
   let gH=0;
   if(P.flying){P.vy=lerp(P.vy,((kd('jump')?9:0)-(keys.ShiftLeft||keys.ShiftRight?9:0))*vK,kExp(6,dt));P.onGround=false;}
@@ -104,6 +106,7 @@ function updatePlayer(dt){
   // facing
   if(P.atk||P.blocking||P.drawing||(typeof FS!=='undefined'&&FS.st==='pull'&&FS.fx)){P.yaw=lerpAngle(P.yaw,camYaw+Math.PI,kExp(((P.turnWait||0)>0||(FS.st==='pull'&&!P.atk)?9:18),dt));}   // v3.54 väsytyksessä vapa (vartalo) katseen suuntaan – vapa vastaan kala
   else if(dl>0)P.yaw=lerpAngle(P.yaw,Math.atan2(P.vel.x,P.vel.z),kExp(10,dt));
+  if(P.sit)sitHold(dt);   // v3.89 istuin lukitsee paikan ja suunnan
   // attack
   if(P.atk&&(P.turnWait||0)>0){P.turnWait-=dt;if(P.turnWait<=0)P.yaw=camYaw+Math.PI;}
   else if(P.atk&&!(P.atk.dur>0&&isFinite(P.atk.hitAt)))P.atk=null;   // v3.42 rikkinäinen lyönti pois (hahmo ei katoa)
@@ -142,8 +145,11 @@ function updatePlayer(dt){
    if(K>0){const mv=Math.min(1,hv/1.4),ph=P.walkPh*.75,cw=Math.sin(ph)*mv*.6,liftL=Math.max(0,-Math.cos(ph))*.55*mv,liftR=Math.max(0,Math.cos(ph))*.55*mv;
      thL=lerp(thL,-1.0+cw,K);thR=lerp(thR,-1.0-cw,K);knL=lerp(knL,1.8-cw*.8+liftL,K);knR=lerp(knR,1.8+cw*.8+liftR,K);bobC=Math.abs(Math.sin(ph))*.035*mv*K;}
    if(aK>0){const bL=aK*(.07+.07*sway2),bR=aK*(.07-.07*sway2);knL+=bL;knR+=bR;thL-=bL*.5;thR-=bR*.5;}   // AFK: polvet joustavat, paino jalalta toiselle
+   if(P.sitK>0){const k=P.sitK;thL=lerp(thL,-1.42,k);thR=lerp(thR,-1.42,k);knL=lerp(knL,1.42,k);knR=lerp(knR,1.42,k);}   // v3.89 istuen reidet vaakaan, sääret alas
    fig.legL.rotation.x=thL;fig.legR.rotation.x=thR;fig.kneeL.rotation.x=knL;fig.kneeR.rotation.x=knR;
    const drop=.3*K+.09*land+.05*lunge-bobC-Math.abs(Math.cos(P.walkPh))*.05*runK;fig.rig.position.y=-drop+brth*.006-aK*.022;fig.rig.rotation.x=.1*K+.07*lunge+.05*land+.13*runK+brth*.012;fig.head.rotation.x=-.12*K-.04*lunge-brth*.015+aK*Math.sin(aP*.37)*.09;
+   if(P.sitK>0&&P.sit){const k=P.sitK,S=P.sit,u=1-k;fig.rig.position.y=lerp(fig.rig.position.y,S.h+.05-.8,k);fig.rig.rotation.x=lerp(fig.rig.rotation.x,-.03,k);fig.legL.rotation.z=.08*k;fig.legR.rotation.z=-.08*k;
+     fig.g.position.x+=(S.fx-S.x)*u;fig.g.position.z+=(S.fz-S.z)*u;}else{fig.legL.rotation.z=fig.legR.rotation.z=0;}
    // v1.12 (välilisäys 3): sivukeinunta – runko kallistuu sen jalan puolelle, joka on edessä (oikea edessä kun sin(walkPh) > 0, +z = oikealle);
    // kävely ±2°, juoksu ±5°; voimakkuus seuraa nopeutta ja pehmennettyä runK:ta, joten paluu suoraan on pehmeä
    // v1.53: kävelyssä ei sivukeinuntaa, juoksussa ±2,6° (ennen ±4,4°); osa juoksun kallistuksesta eteenpäin askeltahdissa (|sin| · 2°)
@@ -178,6 +184,7 @@ function updatePlayer(dt){
       const E=two?(sd>0?CHOP.EL:CHOP.ER):(sd>0?[-.72,-.22,-.35]:[-.7,.45,-.35]);// loppuliike laskeutuu vartalon eteen (ei käsivartta sivulle)
       let el;[tRx,tRz,el]=swingPose(k,hk,W,H,E,hold);eRo=el;}
     rate=k<hk+.12?30:13;if(two&&(k<hk+.3||hold)){grip=true;tSh=.31;}}
+  if(P.sitK>.05&&!P.atk&&!P.blocking&&!P.drawing){const K=P.sitK;tLx=lerp(tLx,-.5,K);tRx=lerp(tRx,-.5,K);tLz=lerp(tLz,.1,K);tRz=lerp(tRz,-.1,K);eLo=lerp(eLo==null?-.1:eLo,-.55,K);eRo=lerp(eRo==null?-.1:eRo,-.55,K);}   // v3.89 istuen kädet reisillä
   if(P.crouchK>.4&&!P.atk&&!P.blocking&&!P.drawing){const K=P.crouchK;tLx=lerp(tLx,-.5,K);tLz=lerp(tLz,.85,K);tRx=lerp(tRx,-.25,K);tRz=lerp(tRz,-.75,K);eLo=-.95*K;}// kyykky: vasen käsi koukussa sivulla ja alhaalla, oikea sivulla
 
   if(P.blocking){tLx=-.65+Math.sin(playTime*3)*.03;tLz=-.8;eLo=-1.2;}// torjunta: vasen käsi koukussa oikealle ruumiin eteen, kilpi eteenpäin
@@ -420,7 +427,7 @@ function lerpAngle(a,b,t){let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*t
 const BOSS_TIP_MIN=2;   // v3.77 käyttäjä: pomon armosääntö (n/3) paljastetaan vasta 2. kaatumisesta samalle pomolle
 function playerDie(){if((state==='paused'&&!pauseRun)||state==='intro'){P.hp=Math.max(P.hp,1);return;}
   if(godOn()&&!P.voidDeath){P.hp=Math.max(1,P.hp);return;}   // DEV: kuolemattomuus (tyhjyys tappaa silti)
-  if(P.dead)return;P.dead=true;P.deaths++;P.hp=0;sfx('die');
+  if(P.dead)return;P.dead=true;P.deaths++;oddEv('die');P.hp=0;sfx('die');
   /* v1.81: pomokuolemat. Tappaja = lähin elossa oleva pomo ≤ 45 m (sama tila: maailma/ulottuvuus). flags.bossDeaths[tyyppi] tallentuu pelin
      mukana; 3. kuolemasta alkaen se pomo ei enää palauta terveyttään (bossTired, ai.js). */
   {let kb=null,bd=45*45;for(const m of mobs){if(m.dead||!(m.def.ai==='boss'||m.def.ai==='rboss')||!!m.dun!==!!P.inDun)continue;const d=dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z);if(d<bd){bd=d;kb=m;}}
@@ -533,6 +540,30 @@ function dreamHint(){if(P.dead)return;const mx=MAP.moor[0]*WS,mz=MAP.moor[1]*WS,
     (near?`Nummen laidalla kohosi vanha Hautakumpu, ${bd}. `:`Unessa näit myös vanhan Hautakummun, ${bd}. `)+
     `Sen syvyyksissä ylimys kantaa sinettiä, jota Routaportti odottaa. Herätessäsi tiedät: sinne ei mennä ilman kunnon asetta, soihtua ja ruokaa.`);
   if(!flags.disc.barrow){flags.disc.barrow=1;setTimeout(()=>msg(`${LOC.barrow.name} merkittiin karttaan.`,'loot'),900);}}
+/* v3.89 ISTUMINEN (käyttäjä): tuoli ja penkit. E istuu: hahmo liukuu istuimelle 0,45 s (SIT_T), kääntyy istuimen suuntaan, polvet koukkuun ja
+   kädet reisille. E, liike tai hyppy nostaa heti seisomaan istuimen viereen vapaalle paikalle: ensin sille puolelle, jolta istuttiin (P.sit.fx/fz),
+   sitten eteen, taakse ja sivuille (sitFree: maa samalla tasolla ±0,6 m, ei törmäystä). Penkillä kaksi paikkaa (sp), lähin valitaan.
+   back = selkänoja (istuin katsoo +z:aan); ilman selkänojaa istutaan sille puolelle, jolla pelaaja on. Fysiikka ennallaan: paikka lukitaan
+   törmäysten jälkeen (sitHold). */
+const SEATS={tuoli:{h:.47,sp:[0],back:1},puupenkki:{h:.48,sp:[-.4,.4]},selkapenkki:{h:.5,sp:[-.4,.4],back:1}},SIT_T=.45;
+const sitW=(p,lx,lz)=>{const a=p.rot*Math.PI/4;return{x:p.x+lx*Math.cos(a)+lz*Math.sin(a),z:p.z-lx*Math.sin(a)+lz*Math.cos(a)};};
+function sitStart(p){const S=SEATS[p.t];if(!S||P.sit||P.dead||P.swim)return false;
+  const a=p.rot*Math.PI/4,dx=P.pos.x-p.x,dz=P.pos.z-p.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);
+  let best=S.sp[0];for(const o of S.sp)if(Math.abs(o-lx)<Math.abs(best-lx))best=o;
+  const w=sitW(p,best,0),fwd=S.back||lz>=0?1:-1,yaw=a+(fwd>0?0:Math.PI);
+  P.sit={p,x:w.x,z:w.z,y:p.y,h:S.h,yaw,fx:P.pos.x,fz:P.pos.z,fy:P.yaw,t:0,lx:best,fwd};P.vel.set(0,0,0);P.vy=0;P.crouch=false;
+  plSnd('kaytto','poiminta',{v:.3});return true;}
+function sitFree(x,z,y){const g=groundAt(x,z,.38,y);if(Math.abs(g-y)>.6)return false;const hl=[],q={x,z};collideXZ(q,.38,1.8,g,hl);return !hl.length&&Math.hypot(q.x-x,q.z-z)<.01;}
+function sitStand(){const S=P.sit;if(!S)return;P.sit=null;P.sitK=0;const p=S.p,a=p.rot*Math.PI/4;
+  const fa=Math.atan2(S.fx-S.x,S.fz-S.z),cands=[];
+  for(const d of [.75,1,1.3]){cands.push([S.x+Math.sin(fa)*d,S.z+Math.cos(fa)*d]);}
+  const loc=[[S.lx,.7*S.fwd],[S.lx,-.7*S.fwd],[S.lx,1.05*S.fwd],[S.lx,-1.05*S.fwd],[S.lx-(SEATS[p.t].sp.length>1?1.25:.75),0],[S.lx+(SEATS[p.t].sp.length>1?1.25:.75),0]];
+  for(const [lx,lz] of loc){const w=sitW(p,lx,lz);cands.push([w.x,w.z]);}
+  let ok=null;for(const [x,z] of cands)if(sitFree(x,z,S.y)){ok=[x,z];break;}
+  if(!ok)ok=[S.fx,S.fz];const g=groundAt(ok[0],ok[1],.38,S.y);P.pos.set(ok[0],g,ok[1]);P.vel.set(0,0,0);P.vy=0;P.onGround=true;
+  P.yaw=Math.atan2(ok[0]-S.x,ok[1]-S.z);}
+function sitHold(dt){const S=P.sit;if(!S)return;if(!pieces.includes(S.p)||P.dead||P.swim){P.sit=null;P.sitK=0;return;}
+  S.t+=dt;const k=sstep(0,SIT_T,S.t);P.sitK=k;P.pos.set(S.x,S.y,S.z);P.vel.set(0,0,0);P.vy=0;P.onGround=true;P.kbx=P.kbz=0;P.yaw=lerpAngle(S.fy,S.yaw,k);}
 function sleepAt(p){
   P.spawn={x:p.x,z:p.z};msg('Herätyspaikka asetettu.','loot');
   if(!isNight())return;
@@ -540,5 +571,5 @@ function sleepAt(p){
   if(!sheltered(p.x,p.y,p.z)){msg('Sänky tarvitsee katon yläpuolelleen.','warn');return;}
   if(mobs.some(m=>!m.dead&&m.def.ai==='hostile'&&dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<20*20)){msg('Et voi nukkua, vihollisia on lähellä.','warn');return;}
   const sh=HOME.inside&&!HOME.grey?(HOME.lvl===2?.2:HOME.lvl===1?.1:0):0;   // v2.09: nukkuminen parantaa vain kodin lämmössä (+10 % / +20 %), ei enää täyteen
-  fadeTo(()=>{flags.sleptN=nightId();bump('nights');if(!flags.dream){flags.dream=1;setTimeout(dreamHint,3200);}dayT=.23;dayN++;P.buffs.levannyt=420;P.hunger=Math.max(20,P.hunger-15);const h0=P.hp;P.hp=Math.min(maxHp(),P.hp+maxHp()*sh);if(P.hp>h0+.5)setTimeout(()=>msg(`Nukuit ${sh>=.2?'lämpimässä kodissa':'mukavassa lämmössä'}: terveys +${Math.round(P.hp-h0)}.`,'loot'),900);for(const m of [...mobs])if(m.def.ai==='hostile'&&!m.dun)mobRemove(m);const gr=regrowForest();saveGame(true);msg(`Päivä ${dayN} alkaa.`+(gr.planted+gr.revived?' Metsä on kasvanut yön aikana.':''));});
+  fadeTo(()=>{flags.sleptN=nightId();bump('nights');if(!flags.dream){flags.dream=1;setTimeout(dreamHint,3200);}dayT=.23;dayN++;P.buffs.levannyt=420;P.hunger=Math.max(20,P.hunger-15);const h0=P.hp;P.hp=Math.min(maxHp(),P.hp+maxHp()*sh);if(P.hp>h0+.5)setTimeout(()=>msg(`Nukuit ${sh>=.2?'lämpimässä kodissa':'mukavassa lämmössä'}: terveys +${Math.round(P.hp-h0)}.`,'loot'),900);for(const m of [...mobs])if(m.def.ai==='hostile'&&!m.dun)mobRemove(m);const gr=regrowForest();saveGame(true);msg(`Päivä ${dayN} alkaa.`+(gr.planted+gr.revived?' Metsä on kasvanut yön aikana.':''));},2000);P.lockT=playTime+2.9;   /* v3.89 käyttäjä: musta ruutu pysyy 2 s, liike lukossa */
 }

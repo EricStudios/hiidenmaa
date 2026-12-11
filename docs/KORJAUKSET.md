@@ -990,3 +990,14 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** (1) versio siirtyi `.title small`ista logon alle `.mTitle .mVer`:iin (BETA 1.0, Early Access pois); (2) ensimmäiset oikeat kalastusäänet toivat manifestiin `p/kalastus/…`-avaimia polulla `../sounds2/kalastus/valmiit/…`, jota rivi ei sallinut.
 - **Korjaus:** rivit lukevat `.mVer`:n ja sallivat polun `../sounds2/<projekti>/valmiit/`. Uusi `sounds2`-projekti → tarkista rivi v2.16.
 
+## 149. Seinälle ripustettu esine meni osin seinän sisään (v3.88)
+- **Oire:** hirvensarvien (v3.87) lavat upposivat 14 cm seinään; huomattiin rakennustestissä (`bb.min.z` < seinän pinta).
+- **Syy:** sarviryhmän kallistus `rotation.x` −0,2 kallisti yläosan kohti seinää (+ skaalaus 1,35 kasvatti).
+- **Korjaus:** kallistus ulospäin (+0,12) ja ryhmä kauemmas seinästä (z 0,16). Seinäesineen kaikkien osien z ≥ 0 (paikallisesti).
+- **Muista:** uusi seinäesine → aja rakennustesti (todellinen säde seinään, `updateGhost` + `placeBuild`, tarkista `Box3.min.z` ≥ seinän pinta).
+
+## 150. Vanha tarkistusrivi kaatui uuteen myöhäiseen reseptiin (v3.89)
+- **Oire:** `tarkistus.mjs` v2.70 (tasopalkinnot) ilmoitti virheen, kun Kalmanuhri (resepti tasolla 40) lisättiin; samoin uusi rivi etsi koukkua väärästä funktiosta (`resinTick`, oikea `resinDetach`).
+- **Syy:** v2.70-rivi olettaa, että tavallisten (ei harvinaisten) reseptien taso on ≤ 7.
+- **Korjaus:** tarkoituksellinen myöhäinen resepti suljetaan riviltä nimeltä (`r.id!=='kalmanuhri'`). Uudet tasolla > 30 aukeavat reseptit → lisää sama poikkeus.
+- **Muista:** ylimmän tason `const`, jota AIEMMIN ladattu tiedosto käyttää latausaikana (IIFE), on määriteltävä siinä tiedostossa (TDZ) – esim. `POI_LIDS` on story.js:ssä, ei cycle.js:ssä.

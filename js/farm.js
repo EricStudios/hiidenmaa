@@ -42,7 +42,7 @@ function plantTry(){if(P.dead||state!=='play'||playTime<FARM.cd)return true;FARM
   if(P.stam<4){msg('Liian uupunut.','warn');return true;}
   P.stam-=4;P.stamDelay=1;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;
   const s={t:S.t,x:+c.x.toFixed(2),z:+c.z.toFixed(2),rz:S.rz?1:0,d:dayN};sapList().push(s);seedUse(o);sapMesh(s);
-  sfx('build');burst(c.x,h+.15,c.z,0x6b5a3a,8,2.5);plSnd('kaytto','poiminta',{v:.5});bump('planted');
+  sfx('build');burst(c.x,h+.15,c.z,0x6b5a3a,8,2.5);plSnd('kaytto','poiminta',{v:.5});bump('planted');if(s.rz)oddEv('rzplant');
   msg(`Istutit: ${sapName(s)}. Se kasvaa nukkuessa (30 % / yö).`,'loot');return true;}
 const _fmN=[];
 function sapName(s){return {kuusi:'kuusen taimi',manty:'männyn taimi',koivu:'koivun taimi',aarnipuu:'aarnipuun taimi',marjat:'puolukan varpu',sieni:'sienirihmasto',villikaura:'kauran oras'}[s.t]+(s.rz?' (pihkapuu)':'');}

@@ -44,7 +44,7 @@ const cAarni=new THREE.Color(0x26302a);
    päivistä täysi (1), muina 0,3–0,55. Harmaus = sumun/taivaan väri kohti cMoor + kankaan värikylläisyys (CSS saturate, vain muuttuessa). */
 const MOOR_FAR=52,MOOR_SAT=.42,MOOR_GREY=.7,MOOR_IN=.2,cMoor=new THREE.Color(0x8b9094),_cMoor=new THREE.Color(),MOOR_P=.6,MOOR_LO=.55,MOOR_HEAL_FOG=.5;let moorFK=0,moorK=0,moorDayN=-1,moorDayV=1,moorSat=-1,MOOR_HEAL=0;
 function moorDay(){const n=typeof dayN==='number'?dayN:0;if(n!==moorDayN){moorDayN=n;const r=mulberry32(Math.imul(n+577,2654435761)^0x5bd1e995);r();moorDayV=r()<MOOR_P?1:MOOR_LO+.25*r();}return moorDayV;}   // v2.63: täysi usva 60 % päivistä, muina 55–80 % (ennen 50 % / 30–55 % – käyttäjän palaute: liian vähän usvaa)
-function moorSatSet(){const v=Math.round((1-MOOR_SAT*moorK)*100)/100;if(v!==moorSat){moorSat=v;renderer.domElement.style.filter=v<.995?`saturate(${v})`:'';}}
+function moorSatSet(){const v=Math.round((1-MOOR_SAT*moorK)*(1-CURSE_SAT*(P.inDun?0:curseK))*100)/100;   /* v3.89 kirous himmentää koko saaren (cycle.js) */if(v!==moorSat){moorSat=v;renderer.domElement.style.filter=v<.995?`saturate(${v})`:'';}}
 // Kuun kirkkaus vaihtelee 8 päivän kierrossa (uusikuu .2 … täysikuu 1).
 function moonPhase(){return .2+.8*(.5-.5*Math.cos((dayN%8)/8*TAU));}
 const cCloudDay=new THREE.Color(0xe4e9ef),cCloudNight=new THREE.Color(0x232a3a),cCloudGrey=new THREE.Color(0x4b5058),_cc=new THREE.Color();

@@ -179,7 +179,7 @@ function fishLand(){const id=FS.sp,F=fishF();if(!id){fishReset();return;}
     else msg(`Koukussa: ${ITEMS[id].n.toLowerCase()}!`,'loot');
     if(FS.bait&&Math.random()<.5)FS.bait=false;if(typeof tkWear==='function')tkWear(.5);fishReset();return;}
   const cm=FS.cm||(typeof fbLen==='function'?fbLen(id,FS.kg,Math.random()):0);if(fishGive(id,FS.kg,cm)>0){msg('Reppu on täynnä.','warn');return;}   // v3.27 kala yksilönä (paino + pituus)
-  const rec=F.rec[id]||0,first=!F.n[id];F.n[id]=(F.n[id]||0)+1;bump('fish');plSnd('onkiminen','saalis',{v:.85});
+  const rec=F.rec[id]||0,first=!F.n[id];F.n[id]=(F.n[id]||0)+1;bump('fish');oddEv('fish');plSnd('onkiminen','saalis',{v:.85});
   const kgT=FS.kg.toFixed(2).replace('.',',');if(FS.kg>rec){F.rec[id]=FS.kg;}
   if(typeof fbCatch==='function'){const H=fbCatch(id,FS.kg,first,rec&&FS.kg>rec,cm);lappu(fishArt(id,150,70),H.html,{cls:rec&&FS.kg>rec?'rec':''});if(rec&&FS.kg>rec)fpRecordMusic();}else msg(`${first?'Uusi laji! ':''}${ITEMS[id].n} ${kgT} kg${rec&&FS.kg>rec?' – uusi ennätys!':''}`,'loot');   // v3.15 "Sait: … (luokka) – katso kalakirjan sivu N"
   addXp(Math.round((FISH_DEF[id].k>=2?8:FISH_DEF[id].k>1?4:2)+(rec&&FS.kg>rec?3:0)+(first?5:0)),'kala');
@@ -373,7 +373,7 @@ function pName(){if(!flags.pname&&flags.angler){flags.pname=flags.angler;delete 
 function pNameClear(){const had=pName();delete flags.pname;delete flags.angler;pNameDef('');if(had&&typeof msg==='function')msg('Seikkailijan nimi pyyhitty.');}
 function anglerAsk(cb,cur,defOnly){ANG.on=true;ANG.v=cur||'';ANG.inp=null;ANG.cb=cb;ANG.defOnly=!!defOnly;let el=document.getElementById('nameDlg');if(!el){el=document.createElement('div');el.id='nameDlg';document.body.appendChild(el);}el.hidden=false;anglerDraw();}
 /* v3.52 puhelin (MOB.on): oikea tekstikenttä (avaa puhelimen näppäimistön) + Hyväksy/Peruuta-napit; tietokoneella ennallaan */
-function angOk(){const v=ANG.v.trim().slice(0,24);if(!v)return;if(!ANG.defOnly){flags.pname=v;delete flags.angler;}pNameDef(v);ANG.on=false;ANG.inp=null;document.getElementById('nameDlg').hidden=true;msg(`Seikkailijan nimi: ${v}`);const cb=ANG.cb;ANG.cb=null;if(cb)cb();}
+function angOk(){const v=ANG.v.trim().slice(0,24);if(!v)return;if(!ANG.defOnly){flags.pname=v;delete flags.angler;}pNameDef(v);if(typeof heroPlaqueRefresh==='function')heroPlaqueRefresh();ANG.on=false;ANG.inp=null;document.getElementById('nameDlg').hidden=true;msg(`Seikkailijan nimi: ${v}`);const cb=ANG.cb;ANG.cb=null;if(cb)cb();}
 function angNo(){ANG.on=false;ANG.inp=null;document.getElementById('nameDlg').hidden=true;}
 function angMob(el){el.innerHTML=`<div class="ndBox"><div class="ndT">Seikkailijan nimi</div><div class="ndS">Nimesi tällä saarella – kaiverretaan myös naulakon kultaiseen laattaan.</div><input class="ndIn search" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Kirjoita nimi"><div class="ndB"><button class="btn pri" data-a="ok">Hyväksy</button><button class="btn" data-a="no">Peruuta</button></div></div>`;
   const i=el.querySelector('input');i.value=ANG.v;ANG.inp=i;i.addEventListener('input',()=>{const v=[...i.value].filter(c=>/[\p{L}\p{N} '\-.]/u.test(c)).join('').slice(0,24);if(v!==i.value)i.value=v;ANG.v=v;});

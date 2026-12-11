@@ -545,7 +545,7 @@ function bossVictory(kind){const peace=allBossesDown()&&!flags.peace;if(peace){f
 function winShow(peace){const show=()=>{if(P.dead||state==='dead'||state==='menu'||state==='intro'||state==='end'){setTimeout(show,1000);return;}flags.won=1;flags.endPend=0;if(openPanel)closePanels(true);state='win';releaseLock();$('#hud').hidden=true;const mm=Math.round(playTime/60);
     $('#winT').innerHTML=peace?'<small>Viimeinen mahti on kukistettu</small>Hiidenmaa on rauhallinen':'<small>Kalmanvartija on kaatunut</small>Hiidenmaa on vapaa';
     $('#winStats').textContent=peace?`Kalmanvartija, Jäätär, Kalmaherra ja Aarnihirviö ovat kaatuneet. Selvisit ${dayN} päivää (${mm} min), kaatoit ${P.kills} vihollista ja kaaduit itse ${P.deaths} kertaa. Maa lepää nyt – mutta saaren vanhat arkut eivät pysy tyhjinä kauaa.`:
-      `Selvisit ${dayN} päivää (${mm} min). Kaatoit ${P.kills} vihollista ja kaaduit itse ${P.deaths} kertaa. Saari on nyt sinun – jatka rakentamista ja tutkimista.`;
+      `Selvisit ${dayN} päivää (${mm} min). Kaatoit ${P.kills} vihollista ja kaaduit itse ${P.deaths} kertaa. Saari on nyt sinun – jatka rakentamista ja tutkimista.`+(cycN()>0?` Kierros ${cycN()+1} läpäisty.`:'')+(cycNextLvl()!=null?` Pahuuden voi herättää uudelleen tasolla ${cycNextLvl()}.`:'');
     $('#winS').hidden=false;saveGame(true);};
   show();}
 // rauhan ilmoitus: 2 s sen jälkeen, kun rauharuutu on suljettu (myös latauksen jälkeen, jos ruutu jäi sulkematta)

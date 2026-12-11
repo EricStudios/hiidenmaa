@@ -104,7 +104,7 @@ const circleStones=[],altarGems=[];
   stoneBox(2.6,1,1.6,L.x,y+.4,L.z,0,mat(0x4d4a45));
   // v0.89: vajonneen vartijan kivet näkyvät alttarilla hehkuvina (altarGems) ja alttari on valmis herättämään ilman uusia kiviä
   for(let i=0;i<3;i++){const gm=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),MAT.glow);gm.position.set(L.x+(i-1)*.7,y+1.15,L.z);gm.scale.y=1.5;gm.visible=false;scene.add(gm);altarGems.push(gm);}
-  interactables.push({x:L.x,y:y+1,z:L.z,r:3,label:()=>{syncAltar();return flags.boss?'Kehä on hiljainen':boss?'…':flags.altarSt?'Sirpaleet valmiina (3/3) – herätä vartija':`Aseta Kalmankruunun sirpaleet alttarille (${invCount('kruunusirpale')}/3)`;},use:()=>useAltar()});})();
+  interactables.push({x:L.x,y:y+1,z:L.z,r:3,label:()=>{syncAltar();return flags.boss?cycAltarLabel():boss?'…':flags.altarSt?'Sirpaleet valmiina (3/3) – herätä vartija':`Aseta Kalmankruunun sirpaleet alttarille (${invCount('kruunusirpale')}/3)`;},use:()=>useAltar()});})();
 function syncAltar(){const v=!!flags.altarSt&&!boss&&!flags.boss;for(const g of altarGems)if(g.visible!==v)g.visible=v;}
 // Dungeon interior
 const DMAP=[

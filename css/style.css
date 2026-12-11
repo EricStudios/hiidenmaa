@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.87';
+:root{--css-v:'3.90';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -419,8 +419,8 @@ button:focus,select:focus{outline:none}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#fbf2dc 0%,#e6d3a8 30%,#a8875a 49%,#f1dfb6 56%,#c9a46a 72%,#6e4e2c 100%);
   background-blend-mode:multiply,normal;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #2a1a0c) drop-shadow(0 6px 18px rgba(0,0,0,.75)) drop-shadow(0 0 22px rgba(255,140,50,.18));animation:tGlow 5s ease-in-out infinite}
 .mTitle .tWord::after{content:attr(data-text);position:absolute;inset:0;color:transparent;background:linear-gradient(105deg,transparent 42%,rgba(255,250,235,.85) 50%,transparent 58%);background-size:260% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;animation:tSheen 7s ease-in-out 1.2s infinite;pointer-events:none}
-/* v3.86 riimut lähemmäs logoa (käyttäjä): margin-top -11px; BETA 1.0 paksumpi (.mBetaT 800 + ohut ääriviiva) */
-.mTitle .tRunes{display:block;font:400 22px serif;letter-spacing:.95em;color:#ffb35a;opacity:.55;margin:-11px 0 0 6px;text-shadow:0 0 8px #ff8a2a;animation:tRunes 4.2s ease-in-out infinite;transition:opacity .4s,letter-spacing .6s}
+/* v3.86–v3.88 riimut lähemmäs logoa (käyttäjä): margin-top -5px; BETA 1.0 hieman paksumpi (.mBetaT 700 + hento ääriviiva) */
+.mTitle .tRunes{display:block;font:400 22px serif;letter-spacing:.95em;color:#ffb35a;opacity:.55;margin:-5px 0 0 6px;text-shadow:0 0 8px #ff8a2a;animation:tRunes 4.2s ease-in-out infinite;transition:opacity .4s,letter-spacing .6s}
 .mTitle:hover .tRunes{opacity:1;letter-spacing:1.05em;color:#ffe2b0;text-shadow:0 0 10px #ffb35a,0 0 22px #ff7a2a}
 .mTitle::after{width:min(360px,70%);height:2px;margin-top:10px;background:linear-gradient(90deg,#e8a44a,rgba(232,164,74,.35) 60%,rgba(232,164,74,0));box-shadow:0 0 10px rgba(232,164,74,.45)}
 @keyframes tGlow{0%,100%{filter:drop-shadow(0 2px 0 #2a1a0c) drop-shadow(0 6px 18px rgba(0,0,0,.75)) drop-shadow(0 0 18px rgba(255,140,50,.12))}50%{filter:drop-shadow(0 2px 0 #2a1a0c) drop-shadow(0 6px 18px rgba(0,0,0,.75)) drop-shadow(0 0 30px rgba(255,150,60,.32))}}
@@ -787,7 +787,7 @@ button:focus,select:focus{outline:none}
 .setRow.ovr{opacity:.42;filter:grayscale(1);pointer-events:none}.setRow.ovr .note{color:#ffb0a0}   /* v1.80: erittäin tarkkojen varjojen ohittamat asetukset */
 /* v3.86 käyttäjä: Early Access -lätkä pois; logon alle hillitty vesileimamainen "BETA 1.0" ja sen alle pienellä läpikuultava peliversio */
 .mTitle .mBeta{display:block;margin:6px 0 0 8px;pointer-events:none;user-select:none}
-.mTitle .mBetaT{display:block;font:800 15px 'Cinzel','Uncial Antiqua',serif;letter-spacing:.62em;color:rgba(240,214,170,.5);-webkit-text-stroke:.5px rgba(240,214,170,.45);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.mTitle .mBetaT{display:block;font:700 15px 'Cinzel','Uncial Antiqua',serif;letter-spacing:.62em;color:rgba(240,214,170,.5);-webkit-text-stroke:.2px rgba(240,214,170,.35);text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .mTitle .mVer{display:block;margin-top:3px;font:500 10px var(--font-b);letter-spacing:.24em;text-transform:uppercase;color:rgba(236,228,210,.3)}
 /* v1.91 DEV Ö-valikko: pomorivit */
 .devBoss{padding:5px 7px;background:rgba(0,0,0,.18);border-radius:4px;margin:3px 0}.devBoss .devBtns{margin-top:4px}.devBoss .note{font-size:12px;opacity:.8}
@@ -1407,6 +1407,9 @@ html.mob #mapP .legend{font-size:13.8px;margin-top:5px}
 /* v3.61 LOPPUTEKSTIT (ending.js): mustavalkoinen ruutu, valokiilat ja pöly (kanvaasi), taustalla valuvat kuvat, rullaava lista, lopuksi HIIDENMAA-logo */
 #endS{position:fixed;inset:0;z-index:9400;background:#000;opacity:0;overflow:hidden;cursor:none;color:#ececec;font-family:var(--font-cr);-webkit-user-select:none;user-select:none;touch-action:none}
 #endS[hidden]{display:none}
+#endSkip{position:fixed;right:28px;bottom:24px;z-index:9450;padding:9px 18px;font:600 14px 'Cinzel',serif;letter-spacing:.06em;color:#e6dcc4;background:rgba(20,16,12,.55);border:1px solid rgba(230,220,196,.35);border-radius:6px;cursor:pointer;opacity:.75}   /* v3.89 lopputekstien ohitus (cycle-kierrokset) */
+#endSkip:hover{opacity:1;background:rgba(40,32,24,.75)}
+#endSkip[hidden]{display:none}
 #endS .enCt{position:absolute;inset:0;opacity:0;will-change:opacity}
 #endS .enBack{position:absolute;inset:-8%;background:center/cover no-repeat;filter:grayscale(1) blur(18px) brightness(.5);opacity:0;transition:opacity 3.5s ease;will-change:opacity}
 #endS .enPhs{position:absolute;inset:0;overflow:hidden}
