@@ -3,9 +3,16 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.79, 10.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.80, 11.12.2026)
 
-- **Versio 3.79 – portti auki kadonneella avaimella, DEV-tila suljettu julkaisusta** (käyttäjä 10.12.): jos lukon avain on oikeasti kadonnut (`countAll` 0) ja varareitti (`alt`) on täyttynyt, `portalAutoOpen` (dungeons.js, kutsu `valuableCensus` 15 s välein) avaa lukon → portti näyttää avoimelta. `?dev=1` toimii vain localhostissa/tiedostona (KORJAUKSET 140). Testattu: DEV pois sammuttaa kaikki 19 täppää myös DEV-tallennuksesta jatkettaessa. **Havainto (ei korjattu, odottaa käyttäjää):** kartalla 1 (Kalmansaaret) vain 3 vesistöä kaikilla seedeillä → 12/18 kalalajia (sisävesikalat) mahdottomia; kalastustavoitteet "yli 4 kg hauki", "suonsilmä" ja "viisi nimettyä vettä" sekä saavutus "Kirja täynnä" eivät onnistu siellä. Muut kartat: kaikki 18 lajia saatavilla. Kaikilla muilla esineillä on lähde.
+- **Versio 3.80 – Kalmansaarten kalat, pelatun ajan tallennus, uusiutuminen ei pelaajan jälkien päälle** (käyttäjä 11.12.):
+  1. **Kartta 1 (Kalmansaaret)** sai 3 sisävettä (`MAPS[1].lakes` world.js): `[-71,118,13,7]` Kalmanummen reunalla (järvi, 34 ruutua), `[40,4,14,12]` aloitussaarella (järvi, 36 ruutua), `[85,-73,10,6]` aarnisaaren notkossa (**suolampi**, 25 ruutua; märkä maa `wet` > 0,6, aarnimetsä ei koske korkeutta 1,3). Ennen vain meri → 6/18 lajia. Nyt kaikki **18 lajia** + 6 nimettyä vettä kaikilla seedeillä (0, 11, 4242, 777777, 31337, 99) → kalastustavoitteet (yli 4 kg hauki, suonsilmä yöllä suolammesta, 5 vettä) ja "Kirja täynnä" mahdollisia. Paikat valittu saarten sisäosista, särkkien (`bars`) ja kiinteiden paikkojen ulkopuolelta; vanhat Kalmansaaret-maailmat saavat järvet (käyttäjä: maailmoja ei ole vielä pelattu paljon). Pieni lampi (8 ruutua) suurennettiin, koska heitto lensi helposti yli.
+  2. **Pelattu aika yhteensä** (`PT`, main.js) tallennetaan **60 s** välein (`PT_SAVE_T`, ennen 10 s) + sulkiessa (`beforeunload`, uusi `pagehide` puhelimille), välilehden piiloutuessa, tauolla, Poistu pelistä -napilla ja jokaisessa automaattitallennuksessa (2 min). Kaatuminen voi hukata enintään minuutin.
+  3. **Uusiutuminen (resources.js `traceNear`):** puu, kivi/malmi tai poimittava ei synny 3 m (`TRACE_R`) lähemmäs pelaajaa (5 m), maassa olevia esineitä, hautoja, lapiolla kaivettua/korotettua maata (`TERRA`, tarkat laikut `FT_P`) eikä polkuja (`MUD`). Kivi ei synny istutetun taimen tai tukin päälle (luonnolliset naapurit eivät estä – ensimmäinen versio esti 16 % kivistä, korjattu ennen julkaisua). Rakennukset (`nearBase`) ja löytöpaikat (`siteBlocked`) kuten ennen.
+  - **Testit:** tarkistus KAIKKI OK; full157 kartat 0 ja 1 (0 virhettä, portit, pomot, tallennus); seedtest kartta 1 (6 seediä; 777777 rune3 varapaikalla kuten ennen); uusiutumistesti kaikilla 6 kartalla (tuhansia kaadettuja/louhittuja/poimittuja: korkeus = maasto, törmäys ja ruudukko oikein, ei veteen, ei löytöpaikoille, solmumäärä sama, 0 jäljen päälle, 0 pelaajan päälle, tallennus + lataus); kalastus kartalla 1: koho, tärppi, väsytys ja saalis kaikissa 3 uudessa vedessä 3 seedillä (oikeat lajit); lagi: `update` 0,3–0,5 ms, `traceNear` 0,001 ms, `pickRoll` kaikki kuolleina 3 ms kerran minuutissa, nukkumisen `regrowForest` 6 ms.
+
+
+- **Versio 3.79 – portti auki kadonneella avaimella, DEV-tila suljettu julkaisusta** (käyttäjä 10.12.): jos lukon avain on oikeasti kadonnut (`countAll` 0) ja varareitti (`alt`) on täyttynyt, `portalAutoOpen` (dungeons.js, kutsu `valuableCensus` 15 s välein) avaa lukon → portti näyttää avoimelta. `?dev=1` toimii vain localhostissa/tiedostona (KORJAUKSET 140). Testattu: DEV pois sammuttaa kaikki 19 täppää myös DEV-tallennuksesta jatkettaessa. **Havainto (korjattu v3.80):** kartalla 1 (Kalmansaaret) vain 3 vesistöä kaikilla seedeillä → 12/18 kalalajia (sisävesikalat) mahdottomia; kalastustavoitteet "yli 4 kg hauki", "suonsilmä" ja "viisi nimettyä vettä" sekä saavutus "Kirja täynnä" eivät onnistu siellä. Muut kartat: kaikki 18 lajia saatavilla. Kaikilla muilla esineillä on lähde.
 
 - **Versio 3.78 – vakaustestit, virheruudun sulku, Early Access 1.4** (käyttäjä 10.12.): punainen virheruutu (`#bootErr`, index.html) piiloon 4 napautuksella/klikkauksella 2 s:n sisällä; käynnistysvahti ilmoittaa vasta, kun latauspalkki ei ole edennyt 25 s:iin, ja poistaa ilmoituksen itse, kun peli käynnistyy (KORJAUKSET 139). Valikon merkintä Early Access 1.3 → **1.4** (käyttäjä). Testit: full157 kaikilla 6 kartalla (0 virhettä), syvätesti (hyppy 1,12 m sama 20–144 fps, kävely 4,6 / juoksu 8,0 m/s tasamaalla, putoaminen 1 m 0 / 6 m 10 / 25 m 59 vahinkoa, uinti + hukkuminen, kuolema + hautakasa, rakennukset + tallennus, nuolen lentorata sama 30/120 fps ja pudotus 3,5 m/s tarkasti, viljely, Routaluola, 60 olennon stressi 120 s ilman NaN:ia, loppujakso alusta loppuun), puhelin (iPhone + Android vaaka, iPhone pysty = kierto): uudet ruudut (virheruutu, kuolinruudun vinkki, lopputekstit) asettuvat oikein.
 
@@ -607,6 +614,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.80 (käyttäjä 11.12.: Kalmansaarten kalat, pelattu aika, uusiutuminen)
+- `MAPS[1].lakes` 3 vettä (yksi suolampi) → 18/18 kalaa; `PT_SAVE_T` 60 s + `pagehide`/tauko/poistu/automaattitallennus; `traceNear` (`TRACE_R` 3) uusiutumiseen. Tarkistusrivi v3.80.
 
 ### v3.79 (käyttäjä 10.12.: portti, DEV-tila)
 - `portalAutoOpen`; `?dev=1` vain localhost/file (KORJAUKSET 140); tarkistusrivi v3.79.
@@ -1292,7 +1302,7 @@ Testattu emuloidulla puhelimella kosketustapahtumin (CDP), turva-alueet 59/59/21
 ### v3.18 (pelattu aika, valikon taustakuvien äänet, napit – käyttäjä 19.11.)
 - **Pelattu aika yhteensä** (main.js `PT`/`ptTick`/`ptHTML`, localStorage `hiidenmaa_playtotal`): Asetukset › Profiilit alimpana, tunnit yhdellä desimaalilla. Laskee oikeaa aikaa,
   kun peli on käynnissä (play, ui, intro, kuolin-/voittoruutu), ei tauolla (myöskään Käynnissä-tilassa), päävalikossa eikä piilotetulla välilehdellä. Alkaa ensimmäisestä pelistä;
-  ensimmäisellä kerralla mukaan lasketaan tallennettujen maailmojen peliaika (`PT.seed`, kerrotaan sivulla). Tallennus 10 s välein + sulkiessa / välilehden piiloutuessa.
+  ensimmäisellä kerralla mukaan lasketaan tallennettujen maailmojen peliaika (`PT.seed`, kerrotaan sivulla). Tallennus 10 s välein (v3.80: 60 s `PT_SAVE_T` + tauko, poistu, automaattitallennus, `pagehide`) + sulkiessa / välilehden piiloutuessa.
 - **Valikon 2D-taustakuvien äänet** (`MBG_AMB` menubg.js, audio.js `mbgLoopK`/`mbgVoiceK`/`mbgList`): 19 kuvaa saa silmukat ja satunnaiset äänet olemassa olevista äänistä
   (ei uusia ääniä). Myrsky ja Myrskytuuli: myrsky + ukkonen (+ tuuli), Myrsky-kuvan salaman välähdys (`MBG.flash`) → salaman isku 0,3–1,6 s myöhemmin, Myrskytuulessa iskut 10–22 s.
   Järvet ja rannat: rauhalliset aallot + linnut; tunturi: tuuli + kaukainen susi; aarnimetsä: puiden humina; kalmakuvat: tunnelma + kalmo kaikuen; luolat: ulottuvuuksien tunnelmat ja

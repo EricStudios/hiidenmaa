@@ -321,11 +321,12 @@ function respawnNode(n){const kind=n.def.kind;
   if(kind==='tree'||kind==='pick'){const R=kind==='tree'?5:3,b0=biomeHere(n.ox,n.oz),lm=Math.min(20,locMin(n.ox,n.oz));let px=n.ox,pz=n.oz,ps=n.s0;
     const tmp=[];
     for(let t=0;t<10;t++){const a=rng()*TAU,d=Math.sqrt(rng())*R,x=n.ox+Math.cos(a)*d,z=n.oz+Math.sin(a)*d,h=terrainH(x,z);
-      if(h<=1||biomeAt(x,z,h)!==b0||nearBase(x,z)||siteBlocked(x,z)||locMin(x,z)<lm)continue;if(nodesNear(x,z,kind==='tree'?2.5:1,tmp).length)continue;
+      if(h<=1||biomeAt(x,z,h)!==b0||nearBase(x,z)||siteBlocked(x,z)||traceNear(x,z)||locMin(x,z)<lm)continue;if(nodesNear(x,z,kind==='tree'?2.5:1,tmp).length)continue;
       px=x;pz=z;ps=kind==='tree'?(n.type==='aarnipuu'?.8+rng()*.35:treeS()):1;break;}
     // Ei sopivaa paikkaa: alkuperäinenkään paikka ei kelpaa, jos se on rakennusalueella → yritetään myöhemmin uudelleen
-    if(nearBase(px,pz)||siteBlocked(px,pz)){n.respawnAt=playTime+60;return false;}
+    if(nearBase(px,pz)||siteBlocked(px,pz)||traceNear(px,pz)){n.respawnAt=playTime+60;return false;}
     moveNode(n,px,pz,ps);}
+  else if(traceNear(n.x,n.z,n))return false;   /* v3.80 kivi: ei jäljen päälle */
   syncNodeY(n);reviveNode(n);return true;}
 // Palauttaa solmun alkuperäiseen paikkaan ja kokoon (uusi peli / lataus).
 function syncNodeY(n){if(n.isLog||!n.im)return;   /* v3.08 KORJAUKSET 82: maanmuokkaus kaadetun puun vieressä – tukeilla ei ole instanssia (n.im) → setMatrixAt-virhe */const y=terrainH(n.x,n.z);if(Math.abs(y-n.y)<.001)return;n.y=y;if(n.alive)setNodeMatrix(n,true);if(n.col){n.col.minY=y-1;n.col.maxY=n.def.kind==='tree'?y+6*n.s:y+1.2*n.s;}}
@@ -429,6 +430,18 @@ function unplantAll(){for(let i=nodes.length-1;i>=0;i--){const n=nodes[i];if(!n.
 // ja työpenkin rakennusalue + 30 % (BENCH_R × 1,3 = 26 m).
 const BASE_PIECE_R=15;
 // v1.04: hylättyjen leirien rakennelmat suojaavat vain 7 m (metsä saa olla lähempänä kuin pelaajan rakennuksissa, 15 m).
+/* v3.80 käyttäjä: uusiutuva puu, kivi tai poimittava ei synny pelaajan toiminnan jäljen lähelle (TRACE_R m): pelaaja itse, maassa olevat esineet,
+   haudat, lapiolla/kuokalla muokattu maa (TERRA, tarkat laikut FT_P) ja polut (MUD); kivelle myös pelaajan tekemä solmu (istutettu taimi, kaadettu tukki) samassa kohdassa – luonnolliset naapurit eivät estä. */
+const TRACE_R=3;
+function traceNear(x,z,self){const r=TRACE_R,r2=r*r;if(dist2(P.pos.x,P.pos.z,x,z)<(r+2)*(r+2))return true;
+  for(const d of drops)if(d.mesh&&(d.dim||'world')==='world'&&dist2(d.mesh.position.x,d.mesh.position.z,x,z)<r2)return true;
+  for(const g of graves)if(g&&(g.dim||'world')==='world'&&dist2(g.x,g.z,x,z)<r2)return true;
+  const i0=Math.max(0,Math.floor((x-r+HALF)/GS)),i1=Math.min(GN,Math.ceil((x+r+HALF)/GS)),j0=Math.max(0,Math.floor((z-r+HALF)/GS)),j1=Math.min(GN,Math.ceil((z+r+HALF)/GS));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*HN+i;if(MUD[k]>.05||(k in TERRA&&Math.abs(TERRA[k]-HGT0[k])>.05))return true;}
+  if(FT_ANY){const cx=Math.floor((x+HALF)/GS/FT_CS),cz=Math.floor((z+HALF)/GS/FT_CS);for(let a=cx-1;a<=cx+1;a++)for(let b=cz-1;b<=cz+1;b++){if(!ftOk(a,b))continue;const pi=FT_IDX[b*FT_CN+a];if(!pi)continue;const q=FT_P[pi-1];
+    for(let jj=0;jj<FT_NV;jj++)for(let ii=0;ii<FT_NV;ii++){const vx=-HALF+(a*FT_CS+ii/FT_S)*GS,vz=-HALF+(b*FT_CS+jj/FT_S)*GS;if(dist2(vx,vz,x,z)>=r2)continue;const k=jj*FT_NV+ii;if(q.mud[k]>.05||Math.abs(q.h[k]-q.h0[k])>.05)return true;}}}
+  if(self&&self.def.kind==='rock'){const tmp=[];for(const o of nodesNear(x,z,Math.max(1.5,(self.def.r||1)*(self.s||1)+.5),tmp))if(o!==self&&(o.planted||o.isLog))return true;}
+  return false;}
 function nearBase(x,z){for(const p of pieces){const r=p.t==='tyopenkki'?BENCH_R*1.3:(typeof CAMPS!=='undefined'&&CAMPS.some(c=>dist2(c.x,c.z,p.x,p.z)<49))?7:BASE_PIECE_R;if(dist2(p.x,p.z,x,z)<r*r)return true;}return false;}
 // v3.06 (käyttäjä) NUKKUESSA: kaadetut puut koko kartalla REGROW_K (20 %) / puu / uni (±5 m, sama biomi, ei rakennusten lähelle), kivet joiden 5 vrk on
 // kulunut 20 %, poimittavat kerran (pickRoll) ja taimet + pellot (farmGrow, farm.js). Istutetut puut eivät uusiudu. (Ennen: puut kerran yössä 100 m säteellä, nightRegrow.)

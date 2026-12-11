@@ -1903,6 +1903,13 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.80 Kalmansaarille 3 järveä (suolampi → kaikki 18 kalaa), pelattu aika 60 s välein, uusiutuminen ei pelaajan jälkien päälle',()=>{const e=[];
+    if(!(MAPS[1].lakes&&MAPS[1].lakes.length>=3))e.push('kartan 1 järvet');if(PT_SAVE_T!==60)e.push('PT_SAVE_T');if(!/PT_SAVE_T/.test(ptTick.toString()))e.push('ptTick');
+    if(!/ptSave\(\)/.test(quitGame.toString())||!/ptSave\(\)/.test(pauseGame.toString()))e.push('ptSave tauolla/poistuessa');
+    if(typeof traceNear!=='function')return 'traceNear puuttuu';const rs=respawnNode.toString();if((rs.match(/traceNear\(/g)||[]).length<3)e.push('respawnNode ei kutsu traceNear');
+    if(!traceNear(P.pos.x+1,P.pos.z))e.push('pelaajan vieressä');const far=nodes.find(n=>n.alive&&n.def.kind==='tree'&&dist2(n.x,n.z,P.pos.x,P.pos.z)>200*200&&!drops.some(d=>dist2(d.mesh.position.x,d.mesh.position.z,n.x,n.z)<25));
+    if(far&&traceNear(far.x+.1,far.z))e.push('koskematon maa jäljeksi');if(far){const k=Math.round((far.z+HALF)/GS)*HN+Math.round((far.x+HALF)/GS),m0=MUD[k];MUD[k]=1;const t1=traceNear(far.x,far.z);MUD[k]=m0;if(!t1)e.push('polku ei estä');}
+    return e.length?e.join(', '):true;});
   t('v3.79 kadonnut avain + täyttynyt varareitti → portti auki ja avoimen näköinen; ?dev=1 vain omalla koneella',()=>{if(typeof portalAutoOpen!=='function')return 'portalAutoOpen puuttuu';
     if(!/portalAutoOpen\(\)/.test(valuableCensus.toString()))return 'census ei kutsu';const src=portalAutoOpen.toString();if(!/countAll\(L\.it\)===0&&\(L\.alt\(\)\|\|fo\('rs'\)\[id\]\)/.test(src))return 'ehto';
     const g=new XMLHttpRequest();g.open('GET','js/core.js?x='+Date.now(),false);g.send();if(!/dev=1\/\.test\(location\.search\)&&\/\^\(localhost/.test(g.responseText))return '?dev=1 ei rajattu';return true;});
