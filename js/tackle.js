@@ -9,7 +9,7 @@
    PAKKI: esine kalapakki (s.box, s.lv); maassa flags.pakit [{x,y,z,ry,box,lv}], pöydällä p.data.pk {box,lv}. Vain kalastustarvikkeet (tkPakkiOk).
    PÖYTÄ (kalapoyta): ikkuna #tkP – vavan osat, ominaisuudet, perkaus (fileet + perkeet), pakin päivitys. Siiman vaihto kentällä pakista TKA (30 s). */
 'use strict';
-const TK_FD_DEF=.8,TK_FD=[0,2],TK_FD_STEP=.1,TK_ONKI_SNAG=.06,TK_SINK=.22,TK_RISE=.5,TK_LURE_MIN=.25,TK_BOTTOM_SNAG=.3,TK_SHORE=.3,TK_SPIN_MIN=6,TK_SPIN_T=70,TK_SNAG=.0005,TK_REEL_V=1.1,TK_FIELD_LINE=30,TK_SNAP=.006,TK_DANGLE=3;
+const TK_FD_DEF=.8,TK_FD=[0,2],TK_FD_STEP=.1,TK_ONKI_SNAG=.06,TK_SINK=.286,TK_RISE=.3,TK_LURE_MIN=.25,TK_BOTTOM_SNAG=.3,TK_SHORE=.3,TK_SPIN_MIN=6,TK_SPIN_T=70,TK_SNAG=.0005,TK_REEL_V=1.1,TK_FIELD_LINE=30,TK_SNAP=.006,TK_DANGLE=3;
 const TKA={on:false,t:0,T:TK_FIELD_LINE,line:null,src:null,slot:null};   // siiman vaihto kentällä
 /* ---------------- VAPA: osat ja arvot ---------------- */
 function rigOf(s){if(!s)return null;if(!s.rig)s.rig=Object.assign({},TK_RIG0);return s.rig;}
@@ -100,11 +100,48 @@ function tkLureMesh(U,sc=1){const g=new THREE.Group(),glow=U.glow?{emissive:U.c2
   else if(U.sh==='plug'){const b=new THREE.Mesh(new THREE.SphereGeometry(.022*sc,10,6),m1);b.scale.set(.75,2.1,.8);g.add(b);const bl=new THREE.Mesh(new THREE.BoxGeometry(.025*sc,.012*sc,.003),m2);bl.position.y=.05*sc;g.add(bl);
     const e=new THREE.Mesh(new THREE.SphereGeometry(.005*sc,6,4),tkMat('le',0x101010));e.position.set(.012*sc,.03*sc,.008*sc);g.add(e);if(U.top){const f=new THREE.Mesh(new THREE.ConeGeometry(.01*sc,.03*sc,5),tkMat('lf',0xe8e0c8));f.position.y=-.055*sc;f.rotation.x=Math.PI;g.add(f);}}
   else{const bl=new THREE.Mesh(new THREE.SphereGeometry(.02*sc,8,5),m1);bl.scale.set(.7,1.3,.15);bl.rotation.y=.6;g.add(bl);const bd=new THREE.Mesh(new THREE.SphereGeometry(.008*sc,8,5),m2);bd.position.y=-.03*sc;g.add(bd);}
-  const hk=new THREE.Mesh(new THREE.TorusGeometry(.009*sc,.002,4,8,Math.PI*1.3),tkMat('lh',0xb8bcc4,{metalness:.8,roughness:.25}));hk.position.y=-.055*sc;g.add(hk);return g;}
+  /* v3.81 käyttäjä: tumma nelipiikkinen koukku vieheen perässä nivelen (hp) varassa – heilahtaa ja kallistuu painovoiman mukaan (tkLureOrient) */
+  const ay=(U.sh==='spoon'?-.045:U.sh==='jig'?-.066:U.sh==='plug'?(U.top?-.07:-.05):-.038)*sc,hp=new THREE.Group();hp.position.y=ay;hp.add(tkTrebleMesh(sc));g.add(hp);g.userData.hp=hp;return g;}
+// v3.81 nelipiikkinen koukku: rengas, varsi ja neljä J-kaarta väkäsineen (piikit ylöspäin, 90° välein), origo renkaan yläreunassa
+function tkTrebleMesh(sc){const g=new THREE.Group(),M=tkMat('lhk',0x1d1f22,{metalness:.75,roughness:.35}),tb=Math.max(.0011,.0011*sc),r=.0055*sc,sh=.02*sc;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.0035*sc,tb*.8,4,8),M);ring.position.y=-.0035*sc;g.add(ring);
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(tb,tb,sh,4),M);st.position.y=-.007*sc-sh/2;g.add(st);const yb=-.007*sc-sh;
+  for(let i=0;i<4;i++){const pg=new THREE.Group();pg.rotation.y=i*Math.PI/2+Math.PI/4;
+    const a=new THREE.Mesh(new THREE.TorusGeometry(r,tb,4,8,Math.PI*1.1),M);a.rotation.z=Math.PI;a.position.set(r,yb,0);pg.add(a);
+    const e=Math.PI*.1,b=new THREE.Mesh(new THREE.ConeGeometry(tb*1.7,.0055*sc,4),M);b.position.set(r+r*Math.cos(e),yb+r*Math.sin(e)+.002*sc,0);b.rotation.z=.35;pg.add(b);g.add(pg);}
+  return g;}
+/* v3.81 käyttäjä: HEITETTY VIEHE kallistuu liikkeen mukaan – yläpää (siiman solmu) menosuuntaan (lento, kelaus, vajoaminen siiman varassa), maassa kyljellään.
+   Kelatessa lepatus lajin mukaan: lippa pyörii, lusikka lepattaa ja välillä pyörähtää ympäri, vaappu vipattaa, jigi heiluu. Koukku (hp) heilahtaa jousena perässä
+   ja riippuu painovoiman suuntaan. Kutsu fish.js fishMeshUpd. */
+const TKO={px:null,py:0,pz:0,d:new THREE.Vector3(0,1,0),roll:0,spinT:0,ax:0,az:0,vx:0,vz:0,t:0},_tkT=new THREE.Vector3(),_tkX=new THREE.Vector3(),_tkZ=new THREE.Vector3(),_tkUp=new THREE.Vector3(0,1,0),
+  _tkM=new THREE.Matrix4(),_tkQ=new THREE.Quaternion(),_tkQr=new THREE.Quaternion(),_tkG=new THREE.Vector3(),_tkD0=new THREE.Vector3();
+function tkLureReset(){TKO.px=null;TKO.roll=0;TKO.spinT=0;TKO.ax=TKO.az=TKO.vx=TKO.vz=0;TKO.d.set(0,1,0);}
+function tkLureOrient(b,L,x,y,z,tip,st,dt,U){if(!(dt>0)){b.position.set(x,y,z);return;}const O=TKO;O.t+=dt;
+  if(O.px==null){O.px=x;O.py=y;O.pz=z;}const vx=(x-O.px)/dt,vy=(y-O.py)/dt,vz=(z-O.pz)/dt,sp=Math.hypot(vx,vy,vz);O.px=x;O.py=y;O.pz=z;b.position.set(x,y,z);
+  const land=st==='land';
+  if(land)_tkT.set(tip.x-x,0,tip.z-z);else if(st==='hang'||st==='unhook')_tkT.set(tip.x-x,tip.y-y,tip.z-z);
+  else if(sp>.25&&sp<60)_tkT.set(vx,vy,vz);else _tkT.set((tip.x-x)*.3,Math.max(.5,tip.y-y),(tip.z-z)*.3);   // hidas: siima pitää yläpään ylhäällä
+  if(_tkT.lengthSq()<1e-8)_tkT.set(0,1,0);_tkT.normalize();_tkD0.copy(O.d);O.d.lerp(_tkT,kExp(st==='fly'?14:9,dt)).normalize();
+  // kanta: y = menosuunta, z = lappeen normaali mahdollisimman ylöspäin (lusikka liukuu lappeellaan, maassa kyljellään)
+  _tkZ.copy(_tkUp).addScaledVector(O.d,-O.d.dot(_tkUp));if(_tkZ.lengthSq()<1e-4){_tkZ.set(tip.x-x,0,tip.z-z);_tkZ.addScaledVector(O.d,-O.d.dot(_tkZ));}if(_tkZ.lengthSq()<1e-6)_tkZ.set(1,0,0);_tkZ.normalize();
+  _tkX.crossVectors(O.d,_tkZ).normalize();_tkZ.crossVectors(_tkX,O.d).normalize();_tkM.makeBasis(_tkX,O.d,_tkZ);_tkQ.setFromRotationMatrix(_tkM);
+  const reel=(st==='spin'||st==='retr'||st==='pull')&&sp>.3,sk=Math.min(1,sp/2);let roll=0;
+  if(!land&&reel){const sh=U?U.sh:'spoon';
+    if(sh==='spin')O.roll+=dt*(10+12*sk);   // lippa pyörii koko ajan
+    else if(sh==='spoon'){if(O.spinT>0){O.spinT-=dt;O.roll+=dt*16;}else if(Math.random()<dt*.35*sk)O.spinT=.5+Math.random()*.8;roll=Math.sin(O.t*11)*.75*sk;}   // lepattaa, välillä pyörähtää
+    else if(sh==='plug')roll=Math.sin(O.t*9)*.35*sk;else roll=Math.sin(O.t*6)*.18*sk;}
+  else if(land)O.roll=0;
+  _tkQr.setFromAxisAngle(_tkUp,O.roll+roll);b.quaternion.copy(_tkQ).multiply(_tkQr);
+  const hp=L&&L.userData.hp;if(hp){   // koukku: painovoima nivelen tasossa + jousi suunnan muutoksesta
+    _tkG.set(0,-1,0).applyQuaternion(_tkQr.copy(b.quaternion).invert());const gx=Math.atan2(_tkG.x,-_tkG.y),gz=Math.atan2(_tkG.z,-_tkG.y),lim=1.2,dk=land?1:Math.min(1,sp/1.2),   /* vauhdissa vastus vetää koukun suoraan perään */
+      tz=clamp(gx,-lim,lim)*(1-dk),tx=clamp(-gz,-lim,lim)*(1-dk);
+    _tkD0.sub(O.d).applyQuaternion(_tkQr);O.vz-=_tkD0.x*30;O.vx+=_tkD0.z*30;   /* suunnan muutos: koukku jää jälkeen */
+    O.vz+=((tz-O.az)*60-O.vz*7)*dt;O.vx+=((tx-O.ax)*60-O.vx*7)*dt;O.az+=O.vz*dt;O.ax+=O.vx*dt;O.az=clamp(O.az,-1.4,1.4);O.ax=clamp(O.ax,-1.4,1.4);hp.rotation.set(O.ax,0,O.az);}}
 // heitetty koho tai viehe (FS.bob): fish.js luo punavalkoisen kohon – tässä väri ja tyyppi vavan mukaan
 function tkBobDress(){const b=FS.bob;if(!b)return;const r=FS.slot&&FS.slot.rig?FS.slot.rig:TK_RIG0;let L=b.userData.tkL;if(L){b.remove(L);b.userData.tkL=null;}
   const spin=FS.spin&&r.lure;for(let i=0;i<3;i++)if(b.children[i])b.children[i].visible=!spin;
-  if(spin){L=tkLureMesh(TK_LURE[r.lure],3.2);b.add(L);b.userData.tkL=L;return;}
+  if(spin){L=tkLureMesh(TK_LURE[r.lure],.7);b.add(L);b.userData.tkL=L;b.userData.tkU=TK_LURE[r.lure];tkLureReset();return;}   // v3.81 sama koko kuin kädessä (ennen 3,2)
+  b.userData.tkU=null;b.quaternion.identity();
   const F=TK_FLOAT[r.float]||TK_FLOAT.puukoho;if(b.children[0])b.children[0].material=tkMat('bt'+F.col,F.col,F.glow?{emissive:F.col,emissiveIntensity:1.1}:{});}
 /* ---------------- 3D-KALA KOUKUSSA (sätkii 3 s noston jälkeen) ---------------- */
 const TKD=[];

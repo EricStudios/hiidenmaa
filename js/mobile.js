@@ -302,7 +302,7 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
     if(id==='mobX'){$('#mb_more').classList.toggle('lit',MOB.more);try{localStorage.setItem('hiidenmaa_mobmore',MOB.more?'1':'0');}catch(e){}}}
   {const f=!!(DEV&&DEVF.fishFast);if(MOB.ffLit!==f){MOB.ffLit=f;const b=$('#mb_dFish');if(b)b.classList.toggle('lit',f);}}
   const cw=curWeapon()||{},sc=cw.cat,wid=String(w&&w.id||'');
-  const lab=sc==='bow'?['bow','Jousi']:sc==='hammer'?['hammer','Rakenna']:sc==='rod'?(typeof FS!=='undefined'&&(FS.st==='wait'||FS.st==='bite')&&!FS.spin?['rod','Vastaisku']:['rod','Onki']):sc==='fish'?['fish','Kala']:sc==='shovel'?['pick','Kaiva']:
+  const lab=sc==='bow'?['bow','Jousi']:sc==='hammer'?['hammer','Rakenna']:sc==='rod'?(typeof FS!=='undefined'&&(FS.st==='wait'||FS.st==='bite')&&!FS.spin?['rod','Vastaisku']:typeof FS!=='undefined'&&FS.st==='pull'&&FS.rod&&FS.rod.reel?['rod','Kelaa']:['rod','Onki']):sc==='fish'?['fish','Kala']:sc==='shovel'?['pick','Kaiva']:
     /kirves/.test(wid)?['axe','Kaada']:/hakku/.test(wid)?['pick','Hakkaa']:['sword','Lyö'];
   {const lk=lab[0]+lab[1];if(MOB.vis.atkL!==lk){MOB.vis.atkL=lk;$('#mb_atk').innerHTML=`<i>${mobSvg(lab[0])}</i><s>${lab[1]}</s>`;}}
   const sh=!!equipped('shield'),sl=sc==='hammer'?['list','Valitse']:sc==='fish'?['eat','Syö']:sc==='shovel'?['path','Polku']:sh?['shield','Torju']:['half','Toinen'];

@@ -1903,6 +1903,26 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.81 kela: vasen kelaa (syöksyssä jarru luistaa, vahva kala jumittaa hetken, raskas raahataan rantaan), onki ennallaan; viehe kallistuu menosuuntaan, vajoaa nopeammin, nelipiikkinen koukku',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
+    let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646;};
+    {const F=fpFxNew(2,.5,0,10,0,0,false);let L=10,dl=0;for(let i=0;i<60;i++){const r=fpFxStep(F,{tx:0,tz:0,L,bv:0,virv:true,reel:true,reelV:1.9,give:null,lineKg:3.75,keep:false},1/30,R);L+=r.dL;dl+=r.dL;}ck('kela tuo',dl<-1&&F.reel&&F.virv);}
+    {const F=fpFxNew(6,.8,0,10,0,0,true);F.mode='run';F.mt=5;F.h=0;let L=10,tmax=0,dl=0;for(let i=0;i<45;i++){const r=fpFxStep(F,{tx:0,tz:0,L,bv:0,virv:true,reel:true,reelV:1.9,give:null,lineKg:3.75,keep:false},1/30,R);L+=r.dL;dl+=r.dL;tmax=Math.max(tmax,F.T);if(r.ev)e.push('syöksy katkaisi');}
+     ck('syöksy: jarru luistaa, siima ulos',F.slip===1&&dl>0&&tmax<1);}
+    {const F=fpFxNew(6,.8,0,10,0,0,false);let L=10,dl=0;for(let i=0;i<60;i++){const r=fpFxStep(F,{tx:0,tz:0,L,bv:0,virv:false,reel:true,reelV:1.9,give:5,lineKg:3,keep:false},1/30,R);dl+=r.dL;}ck('onki ei kelaa',dl===0&&!F.reel);}
+    ck('vahva kala jumittaa',typeof fpFxWalk==='function'&&FPX.WH_P>0&&/X\.WH_P/.test(fpFxStep.toString()));
+    ck('nappi',/hold=\(RL\|\|!!FPX\.BTN\)/.test(fpPull.toString())&&/reel:RL&&hold/.test(fpPull.toString())&&/FS\.rod&&FS\.rod\.reel/.test(virvReeling.toString()));
+    ck('merkki',/faR/.test(fpArcEl.toString())&&/'reel'/.test(fpArcTick.toString())&&[...document.styleSheets].some(q=>{try{return [...q.cssRules].some(r=>/fightArc\.reel/.test(r.cssText));}catch(x){return false;}}));
+    ck('mobiili Kelaa',/'Kelaa'/.test(mobTick.toString()));
+    {const L=tkLureMesh(TK_LURE.kuparilusikka,.7);ck('koukku',typeof tkTrebleMesh==='function'&&!!L.userData.hp&&L.userData.hp.children[0].children.length===6);}
+    ck('koko kuin kädessä',/tkLureMesh\(TK_LURE\[r\.lure\],\.7\);b\.add/.test(tkBobDress.toString()));
+    {const b=new THREE.Group(),L=tkLureMesh(TK_LURE.valkelippa,.7);b.add(L);tkLureReset();const tip={x:20,y:2,z:0},Y=new THREE.Vector3();let r0=null,spun=false;
+     for(let i=0;i<40;i++){tkLureOrient(b,L,i*.06,0,0,tip,'spin',1/30,TK_LURE.valkelippa);if(i===10)r0=TKO.roll;}spun=TKO.roll-r0>2;Y.set(0,1,0).applyQuaternion(b.quaternion);
+     ck('kallistuu menosuuntaan',Y.x>.95);ck('lippa pyörii',spun);ck('koukku laahaa',Math.abs(L.userData.hp.rotation.z)<.5);
+     tkLureReset();for(let i=0;i<40;i++)tkLureOrient(b,L,0,0,0,tip,'land',1/30,TK_LURE.valkelippa);Y.set(0,1,0).applyQuaternion(b.quaternion);ck('maassa kyljellään',Math.abs(Y.y)<.1);}
+    ck('viehe vajoaa 30 % nopeammin, nousee hitaasti',Math.abs(TK_SINK-.286)<1e-9&&TK_RISE===.3&&/TK_RISE\*dt/.test(fpSpin.toString())&&/E\.x\+=dx\/d\*v\*dt/.test(fpSpin.toString()));
+    {const f=fpPull.toString();ck('kela raahaa raskaan kalan rantaan pelaajaa kohti',FPX.BEACH_K>0&&/const beach=RL&&hold&&heavy/.test(f)&&/&&!beach,/.test(f)&&/if\(beach\)\{const bx=P\.pos\.x-E\.x/.test(f));
+     ck('roska maalla tulee käsin',/FS\.ppx=null;if\(!wet0&&FS\.pt>\.6\)\{FS\.L=/.test(f));}
+    return e.length?e.join(', '):true;});
   t('v3.80 Kalmansaarille 3 järveä (suolampi → kaikki 18 kalaa), pelattu aika 60 s välein, uusiutuminen ei pelaajan jälkien päälle',()=>{const e=[];
     if(!(MAPS[1].lakes&&MAPS[1].lakes.length>=3))e.push('kartan 1 järvet');if(PT_SAVE_T!==60)e.push('PT_SAVE_T');if(!/PT_SAVE_T/.test(ptTick.toString()))e.push('ptTick');
     if(!/ptSave\(\)/.test(quitGame.toString())||!/ptSave\(\)/.test(pauseGame.toString()))e.push('ptSave tauolla/poistuessa');
@@ -2064,8 +2084,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       sm=h(A+'SamsungBrowser/26.0 Chrome/122.0 Mobile Safari/537.36',false,5,false),sa=h(A+'Chrome/131.0',true,5,false),pc=h('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0',false,0,false);
     return /Jaa › Lisää Koti-valikkoon/.test(ip)&&/Asenna sovellus/.test(an)&&/vaaka-asentoon/.test(an)&&/Lisää sivu › Aloitusnäyttö/.test(sm)&&sa===''&&pc===''||JSON.stringify({ip,an,sm,sa,pc});});
   t('v3.58 kalastus: koho vedessä nappi = vastaisku (mobiilissa teksti Vastaisku), koukussa olevaan kalaan nappi ei vaikuta – rantaan kävellen, rannalla kala nousee itsestään',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
-    ck('nappi pois',FPX.BTN===0&&/!!FPX\.BTN&&mouseL/.test(fpPull.toString())&&/!!FPX\.BTN/.test(virvReeling.toString()));
-    ck('ranta itsestään',/!wet&&FS\.pt>\.6&&h2<4\)\)fishLift/.test(fpPull.toString())&&/fish&&!wet0&&FS\.pt>\.6\)\{FS\.L=/.test(fpPull.toString()));
+    ck('nappi pois',FPX.BTN===0&&/hold=\(RL\|\|!!FPX\.BTN\)&&mouseL/.test(fpPull.toString())&&/!!FPX\.BTN/.test(virvReeling.toString()));   /* v3.81: onki (ei kelaa) ennallaan, kelalla vasen kelaa */
+    ck('ranta itsestään',/!wet&&FS\.pt>\.6&&h2<4\)\)fishLift/.test(fpPull.toString())&&/!wet0&&FS\.pt>\.6\)\{FS\.L=/.test(fpPull.toString()));   /* v3.81 myös roska (ei fish-ehtoa) */
     ck('vastaisku',/Vastaisku/.test(mobTick.toString())&&/fpStrike/.test(fishClick.toString()));
     ck('ohje',/vastaisku/.test(ITEMS.onki.d)&&/iskee/.test(MOB_TXT.map(x=>String(x[0])).join(' ')));
     return e.length?'virhe '+e.join(','):true;});

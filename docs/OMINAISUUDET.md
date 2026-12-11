@@ -897,6 +897,21 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   voimakkuuden (master) 0 %:iin ja seuraava palauttaa edellisen arvon (jos se oli 0 %, 100 %). Äänet soivat kuten ennenkin, vain hiljaa. Tila säilyy ja näkyy Asetukset › Äänet ja musiikki -liukurissa.
 - Mobiilin yläreunan napit (Reppu, Lisää, Valikko ja Lisää-rivi) ovat 2 px irti yläreunasta. Kosketus napin yläpuolelta ruudun reunasta osuu yhä nappiin.
 
+## v3.81 – kelallinen väsytys, vieheiden liike ja kolmihaarakoukut
+- **Onki (ei kelaa) ennallaan** (v3.59: kävele taaksepäin, odota vedon ajan; nappi ei tee mitään). Simulaatio antaa ongelle täsmälleen saman tuloksen kuin v3.80.
+- **Kelallinen vapa (virveli, myös koho + mato kelalla):** koukussa oleva kala **kelataan rantaan vasen pohjassa** (kampi pyörii, kireyskaaren keskellä pyörivä kelamerkki). Ei tarvitse kävellä.
+  - Kelan nopeus 1,1 m/s × kelan kerroin (kupari 1,25, hiisi 1,6) × 1,4; levossa olevaa kalaa kelataan hitaammin, mitä vahvempi ja virkeämpi se on (1 − 0,35…0,4 × voima × kunto).
+  - Ravistus hidastaa kelausta 15 %:iin, varoitus 30 %:iin; **syöksyssä jarru luistaa** – siima menee ulos eikä kelaus tuo kalaa (oranssi sykkivä kelamerkki = älä kävele, pidä vain pohjassa).
+  - **Vahva kala jumittaa hetken:** haastava kala voi levossa (50 %, 1,2–2 s) pysähtyä niin, ettei kela tuo sitä (25 %) → kaarella näkyy hetken nuolet alas = kävele taaksepäin.
+  - Kelaus väsyttää kalaa kuten kävely; jarrua vastaan syöksyvä kala väsyy nopeammin. Jos haastavan kalan kanssa kävelee taaksepäin sen syöksyessä, kireys nousee yli rajan ja siima katkeaa (tai koukku repeää).
+  - **Raskas kala** (yli nostorajan), joka on kelattu siiman lyhimmilleen, **raahataan kelalla rantaan pelaajaa kohti** (0,6 × kelan nopeus), kun se ei syöksy – myös jyrkältä rannalta, jossa vavan kärki on veden yllä.
+  - Ensimmäisellä kerralla ohje: "Pidä vasen pohjassa: kela tuo kalan. Älä kävele, kun kala syöksyy." Puhelimessa nappi on "Kelaa".
+- **Roska maalla** (saapas, pulloposti, malmi …) vedetään siimasta luokse kuten rantaan päätynyt kala (myös ongella; ennen jäi siiman mitan päähän).
+- **Viehe vedessä:** vajoaa **0,29 m/s** (30 % nopeammin; pilkki ja jigi 2×, pintavaappu kelluu), kelatessa tulee pelaajaa kohti ja **nousee hitaasti 0,3 m/s** pintaa kohti (vähintään 0,25 m).
+- **Vieheen asento:** heitetty viehe on samankokoinen kuin kädessä (ennen noin 4,6× suurempi). Se kallistuu liikkeen mukaan: yläpää osoittaa menosuuntaan (kelatessa pelaajaa kohti, hieman ylöspäin; vajotessa alas),
+  hitaasti liikkuessa kärkeä kohti pystyssä, maalla kyljellään. Lippa pyörii kelatessa jatkuvasti, lusikka heiluu ja pyörähtää välillä kokonaan ympäri, vaappu ja pilkki heiluvat vähemmän.
+- **Kolmihaarakoukku:** jokaisen vieheen alapäässä tumma nelipiikkinen koukku (rengas, varsi, 4 J-piikkiä väkäsineen). Koukku roikkuu painovoiman mukaan, laahaa vauhdissa vieheen perässä ja heilahtaa suunnan vaihtuessa.
+
 ## v3.59 – väsytys: kävele taaksepäin ja odota
 - Koukussa oleva kala tuodaan rantaan **kävelemällä taaksepäin**. Muuta ohjausta ei ole (ei kalaa kohti kävelyä, ei katseen suuntaa, nappi ei tee mitään).
 - **Tavallinen kala** seuraa rauhassa eikä katkaise siimaa. Tähtäimen alla näkyy vain kaksi vihreää nuolta alas (= kävele taaksepäin).
@@ -1096,7 +1111,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Tilat** `FS.st`: charge → fly → wait/bite (koho) | spin (viehe) | land → retr | pull/fight → hang → unhook. Pelaaja enintään 5 m heittopaikasta (`FISH_KEEP_R`), roikkuvan kalan kanssa 3 m.
 - **Maalla:** onki: klikkaus vetää koho takaisin 6 m/s; kela: pidä vasenta. Maata pitkin 0,5 % / m katkeaminen; viehe jää maahan, siima lyhenee 30 %.
 - **Koho:** syötin syvyys `rig.fd` 0–2 m (0,1 m askel pöydällä, oletus 0,8); vesi matalampi → syötti pohjassa (6 % koukku tarttuu nostossa). Kalaton vesi (ei nimeä) → ei tärppejä (HUD kertoo).
-- **Viehe:** vajoaa 0,22 m/s (jigi 2×, pintavaappu kelluu), nousee 0,5 m/s kelatessa (vähintään 0,25 m). Pohja: 0,5 s armo, sitten 20 % / s → viehe ja siima menetetään.
+- **Viehe:** vajoaa 0,286 m/s (v3.81, ennen 0,22; jigi 2×, pintavaappu kelluu), nousee 0,3 m/s kelatessa (v3.81, ennen 0,5; vähintään 0,25 m). Pohja: 0,5 s armo, sitten 20 % / s → viehe ja siima menetetään.
   Tärppi: pinnalla (alle 0,25 m) ×0,95, pohjassa (0,25 m sisällä) ×0,7. Ranta (alle 0,3 m tai alle 2,6 m pelaajasta) → kelataan ilman kautta kärkeen.
 - **Lajit ja syvyys** (`FISH_Z`, `fishDepthK`): pohjakalat (lahna, turska, kuha, made, kiiski, kampela, suutari) ×1,8 syötti pohjassa, ×0,35 irti (×0,6 yli 1,4 m);
   muut: ahven 0,5–2, hauki 0,2–1,5, silakka 0,8–2, lohi 0,3–1,5, ruutana 0,2–1,2, suonsilmä 0–0,6, muikku 1–2, särki 0,2–1,2, toutain 0–0,8, siika 1–2, meritaimen 0–1,2 m
