@@ -707,7 +707,22 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         const sg=suggestCrafts({tyopenkki:1});if([...sg.now,...sg.next].some(x=>x.r.lvl>=35))return 'ehdotus 34';
         setL(35);if(late.some(r=>!recipeKnown(r)))return 'piilossa tasolla 35';if(!/Kalmanuhri/.test(lvlUnlockRows()))return 'J-lista 35';
         if(!/recipeKnown/.test(renderInv.toString()))return 'haku ilman recipeKnown';}finally{flags.xp=sx;flags.seen=ss;LVL_M.xp=-1;}return true;})()===true);
-    ck('v3.90 istuessa kehote Nouse',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(!t||t.label!=='Nouse')return 'kehote '+(t&&t.label);}finally{P.sit=sv;}return true;})()===true);
+    // v3.94 käyttäjä: istuessa ei kehotetta (nousu E/Käytä/liike), leirin hirsi istuttava, Istu vain suoraan istuinpaikkaan katsottaessa
+    ck('v3.94 istuessa ei kehotetta',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(t)return 'kehote '+t.label;}finally{P.sit=sv;}if(!/P\.sit\)\{sitStand/.test(interact.toString()))return 'E nousee';return true;})()===true);
+    ck('v3.94 leirin hirsi ja tarkka katse',(()=>{if(!SEATS.leiripenkki||!CAMPS.length||!CAMPS.every(c=>!c.bench||c.bench.seat&&c.bench.seat.t==='leiripenkki'))return 'leirin penkki';
+      if(!/kind==='seat'/.test(interact.toString())||!/look===2/.test(findInteract.toString())||!(SEAT_LOOK[0]<.27&&SEAT_LOOK[1]<.35))return 'tarkka katse';if(!/S\.p\.camp/.test(sitHold.toString()))return 'sitHold';return true;})()===true);
+    // v3.91 käyttäjä (Samsung): kyykkytähtäimen viivasto väärässä kohdassa – #hud on zoomattu (--hudK) ja siirretty turva-alueen verran
+    ck('v3.91 kyykkytähtäin näytön koordinaateissa',(()=>{if($('#dropRet').closest('#hud'))return 'v3.93 #dropRet #hudin sisällä (zoom)';if(!/viewBox="0 0 \$\{W\} \$\{H\}"/.test(updDropRet.toString()))return 'updDropRet';if(getComputedStyle($('#dropRet')).position!=='fixed')return 'position';
+      let css=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules)if(r.selectorText==='html.mob #cross'&&/--sal/.test(r.cssText))css=true;}catch(e){}}if(!css)return 'css #cross';
+      const sv=document.documentElement.style.getPropertyValue('--hudK');try{document.documentElement.style.setProperty('--hudK','0.5');if(Math.abs(hudZoomK()-.5)>1e-6)return 'hudZoomK';}finally{document.documentElement.style.setProperty('--hudK',sv);}return true;})()===true);
+    // v3.92 käyttäjä: puhelimella esineitä raahataan sormella (sivulle veto ei puolita) + kyykkytähtäimen napit
+    ck('v3.92 sormiraahaus repussa',(()=>{if(typeof slotDragDrop!=='function'||typeof mobDragMove!=='function'||typeof mobDragEnd!=='function')return 'funktiot';if(MOB_DRAG_PX!==10)return 'MOB_DRAG_PX';
+      if(!/mobSlotH/.test(mobDragMove.toString())||!/half:false/.test(mobDragMove.toString()))return 'ei puolitusta';if(!/slotDragDrop/.test(mobDragEnd.toString()))return 'pudotus';
+      if(!/MOB\.sd/.test(uiBtnHeld.toString()))return 'uiBtnHeld';let css=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules)if(r.selectorText==='html.mob .panel .slot[data-g]'&&/none/.test(r.cssText))css=true;}catch(e){}}if(!css)return 'touch-action';
+      const g='i',a=uxArr(g),sv=a.slice();try{a.fill(null);a[3]={id:'pihka',n:6};a[5]={id:'pihka',n:4};const el=document.createElement('div');el.className='slot';el.dataset.g=g;el.dataset.i='3';el.style.cssText='position:fixed;left:0;top:0;width:40px;height:40px;z-index:99999';document.body.appendChild(el);
+        try{slotDragDrop({g,i:5,half:false},20,20,false);}finally{el.remove();}if(a[5]||!a[3]||a[3].n!==10)return 'pinoaminen '+JSON.stringify([a[3],a[5]]);}finally{a.splice(0,a.length,...sv);}return true;})()===true);
+    ck('v3.92 tähtäinnapit puhelimella',(()=>{for(const [id,f] of [['aimS','aimStyleNext'],['aimB','aimBlinkToggle']]){const b=MOB_BY[id];if(!b||b[3]!=='w'||!new RegExp(f).test(b[4].tap.toString()))return 'nappi '+id;}
+      if(!MOB_ICO.aim||!MOB_ICO.blink)return 'kuvakkeet';if(!/mobW/.test(mobTick.toString())||!/bowCrouch/.test(mobTick.toString()))return 'näkyvyys';if(!/MOB\.on/.test(aimHint.toString()))return 'aimHint';return true;})()===true);
     ck('v3.89 istuminen ja uni',(()=>{for(const t of ['tuoli','puupenkki','selkapenkki'])if(!SEATS[t])return 'istuin '+t;if(!PIECES.tuoli||PIECES.tuoli.cat!=='kalusto'||!PIECE_INFO.tuoli)return 'tuoli';
       if(!/sitStart/.test(interact.toString())&&!/sitStand/.test(interact.toString()))return 'E';if(!/sitHold/.test(updatePlayer.toString())||!/sitStand\(\)/.test(updatePlayer.toString()))return 'liike';
       if(!/,2000\)/.test(sleepAt.toString())||!/hold/.test(fadeTo.toString()))return 'uni 2 s';return true;})()===true);

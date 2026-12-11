@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.90';
+:root{--css-v:'3.94';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -570,7 +570,7 @@ button:focus,select:focus{outline:none}
 /* v1.49: Tallennettu-välähdys */
 #menu .mbtn.saved{border-color:#7fd0a0;box-shadow:0 0 0 1px rgba(127,208,160,.5),0 0 22px rgba(127,208,160,.45)}#menu .mbtn.saved .bLbl{color:#bff5d0}#menu .mbtn.saved .mIco{color:#bff5d0;text-shadow:0 0 8px #7fd0a0}
 /* v1.49 tiputusristikko */
-#dropRet{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;animation:drIn .25s ease backwards}   /* v2.05: ei 'both' – täyttötila ohitti JS:n vilkkumisen (style.opacity) */
+#dropRet{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;animation:drIn .25s ease backwards}   /* v2.05: ei 'both' – täyttötila ohitti JS:n vilkkumisen (style.opacity) */
 #dropRet svg{position:absolute;left:0;top:0;overflow:visible}
 #dropRet polyline,#dropRet line{fill:none;stroke:rgba(255,242,215,.92);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 #dropRet .sh{stroke:rgba(0,0,0,.5);stroke-width:3}#dropRet circle{fill:rgba(255,242,215,.95)}#dropRet circle.sh{fill:rgba(0,0,0,.5);stroke:none}
@@ -1326,6 +1326,9 @@ html.mob #invSide{display:none}
 html.mob #invGrid{height:auto}
 html.mob #buildhint{bottom:128px}
 html.mob .sld{touch-action:none}
+html.mob .panel .slot[data-g]{touch-action:none}   /* v3.92 raahaus sormella: ruudusta alkava veto ei vieritä paneelia */
+html.mob .slot.mbDrag{opacity:.35}   /* v3.92 raahattavan pinon lähtöruutu */
+html.mob #ghostIt.drag{width:56px;height:56px;margin:-84px 0 0 -28px;opacity:.95}   /* v3.92 haamu sormen yläpuolella (ei sormen alla piilossa) */
 html.mob .spH{display:none}
 @media (max-width:700px){html.mob:not(.rot) #bars .bar{width:96px}html.mob:not(.rot) #bars{gap:5px}}@media (max-height:700px){html.mob.rot #bars .bar{width:96px}html.mob.rot #bars{gap:5px}}
 
@@ -1341,6 +1344,7 @@ html.mobB.rot90,html.mob.rot90{--sal:env(safe-area-inset-top,0px);--sar:env(safe
 html.mobB.rotm,html.mob.rotm{--sal:env(safe-area-inset-bottom,0px);--sar:env(safe-area-inset-top,0px);--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-right,0px)}
 /* HUD ja valikot loven ja pyöristettyjen kulmien sisäpuolelle (zoomattu elementti skaalaa omat reunansa → jaetaan kertoimella) */
 html.mob #hud{left:calc(var(--sal) / var(--hudK,1));right:calc(var(--sar) / var(--hudK,1))}
+html.mob #cross{left:calc(50% + (var(--sar,0px) - var(--sal,0px)) / (2 * var(--hudK,1)))}   /* v3.91 KORJAUKSET 151: tähtäin näytön keskelle, vaikka turva-alueet ovat eri levyiset (HUD siirretty) */
 html.mob #floaters{left:calc(-1 * var(--sal,0px));right:calc(-1 * var(--sar,0px))}   /* v3.66 KORJAUKSET 137: maailmaan sidotut palkit/tekstit koko näytön koordinaatteihin (ei turva-alueen siirtymää) */
 html.mob .screen{padding-left:calc(clamp(16px,calc(var(--vw,1vw)*7),110px) + var(--sal) / var(--mobK,1));padding-right:calc(clamp(16px,calc(var(--vw,1vw)*7),110px) + var(--sar) / var(--mobK,1))}
 html.mob #menu .mView{left:calc(clamp(16px,calc(var(--vw,1vw)*6),100px) + var(--sal) / var(--mobK,1));right:calc(clamp(16px,calc(var(--vw,1vw)*5),90px) + var(--sar) / var(--mobK,1));top:calc(clamp(14px,calc(var(--vh,1vh)*4),40px) + var(--sat) / var(--mobK,1));bottom:calc(clamp(14px,calc(var(--vh,1vh)*4),40px) + var(--sab) / var(--mobK,1))}   /* v3.52 alivalikot turva-alueen sisään */

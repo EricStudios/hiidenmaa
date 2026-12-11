@@ -252,15 +252,19 @@ function maxStam(){return 100+(P.buffs.voima?25:0)+BON.stam+lvlBon().stam;}
 
 /* ---------------- INTERACTION ---------------- */
 let lookTarget=null;
+const SEAT_LOOK=[.05,.14];   // v3.94 istuinpaikan katsetoleranssi: säde m = t·0,05 + 0,14 (t = etäisyys kamerasta; muut kohteet t·0,27 + 0,35)
 function findInteract(){
-  if(P.sit)return{kind:'sit',label:'Nouse'};   // v3.90 istuessa E/Käytä nousee: kehote sen mukaan
+  if(P.sit)return null;   // v3.94 käyttäjä: istuessa ei kehotetta (E/Käytä, liike tai hyppy nousee silti – interact)
   const ray=camRay();let best=null,bs=1e9;
   // v1.40 (lista 4, kohta 23): arkut, tynnyrit, kirstut ja säkit vain kun tähtäin osuu tai on 15° sisällä (look)
   const consider=(x,y,z,obj,maxD=3.2,look)=>{const pd=dist2(x,z,P.pos.x,P.pos.z);if(pd>maxD*maxD)return;if(Math.abs(y-P.pos.y)>3)return;
-    _tmpV.set(x-ray.o.x,y-ray.o.y,z-ray.o.z);const t=_tmpV.dot(ray.d);if(t<0)return;const perp=_tmpV.lengthSq()-t*t;if(look&&Math.sqrt(Math.max(0,perp))>t*.27+.35)return;const sc=perp+pd*.08;if(sc<bs&&perp<2.2){bs=sc;best=obj;}};
+    _tmpV.set(x-ray.o.x,y-ray.o.y,z-ray.o.z);const t=_tmpV.dot(ray.d);if(t<0)return;const perp=_tmpV.lengthSq()-t*t;if(look&&Math.sqrt(Math.max(0,perp))>(look===2?t*SEAT_LOOK[0]+SEAT_LOOK[1]:t*.27+.35))return;const sc=perp+pd*.08;if(sc<bs&&perp<2.2){bs=sc;best=obj;}};
   for(const n of nodesNear(P.pos.x,P.pos.z,3.4,_nl))if(n.def.kind==='pick')consider(n.x,n.y+.3,n.z,{kind:'node',n,label:'Poimi '+n.def.label});
   for(const it of interactables)if(dist2(it.x,it.z,P.pos.x,P.pos.z)<it.r*it.r*1.6&&!(it.off&&it.off())){if(it.look===undefined){const l=String(typeof it.label==='function'?it.label():it.label||'');it.look=/arkku|tynnyri|kirstu|säkki/i.test(l);}consider(it.x,it.y,it.z,{kind:'it',it},it.r,it.look);}
-  for(const p of pieces){const l=pieceLabel(p);if(l&&dist2(p.x,p.z,P.pos.x,P.pos.z)<12)consider(p.x,p.y+.7,p.z,{kind:'piece',p,label:l},3,!!PIECES[p.t].store);}
+  /* v3.94 käyttäjä: Istu vain kun katse osuu istuinpaikkaan (look 2 = tarkka, SEAT_LOOK), jokainen paikka erikseen; myös hylätyn leirin hirsi */
+  const seat=p=>{const S=SEATS[p.t];if(dist2(p.x,p.z,P.pos.x,P.pos.z)>12)return;for(const o of S.sp){const w=sitW(p,o,0);consider(w.x,p.y+(p.sh||S.h),w.z,{kind:'seat',p,sp:o,label:'Istu'},2.4,2);}};
+  if(!P.inDun)for(const c of CAMPS)if(c.bench&&c.bench.seat)seat(c.bench.seat);
+  for(const p of pieces){if(SEATS[p.t]){seat(p);continue;}const l=pieceLabel(p);if(l&&dist2(p.x,p.z,P.pos.x,P.pos.z)<12)consider(p.x,p.y+.7,p.z,{kind:'piece',p,label:l},3,!!PIECES[p.t].store);}
   resinConsider(consider);   // v2.91 pihkapuut (vain aivan rungon vieressä)
   careConsider(consider);   // v3.08 kastelu ja madot (farm.js)
   for(const g of graves)if((g.dim||'world')===curDim())consider(g.x,g.y+.5,g.z,{kind:'grave',g,label:fitsAll(g.items)?'Kerää tavarasi hautakasasta':'Reppuun ei mahdu kaikkea – tee tilaa'},3.2,true);
@@ -289,6 +293,7 @@ function interact(){if(ENDG.lock)return;   /* v3.61 loppujakso */if(P.insp)inspe
   if(t.kind==='care'){careInteract(t);return;}   // v3.08 farm.js
   if(t.kind==='node'){const n=t.n,d=n.def,own=n.planted&&CROP_SEED[n.type];const c=own?GROUND_YIELD:rint(rng,d.n[0],d.n[1]);   /* v3.07 maahan istutettu: 2 + siemen (siemen vasta onnistuneen poiminnan jälkeen) */const left=invAdd(d.item,c);if(left>0){if(left<c)invRemove(d.item,c-left);msg('Reppu on täynnä – et voi poimia.','warn');return;}   /* v1.17: ei osittaista poimintaa (ennen loput hävisivät) */bump('picked');msg(`+${c-left} ${ITEMS[d.item].n}`,'loot');sfx('pickup');plSnd('kaytto','poiminta',PL_PICK());killNode(n);if(own)giveOrDrop(CROP_SEED[n.type],1,n.x,n.y+.5,n.z);return;}
   if(t.kind==='it'){t.it.use();return;}
+  if(t.kind==='seat'){sitStart(t.p,t.sp);return;}   // v3.94 istuinpaikka (myös leirin hirsi)
   // v0.93: hautakasa ei katoa koskaan itsestään. Jos kaikki mahtuu reppuun, tavarat otetaan kerralla; muuten kasa avautuu arkkuikkunaan
   // (ota mitä mahtuu, loput jäävät). Kun kasa on tyhjä, se vajoaa maahan (graveVanish) ja pääkallo poistuu kartalta.
   if(t.kind==='grave'){const g=t.g;if(fitsAll(g.items.filter(Boolean))){for(const s of g.items)if(s)invAdd(s.id,s.n,s.q||1);g.items.length=0;graveVanish(g);msg('Sait tavarasi takaisin.','loot');sfx('pickup');return;}

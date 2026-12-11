@@ -81,7 +81,7 @@ function slotBar(s){if(!s)return null;const d=ITEMS[s.id];if(d.cat==='shield'&&(
 let invBarDirty=false,uiBtn=0,uiBtnT=0;
 /* painallus kesken → taustalta tuleva täysi uudelleenpiirto odottaa vapautukseen (enintään 1,5 s), jotta klikkaus osuu samaan elementtiin */
 addEventListener('mousedown',e=>{uiBtn|=1<<e.button;uiBtnT=performance.now();},true);addEventListener('mouseup',e=>{uiBtn&=~(1<<e.button);},true);addEventListener('blur',()=>{uiBtn=0;});
-function uiBtnHeld(){return uiBtn!==0&&performance.now()-uiBtnT<1500;}
+function uiBtnHeld(){return (uiBtn!==0&&performance.now()-uiBtnT<1500)||!!(typeof MOB!=='undefined'&&MOB.sd&&MOB.sd.on);}   // v3.92 sormiraahaus: ei uudelleenpiirtoa kesken vedon
 function invBarsTick(){const els=[...document.querySelectorAll('#hotbar .slot')].map((el,i)=>[el,inv[i]]);
   for(const el of document.querySelectorAll('.panel:not([hidden]) .slot[data-g]')){const arr=typeof uxArr==='function'?uxArr(el.dataset.g):inv;els.push([el,arr&&arr[+el.dataset.i]]);}
   for(const [el,s] of els){const b=slotBar(s),f=el.querySelector('.fu');if(!b&&!f)continue;if(!b||!f||el.dataset.it!==(s&&s.id)){invDirty=true;return;}
@@ -372,7 +372,7 @@ function renderInv(){initSearch();renderEffects();
   upBtn($('#invUp'),PACK_UP[P.packLv+1],`Isompi reppu (taso ${P.packLv+2})`,()=>{setPack(P.packLv+1);msg('Reppu kasvoi!','loot');},'pack',
     [['Paikkoja',invN(),invN()+8],['Kantokyky',MAXW,MAXW+W_PACK]],renderInv,'Reppu',det);
   if(upPrev==='pack'){}
-  else if(!s&&typeof MOB!=='undefined'&&MOB.on){det.innerHTML='<h3>Tiedot</h3><div class="s">Napauta esinettä nähdäksesi sen tiedot. Napautus toiseen ruutuun siirtää.<br><br><b>Puolet pinosta:</b> napauta pinoa ja pidä sitten kohderuutua pohjassa. Valitun ruudun pito jakaa puolet tyhjään ruutuun.<br><br>Haarniska, vaatteet, kilpi ja nuolet otetaan käyttöön yhdellä napautuksella (keltainen reuna).<br><br>Pudota: valitse esine ja paina vasemman reunan Pudota-nappia.</div>';}   /* v3.50 mobiili: kosketusohje */
+  else if(!s&&typeof MOB!=='undefined'&&MOB.on){det.innerHTML='<h3>Tiedot</h3><div class="s">Napauta esinettä nähdäksesi sen tiedot. Napautus toiseen ruutuun siirtää, tai raahaa pino sormella (koko pino).<br><br><b>Puolet pinosta:</b> napauta pinoa ja pidä sitten kohderuutua pohjassa. Valitun ruudun pito jakaa puolet tyhjään ruutuun.<br><br>Haarniska, vaatteet, kilpi ja nuolet otetaan käyttöön yhdellä napautuksella (keltainen reuna).<br><br>Pudota: valitse esine ja paina vasemman reunan Pudota-nappia.</div>';}   /* v3.50 mobiili: kosketusohje */
   else if(!s){det.innerHTML='<h3>Tiedot</h3><div class="s">Napsauta esinettä nähdäksesi sen tiedot. Napsautus toiseen ruutuun siirtää, oikea napsautus ottaa puolet, voit myös raahata. Shift pohjassa oikean napin vapautus kohderuudussa: valitse siirrettävä määrä (1–9 heti).<br><br>Haarniska, vaatteet, kilpi ja nuolet otetaan käyttöön yhdellä napsautuksella (keltainen reunus).<br><br>Ruoka syödään pikapaikan numerolla (1–8).</div>';}
   else{const d=ITEMS[s.id];const q=s.q||1;
     const up=upgradeInfo(s),props=itemProps(s,q),open=up&&upPrev==='item'+selSlot;
@@ -643,20 +643,22 @@ function uxRerender(){if(openPanel==='inv')renderInv();else if(openPanel==='ches
 addEventListener('mousemove',e=>{mouseXY=[e.clientX,e.clientY];
   if(slotDrag&&!slotDrag.on&&Math.hypot(e.clientX-slotDrag.x,e.clientY-slotDrag.y)>DRAG_PX){slotDrag.on=true;selectFor(slotDrag.g,slotDrag.i,slotDrag.half);uxRerender();}   // v2.57: raahauksen alku hiljaa
   if(GHOST.style.display==='flex')updGhost();});
-addEventListener('mouseup',e=>{const d=slotDrag;slotDrag=null;if(!d||!d.on)return;dragEat=true;setTimeout(()=>dragEat=false,0);
+addEventListener('mouseup',e=>{const d=slotDrag;slotDrag=null;if(!d||!d.on)return;dragEat=true;setTimeout(()=>dragEat=false,0);slotDragDrop(d,e.clientX,e.clientY,e.shiftKey);});
+/* v3.92 raahauksen pudotus: hiiri (mouseup) ja puhelimen sormi (mobile.js mobDragEnd) käyttävät samaa sääntöä */
+function slotDragDrop(d,x,y,shift){
   const src=uxArr(d.g),a=src[d.i];if(!a){uxRerender();return;}
-  const t=document.elementFromPoint(e.clientX,e.clientY),sl=t&&t.closest('.slot[data-g]'),pan=openPanel==='chest'?$('#chest'):$('#inv');
+  const t=document.elementFromPoint(x,y),sl=t&&t.closest('.slot[data-g]'),pan=openPanel==='chest'?$('#chest'):$('#inv');
   const hb=t&&t.closest('#hotbar .slot');   /* pikapalkki = repun 8 ensimmäistä ruutua */
   const mv=d.half?moveHalf:moveSlot;
   /* v2.33: pieni liike napsautuksen aikana (>6 px) aloitti raahauksen, joka pudotti omaan ruutuun ja tyhjensi valinnan → valinta säilyy */
   if(sl&&sl.dataset.g===d.g&&+sl.dataset.i===d.i){selectFor(d.g,d.i,d.half);uxRerender();updGhost();return;}
   /* v2.29: oikealla raahattu ja Shift pohjassa vapautettaessa → slider (montako siirtyy kohderuutuun) */
-  if((sl||hb)&&d.half&&e.shiftKey){const da=sl?uxArr(sl.dataset.g):inv,di=sl?+sl.dataset.i:[...hb.parentNode.children].indexOf(hb);if(splitOpen(src,d.i,da,di,e.clientX,e.clientY))return;}
+  if((sl||hb)&&d.half&&shift){const da=sl?uxArr(sl.dataset.g):inv,di=sl?+sl.dataset.i:[...hb.parentNode.children].indexOf(hb);if(splitOpen(src,d.i,da,di,x,y))return;}
   if(sl){mv(src,d.i,uxArr(sl.dataset.g),+sl.dataset.i);}
   else if(hb){mv(src,d.i,inv,[...hb.parentNode.children].indexOf(hb));}
   else if(pan&&!pan.contains(t)){const k=d.half?Math.floor(a.n/2):a.n;if(a.eq&&k>=a.n){a.eq=false;}playerDrop(a.id,k,a.q,a);a.n-=k;if(a.n<=0)src[d.i]=null;sfx('pickup',.8,.5);msg(`Pudotit: ${ITEMS[a.id].n}${k>1?' ×'+k:''}`);}
   else{uxRerender();updGhost();return;}
-  selSlot=-1;selHalf=false;chestSel=null;invDirty=true;updateGear();uxRerender();updGhost();});
+  selSlot=-1;selHalf=false;chestSel=null;invDirty=true;updateGear();uxRerender();updGhost();}
 addEventListener('click',e=>{if(dragEat){dragEat=false;e.stopPropagation();e.preventDefault();}},true);
 addEventListener('contextmenu',e=>{if(dragEat){e.stopPropagation();e.preventDefault();}},true);   // v1.30: oikealla raahauksen jälkeinen contextmenu
 // v1.31: Q pudottaa hiiren alla olevan esineen (repussa ja arkussa) ilman valintaa: Q yksi, Shift+Q koko pino.
@@ -835,7 +837,7 @@ let dropT=0;
 let aimBlink=false;try{aimBlink=localStorage.getItem('hiidenmaa_aimblink')==='1';}catch(e){}
 function aimBlinkToggle(){aimBlink=!aimBlink;try{localStorage.setItem('hiidenmaa_aimblink',aimBlink?'1':'0');}catch(e){}aimHintK='';sfx('pickup',1.6,.3);msg(`Tähtäimen vilkkuminen ${aimBlink?'päällä':'pois'}.`);}
 function aimBlinkOp(){if(!aimBlink)return 1;const t=(performance.now()/1000)%6;return t<3?.55+.45*sstep(0,.4,t):1-.45*sstep(3,3.4,t);}
-function updDropRet(dt){const el=$('#dropRet');if(!el)return;const on=P.drawing&&bowCrouch()&&(P.bowDraw||0)>=1&&state==='play'&&!P.dead;
+function updDropRet(dt){const el=$('#dropRet');if(!el)return;const on=P.drawing&&bowCrouch()&&(P.bowDraw||0)>=1&&state==='play'&&!P.dead&&!$('#hud').hidden;
   aimHint(on);if(!on){if(!el.hidden){el.hidden=true;el.innerHTML='';}return;}
   if(el.hidden){el.hidden=false;dropT=0;}el.style.opacity=aimBlinkOp();dropT-=dt||.016;if(dropT>0)return;dropT=1/30;
   const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,T=bowTraj(),pr=v=>{const q=_prV.copy(v).project(camera);return q.z>1?null:{x:(q.x+1)/2*W,y:(1-q.y)/2*H};};
@@ -847,11 +849,17 @@ function updDropRet(dt){const el=$('#dropRet');if(!el)return;const on=P.drawing&
     if(st==='Pisteet')h+=`<circle class="sh" cx="${f(p.x)}" cy="${f(p.y)}" r="2.4"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.6"/>`+lab;
     else{h+=`<line class="sh" x1="${f(p.x-w/2)}" y1="${f(p.y)}" x2="${f(p.x+w/2)}" y2="${f(p.y)}"/><line x1="${f(p.x-w/2)}" y1="${f(p.y)}" x2="${f(p.x+w/2)}" y2="${f(p.y)}"/>`;if(st!=='Kevyt'||last||i%2===1)h+=lab;}});
   if(ld&&ld.y>cy&&ld.y<H)h+=`<text class="land" x="${f(ld.x)}" y="${f(ld.y+4)}" text-anchor="middle">▼</text><text class="land s" x="${f(ld.x+9)}" y="${f(ld.y+4)}">${T.land.d} m</text>`;
+  /* v3.93 #dropRet on #hudin ulkopuolella (ei CSS-zoomia, ei turva-aluesiirtymää): koordinaatit suoraan näytön pikseleinä kaikilla selaimilla (iPhonen Safari zoomaa eri tavalla, KORJAUKSET 151) */
   el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${h}</svg>`;}
+/* v3.91 #hud:n CSS-zoom (--hudK) sellaisenaan: sama arvo kuin tyylissä (hudScaleApply pyöristää) */
+function hudZoomK(){return parseFloat(document.documentElement.style.getPropertyValue('--hudK'))||1;}
 // täyden vedon ohjeet: C (kyykky / nouse); Z (vaihda tähtäin) vain kyykyssä
 let aimHintK='';
 function aimHint(crouchOn){const el=$('#aimHint');if(!el)return;const full=P.drawing&&(P.bowDraw||0)>=1&&state==='play'&&!P.dead&&hintL2();   /* v2.06: näppäinopasteet pois → ei ohjeita */
   const k=full?(bowCrouch()?'c'+aimSt:'s')+aimBlink:'';if(k===aimHintK)return;aimHintK=k;el.hidden=!full;if(!full)return;
+  if(typeof MOB!=='undefined'&&MOB.on){const ic=n=>`<kbd class="mkI" data-mk="1">${mobSvg(n)}</kbd>`;   /* v3.92 puhelimella omat napit (Tähtäin/Vilkku yläreunassa, Kyykky) */
+    el.innerHTML=bowCrouch()?`<span>${ic('crouch')}Nouse ylös</span><span>${ic('aim')}Tähtäin: ${AIM_ST[aimSt]} (${aimSt+1}/${AIM_ST.length})</span><span>${ic('blink')}Vilkkuminen: ${aimBlink?'päällä':'pois'}</span>`
+      :`<span>${ic('crouch')}Kyykkyyn: tarkka laukaus ja lentorata</span>`;return;}
   el.innerHTML=bowCrouch()?`<span><kbd>${keyLabel(BIND.crouch)}</kbd>Nouse ylös</span><span><kbd>${keyLabel(BIND.down)}</kbd>Tähtäin: ${AIM_ST[aimSt]} (${aimSt+1}/${AIM_ST.length})</span><span><kbd>${keyLabel(BIND.remove)}</kbd>Vilkkuminen: ${aimBlink?'päällä':'pois'}</span>`
     :`<span><kbd>${keyLabel(BIND.crouch)}</kbd>Kyykkyyn: tarkka laukaus ja lentorata</span><span><kbd>${keyLabel(BIND.remove)}</kbd>Vilkkuminen: ${aimBlink?'päällä':'pois'}</span>`;}
 /* v2.29 SIIRTOSLIDER (käyttäjä): oikealla raahattu tai valittu pino + Shift pohjassa oikean napin vapautuessa kohderuudun päällä → uusi ruutu,

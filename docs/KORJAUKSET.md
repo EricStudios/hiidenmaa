@@ -1001,3 +1001,15 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** v2.70-rivi olettaa, että tavallisten (ei harvinaisten) reseptien taso on ≤ 7.
 - **Korjaus:** tarkoituksellinen myöhäinen resepti suljetaan riviltä nimeltä (`r.id!=='kalmanuhri'`). Uudet tasolla > 30 aukeavat reseptit → lisää sama poikkeus.
 - **Muista:** ylimmän tason `const`, jota AIEMMIN ladattu tiedosto käyttää latausaikana (IIFE), on määriteltävä siinä tiedostossa (TDZ) – esim. `POI_LIDS` on story.js:ssä, ei cycle.js:ssä.
+
+## 151. Kyykkytähtäimen viivasto väärässä kohdassa puhelimella (v3.91)
+- **Oire:** Samsungilla (ja muilla puhelimilla) jousen kyykkytähtäimen lentorataviivasto näkyi pelaajan pään kohdalla, ei tähtäimen alla. Kameran reiän tai loven puolella myös keskitähtäin oli sivussa.
+- **Syy:** `#dropRet` on `#hud`in sisällä. `#hud` on zoomattu (`zoom:var(--hudK)`, puhelimella noin 0,6–0,7), ja puhelimella sitä on siirretty turva-alueen verran (`left:--sal/--hudK`). SVG piirrettiin näytön pikseleinä (`innerWidth`/`innerHeight`), joten kaikki kutistui kohti vasenta yläkulmaa. Esimerkiksi Galaxy S24:llä keskikohta oli 263 px eikä 390 px, ja ensimmäinen merkki oli 60 px liian ylhäällä. `#cross` (left 50 %) oli keskellä HUD-laatikkoa, ei näyttöä.
+- **Korjaus:** `updDropRet` piirtää `<svg width=W/k height=H/k viewBox="sal 0 W H">`, jossa `k = hudZoomK()` (sama `--hudK` kuin tyylissä) ja `sal = mobSafe().l`. Näin viewBox palauttaa näytön pikselit. `html.mob #cross{left:calc(50% + (--sar − --sal) / (2·--hudK))}`.
+- **v3.93 jatko (iPhone):** viewBox-kompensointi toimi Chromiumissa, mutta iPhonella viivasto oli yhä väärässä kohdassa (Safarin CSS-zoom eri). Lopullinen korjaus: `#dropRet` siirrettiin #hudin ulkopuolelle (body-taso, `position:fixed`), jolloin SVG piirretään suoraan näytön pikseleinä (`viewBox 0 0 W H`) – ei riippuvuutta zoomin toteutuksesta. Näytön keskelle sidottu grafiikka kannattaa pitää #hudin ulkopuolella.
+- **Muista:** maailmaan tai näytön keskelle sidottu HUD-grafiikka ei saa olettaa, että `#hud` = näyttö. Käytä `#floaters`ia (zoom 1/hudK, KORJAUKSET 137) tai muunna koordinaatit kuten yllä. Tietokoneella vika näkyy vain, jos HUD-koko ≠ 100 %.
+
+## 152. Sormiraahaus katkeaa, jos paneeli piirtyy uudelleen kesken vedon (v3.92)
+- **Riski (huomattu suunnitellessa):** kosketustapahtumat (`touchmove`/`touchend`) kohdistuvat elementtiin, jossa kosketus alkoi. Jos repun ruudut piirretään uudelleen (`renderInv`, innerHTML), alkuperäinen elementti irtoaa DOMista, eikä `document`-kuuntelija enää saa vetoa tai nostoa → haamu jää ruudulle.
+- **Ratkaisu:** `mobile.js` lisää `touchmove`/`touchend`/`touchcancel`-kuuntelijat suoraan kosketuksen kohteeseen (`e.target`, passive:false) ja poistaa ne lopussa; `uiBtnHeld()` palauttaa tosi, kun `MOB.sd.on`, joten paneeli ei piirry uudelleen kesken vedon. Pudotus yhteisellä `slotDragDrop`illa (sama kuin hiiri).
+- **Muista:** uusi puhelimen veto-ele paneelissa → kuuntelijat kohteeseen ja uudelleenpiirto tauolle vedon ajaksi.

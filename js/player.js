@@ -545,13 +545,13 @@ function dreamHint(){if(P.dead)return;const mx=MAP.moor[0]*WS,mz=MAP.moor[1]*WS,
    sitten eteen, taakse ja sivuille (sitFree: maa samalla tasolla ±0,6 m, ei törmäystä). Penkillä kaksi paikkaa (sp), lähin valitaan.
    back = selkänoja (istuin katsoo +z:aan); ilman selkänojaa istutaan sille puolelle, jolla pelaaja on. Fysiikka ennallaan: paikka lukitaan
    törmäysten jälkeen (sitHold). */
-const SEATS={tuoli:{h:.47,sp:[0],back:1},puupenkki:{h:.48,sp:[-.4,.4]},selkapenkki:{h:.5,sp:[-.4,.4],back:1}},SIT_T=.45;
+const SEATS={tuoli:{h:.47,sp:[0],back:1},puupenkki:{h:.48,sp:[-.4,.4]},selkapenkki:{h:.5,sp:[-.4,.4],back:1},leiripenkki:{h:.57,sp:[-.4,.4]}},SIT_T=.45;   // v3.94 leiripenkki = hylätyn leirin hirsi (story.js c.bench.seat, oma korkeus sh)
 const sitW=(p,lx,lz)=>{const a=p.rot*Math.PI/4;return{x:p.x+lx*Math.cos(a)+lz*Math.sin(a),z:p.z-lx*Math.sin(a)+lz*Math.cos(a)};};
-function sitStart(p){const S=SEATS[p.t];if(!S||P.sit||P.dead||P.swim)return false;
+function sitStart(p,sp){const S=SEATS[p.t];if(!S||P.sit||P.dead||P.swim)return false;   /* v3.94 sp = katsottu istuinpaikka */
   const a=p.rot*Math.PI/4,dx=P.pos.x-p.x,dz=P.pos.z-p.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);
-  let best=S.sp[0];for(const o of S.sp)if(Math.abs(o-lx)<Math.abs(best-lx))best=o;
+  let best=S.sp[0];if(sp!==undefined&&S.sp.includes(sp))best=sp;else for(const o of S.sp)if(Math.abs(o-lx)<Math.abs(best-lx))best=o;
   const w=sitW(p,best,0),fwd=S.back||lz>=0?1:-1,yaw=a+(fwd>0?0:Math.PI);
-  P.sit={p,x:w.x,z:w.z,y:p.y,h:S.h,yaw,fx:P.pos.x,fz:P.pos.z,fy:P.yaw,t:0,lx:best,fwd};P.vel.set(0,0,0);P.vy=0;P.crouch=false;
+  P.sit={p,x:w.x,z:w.z,y:p.y,h:p.sh||S.h,yaw,fx:P.pos.x,fz:P.pos.z,fy:P.yaw,t:0,lx:best,fwd};P.vel.set(0,0,0);P.vy=0;P.crouch=false;
   plSnd('kaytto','poiminta',{v:.3});return true;}
 function sitFree(x,z,y){const g=groundAt(x,z,.38,y);if(Math.abs(g-y)>.6)return false;const hl=[],q={x,z};collideXZ(q,.38,1.8,g,hl);return !hl.length&&Math.hypot(q.x-x,q.z-z)<.01;}
 function sitStand(){const S=P.sit;if(!S)return;P.sit=null;P.sitK=0;const p=S.p,a=p.rot*Math.PI/4;
@@ -562,7 +562,7 @@ function sitStand(){const S=P.sit;if(!S)return;P.sit=null;P.sitK=0;const p=S.p,a
   let ok=null;for(const [x,z] of cands)if(sitFree(x,z,S.y)){ok=[x,z];break;}
   if(!ok)ok=[S.fx,S.fz];const g=groundAt(ok[0],ok[1],.38,S.y);P.pos.set(ok[0],g,ok[1]);P.vel.set(0,0,0);P.vy=0;P.onGround=true;
   P.yaw=Math.atan2(ok[0]-S.x,ok[1]-S.z);}
-function sitHold(dt){const S=P.sit;if(!S)return;if(!pieces.includes(S.p)||P.dead||P.swim){P.sit=null;P.sitK=0;return;}
+function sitHold(dt){const S=P.sit;if(!S)return;if(!(S.p.camp||pieces.includes(S.p))||P.dead||P.swim){P.sit=null;P.sitK=0;return;}
   S.t+=dt;const k=sstep(0,SIT_T,S.t);P.sitK=k;P.pos.set(S.x,S.y,S.z);P.vel.set(0,0,0);P.vy=0;P.onGround=true;P.kbx=P.kbz=0;P.yaw=lerpAngle(S.fy,S.yaw,k);}
 function sleepAt(p){
   P.spawn={x:p.x,z:p.z};msg('Herätyspaikka asetettu.','loot');

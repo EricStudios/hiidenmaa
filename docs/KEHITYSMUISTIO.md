@@ -3,7 +3,27 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.90, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.94, 11.12.2026)
+
+- **Versio 3.94 – istuminen: leirin hirsi, ei nousukehotetta, tarkka katse** (käyttäjä 11.12., kuva iPhonelta: "hylätyn leirin hirren päälle pääsee istumaan … kun istuu ei ole opastetta miten mennään seisomaan, ei millään käyttöjärjestelmällä … istumiselle vinkki vain jos katsoo kohtisuoraan istumispaikkaa, pieni error sallittu"):
+  1. **Hylätyn leirin istuinhirsi** istuttava: `SEATS.leiripenkki` (2 paikkaa ±0,4 m, ei selkänojaa), story.js `c.bench.seat` (näennäinen osa: `rot` = hirren kulma, oma istuinkorkeus `sh`, `camp:1` → `sitHold` ei vaadi `pieces`-listaa).
+  2. **Istuessa ei kehotetta** (`findInteract` → null kaikilla alustoilla). Nousu kuten ennen: E / Käytä-nappi / liike / hyppy; puhelimella myös napautus ruutuun (`mobTapAct`).
+  3. **Istu-vinkki vain istuinpaikkaan katsottaessa**: jokainen paikka (`sp`) erikseen, katseen säde `SEAT_LOOK` = t·0,05 + 0,14 m (t = etäisyys kamerasta; muut kohteet t·0,27 + 0,35), pelaajasta enintään 2,4 m; istutaan katsottuun paikkaan (`sitStart(p,sp)`, `kind:'seat'`).
+  4. **Testit:** tietokone + Galaxy S24: tarkka katse kumpaankin paikkaan → Istu, 0,25 m sivuun → Istu, 0,45 m ja 0,75 m → ei, paikkojen välissä → ei; istuu hirrellä (korkeus 0,6 m, kuva), kehote tyhjä, E nousee vapaalle paikalle; tuoli 0 / 0,2 m → Istu, 0,4 / 0,7 m → ei; puhelimen napautus istuessa nousee; tarkistus KAIKKI OK.
+
+
+- **Versio 3.93 – kyykkytähtäin varmasti oikeaan kohtaan myös iPhonella** (käyttäjä 11.12., kuva iPhonelta: viivasto "40 / 136 m ▼" pään kohdalla vasemmalla ylhäällä + "Iphonella on myös sama ongelma"): v3.91:n korjaus nojasi #hudin CSS-zoomin laskemiseen takaisin, ja iPhonen Safari (WebKit) käsittelee zoomia eri tavalla kuin Chromium. Nyt `#dropRet` on kokonaan **#hudin ulkopuolella** (index.html, `position:fixed`), joten zoom ja turva-aluesiirtymä eivät koske sitä: SVG = näytön pikselit (`viewBox 0 0 W H`). Piilossa, kun #hud on piilossa. Testi: tietokone (HUD 100 % ja 80 %), Galaxy S24 vaaka/pysty turva-alueella 36 px, iPhone 13 vaaka (lovi 47 px) ja pysty (kierretty), iPhone 14 Pro Max vaaka → viivasto tasan näytön keskellä ja merkit lentoradan projektion kohdalla; tarkistus KAIKKI OK (KORJAUKSET 151).
+
+
+- **Versio 3.92 – esineiden raahaus sormella + kyykkytähtäimen napit puhelimella** (käyttäjä 11.12.: "mobiilille inventoryihin … dragaamalla liikuttaa itemeitä … jos liikuttaa sivuille niin ei puolita" + "tähtäimiä pystyy muuttamaan kyykyssä napista tietokoneella … toimii myös puhelimella, oma nappi ja myös vilkkumiselle"):
+  1. **Raahaus sormella** (mobile.js `MOB.sd`/`mobDragMove`/`mobDragEnd`, `MOB_DRAG_PX` 10): repun/arkun ruudusta alkava veto yli 10 px nostaa koko pinon sormen yläpuolelle (`#ghostIt.drag`), kohderuutu näyttää vihjeen (Siirrä/Yhdistä/Vaihda), nosto pudottaa. Veto peruu pitkän painalluksen puolituksen (`mobSlotH`) – myös jos pito ehti jo valita puolikkaan, raahaus siirtää koko pinon. Pudotus samalla säännöllä kuin hiirellä (`slotDragDrop`, ui.js). Kuuntelijat kosketuksen kohteeseen (paneeli ei piirry uudelleen kesken vedon: `uiBtnHeld` + `MOB.sd`, KORJAUKSET 152). Napautus–napautus-siirto ja pito-puolitus ennallaan.
+  2. **Tähtäinnapit** (`MOB_BTNS` `aimS`/`aimB`, ryhmä `#mobW` yläreunassa): näkyvät vain jousi kädessä kyykyssä; Tähtäin = `aimStyleNext` (napissa nykyinen tyyli), Vilkku = `aimBlinkToggle` (nappi palaa, kun päällä). Toimivat toisella sormella jousta jännittäessä. Kyykkyohje (`aimHint`) puhelimella nappien kuvakkeilla.
+  3. **Testit:** Galaxy S24 vaaka ja iPhone 13 pysty (kierretty) oikeilla kosketuksilla (CDP): siirto, pito + sivuveto (ei puolitusta), yhdistäminen, vaihto, napautus-siirto, pito-puolitus; jousi vedettynä + toinen sormi Tähtäin/Vilkku → tyyli 1→2, vilkku päälle, jousi pysyy vedettynä ja laukeaa; v3.91-tähtäin näytön keskellä; tietokoneen hiiriraahaus ennallaan; tarkistus KAIKKI OK; full157 kartat 0 ja 3.
+  4. Rajoitus: vaakapuhelimella pikapalkki on repun alla (pikapalkki = repun ensimmäinen rivi, siirto sinne repussa).
+
+
+- **Versio 3.91 – kyykkytähtäin oikeaan kohtaan puhelimella** (käyttäjä 11.12., Samsung-beta: "kun ampuu jousipyssyllä ja on kyykyssä … tähtäin on väärässä kohtaa, pelaajan takana tai pään kohdalla"): lentorataviivasto (`#dropRet`) muunnetaan #hud:n zoomista (`hudZoomK`) ja turva-alueen siirtymästä takaisin näytön pikseleihin (viewBox), keskitähtäin `html.mob #cross` turva-alueiden erotuksen verran (KORJAUKSET 151). Testi: Galaxy S24 vaaka/pysty, kameran reikä 36 px, iPhone 13 (lovi 47 px) ja tietokone → viivaston keskikohta = näytön keskikohta ±0,1 px ja ensimmäinen merkki täsmälleen lentoradan projektion korkeudella (ennen Galaxyllä 127 px vasemmalla ja 60 px ylempänä). Tietokoneen näkymä ennallaan (HUD 100 %).
+
 
 - **Versio 3.90 – myöhäiset esineohjeet piilossa tasoon 35, istuessa kehote "Nouse"** (käyttäjä 11.12.: "itemit joiden reseptit aukeaa 35 levelin jälkeen (ei rakennettavia) ei voi löytää hakemalla tai niitä ei suositella … ennen kuin on yli 35 level"):
   1. `RCP_HIDE_LVL` 35 / `recipeHidden` (progress.js) → `recipeKnown` (ui.js): tason ≥ 35 esineohjeet (nyt Kalmanuhri, taso 40) eivät näy valmistuksen haussa, välilehdillä, ehdotuksissa eikä J-paneelin tasolistassa ennen tasoa 35. Tasolta 35 ne näkyvät (lukittuna "Taso 40"). Rakennusosiin ei kosketa. J-listan tason 35 rivi ennen tasoa 35: "??? – jotain outoa paljastuu" (koetusten nimi paljastuu vasta tasolla 35).
@@ -680,6 +700,19 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.94 (käyttäjä 11.12.: istuminen)
+- player.js `SEATS.leiripenkki`, `sitStart(p,sp)`, `h:p.sh||S.h`, `sitHold` hyväksyy `S.p.camp`; story.js `c.bench.seat`; actions.js `findInteract` istuessa null, istuimet `kind:'seat'` + tarkka katse `look===2`/`SEAT_LOOK` [0,05, 0,14]; mobile.js napautus istuessa → nousu. Tarkistusrivit v3.94 (korvaa v3.90 "Nouse").
+
+### v3.93 (käyttäjä 11.12.: iPhone, kyykkytähtäin)
+- `#dropRet` pois #hudista (index.html), `position:fixed` (style.css), `updDropRet` piirtää näytön pikseleinä ilman zoomin kompensointia (ui.js). KORJAUKSET 151 täydennetty, tarkistusrivi v3.91 päivitetty.
+
+### v3.92 (käyttäjä 11.12.: raahaus sormella, tähtäinnapit)
+- mobile.js `MOB.sd`/`mobDragMove`/`mobDragEnd`/`mobDragHover`, `MOB_DRAG_PX` 10; ui.js `slotDragDrop` (yhteinen hiiren kanssa), `uiBtnHeld` huomioi `MOB.sd`; style.css `html.mob .panel .slot[data-g]{touch-action:none}`, `.mbDrag`, `#ghostIt.drag`.
+- `MOB_BTNS` `aimS`/`aimB` (ryhmä `w` → `#mobW`), kuvakkeet `MOB_ICO.aim`/`blink`, `aimHint` mobiilihaara. KORJAUKSET 152, tarkistusrivit v3.92.
+
+### v3.91 (käyttäjä 11.12.: Samsung, kyykkytähtäin)
+- `updDropRet` viewBox + `hudZoomK()` (ui.js), `html.mob #cross` (style.css). KORJAUKSET 151, tarkistusrivi v3.91.
 
 ### v3.90 (käyttäjä 11.12.: myöhäiset ohjeet piilossa)
 - `RCP_HIDE_LVL`/`recipeHidden` (progress.js) + `recipeKnown` (ui.js); J-listan koetusrivi piilossa ennen tasoa 35; `findInteract` → `{kind:'sit',label:'Nouse'}`. Tarkistusrivit v3.90 ×2.
