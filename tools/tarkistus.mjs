@@ -728,6 +728,16 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         if(inspectStart()!==false)return 'vasara tarkastelee';if(typeof repairTick!=='function'||typeof repairHintHtml!=='function'||typeof REP!=='object')return 'REP';
         const p={t:'seina',hp:10};if(!repairNeed(p)||repairNeed({t:'seina',hp:PIECES.seina.hp}))return 'repairNeed';const c=repairCost(p);if(!c.puu)return 'hinta';
         if(!/mb_brep:bld\|\|rp/.test(mobTick.toString()))return 'mobiilin Korjaa-nappi';}finally{for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();}return true;})()===true);
+    // v3.99 käyttäjä: korjaus yhtä kallis kaikilla laitteilla – F ja puhelimen Korjaa-nappi samaa reittiä, ei alustaehtoja hinnassa
+    ck('v3.99 korjaus sama kaikilla alustoilla',(()=>{for(const f of [repairCost,repairNeed,repairLooked,lookedPiece])if(/MOB|mobile|isMob|touch/.test(f.toString()))return f.name+' riippuu alustasta';
+      const B=MOB_BTNS.find(x=>x[0]==='brep');if(!B||!/mobKey\(BIND\.repair\)/.test(String(B[4].tap)))return 'Korjaa-nappi ei ole F';
+      const sv=inv.slice(),ol=window.lookedPiece,st=state,lk=locked,bz=window.__ldBusy;const x=P.pos.x+170,z=P.pos.z+170,pc=addPiece('seina',x,terrainH(x,z),z,0);
+      try{for(let i=0;i<inv.length;i++)inv[i]=null;invAdd('vasara',1);inv.find(s=>s&&s.id==='vasara').eq=true;invAdd('puu',50);updateGear();window.lookedPiece=()=>pc;state='play';locked=true;window.__ldBusy=0;
+        const pay=[];for(const how of ['F','nappi']){pc.hp=PIECES.seina.hp*.2;const c=repairCost(pc),n0=invCount('puu');
+          if(how==='F')dispatchEvent(new KeyboardEvent('keydown',{code:BIND.repair,key:'f',bubbles:true}));else B[4].tap();
+          if(pc.hp<PIECES.seina.hp-.5)return how+' ei korjannut';pay.push((n0-invCount('puu'))+'/'+c.puu);}
+        return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
+      finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v3.96 käyttäjä: puhelimella pomopalkki pienempi ja kiinni yläreunan napeissa (tietokoneella ennallaan)
     ck('v3.96 mobiilin pomopalkki',(()=>{if(typeof MOB_BB_GAP!=='number'||MOB_BB_GAP>3)return 'rako';if(!/MOB_BB_GAP/.test(mobMsgPos.toString()))return 'mobMsgPos';let w=false,n=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules){if(r.selectorText==='html.mob #bossbar'&&/54\)/.test(r.cssText))w=true;if(r.selectorText==='html.mob #bossbar .name'&&/19px/.test(r.cssText))n=true;}}catch(e){}}if(!w||!n)return 'css html.mob #bossbar';return true;})()===true);
     // v3.95 käyttäjä: ongella (ei kelaa) ei kelaus- eikä jarruääniä; virvelillä kyllä
