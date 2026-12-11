@@ -717,6 +717,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       for(const id of Object.keys(ITEMS)){let m=null;try{m=makeHeld(id);}catch(e){}if(m&&m.isObject3D&&zfightScan(m).length)bad.push('käsi '+id);}
       for(const t of ['metso','ylimys']){if(!MOBDEF[t])continue;const f=MOBDEF[t].fig();zfightFix(f.g,'m|'+t);if(zfightScan(f.g).length)bad.push('olento '+t);}
       return bad.length?bad.slice(0,8).join(', '):true;})()===true);
+    ck('v3.99 mobiilin paneelit ja kalakirja mahtuvat',(()=>{if(typeof fbFit!=='function'||typeof fbFitIn!=='function')return 'fbFit puuttuu';if(!String(fishBookRender).includes('fbFit()'))return 'fishBookRender ei sovita';
+      if(!String(mobTick).includes('fbFit'))return 'kierto ei sovita kirjaa';const R=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules];}catch(e){return [];}});
+      if(!R.some(r=>r.selectorText==='html.mob .panel:not(#inv)'&&r.style.boxSizing==='border-box'))return 'html.mob .panel box-sizing puuttuu';
+      if(!R.some(r=>r.selectorText==='html.mob .fbBook .fbPg.R'&&r.style.display==='block'))return 'mobiilin aukeama puuttuu';
+      if(MOB.on)return true;const bk=document.querySelector('#fishP .fbBook');return !bk||!bk.style.height||'tietokoneen kirjalla mobiilikorkeus';})()===true);
     // v3.97 käyttäjä: rakennusten korjaus kohdistuu tähtäimen osoittamaan osaan; F/Korjaa korjaa vasaralla (ennen equipped().cat → aina tarkastelu, KORJAUKSET 153)
     ck('v3.97 korjaus tähtäimen kohteeseen',(()=>{if(/equipped\('weapon'\);if\(w&&w\.cat==='hammer'/.test(inspectStart.toString()))return 'inspectStart equipped().cat';
       const sv=inv.slice();try{for(let i=0;i<inv.length;i++)inv[i]=null;invAdd('vasara',1);inv.find(x=>x&&x.id==='vasara').eq=true;if(curWeapon().cat!=='hammer')return 'vasara';

@@ -3,8 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.98, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.99, 11.12.2026)
 
+- **Versio 3.99 – puhelimen ikkunat ja kalakirja mahtuvat näytölle** (käyttäjä 11.12., iPhone-kuva: kalakirjan sivut leikkautuivat ja ruksi oli sivun päällä; "Sovita kalakirjakin mobiiliversioon paremmin. Katso kaikkien muidenkin inventorymenujen avautuminen oikein. Skaalaus").
+  1. **Vika (KORJAUKSET 155):** `html.mob .panel` max-height ei sisältänyt täytettä ja reunaa (content-box) → arkku, sulatusuuni ja Taso ja saavutukset olivat 10–25 px näyttöä korkeampia. Nyt `box-sizing:border-box` (vain html.mob).
+  2. **Kalakirja (fishbook.js `fbFit`/`fbFitIn`, `FB_FIT_MIN` .62, `FB_FIT_PAD` 16):** aina aukeama (2 sivua), kirjan korkeus täyttää vapaan tilan (mitataan näytön pikseleinä, zoom + mobPanelFit-skaala huomioitu), sivun sisältö pienenee zoomilla mahtumaan, loput vieritettävissä sormella (ei palkkia). Ruksi kehyksessä sivujen yläpuolella. Kierto/koko muuttuu → mobTick kutsuu fbFit (`MOB.fbK`).
+  3. Taso-ikkunan "Taso 1" ei rivity pienellä näytöllä.
+  4. Mitattu 10 ikkunaa × iPhone 13, 14 Pro Max, SE, Galaxy S9+ (vaaka) + kierretty iPhone 13: kaikki näytön sisällä, kalakirjan sivut eivät leikkaudu. Tietokone ennallaan (Taso-ikkuna on 1280×720:llä 5 px näyttöä korkeampi jo ennestään – ei muutettu, koska tietokoneen näkymä ei saa muuttua).
+  5. Tarkistusrivi 'v3.99 mobiilin paneelit ja kalakirja mahtuvat'.
 - **Versio 3.98 – päällekkäiset pinnat (z-fighting) pois** (käyttäjä 11.12.: "uusissa itemeissä on semmoisia että objektit jakaa saman pinnan … ainakin juhlapöytä … katso kaikki mahdolliset tällaisten virheiden välttäminen").
   1. Uusi tiedosto `js/zfight.js` (ladataan render.js:n jälkeen): `zfightScan` + `zfightFix` (pienempi osa tasoittain `ZF_GROW` 4 mm vain päällekkäisen pinnan akselilla, välimuisti `ZF_CACHE`). Käytössä rakennusosissa, käsiesineissä, olennoissa, arkuissa, upponeessa arkussa ja haarniskoissa (vain haarniskan osat). KORJAUKSET 154.
   2. Työkalu `tools/zfight.mjs` (RAW=1 ilman korjausta, EXTRA=1 olennot + maailman paikat, ONLY=…): ennen 46 kohdetta / 233 paria, nyt ZFIGHT OK. Ensimmäinen rakennus per tyyppi ≤ 21 ms (haku), sen jälkeen välimuistista.
@@ -712,6 +718,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.99 (käyttäjä 11.12.: puhelimen kalakirja ja ikkunat)
+- style.css `html.mob .panel:not(#inv){box-sizing:border-box}` (KORJAUKSET 155), mobiilin kalakirjan tyylit (aukeama, ruksi kehyksessä, pienempi sivun täyte, `.fbIn` vieritys), `#progP .lv` nowrap; fishbook.js `fbFit`/`fbFitIn` (fishBookRender + kääntyvä lehti), mobile.js mobTick `MOB.fbK`. Mittaus 5 puhelinta × 12 näkymää: ennen 3 ikkunaa yli näytön + kalakirja leikkautui, nyt kaikki OK. tarkistus KAIKKI OK.
 
 ### v3.98 (käyttäjä 11.12.: päällekkäiset pinnat)
 - js/zfight.js (uusi, `__GJS` render.js:n jälkeen), kutsut pieces.js `buildPieceMesh`, models.js `makeHeld`/`buildArmor`, mobs.js `spawnMob`, landmarks.js `makeChest`, fish.js `sunkBuild`; kohopenkin kivet; tools/zfight.mjs. Juhlapöydän vertailukuva: liinat eivät enää läikity. tarkistus KAIKKI OK.

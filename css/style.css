@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.98';
+:root{--css-v:'3.99';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1459,3 +1459,16 @@ html.mob #bossbar .bbDeco{left:32px;right:32px;top:calc(100% - 9px);height:8px;b
 html.mob #bossbar .bbPhase{font-size:22px;letter-spacing:5px;margin-top:5px}
 /* v3.97 korjattavan kohteen rivi vasaran ohjeessa (building.js repairHintHtml) */
 #buildhint .repH{white-space:nowrap}#buildhint .repH+*{margin-top:2px}
+/* v3.99 mobiili: max-height sisältää täytteen ja reunan (muuten arkku, sulatusuuni ja Taso-ikkuna ylittivät näytön, KORJAUKSET 155) */
+html.mob .panel:not(#inv){box-sizing:border-box}
+/* v3.99 mobiilin kalakirja: aina aukeama, ruksi kehyksessä sivujen yläpuolella, korkeus ja sivun sisällön zoom fishbook.js fbFit */
+html.mob #fishP.fbPanel{padding:30px 12px 8px}
+html.mob #fishP.fbPanel .close{top:2px;right:8px;width:26px;height:26px}
+html.mob .fbBook{grid-template-columns:1fr 1fr;min-height:0}
+html.mob .fbBook .fbPg.R{display:block}
+html.mob .fbPg{padding:14px 18px 26px}
+html.mob .fbLeaf{padding:14px 18px}
+html.mob .fbIn{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}
+html.mob .fbIn::-webkit-scrollbar{display:none}
+html.mob .fbNav{margin-top:6px}
+html.mob #progP .lv>b,html.mob #progP .lv .num{white-space:nowrap}

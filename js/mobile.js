@@ -297,7 +297,7 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
   const play=state==='play'&&!P.dead;
   if(MOB.ui.hidden===play)MOB.ui.hidden=!play;if(!play&&Object.keys(MOB.T).length)mobReleaseAll();
   MOB.close.hidden=!(state==='ui'&&openPanel);if(!MOB.close.hidden){const dr=$('#mbp_drop');if(dr)dr.hidden=!(openPanel==='inv'||openPanel==='chest');}
-  if(state==='ui'){const n=performance.now();if(n-(MOB.panT||0)>250){MOB.panT=n;mobPanelFit();}}
+  if(state==='ui'){const n=performance.now();if(n-(MOB.panT||0)>250){MOB.panT=n;mobPanelFit();if(openPanel==='fish'&&MOB.fbK!==innerWidth+'|'+innerHeight&&typeof fbFit==='function')fbFit();}}
   if(!play)return;
   {const n=performance.now();if(n-(MOB.posT||0)>250){MOB.posT=n;mobMsgPos();mobHudPos();}}
   const w=equipped('weapon'),hammer=(curWeapon()||{}).cat==='hammer',bld=typeof isBuilding==='function'&&isBuilding();
