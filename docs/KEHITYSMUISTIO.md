@@ -5,7 +5,7 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v3.83, 11.12.2026)
 
-- **Versio 3.83 – irrotuspeli vaihtelee, palkintolaatat harvinaisiksi** (käyttäjä 11.12.): koukun irrotuksen punainen alue `hgWidth` (fishphys.js) arpoo leveyden `HG_ZW` 0,2 … ×`HG_ZW_MIN` 0,5 (arpa^`HG_ZW_POW` 1,5 × 0,8 + arvon persentiili × 0,2 + syvä isku 0,1); simulaatio: keskiverto pelaaja 20 % → 1,6 s, 15 % → 2,6 s, 10 % → 22 s (vaikea, harvinainen). Kalakirjan kultainen laatta vain `FB_PLAQUE_CLS` 4 (Ennätysluokka) alkaen – ennen joka lajilla, nimellä "tuntematon", ja päivä oli +1 väärin (laatta ja naulakko; `dayN` alkaa 1:stä). Tarkistusrivit v3.83.
+- **Versio 3.83 – irrotuspeli vaihtelee, palkintolaatat harvinaisiksi** (käyttäjä 11.12.): koukun irrotuksen punainen alue `hgWidth` (fishphys.js) arpoo leveyden `HG_ZW` 0,2 … ×`HG_ZW_MIN` 0,5 (arpa^`HG_ZW_POW` 1,5 × 0,8 + arvon persentiili × 0,2 + syvä isku 0,1); simulaatio: keskiverto pelaaja 20 % → 1,6 s, 15 % → 2,6 s, 10 % → 22 s (vaikea, harvinainen). Kalakirjan kultainen laatta vain `FB_PLAQUE_CLS` 4 (Ennätysluokka) alkaen – ennen joka lajilla, nimellä "tuntematon" (nyt otsikko "Henkilökohtainen ennätys", naulakossa kalastajarivi pois ilman nimeä), ja päivä oli +1 väärin (laatta ja naulakko; `dayN` alkaa 1:stä). Tarkistusrivit v3.83.
 - **Versio 3.82 – vahva kala kelalla ilman jatkuvaa kävelyohjetta** (käyttäjä 11.12.: nuolet tulivat joka vahvalla kalalla, "pitää saada vaan kelata sisään vaikka ei tule tasaisesti"): `WH_P` 0,5 → 0,15, `WH_STA` 0,6 (ennen 0,4), `WH_MAX` 1 / kala (`F.whN`), jumissa `REEL_WH` 0,25 → 0,5, levossa vahvan kalan kelaus nykii `REEL_JIT` 0,45 (×(1−0,45·|sin|)). Simulaatio: nuolet 5–8 % → 1 % ajasta (0,6 → 0,1 kertaa/kala), pelkkä kelaus 100 %, kupari 13,7–18,4 s, hiisi 12,1–16,2 s; onki merkki merkiltä sama. Raahauksen jumi korjattu (kalan oma liike ei kumoa, varmistus 6 s `BEACH_MAX`; 40 vahvaa haukea pelissä 14–19 s, 0 jumia). Tarkistusrivi v3.82.
 - **Vieheen yläpää aina siiman puolella** (käyttäjä 11.12.): `tkLureOrient` (tackle.js) yhdistää liikesuunnan ja siiman suunnan (kohti kärkeä): `s = sign(v·siima) × max(0,75, min(1, 3·|v·siima|))`, kohde = s·v + (1−|s|)·siima. Kelatessa yläpää edellä, heitossa alapää + koukku edellä (mitattu pelissä: yläpää · liike = −1), vajotessa yläpää ylhäällä (0,77–1). Vastakkainen käännös ei mene nollavektoriin. Tarkistusrivi v3.82; yhdistelmätesti 16/16 ok.
 
@@ -629,7 +629,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ## Versioloki
 
 ### v3.83 (käyttäjä 11.12.: irrotuspelin alue vaihtelee, ennätyslaatat vain ennätyksille)
-- `hgWidth`/`HG_ZW_MIN`/`HG_ZW_POW`: alue 20 % … 10 % tilanteen mukaan; kapeimmille oma otsikko. `FB_PLAQUE_CLS` 4: laatta vain Ennätysluokasta; "tuntematon" → "Ennätyssaalis" / naulakossa nimi tai "Sinä"; päivän +1-virhe pois. Tarkistusrivit v3.83.
+- `hgWidth`/`HG_ZW_MIN`/`HG_ZW_POW`: alue 20 % … 10 % tilanteen mukaan; kapeimmille oma otsikko. `FB_PLAQUE_CLS` 4: laatta vain Ennätysluokasta; "tuntematon" → "Henkilökohtainen ennätys" / naulakossa kalastajarivi vain nimellä; päivän +1-virhe pois. Tarkistusrivit v3.83.
 
 ### v3.82 (käyttäjä 11.12.: viehe roikkuu siimassa oikein päin, vahva kala kelautuu ilman jatkuvaa kävelyohjetta)
 - `tkLureOrient`: yläpää siiman puolella (kelaus yläpää edellä, heitto ja vajoaminen alapää edellä).

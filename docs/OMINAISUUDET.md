@@ -1128,7 +1128,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Vapautus:** E kala kädessä veden äärellä → repliikki (pieni/iso/mikä tahansa), +1 XP, seuraava tärppi samassa vedessä ×0,9 aika.
 - **Naulakot:** Kalanaulakko (1 kala, taso 3) ja Palkintotaulu (3 kalaa, taso 6, puu 6 + rauta 2 + pihka 2). Paikka tähtäyksen mukaan. Laatan tiedot lähellä (4,5 m) katsottaessa.
   Seikkailijan nimi `flags.pname` (v3.29; ennen `flags.angler`), enintään 24 merkkiä.
-- **Kalakirja:** lajisivulla syvyys + palkintolaatta (kalastaja, päivä, kello, paino, pituus, luokka; v3.83 vain Ennätysluokasta alkaen eli paras 10 %, ilman nimeä "Ennätyssaalis", päivä = pelin päivä); sivu "Mikä vaikuttaa saaliiseen"; huhu 20 % vedelle tullessa (0,5 pv väli) → laji ilman kuvaa.
+- **Kalakirja:** lajisivulla syvyys + palkintolaatta (kalastaja, päivä, kello, paino, pituus, luokka; v3.83 vain Ennätysluokasta alkaen eli paras 10 %, ilman nimeä "Henkilökohtainen ennätys", naulakossa kalastajarivi vain nimellä, päivä = pelin päivä); sivu "Mikä vaikuttaa saaliiseen"; huhu 20 % vedelle tullessa (0,5 pv väli) → laji ilman kuvaa.
 - **Kalastuspakki:** kyljissä enintään 8 viehettä/koukkua (2 / laji).
 - **Virveli kädessä:** vasen käsi (toinen käsi vapautetaan), oikea IK kammelle, kampi 2,2 kierrosta/s × kelan nopeus kelatessa.
 
