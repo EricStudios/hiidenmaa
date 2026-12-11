@@ -252,13 +252,13 @@ const FP_LN=16;
 /* v3.27: koho/viehe päätteen FS.E kohdalla; siima taipuvana kaarena (löysä odottaessa, kireä kelatessa ja väsyttäessä); kalan suu siiman päässä */
 function fishMeshUpd(){if(!FS.bob)return;
   /* v3.33 käyttäjä: koho jäi saaliin jälkeen maahan ja hyppäsi takaisin seuraavassa heitossa → kärjessä roikkuessa koho/viehe on kalan siimassa */
-  if(FS.st==='hang'||FS.st==='unhook'){const D=FS.dg;if(D){fpTip(_fsTip);const p=D.piv.position,k=FS.spin?.95:.55;FS.bob.position.set(lerp(_fsTip.x,p.x,k),lerp(_fsTip.y,p.y,k)+(FS.spin?0:.02),lerp(_fsTip.z,p.z,k));FS.bob.visible=true;}else FS.bob.visible=false;if(FS.line)FS.line.visible=false;return;}
+  if(FS.st==='hang'||FS.st==='unhook'){const D=FS.dg;if(D){fpTip(_fsTip);const p=D.piv.position,k=FS.spin?.95:.55;FS.bob.position.set(lerp(_fsTip.x,p.x,k),lerp(_fsTip.y,p.y,k)+(FS.spin?0:.02),lerp(_fsTip.z,p.z,k));FS.bob.visible=true;if(FS.bob.userData.tkL&&typeof tkLureOrient==='function'){const q=FS.bob.position;tkLureOrient(FS.bob,FS.bob.userData.tkL,q.x,q.y,q.z,_fsTip,FS.st,FS._mdt||0,FS.bob.userData.tkU);}}else FS.bob.visible=false;if(FS.line)FS.line.visible=false;return;}
   if(!FS.E)return;const wy=water.position.y,E=FS.E;fpTip(_fsTip);let bx=E.x,by=E.y,bz=E.z;
   const flt=FS.st==='wait'||FS.st==='bite';if(flt)by=wy+.02;else if(FS.st==='spin')by=E.y+Math.sin(playTime*6)*.02;   /* v3.53 koho: fpFloatPose (aallot, asettuminen, jousi) */
   const sk=playTime-(FS.sk0??-9),strike=!!FS.fm&&FS.st==='pull'&&sk<FP_STRIKE_T&&FS.bob0;
   if(strike){const j=1-Math.pow(1-Math.min(1,sk/.14),3),dx=_fsTip.x-FS.bob0.x,dz=_fsTip.z-FS.bob0.z,dl=Math.hypot(dx,dz)||1;   /* v3.40 isku: koho nykäisee kohti vapaa ja painuu pinnan alle */
     bx=FS.bob0.x+dx/dl*FP_STRIKE_J*j;bz=FS.bob0.z+dz/dl*FP_STRIKE_J*j;by=wy+.02-Math.min(.35,sk*.9);}
-  if(flt&&!FS.spin){fpFloatPose(FS._mdt||0,bx,bz,_fsTip);by=FS.bob.position.y;}else{FS.bob.position.set(bx,by,bz);FS.bob.rotation.set(0,0,0);}FS.bob.visible=!FS.fm||strike;if(FS.fm&&!strike){bx=FS.fm.position.x;by=FS.fm.position.y;bz=FS.fm.position.z;}
+  if(flt&&!FS.spin){fpFloatPose(FS._mdt||0,bx,bz,_fsTip);by=FS.bob.position.y;}else if(FS.bob.userData.tkL&&typeof tkLureOrient==='function')tkLureOrient(FS.bob,FS.bob.userData.tkL,bx,by,bz,_fsTip,FS.st,FS._mdt||0,FS.bob.userData.tkU);   /* v3.81 viehe kallistuu menosuuntaan */else{FS.bob.position.set(bx,by,bz);FS.bob.rotation.set(0,0,0);}FS.bob.visible=!FS.fm||strike;if(FS.fm&&!strike){bx=FS.fm.position.x;by=FS.fm.position.y;bz=FS.fm.position.z;}
   const hold=mouseL&&locked,d=Math.hypot(bx-_fsTip.x,by-_fsTip.y,bz-_fsTip.z),st=FS.st,
     sl0=st==='fly'?.02:st==='wait'||st==='bite'?.06:st==='land'?.05:st==='spin'?(hold?.012:.035):st==='retr'?(hold||!FS.rod.reel?.015:.04):st==='pull'?(FS.tight?lerp(.012,.002,clamp(FS.T||0,0,1)):.045):.03,sl=st==='pull'&&sk<FP_STRIKE_T?lerp(.06,sl0,sstep(0,FP_STRIKE_T*.7,sk)):sl0,sag=Math.min(2.5,d*(FS.slS=FS.slS==null||st==='fly'?sl:lerp(FS.slS,sl,kExp(7,FS._mdt||0))));   /* v3.40 siima kiristyy pehmeästi iskussa; v3.55 löysyys muuttuu pehmeästi */
   const vb=st==='pull'&&FS.tight?Math.max(0,(FS.T||0)-.65)*.045:0;   // v3.55 kireä siima värisee ylikuorman lähellä

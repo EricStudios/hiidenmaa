@@ -3,7 +3,15 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.80, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.81, 11.12.2026)
+
+- **Versio 3.81 – kela kelaa taas, vieheet luonnollisiksi** (käyttäjä 11.12.: "uusimmat kalastusfysiikat piti tulla vaan onkeen"):
+  1. **Onki ennallaan** (v3.59 kävely taaksepäin + odotus). Varmistettu: `vasytys_sim.mjs` ilman kelarivejä antaa HEADin kanssa merkki merkiltä saman tuloksen.
+  2. **Kelallinen vapa:** vasen pohjassa kelaa kalan rantaan (`fpFxStep` `I.reel`/`I.reelV`; `FPX.REEL_*`). Syöksyssä jarru luistaa (siima ulos, kelaus 0), ravistus 15 %, varoitus 30 %; haastava kala voi levossa jumittaa 1,2–2 s (`WH_P` 0,5, `F.wh`, kelaus 25 %) → kaarella hetken nuolet = kävele taaksepäin (`fpFxWalk`). Kelausmerkki `.faR` kireyskaaressa (pyörii kelatessa, oranssi syöksyssä), puhelimessa "Kelaa", kertaohje `tkHintOnce('kelaus')`. Raskas kala raahataan siiman lyhimmästä rantaan pelaajaa kohti (`beach`, `BEACH_K` 0,6; KORJAUKSET 142). Simulaatio (200 kalaa/rivi): kupari 100 % (tavallinen 6,8–8,3 s, haastava 10,7–16,3 s), hiisikela 5,3–14,2 s; kävely koko ajan → isoista menee 79–99 %.
+  3. **Vieheet:** heitetty samankokoinen kuin kädessä (0,7, ennen 3,2); kallistuu liikkeen mukaan (`tkLureOrient`/`TKO`, tackle.js; yläpää menosuuntaan, lippa pyörii, lusikka heiluu + satunnaiset kokonaiset pyörähdykset); tumma nelipiikkinen kolmihaarakoukku `tkTrebleMesh` heiluu painovoiman ja vauhdin mukaan. Vajoaa 0,286 m/s (+30 %), nousee kelatessa 0,3 m/s (ennen 0,5).
+  4. Roska maalla vedetään siimasta luokse myös ongella (ennen jäi siiman mitan päähän).
+  - **Testit:** tarkistus KAIKKI OK; selaintesti 16 varusteyhdistelmää (3 vapaa × kela ei/kupari/hiisi × koho/mato/9 viehettä × 4 siimaa × 3 koukkua) × 5 kartta/ranta = 80 kalastusta heitosta saaliiseen: ei jumeja, ei NaN, ei virheitä, siima kuluu, irrotusminipeli, pulloposti, roskat; vieheen mittaus pelissä (vajoaa 0,286 / pilkki 0,57 m/s, kelaus 1,38 m/s, nousu 0,22–0,3 m/s, yläpää pelaajaa kohti 0,97–0,99); full157 kartat 0 ja 2 (0 virhettä); kalastuksen ruutuaika 0,4–1,2 ms.
+
 
 - **Versio 3.80 – Kalmansaarten kalat, pelatun ajan tallennus, uusiutuminen ei pelaajan jälkien päälle** (käyttäjä 11.12.):
   1. **Kartta 1 (Kalmansaaret)** sai 3 sisävettä (`MAPS[1].lakes` world.js): `[-71,118,13,7]` Kalmanummen reunalla (järvi, 34 ruutua), `[40,4,14,12]` aloitussaarella (järvi, 36 ruutua), `[85,-73,10,6]` aarnisaaren notkossa (**suolampi**, 25 ruutua; märkä maa `wet` > 0,6, aarnimetsä ei koske korkeutta 1,3). Ennen vain meri → 6/18 lajia. Nyt kaikki **18 lajia** + 6 nimettyä vettä kaikilla seedeillä (0, 11, 4242, 777777, 31337, 99) → kalastustavoitteet (yli 4 kg hauki, suonsilmä yöllä suolammesta, 5 vettä) ja "Kirja täynnä" mahdollisia. Paikat valittu saarten sisäosista, särkkien (`bars`) ja kiinteiden paikkojen ulkopuolelta; vanhat Kalmansaaret-maailmat saavat järvet (käyttäjä: maailmoja ei ole vielä pelattu paljon). Pieni lampi (8 ruutua) suurennettiin, koska heitto lensi helposti yli.
@@ -615,6 +623,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ## Versioloki
 
+### v3.81 (käyttäjä 11.12.: kela kelaa, onki ennallaan, vieheiden liike ja koukut)
+- Kelallinen väsytys (`I.reel`, `FPX.REEL_*`, `WH_P`/`WH_T`, `BEACH_K`, `fpFxWalk`, `.faR`, mobiili "Kelaa"); vieheet 0,7 + `tkLureOrient` + `tkTrebleMesh`; `TK_SINK` 0,22 → 0,286, `TK_RISE` 0,5 → 0,3; roska maalla käsin. KORJAUKSET 142. Tarkistusrivi v3.81.
+
 ### v3.80 (käyttäjä 11.12.: Kalmansaarten kalat, pelattu aika, uusiutuminen)
 - `MAPS[1].lakes` 3 vettä (yksi suolampi) → 18/18 kalaa; `PT_SAVE_T` 60 s + `pagehide`/tauko/poistu/automaattitallennus; `traceNear` (`TRACE_R` 3) uusiutumiseen. Tarkistusrivi v3.80.
 
@@ -1171,7 +1182,7 @@ Testattu emuloidulla puhelimella kosketustapahtumin (CDP), turva-alueet 59/59/21
   että 35° täydellä voimalla = vavan matka: onki 16, kuparivapa 20, hiidenvapa 24, virveli kelan mukaan 22 / 30 m (`FP_ROD_D`, `rigStats.dmax`). Onki: ei latausta, heitto heti
   (nopea kiskaisu `rodCastPose`). Kela: lataus vasen pohjassa 0,2–1,2 s (voima 25–100 %, HUD-palkki). Tuuli siirtää lentoa ja kohoa (`FP_WIND_K` 0,25). Heiton voi tehdä aina.
 - **Maalle:** koho/viehe kelataan takaisin (onki: klikkaus vetää 6 m/s; kela: pidä vasenta). Maata pitkin siima katkeaa 5 % / 10 m (`FP_LAND_SNAP`), viehe jää maahan poimittavaksi.
-- **Virveli:** viehe vajoaa `TK_SINK` 0,22 m/s (jigi 2×), nousee kelatessa; pohjassa 0,5 s armonaika, sitten 20 % / s kiinni (`FP_BOT_*`); tärppi pinnalla ×0,95, pohjassa ×0,7.
+- **Virveli:** viehe vajoaa `TK_SINK` 0,286 m/s (v3.81, ennen 0,22; jigi 2×), nousee kelatessa `TK_RISE` 0,3 m/s (v3.81, ennen 0,5); pohjassa 0,5 s armonaika, sitten 20 % / s kiinni (`FP_BOT_*`); tärppi pinnalla ×0,95, pohjassa ×0,7.
   Kelataan kärkeen asti (rannalta ilman kautta). **Vasemmassa kädessä** (`virvHeld`, toinen käsi vapautetaan), oikea käsi IK:lla kammen nupissa, kampi pyörii kelatessa
   (`virvPose`, `tkDressRod` crank). Lataus nostaa kädet ja vavan taakse, heitto heilauttaa eteen.
 - **Onki:** kohon syvyys 0–2 m Kalastajan pöydällä (`rig.fd`, oletus 0,8; `TK_FD`) – myös matala vesi käy (nimetyssä vedessä). Syötti pohjassa → nostossa 6 % koukku tarttuu

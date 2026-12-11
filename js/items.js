@@ -202,7 +202,7 @@ const RECIPES=[
 /* v3.14 KALASTUSVARUSTEET (käyttäjä; logiikka tackle.js). Vapa = RUNKO (onki / kuparivapa / hiidenvapa), johon Kalastajan pöydällä kiinnitetään siima, koukku,
    kela ja koho (+ viehe, kun vavassa on kela). Kela tekee vavasta VIRVELIN (heitto 6–30 m, kelaus pohjassa, tärppi kelatessa). Osat ovat esineitä (tk = osan tyyppi).
    Rungon arvot: k = tärppiväli (pienempi = useammin), big = isojen kalojen keskipaino +%, bw = isojen lajien yleisyys, ten = siiman kestävyyden kerroin. */
-Object.assign(ITEMS.onki,{rod:{k:1,ten:1,big:0,bw:1},d:'Puinen vavan runko. Osat (siima, koukku, kela, koho, viehe) vaihdetaan Kalastajan pöydällä. Vasen heittää veteen; kun koho painuu, vasen iskee (vastaisku). Koukussa olevan kalan tuot rantaan kävelemällä taaksepäin; kun iso kala vetää (tauko-merkki), pysähdy odottamaan. Vasen ottaa kalan. Mato: E vapa kädessä.'});
+Object.assign(ITEMS.onki,{rod:{k:1,ten:1,big:0,bw:1},d:'Puinen vavan runko. Osat (siima, koukku, kela, koho, viehe) vaihdetaan Kalastajan pöydällä. Vasen heittää veteen; kun koho painuu, vasen iskee (vastaisku). Ilman kelaa koukussa olevan kalan tuot rantaan kävelemällä taaksepäin; kun iso kala vetää (tauko-merkki), pysähdy odottamaan. Kelallisella vavalla vasen pohjassa kelaa (vahva kala voi jumittaa hetken – kävele silloin taaksepäin). Vasen ottaa kalan. Mato: E vapa kädessä.'});
 Object.assign(ITEMS.kuparivapa,{rod:{k:.95,ten:1.1,big:.1,bw:1.1},d:'Kuparisilattu runko: isot kalat keskimäärin 10 % painavampia ja isot lajit hieman yleisempiä. Osat vaihdetaan Kalastajan pöydällä.'});
 Object.assign(ITEMS.hiidenvapa,{rod:{k:.9,ten:1.2,big:.2,bw:1.2},d:'Hiidenkiven siruista taottu runko: isot kalat keskimäärin 20 % painavampia, isot lajit yleisempiä ja siima kestää enemmän. (Harvinainen)'});
 const TK_LINE_USES=10;   // v3.33 käyttäjä: 1 siimakerä = 10 uutta siimaa, kulumismittari kuten kilvellä
@@ -245,7 +245,7 @@ Object.assign(ITEMS,{
   pienikoukku:{n:'Pieni koukku',w:.02,s:20,c:'#d8d0c0',tk:'hook',d:'Luusta veistetty pieni koukku: pikkukalat tarttuvat helposti, isot pääsevät useammin.'},
   isokoukku:{n:'Iso koukku',w:.03,s:20,c:'#d98a4e',tk:'hook',d:'Kuparinen iso koukku: isot kalat yleisempiä, pikkukalat jäävät useammin tarttumatta.'},
   vakakoukku:{n:'Väkäkoukku',w:.03,s:20,c:'#8a9098',tk:'hook',d:'Rautainen väkäkoukku: kala ei irtoa ja syötti pysyy paremmin.'},
-  kuparikela:{n:'Kuparikela',w:.4,s:1,c:'#d98a4e',tk:'reel',d:'Kela tekee vavasta virvelin: heitto jopa 22 m vieheellä ja kelaus vasemmalla.'},
+  kuparikela:{n:'Kuparikela',w:.4,s:1,c:'#d98a4e',tk:'reel',d:'Kela tekee vavasta virvelin: heitto jopa 22 m vieheellä, ja koukussa oleva kala kelataan rantaan vasen pohjassa.'},
   hiisikela:{n:'Hiisikela',w:.4,s:1,c:'#5fe6d9',tk:'reel',rar:'rare',d:'Nopea ja tasainen kela: heitto jopa 30 m, kelaus ja väsytys selvästi tehokkaampia. (Harvinainen)'},
   puukoho:{n:'Puukoho',w:.02,s:20,c:'#d83a2a',tk:'float',d:'Tavallinen punavalkoinen koho.'},
   korkkikoho:{n:'Korkkikoho',w:.02,s:20,c:'#e8b04a',tk:'float',d:'Herkkä kaarnakoho näyttää varovaisenkin tärpin: tärppi-ikkuna pidempi.'},

@@ -939,3 +939,15 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Oire 2:** puu/poimittava saattoi uusiutua maassa olevien esineiden, haudan, polun tai kaivetun maan päälle (vain rakennukset ja löytöpaikat estettiin).
 - **Korjaus 2:** `traceNear` (resources.js) `respawnNode`:ssa. **Varo:** kivelle EI saa laskea luonnollisia naapureita (puut, poimittavat) – ensimmäinen versio jätti 16 % kivistä pysyvästi uusiutumatta; vain `planted`/`isLog`.
 - **Testi:** tarkistusrivi v3.80; uusiutumistesti kaikilla kartoilla (kuolleena jäävät kivet ~0–1 %).
+
+## 142. Kelallinen vapa vaati kävelyä taaksepäin; raskas kala jäi siiman päähän; vieheet jättimäisiä ja pystyssä (v3.81)
+- **Oire 1:** v3.58–v3.59 "kävele taaksepäin ja odota" -väsytys koski myös kelallista vapaa (virveli) – kela ei tuonut kalaa (`FPX.BTN` 0 esti napin kaikilta vavoilta).
+- **Korjaus 1:** `fpPull`: `hold=(RL||!!FPX.BTN)&&…`, `fpFxStep` saa `reel`/`reelV` vain kelalla (`I.virv&&I.reel`). Onki (`virv` false) kulkee täsmälleen vanhaa polkua: tarkista aina `docs/testit/vasytys_sim.mjs` ilman kelarivejä vanhaa vastaan (satunnaisjono!).
+- **Oire 2:** kelalla painava kala (yli `fpLiftKg`) jäi ikuisesti koukkuun: se kelautui vavan kärjen alle, joka jyrkällä rannalla on veden yllä; raskasta kalaa ei nosteta vedestä, eikä kelalla kävellä rantaan.
+- **Korjaus 2:** `beach` (`fpPull`): siima lyhimmillään (`FS.L ≤ max(FP_TETHER_MIN, dy0+0,45)+0,3`) eikä syöksy/varoitus → kalaa siirretään **pelaajaa kohti** (ei kärkeä!) `BEACH_K` × kelan nopeus, ja `fpFxStep`ille ei anneta kelausta sen ajan (muuten kelan veto kärkeä kohti kumoaa raahauksen). Maalla `!wet` → `fishLift`.
+- **Oire 3:** roska (saapas tms.) maalle vedettynä ongella jäi siiman mitan päähän eikä tullut koskaan (vain kala vedettiin käsin).
+- **Korjaus 3:** maalla käsinveto `!wet0&&FS.pt>.6` ilman `fish`-ehtoa.
+- **Oire 4:** heitetty viehe oli `tkLureMesh(…,3.2)` (kädessä 0,7) ja aina pystyssä.
+- **Korjaus 4:** skaala 0,7, `tkLureOrient` (nopeudesta kanta, rulla lajin mukaan, koukun heiluri `hp`), `tkTrebleMesh`.
+- **Testi:** tarkistusrivi v3.81; selaintesti 16 varusteyhdistelmää × 5 kartta/ranta (heitto → tärppi → väsytys → saalis, ei jumeja). **Testivinkki:** testipaikan lähellä oleva vihollinen voi tappaa hahmon → `pDeath` jää ja kuolinkamera kääntää heiton maahan; käytä `DEVF.god`.
+

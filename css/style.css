@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.80';
+:root{--css-v:'3.81';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1390,6 +1390,12 @@ html.mobB #splash .ppPanel{max-width:calc(calc(var(--vw,1vw)*100) - 32px - var(-
 #fightArc.wait .faB{display:none}#fightArc.wait .faW{display:inline}
 #fightArc.over .faW{fill:#e85a4a}
 #fightArc.easy circle{display:none}#fightArc.easy .faB polyline{opacity:.75}
+/* v3.81 kelallinen vapa: kelan merkki (kiertonuoli, pyörii kelatessa) = pidä vasen pohjassa; vahvan kalan jumissa nuolet alas hetken; syöksyssä merkki oranssi (jarru luistaa) */
+#fightArc .faR{display:none;fill:none;stroke:#8fd0f0;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;transform-origin:60px 83.5px}
+#fightArc.reel .faB{display:none}#fightArc.reel .faR{display:inline}#fightArc.reel.reeling .faR{animation:faSpin .9s linear infinite}
+#fightArc.reel.walk .faR{display:none}#fightArc.reel.walk .faB{display:inline}
+#fightArc.reel.wait .faW,#fightArc.reel.wait .faB{display:none}#fightArc.reel.wait .faR{display:inline;stroke:#f0b04a;animation:faWait .5s infinite alternate}#fightArc.reel.wait.over .faR{stroke:#e85a4a}   /* kala syöksyy: jarru luistaa, kela ei tuo – älä kävele */
+@keyframes faSpin{to{transform:rotate(-360deg)}}
 @keyframes faBack{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 @keyframes faWait{from{opacity:1}to{opacity:.55}}
 /* v3.57 käyttäjä (iPhone): iso kartta lähes koko ruudun kokoiseksi (saa peittää HUDin), selite 15 % isompana. Paneelin zoom = --mobK, joten px jaetaan sillä. */
