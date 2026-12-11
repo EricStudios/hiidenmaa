@@ -1,0 +1,27 @@
+﻿Nro,Ryhmä,Ääni (tiedostonimi),Tila,Tiedostot nyt,Milloin soi,Hakusanat (englanniksi)
+1,🎣 Kalastus,pakki_auki,⬜ puuttuu,lisää: pakki_auki.mp3,kalastuspakki tai Kalastajan pöytä avataan,"wooden box latch open, lid creak"
+2,🎣 Kalastus,pakki_kiinni,⬜ puuttuu,lisää: pakki_kiinni.mp3,pakki suljetaan / lasketaan maahan tai pöydälle,"wooden lid close, box thud"
+3,🎣 Kalastus,sivun_kaanto,⬜ puuttuu,lisää: sivun_kaanto.mp3,kalakirjan sivun käännös,"book page turn, paper rustle"
+4,🎣 Kalastus,perkaus,⬜ puuttuu,lisää: perkaus.mp3,kalojen perkaus pöydällä,"knife cutting fish, wet slap"
+5,🎣 Kalastus,virveli_kelaus,⬜ puuttuu,lisää: virveli_kelaus.mp3,"virvelin kelaus (toistuu 0,5 s välein)",fishing reel winding whirr
+6,🎣 Kalastus,virveli_heitto,⬜ puuttuu,lisää: virveli_heitto.mp3,virvelin heitto,"fishing rod cast swish, reel spin"
+7,🎣 Kalastus,siiman_vaihto,⬜ puuttuu,lisää: siiman_vaihto.mp3,siiman vaihto (pöytä tai kenttä),"fishing line tighten, knot tying"
+8,🎣 Kalastus,koukun_vaihto,⬜ puuttuu,lisää: koukun_vaihto.mp3,"koukun, kelan, kohon tai vieheen vaihto","small metal click, tackle snap"
+9,🎣 Kalastus,mato_koukkuun,⬜ puuttuu,lisää: mato_koukkuun.mp3,mato laitetaan koukkuun (E),small wet squish
+10,🎣 Kalastus,kala_satkii,⬜ puuttuu,lisää: kala_satkii.mp3,kala sätkii koukussa noston jälkeen (3 s),fish tail flapping
+11,🎣 Kalastus,eka_onki,⬜ puuttuu,lisää: eka_onki.mp3,ensimmäisen ongen wow-ilmoitus,short celebratory jingle
+12,🎣 Kalastus,veivaus,⬜ puuttuu,lisää: veivaus.mp3,"virvelin kampi pyörii (kelaus, 0,5 s välein)","reel crank clicking, gears"
+13,🎣 Kalastus,kelan_raikka,⬜ puuttuu,lisää: kelan_raikka.mp3,kala vetää siimaa kelalta (väsytys),fishing reel drag ratchet buzz
+14,🎣 Kalastus,kala_rimpuilee,⬜ puuttuu,lisää: kala_rimpuilee.mp3,kala sätkii maassa (hypähdys),wet fish slap on ground
+15,🎣 Kalastus,kala_pomppii,⬜ puuttuu,lisää: kala_pomppii.mp3,pudonnut kala osuu maahan,soft wet thud
+16,🎣 Kalastus,lappu_liuku,⬜ puuttuu,lisää: lappu_liuku.mp3,saalislappu liukuu ruudulle,paper slide whoosh
+17,🎣 Kalastus,koukun_irrotus,⬜ puuttuu,lisää: koukun_irrotus.mp3,syvälle niellyt koukku irtoaa (minipeli onnistuu),"small click, relief"
+18,🎣 Kalastus,koukku_syvalla,⬜ puuttuu,lisää: koukku_syvalla.mp3,koukku syvällä kalan kurkussa (minipeli alkaa / uusi yritys),short tense sting
+19,🎣 Kalastus,viehe_pohjaan,⬜ puuttuu,lisää: viehe_pohjaan.mp3,viehe koskettaa pohjaa,muffled underwater knock
+20,🎣 Kalastus,viehe_maahan,⬜ puuttuu,lisää: viehe_maahan.mp3,koho tai viehe putoaa maalle,small thud on grass
+21,🎣 Kalastus,kala_karkuun,⬜ puuttuu,lisää: kala_karkuun.mp3,pudonnut kala pomppii veteen ja ui pois,"splash, tail slap water"
+22,🎣 Kalastus,vapautus,⬜ puuttuu,lisää: vapautus.mp3,kala vapautetaan veteen (E),soft water splash release
+23,🎣 Kalastus,koho_nykii,⬜ puuttuu,lisää: koho_nykii.mp3,"kala näykkii kohoa (pieni nykäys, renkaat)",tiny water plop
+24,🎣 Kalastus,siima_kiristyy,⬜ puuttuu,lisää: siima_kiristyy.mp3,siima ylikuormassa väsytyksessä (toistuu),"fishing line strain creak, rod groan"
+25,🎣 Kalastus,kala_loiskii,⬜ puuttuu,lisää: kala_loiskii.mp3,kala ravistelee päätään pinnassa,"fish splash, tail slap surface"
+26,🎣 Kalastus,jarru_luistaa,⬜ puuttuu,lisää: jarru_luistaa.mp3,virvelin jarru antaa siimaa kalan syöksyssä (varalla kelan_raikka),reel drag slipping buzz

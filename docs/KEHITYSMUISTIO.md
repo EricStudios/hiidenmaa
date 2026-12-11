@@ -3,7 +3,15 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.84, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.85, 11.12.2026)
+
+- **Versio 3.85 – katot, huonekalut, kodin lämpö, G-jatko ja äänipaikkamerkit** (käyttäjä 11.12.: "katto ja huonekalut … virhe korjaa … varmista äänipaikkamerkit"; "varmista lämmön säilymisen efektin pätevyys … G: jatko toimii kaikissa missä pitääkin"):
+  1. **Katot liittyvät siististi** (`roofJoin`/`roofJoinNear` pieces.js, ajetaan `addPiece`/`removePiece`ssa): räystäs/olkihapsu vain katon todellisilla reunoilla (jatkuvan lappeen keskeltä pois), harjalla harjapuu (`roofCap`, vain toisella parista), sivuräystäs pois kun vieressä on katto samalla korkeudella. **Uudet kulmakatot** (8): olki/loiva/kivi × ulko/sisäkulma (`roofCorner`, `roofCornerH`; törmäys 6×6 askelmaa). Lastaus palauttaa liitokset.
+  2. **Huonekalut kohdistuvat** (building.js): ruudukossa ruudun reunaa (≤ `FW_EDGE` 0,32·G) tähdätessä kaluste tasan reunan seinää vasten (`furnWallSnap`, rako `FW_GAP` 0,02 m; nurkassa molempiin, ei oven eteen). **Virhe korjattu:** seinään/kalusteeseen tähdätessä ruudukko oli maailman origossa eikä talon lattian → kaluste meni ruutujen väliin (nyt `gridOrigin(hx,hz)`; seinäpinnalta piste siirtyy 0,3 m normaalin suuntaan).
+  3. **G-jatko:** katoille oma jatko `roofJatko` (kaikissa tiloissa paitsi vapaa; kattoon tähdätessä): sivulle samaan tasoon, yläreunasta ylös (sama suunta) tai harjaksi (vastakkainen), alareunasta alas; korkeus ja kelpaava kierto lasketaan reunan pinnankorkeuksista (`roofSurf`/`roofHW`), jatko-tilassa sopivin kierto automaattisesti, vihjeessä "Jatko: katto jatkuu …". **Virhe korjattu:** ennen kattoon tähdätessä uusi katto sai korkeudeksi osumakohdan lappeen keskeltä. Lattiat jatkuvat jatko-tilassa viereiseen ruutuun (ennen "Paikalla on jo sama rakennus"). Testattu 31 tapausta: katot (olki, loiva, kivi, harja, kulmat), seinät, kolmio, palkki, pylväs, aita, kivimuuri, lattiat, tikkaat, raput, portaikko.
+  4. **Kodin lämpö varmistettu** 20 talolla: 1×1, 2×2, 3×3, 4×4, harjakatto, kivitalo, L-talo kulmakatoilla, pelkät kulmakatot, kaksikerroksinen (ala- ja yläkerta), väliseinä, seinän vieressä, loiva katto, lämmönlähteet (soihtu, nuotio) → oikein; ovi auki 25 s → harmaa; aukkoikkuna, puuttuva seinä tai katon ruutu, ei kattoa → ei koti; lasi-ikkuna → koti. Teltta ei ole koti (tarkoituksellista).
+  5. **Äänipaikkamerkit:** `--init` ei löytänyt puuttuvia (olennot, toiminnot, pelaaja, valikot, musiikki, ilmoitukset, tunnelma). **Virhe korjattu:** `tools/process_sounds.py` ei käsitellyt `sounds2/kalastus`-kansiota lainkaan → oikeat kalastusäänet eivät olisi soineet. Nyt `KAL_EV` (26 ääntä, `'flat'`: tiedostot suoraan `raw/`), valmiit `sounds2/kalastus/valmiit/kalastus_valmis/`, avaimet `p/kalastus/<ääni>_<n>`, lista `AANILISTA_KALASTUS.csv` (+ välilehti `AANILISTA_MENU.xlsx`). Testattu kopiossa: ääni manifestiin ja peli lataa sen.
+  - **Testit:** tarkistus KAIKKI OK (uudet rivit v3.85 ×4); tallennus + lataus kulmakatoilla; full157 kartat 0 ja 3.
 
 - **Versio 3.84 – karhu ei jää ilmaan** (käyttäjä 11.12.: hiidenkarhu hyökkäsi ylempää ja jäi syöksyasentoon leijumaan): loikan asento vain kun loikka päivittyy (`lungeLive`, `LUNGE_LIVE` 0,15 s), kuolema nollaa loikan ja laskee ruumiin maahan; olentojen maaston seuraus alamäessä `MOB_DOWN_K` 25 / `MOB_LAG_MAX` 0,25 m, ylämäessä ei maan sisään yli `MOB_SINK_MAX` 0,12 m (ennen alamäessä jopa 0,76 m ilmassa). KORJAUKSET 143. Tarkistusrivi v3.84.
 - **Versio 3.83 – irrotuspeli vaihtelee, palkintolaatat harvinaisiksi** (käyttäjä 11.12.): koukun irrotuksen punainen alue `hgWidth` (fishphys.js) arpoo leveyden `HG_ZW` 0,2 … ×`HG_ZW_MIN` 0,5 (arpa^`HG_ZW_POW` 1,5 × 0,8 + arvon persentiili × 0,2 + syvä isku 0,1); simulaatio: keskiverto pelaaja 20 % → 1,6 s, 15 % → 2,6 s, 10 % → 22 s (vaikea, harvinainen). Kalakirjan kultainen laatta vain koko kirjan parhaaseen saaliiseen (`fbTopSp`, suurin persentiili lajissaan; käyttäjä: "laatta kaikista kaloista arvokkaimpaan") ja se korvaa lajin Arvokkain-rivit – ennen laatta oli joka lajilla nimellä "tuntematon" ja toisti rivit, ja päivä oli +1 väärin (laatta ja naulakko; `dayN` alkaa 1:stä). Naulakon laatassa kalastajarivi vain nimellä. Tarkistusrivit v3.83.
@@ -628,6 +636,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.85 (käyttäjä 11.12.: katot ja huonekalut, kodin lämpö, G-jatko, äänipaikkamerkit)
+- Kattojen liitokset `roofJoin`, kulmakatot (8) `roofCorner`; kaluste seinää vasten `furnWallSnap`, ruudukko seinään tähdätessä `gridOrigin`; katon jatko `roofJatko`, lattian jatko jatko-tilassa; kodin lämpö testattu 20 talolla; kalastusäänet äänityökaluun `KAL_EV`. KORJAUKSET 144–146. Tarkistusrivit v3.85.
 
 ### v3.84 (käyttäjä 11.12.: hiidenkarhu jäi loikka-asentoon ilmaan)
 - `lungeLive`/`LUNGE_LIVE`, `L.at`; `mobDeathAnim` nollaa loikan, ruumis maahan; `moveMob` `MOB_DOWN_K`/`MOB_LAG_MAX`/`MOB_SINK_MAX`. KORJAUKSET 143. Tarkistusrivi v3.84.
@@ -5875,10 +5886,9 @@ suorakulmaisena ja päätykolmio on tasakylkinen kattoon sopiva kolmio.)
 4. **Piirtoetäisyys ja muisti** (kohta 10): kaukana olevaa ei piirretä eikä animoida, mutta tiedot (puut, kivet, maasto) pysyvät muistissa,
    ja maasto on yksi kokonainen verkko (sumu peittää kaukaisen osan). Maaston paloittelu ruutuihin olisi seuraava askel.
 5. **Ctrl kyykyksi / Ctrl+W:n esto** (kysymys): selain ei anna estää Ctrl+W:tä, joten Ctrl ei sovi kyykylle; kyykky on C (vaihdettavissa).
-- Omia jatkoideoita (ei käyttäjän pyyntöjä): pata ja keitot (grillaus tukee vain lihaa ja sientä), huonekalujen kohdistus ruudukkoon.
+- Omia jatkoideoita (ei käyttäjän pyyntöjä): pata ja keitot (grillaus tukee vain lihaa ja sientä); ~~huonekalujen kohdistus ruudukkoon~~ (v3.85).
 
 ## Tunnetut puutteet
 
-- Katon reunat eivät liity siististi toisiinsa (katoilla on törmäys erästä 8 alkaen).
-- Huonekalut (työpenkki, sänky, arkku) eivät kohdistu ruudukkoon.
+- (v3.85 korjattu: kattojen reunat liittyvät, kulmakatot; huonekalut kohdistuvat ruudukkoon ja seinää vasten.)
 - Hiiren lukitus voi olla estetty joissain upotetuissa näkymissä. Silloin kamera käännetään vetämällä.

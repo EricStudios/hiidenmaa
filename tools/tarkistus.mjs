@@ -659,6 +659,29 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('kidukset',/kiduksiin/.test(fpUnhookStart.toString())&&/Uistin/.test(fpUnhookStart.toString()));
     ck('hiiriohje',HG_HINT_N===10&&/hgMouse/.test(fpUnhookStart.toString())&&/off/.test(fpUnhookMove.toString())&&typeof hgHintN==='function');
     // v3.84 käyttäjä: karhu ei jää loikka-asentoon ilmaan, olento ei leiju alamäessä (KORJAUKSET 143)
+    // v3.85 käyttäjä: kattojen reunat liittyvät siististi (kulmakatot, harjapuu, räystäät vain reunoilla)
+    ck('v3.85 kattokulmat ja liitokset',(()=>{const K=['kattokulma','kattosisakulma','kattokulma_loiva','kattosisakulma_loiva','kivikattokulma','kivikattosisakulma','kivikattokulma_loiva','kivikattosisakulma_loiva'];
+      for(const k of K)if(!PIECES[k]||!PIECES[k].roof||pieceBoxes(k).length!==36)return 'kulmapala '+k;if(typeof roofJoin!=='function'||!/roofJoinNear/.test(addPiece.toString())||!/roofJoinNear/.test(removePiece.toString()))return 'roofJoin';
+      const X=P.pos.x+140,Z=P.pos.z+140,Y=terrainH(X,Z)+6,m=[];try{const A=addPiece('katto',X,Y,Z,0);m.push(A);const lo=()=>A.mesh.userData.rs[0].g.userData.fr.lo.visible,hi=()=>A.mesh.userData.rs[0].g.userData.fr.hi.visible,cap=()=>A.mesh.userData.cap.visible;
+        if(!(lo()&&hi()&&!cap()))return 'yksittäinen katto: räystäät molemmissa päissä, ei harjapuuta';const D=addPiece('katto',X,Y-G,Z+G,0);m.push(D);if(lo())return 'lape jatkuu alas, alaräystäs näkyy';
+        const B=addPiece('katto',X,Y,Z-G,4);m.push(B);if(hi()||!cap())return 'harja: yläräystäs näkyy tai harjapuu puuttuu';removePiece(B);m.splice(m.indexOf(B),1);if(cap()||!hi())return 'harjan poisto ei palauta';
+        const C=addPiece('kattokulma',X+G,Y,Z,0);m.push(C);if(!C.mesh||A.rj.ovR!==0)return 'kulma: sivuräystäs ei poistu';}finally{for(const q of m)if(pieces.includes(q))removePiece(q);}return true;})()===true);
+    // v3.85 käyttäjä: G-tilan jatko kaikille sopiville osille – katot (ylös/harjaksi/alas/sivulle) ja lattiat
+    ck('v3.85 katon ja lattian jatko',(()=>{if(typeof roofJatko!=='function')return 'roofJatko';const u=updateGhost.toString();if(!/roofJatko\(t,hit,rot,mode0==='jatko'\)/.test(u))return 'updateGhost ei käytä roofJatkoa';
+      if(!/mode0==='jatko'&&isFloorT\(t\)/.test(u))return 'lattian jatko';if(!/gridOrigin\(hx,hz\)/.test(u))return 'seinään tähdätessä lattian ruudukko';
+      const X=P.pos.x+150,Z=P.pos.z+150,Y=terrainH(X,Z)+6,T=addPiece('katto',X,Y,Z,0);try{const V=(x,y,z)=>new THREE.Vector3(x,y,z),h=(x,y,z)=>({pt:V(x,y,z),n:V(0,.7,-.7),piece:T});
+        const up=roofJatko('katto',h(X,Y+G*.9,Z-1),0,true),rid=roofJatko('katto',h(X,Y+G*.9,Z-1),4,true),dn=roofJatko('katto',h(X,Y+G*.1,Z+1),0,true),sd=roofJatko('kattokulma',h(X+1,Y+1,Z),0,true),ld=roofJatko('katto_loiva',h(X,Y+G*.9,Z-1),0,true);
+        const near=(a,b)=>Math.abs(a-b)<.01;if(!(up&&near(up.y,Y+G)&&near(up.z,Z-G)&&up.rot===0))return 'ylös';if(!(rid&&near(rid.y,Y)&&rid.rot===4&&/harja/.test(rid.d)))return 'harjaksi';
+        if(!(dn&&near(dn.y,Y-G)&&near(dn.z,Z+G)))return 'alas';if(!(sd&&near(sd.y,Y)&&near(sd.x,X+G)))return 'kulma sivulle';if(!(ld&&near(ld.y,Y+G)))return 'loiva ylös';}finally{removePiece(T);}return true;})()===true);
+    // v3.85 käyttäjä: huonekalut ruudukkoon – ruudun reunaa tähdätessä kaluste tasan seinää vasten (ovi ei kelpaa)
+    ck('v3.85 kaluste seinää vasten',(()=>{if(typeof furnWallSnap!=='function'||!/furnWallSnap\(/.test(updateGhost.toString()))return 'furnWallSnap';
+      const X=P.pos.x+160,Z=P.pos.z+160,Y=terrainH(X,Z)+.05,W=addPiece('seina',X,Y,Z-G/2,0);try{const r=furnWallSnap('arkku',0,0,X,Y,Z,X+.1,Z-1),B=unionBox(worldBoxes('seina',W.x,W.y,W.z,0,0)),A=r&&unionBox(worldBoxes('arkku',r.x,Y,r.z,0,0));
+        if(!r||!(A.minZ-B.maxZ>-.001&&A.minZ-B.maxZ<.05))return 'ei seinää vasten '+(r&&(A.minZ-B.maxZ).toFixed(3));if(furnWallSnap('arkku',0,0,X,Y,Z,X+.1,Z+.1))return 'keskeltä ei saa siirtyä';
+        removePiece(W);const D=addPiece('ovi',X,Y,Z-G/2,0);const q=furnWallSnap('arkku',0,0,X,Y,Z,X+.1,Z-1);removePiece(D);if(q)return 'oven eteen';}finally{if(pieces.includes(W))removePiece(W);}return true;})()===true);
+    // v3.85 käyttäjä: äänipaikkamerkit – kalastusäänet (sounds2/kalastus) käsitellään työkalulla manifestiin
+    ck('v3.85 kalastusäänet äänityökalussa',(()=>{const x=new XMLHttpRequest();x.open('GET','tools/process_sounds.py',false);x.send();const s=x.responseText;
+      if(!/KAL_EV = \[/.test(s)||!/'flat': True/.test(s)||!/'\.\.\/sounds2\/kalastus'/.test(s))return 'työkalu ei käsittele sounds2/kalastus';
+      const y=new XMLHttpRequest();y.open('GET','js/tackle.js',false);y.send();const used=[...new Set([...y.responseText.matchAll(/tkSnd\('([a-z_0-9]+)'/g)].map(m=>m[1]))];const miss=used.filter(e=>!s.includes(`('${e}',`));return miss.length?'listasta puuttuu: '+miss.join(','):true;})()===true);
     ck('v3.84 loikka ei jäädy',(()=>{if(typeof lungeLive!=='function'||LUNGE_LIVE>.3)return 'lungeLive';if(!/L\.at=playTime/.test(bearLunge.toString()))return 'bearLunge ei leimaa';
       if(!/lungeLive\(m\)\)bearLungePose/.test(animMob.toString()))return 'animMob ei tarkista tuoreutta';if(!/m\.lunge=null/.test(mobDeathAnim.toString()))return 'kuolema ei nollaa loikkaa';
       const mv=moveMob.toString();if(!(MOB_LAG_MAX<=.3&&/MOB_LAG_MAX/.test(mv)&&/MOB_SINK_MAX/.test(mv)))return 'maaston seuraus';

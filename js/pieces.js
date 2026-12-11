@@ -29,6 +29,10 @@ const PIECES={
   katto:{n:'Olkikatto',req:{puu:2},hp:100,snap:'cell',cat:'katot',alku:1,roof:1},
   katto_loiva:{n:'Loiva olkikatto',req:{puu:2},hp:100,snap:'cell',cat:'katot',roof:1},
   harjakatto:{n:'Harjakatto',req:{puu:3},hp:130,snap:'cell',cat:'katot',roof:1},
+  kattokulma:{n:'Olkikaton ulkokulma',req:{puu:3},hp:100,snap:'cell',cat:'katot',roof:1},   // v3.85 kattokulmat (roofCorner): räystäät kahdella sivulla
+  kattosisakulma:{n:'Olkikaton sisäkulma',req:{puu:3},hp:100,snap:'cell',cat:'katot',roof:1},
+  kattokulma_loiva:{n:'Loivan olkikaton ulkokulma',req:{puu:3},hp:100,snap:'cell',cat:'katot',roof:1},
+  kattosisakulma_loiva:{n:'Loivan olkikaton sisäkulma',req:{puu:3},hp:100,snap:'cell',cat:'katot',roof:1},
   palkki:{n:'Palkki',req:{puu:1},hp:70,snap:'wall',cat:'palkit',poses:5},
   palkki2:{n:'Iso palkki',req:{puu:2},hp:130,snap:'wall',cat:'palkit',span2:1,poses:5},
   pylvas:{n:'Pylväs',req:{puu:1},hp:120,snap:'free',cat:'palkit',col:[.3,WH]},
@@ -89,6 +93,10 @@ const PIECES={
   kivikatto:{n:'Kivikatto',req:{kivi:4},hp:300,snap:'cell',cat:'kivikatot',roof:1,base:'katto',stone:1},
   kivikatto_loiva:{n:'Loiva kivikatto',req:{kivi:4},hp:300,snap:'cell',cat:'kivikatot',roof:1,base:'katto_loiva',stone:1},
   kiviharjakatto:{n:'Kiviharjakatto',req:{kivi:5},hp:340,snap:'cell',cat:'kivikatot',roof:1,base:'harjakatto',stone:1},
+  kivikattokulma:{n:'Kivikaton ulkokulma',req:{kivi:5},hp:300,snap:'cell',cat:'kivikatot',roof:1,base:'kattokulma',stone:1},   // v3.85
+  kivikattosisakulma:{n:'Kivikaton sisäkulma',req:{kivi:5},hp:300,snap:'cell',cat:'kivikatot',roof:1,base:'kattosisakulma',stone:1},
+  kivikattokulma_loiva:{n:'Loivan kivikaton ulkokulma',req:{kivi:5},hp:300,snap:'cell',cat:'kivikatot',roof:1,base:'kattokulma_loiva',stone:1},
+  kivikattosisakulma_loiva:{n:'Loivan kivikaton sisäkulma',req:{kivi:5},hp:300,snap:'cell',cat:'kivikatot',roof:1,base:'kattosisakulma_loiva',stone:1},
 };
 const bt=t=>PIECES[t]&&PIECES[t].base||t;
 const SMELT_DARK=new THREE.MeshStandardMaterial({color:0x0c0908,roughness:1});   // v2.84 sammuneen sulatusuunin tulisuu
@@ -158,6 +166,8 @@ function pieceBoxes(t,f=0){const def=PIECES[t];t=bt(t);if(def.dim)return[[0,def.
   case 'aita':return[[0,.8,0,G,1.6,.4]];
   case 'ovi':{const pw=(G-DOOR_W)/2,px=DOOR_W/2+pw/2;return[[-px,WH/2,0,pw,WH,.22],[px,WH/2,0,pw,WH,.22],[0,(DOOR_H+WH)/2,0,G,WH-DOOR_H,.22],[0,(DOOR_H-.05)/2,0,DOOR_W,DOOR_H-.05,.12,'door']];}
   case 'katto':case 'katto_loiva':{const n=8,d=G/n,rise=t==='katto'?G:G/2,out=[];for(let i=0;i<n;i++){const top=rise/n*(i+1),bot=Math.max(0,top-.3);out.push([0,(top+bot)/2,G/2-d*(i+.5),G,top-bot,d]);}return out;}
+  case 'kattokulma':case 'kattokulma_loiva':case 'kattosisakulma':case 'kattosisakulma_loiva':{const rise=roofRise(t),inner=t.indexOf('sisa')>0,n=6,d=G/n,h=G/2,out=[];   // v3.85 kulmat: 6×6 askelmaa
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-h+d*(i+.5),z=-h+d*(j+.5),c=roofCornerH(x,z,rise,inner),top=Math.min(rise,c+rise/n/2),bot=Math.max(0,top-.3);out.push([x,(top+bot)/2,z,d,Math.max(.05,top-bot),d]);}return out;}
   case 'harjakatto':{const n=4,d=G/8,out=[];for(let i=0;i<n;i++){const top=d*(i+1),bot=Math.max(0,top-.3),zc=G/2-d*(i+.5);out.push([0,(top+bot)/2,zc,G,top-bot,d]);out.push([0,(top+bot)/2,-zc,G,top-bot,d]);}return out;}
   // Vinoseinä: suorakulmainen kolmio G × WH. Päätykolmio: tasakylkinen G × G/2. f: bitti0 = peilaus, bitti1 = ylösalaisin.
   case 'vinoseina':case 'kolmio':{const tri=t==='kolmio',h=tri?G/2:WH,n=6,w=G/n,out=[];for(let j=0;j<n;j++){const u=(j+.5)/n,jj=(f&1)?n-1-j:j,hj=tri?h*(1-Math.abs(2*u-1)):h*(1-(jj+.5)/n),cy=(f&2)?h-hj/2:hj/2;out.push([-G/2+w*(j+.5),cy,0,w,hj,.2]);}return out;}
@@ -203,9 +213,53 @@ function triMesh(t,f=0,W=MAT.wood){const kolmio=t==='kolmio',h=kolmio?G/2:WH,s=n
   const m=new THREE.Mesh(geo,W);m.castShadow=true;m.receiveShadow=true;
   const grp=new THREE.Group();grp.add(m);grp.scale.set((f&1)?-1:1,(f&2)?-1:1,1);grp.position.y=(f&2)?h:0;return grp;}
 // Kattolappeen mesh: kaltevuus run → rise, reunus matalassa päässä (ja halutessa korkeassa). Kivikatto ilman olkireunusta.
-function roofSlope(run,rise,fringeHigh,stone){const L=Math.hypot(run,rise)+.15,rg=new THREE.Group();rg.position.y=rise/2;rg.rotation.x=Math.atan2(rise,run);rg.add(bx(G+.1,.14,L,stone?MAT.stone:MAT.thatch));
-  if(!stone)for(const s of fringeHigh?[-1,1]:[1]){const gm=new THREE.PlaneGeometry(G+.1,.5);gm.rotateX(-Math.PI/2);if(s>0)gm.rotateY(Math.PI);const f=new THREE.Mesh(gm,MAT.thatchFringe);f.position.set(0,.08,s*L/2);rg.add(f);}
+function roofSlope(run,rise,fringeHigh,stone){const L=Math.hypot(run,rise)+.15,rg=new THREE.Group();rg.position.y=rise/2;rg.rotation.x=Math.atan2(rise,run);const sl=bx(G+.1,.14,L,stone?MAT.stone:MAT.thatch);rg.add(sl);rg.userData.slab=sl;rg.userData.fr={};
+  if(!stone)for(const s of fringeHigh?[-1,1]:[1]){const gm=new THREE.PlaneGeometry(G+.1,.5);gm.rotateX(-Math.PI/2);if(s>0)gm.rotateY(Math.PI);const f=new THREE.Mesh(gm,MAT.thatchFringe);f.position.set(0,.08,s*L/2);rg.add(f);rg.userData.fr[s>0?'lo':'hi']=f;}
   return rg;}
+/* v3.85 käyttäjä: kattojen liitokset. Harjapuu (roofCap) peittää lappeiden päät harjalla; roofJoin piilottaa hapsut lappeen keskeltä,
+   näyttää harjapuun vastakkaisten lappeiden harjalla ja poistaa sivuylityksen vierekkäisten kattojen välistä (päällekkäinen reuna välkkyi). */
+const ROOF_OV=.05;
+function roofRise(t){const b=bt(t);return b==='katto'||b==='kattokulma'||b==='kattosisakulma'?G:G/2;}
+function roofCap(y,z,stone){const c=bx(G,.2,.2,stone?MAT.stone:MAT.wood);c.rotation.x=Math.PI/4;c.position.set(0,y+.02,z);return c;}
+// kulman pinta: A laskee +z:aan, B laskee +x:ään. Ulkokulma on min (räystäät +x ja +z), sisäkulma max
+function roofCornerH(x,z,rise,inner){const a=rise*(G/2-z)/G,b=rise*(G/2-x)/G;return inner?Math.max(a,b):Math.min(a,b);}
+function roofCorner(rise,inner,stone){const g=new THREE.Group(),h=G/2,cs=Math.hypot(G,rise)/G,th=.07*cs,e=inner?0:.075/cs,E=h+e,P=[],U=[];
+  const H=(x,z,w)=>w==='A'?rise*(h-z)/G:rise*(h-x)/G;
+  const tri=(a,b,c,ua,ub,uc,dir)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+    if(n[0]*dir[0]+n[1]*dir[1]+n[2]*dir[2]<0){[b,c]=[c,b];[ub,uc]=[uc,ub];}P.push(...a,...b,...c);U.push(...ua,...ub,...uc);};
+  const T=inner?[[[-h,-h],[-h,E],[E,E],'B'],[[-h,-h],[E,-h],[E,E],'A']]:[[[-h,-h],[-h,E],[E,E],'A'],[[-h,-h],[E,-h],[E,E],'B']];
+  for(const [p0,p1,p2,w] of T){const v=[p0,p1,p2].map(([x,z])=>({x,z,y:H(x,z,w)})),uv=q=>w==='A'?[(q.x+h)/G,(q.z+h)/G]:[(q.z+h)/G,(q.x+h)/G];
+    tri([v[0].x,v[0].y+th,v[0].z],[v[1].x,v[1].y+th,v[1].z],[v[2].x,v[2].y+th,v[2].z],uv(v[0]),uv(v[1]),uv(v[2]),[0,1,0]);
+    tri([v[0].x,v[0].y-th,v[0].z],[v[1].x,v[1].y-th,v[1].z],[v[2].x,v[2].y-th,v[2].z],uv(v[0]),uv(v[1]),uv(v[2]),[0,-1,0]);
+    for(let k=0;k<3;k++){const q=v[k],r=v[(k+1)%3];if(Math.abs(q.x-q.z)<1e-6&&Math.abs(r.x-r.z)<1e-6)continue;   /* lävistäjä on sisäsauma */
+      const mx=(q.x+r.x)/2,mz=(q.z+r.z)/2,cx=(v[0].x+v[1].x+v[2].x)/3,cz=(v[0].z+v[1].z+v[2].z)/3,L=Math.hypot(r.x-q.x,r.z-q.z)/G,
+        a=[q.x,q.y+th,q.z],b=[r.x,r.y+th,r.z],c=[r.x,r.y-th,r.z],d=[q.x,q.y-th,q.z];let nx=r.z-q.z,nz=-(r.x-q.x);if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz;}
+      tri(a,b,c,[0,1],[L,1],[L,0],[nx,0,nz]);tri(a,c,d,[0,1],[L,0],[0,0],[nx,0,nz]);}}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,stone?MAT.stone:MAT.thatch);m.castShadow=true;m.receiveShadow=true;g.add(m);
+  if(!stone&&!inner){const fp=[],fu=[],W=.25,o=th+.01,fq=(pts,us)=>{fp.push(...pts[0],...pts[1],...pts[2],...pts[0],...pts[2],...pts[3]);fu.push(...us[0],...us[1],...us[2],...us[0],...us[2],...us[3]);};
+    const A=z=>rise*(h-z)/G+o,B=x=>rise*(h-x)/G+o,uL=x=>(x+h)/(G+.1);   /* tekstuurin repeat (5) hoitaa toiston */   /* hapsut räystäille, kulmassa viisteinen sauma */
+    fq([[-h,A(E-W),E-W],[E-W,A(E-W),E-W],[E+W,A(E+W),E+W],[-h,A(E+W),E+W]],[[uL(-h),0],[uL(E-W),0],[uL(E+W),1],[uL(-h),1]]);   /* v = 1 ulkoreunalla (hapsujen kärjet), kuten roofSlope */
+    fq([[E-W,B(E-W),-h],[E+W,B(E+W),-h],[E+W,B(E+W),E+W],[E-W,B(E-W),E-W]],[[uL(-h),0],[uL(-h),1],[uL(E+W),1],[uL(E-W),0]]);
+    const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fu,2));fg.computeVertexNormals();
+    const fm=new THREE.Mesh(fg,MAT.thatchFringe);fm.castShadow=true;g.add(fm);}
+  return g;}
+function roofAt(x,y,z,f){for(const q of pieces)if(PIECES[q.t].roof&&Math.abs(q.x-x)<.3&&Math.abs(q.z-z)<.3&&Math.abs(q.y-y)<.12&&(!f||f(q)))return q;return null;}
+const r8n=r=>((Math.round(r)%8)+8)%8;
+function roofJoin(p){const u=p.mesh&&p.mesh.userData.rs;if(!u)return;const b=bt(p.t),slope=b==='katto'||b==='katto_loiva',r8=r8n(p.rot),a=r8*Math.PI/4,dx=Math.round(Math.sin(a)),dz=Math.round(Math.cos(a)),sx=dz,sz=-dx,rise=roofRise(p.t);
+  let lo=true,hi=true,cap=false,ovL=ROOF_OV,ovR=ROOF_OV;
+  if(r8%2===0){
+    if(slope){const same=q=>bt(q.t)===b&&r8n(q.rot)===r8;
+      if(roofAt(p.x+dx*G,p.y-rise,p.z+dz*G,same))lo=false;   // lape jatkuu alas
+      if(roofAt(p.x-dx*G,p.y+rise,p.z-dz*G,same))hi=false;   // lape jatkuu ylös
+      if(roofAt(p.x-dx*G,p.y,p.z-dz*G,q=>bt(q.t)===b&&r8n(q.rot)===(r8+4)%8)){hi=false;cap=r8<4;}}   // harja: harjapuu toiselle
+    if(roofAt(p.x-sx*G,p.y,p.z-sz*G))ovL=0;if(roofAt(p.x+sx*G,p.y,p.z+sz*G))ovR=0;}
+  {const k=Math.floor(p.x/BM_CELL)+','+Math.floor(p.z/BM_CELL);if(BMC.has(k))bmUnmerge(k);}
+  for(const e of u){const L=e.fx>0?ovL:ovR,R=e.fx>0?ovR:ovL,sc=(G+L+R)/(G+.1),px=(R-L)/2,U=e.g.userData;
+    for(const o of [U.slab,U.fr.lo,U.fr.hi])if(o){o.scale.x=sc;o.position.x=px;}
+    if(U.fr.lo)U.fr.lo.visible=lo;if(U.fr.hi)U.fr.hi.visible=hi;}
+  const c=p.mesh.userData.cap;if(c)c.visible=cap;p.rj={lo,hi,cap,ovL,ovR};markShadowDirty();}
+function roofJoinNear(p){for(const q of pieces)if(PIECES[q.t].roof&&Math.abs(q.x-p.x)<G*1.6&&Math.abs(q.z-p.z)<G*1.6&&Math.abs(q.y-p.y)<G*1.2)roofJoin(q);}
 const GLASS_MAT=new THREE.MeshStandardMaterial({color:0x9ccde6,transparent:true,opacity:.42,roughness:.05,metalness:.15,depthWrite:false,side:THREE.DoubleSide});   // v2.07
 const IRON_MAT=new THREE.MeshStandardMaterial({color:0x7c838c,roughness:.5,metalness:.3});
 function buildPieceMesh(t,f=0){
@@ -231,9 +285,9 @@ function buildPieceMesh(t,f=0){
       /* v2.88 kahvat molemmin puolin AINA näkyviin (ennen DET = piilossa ilman rakennusten yksityiskohtia, ja tumma väri hukkui): kilpi, varret ja vetoripa */
       const hm=mat(0x6e6152);for(const sd of[-1,1]){piv.add(bx(.09,.26,.02,hm,DOOR_W-.2,1.05,sd*.06),bx(.04,.04,.07,hm,DOOR_W-.2,1.15,sd*.095),bx(.04,.04,.07,hm,DOOR_W-.2,.95,sd*.095),bx(.045,.24,.04,hm,DOOR_W-.2,1.05,sd*.135));}
       g.add(piv);g.userData.leaf=piv;break;}
-    case 'katto':g.add(roofSlope(G,G,true,def.stone));break;
-    case 'katto_loiva':g.add(roofSlope(G,G/2,true,def.stone));break;
-    case 'harjakatto':{const a=roofSlope(G/2,G/2,false,def.stone),b2=new THREE.Group();b2.add(roofSlope(G/2,G/2,false,def.stone));a.position.z=G/4;b2.position.z=-G/4;b2.rotation.y=Math.PI;g.add(a,b2);break;}
+    case 'katto':case 'katto_loiva':{const rise=t==='katto'?G:G/2,rg=roofSlope(G,rise,true,def.stone),cp=roofCap(rise,-G/2,def.stone);cp.visible=false;g.add(rg,cp);g.userData.rs=[{g:rg,fx:1}];g.userData.cap=cp;break;}   // v3.85 harjapuu näkyy vain harjalla (roofJoin)
+    case 'harjakatto':{const a=roofSlope(G/2,G/2,false,def.stone),b2=new THREE.Group(),bs=roofSlope(G/2,G/2,false,def.stone);b2.add(bs);a.position.z=G/4;b2.position.z=-G/4;b2.rotation.y=Math.PI;g.add(a,b2,roofCap(G/2,0,def.stone));g.userData.rs=[{g:a,fx:1},{g:bs,fx:-1}];break;}   // v3.85 harjapuu peittää lappeiden päät
+    case 'kattokulma':case 'kattokulma_loiva':case 'kattosisakulma':case 'kattosisakulma_loiva':g.add(roofCorner(roofRise(t),t.indexOf('sisa')>0,def.stone));break;   // v3.85
     case 'vinoseina':case 'kolmio':g.add(triMesh(t,f,W));break;
     case 'palkki':case 'palkki2':{const L=BEAM_L(t),th=BEAM_TH(t),a=(f%5)*Math.PI/8,b=bxw(L,th,th,W,0,0,0);const grp=new THREE.Group();grp.add(b);grp.rotation.z=a;grp.position.y=L/2*Math.sin(a)+th/2*Math.cos(a);g.add(grp);break;}
     case 'tikkaat':{const run=ladRun(f),a=Math.atan2(run,WH),L=Math.hypot(WH,run),lg=new THREE.Group();for(const x of[-.35,.35])lg.add(seamLen(bxw(.08,L,.08,W,x,L/2,0),'h'));
@@ -351,9 +405,9 @@ function addPiece(t,x,y,z,rot,hp,data,f=0){
   if(t==='tyopenkki')p.ring=makeBenchRing(x,z,y<DUN.y+5&&y>DUN.y-5&&Math.abs(y-terrainH(x,z))>3?y:null);
   if(def.store){p.data.lv=p.data.lv||0;p.data.items=p.data.items||[];while(p.data.items.length<storeSlots(p))p.data.items.push(null);}
   if(bt(t)==='ovi'){p.data.open=!!p.data.open;setDoor(p,p.data.open,p.data.dir||1,true);}
-  pieces.push(p);pieceRoots.push(mesh);setPieceDamage(p);markShadowDirty();if((t==='kalanaulakko'||t==='palkintotaulu')&&typeof nauVis==='function')nauVis(p);if(t==='kalapoyta'&&typeof tkTableVis==='function')tkTableVis(p);if((t==='pelto'||t==='kohopenkki')&&typeof fieldVis==='function')fieldVis(p);return p;
+  pieces.push(p);pieceRoots.push(mesh);setPieceDamage(p);markShadowDirty();if(def.roof)roofJoinNear(p);   /* v3.85 kattojen liitokset */if((t==='kalanaulakko'||t==='palkintotaulu')&&typeof nauVis==='function')nauVis(p);if(t==='kalapoyta'&&typeof tkTableVis==='function')tkTableVis(p);if((t==='pelto'||t==='kohopenkki')&&typeof fieldVis==='function')fieldVis(p);return p;
 }
-function removePiece(p){markShadowDirty();scene.remove(p.mesh);if(p.ring){scene.remove(p.ring);p.ring.geometry.dispose();}for(const c of p.cols)gridRemove(c);pieces.splice(pieces.indexOf(p),1);pieceRoots.splice(pieceRoots.indexOf(p.mesh),1);if(p.light){const i=lightSources.indexOf(p.light);if(i>=0)lightSources.splice(i,1);}}
+function removePiece(p){markShadowDirty();scene.remove(p.mesh);if(p.ring){scene.remove(p.ring);p.ring.geometry.dispose();}for(const c of p.cols)gridRemove(c);pieces.splice(pieces.indexOf(p),1);pieceRoots.splice(pieceRoots.indexOf(p.mesh),1);if(PIECES[p.t]&&PIECES[p.t].roof)roofJoinNear(p);if(p.light){const i=lightSources.indexOf(p.light);if(i>=0)lightSources.splice(i,1);}}
 // Ovi aukeaa pelaajasta poispäin (dir ±1 = kummalle puolelle lehti kääntyy), sarana pysyy samassa kohdassa.
 const STORE_UP=[null,{tervaspuu:6},{kupari:6,nahka:4}];
 function storeSlots(p){return PIECES[p.t].store+8*(p.data.lv||0);}

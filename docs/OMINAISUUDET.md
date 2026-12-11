@@ -142,6 +142,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Hakukenttä hakee kaikista välilehdistä nimen osalla.
 - **Tietopaneeli (reppu, napsautus):** nimi isolla, kaikki ominaisuudet taulukkona (esim. soihtu: palamisaika max ja jäljellä).
 - **Päivitykset (★, reppu, arkku, tynnyri):** ensimmäinen painallus näyttää mitä muuttuu (nyt → uusi) ja hinnan; vasta **Päivitä nyt** päivittää.
+- **Kodin lämpö v3.85 (varmistettu):** toimii 1×1…4×4-taloissa, harjakatolla, kivitalossa, L-talossa kulmakatoilla, kaksikerroksisessa (ylemmän kerroksen lattia käy alakerran katoksi) ja väliseinällisessä talossa; ovi auki yli 20 s → harmaa; aukkoikkuna, puuttuva seinä tai katon ruutu → ei kotia. Teltta ei ole koti (avoin).
 - **Kodin lämpö v2.88:** jokaisen 16 säteen reitti tarkistetaan katon alla seinään asti (~2 m välein, `HOME_ROOF_STEP`): puuttuvan seinän kohdalta karkaava säde ei enää kelpaa, vaikka se osuisi 15 m:n sisällä toiseen rakennukseen, aitaan tai rinteeseen.
 - **Kodin lämpö (v2.09):** kokonaan suljettu talo (seinät, katto, suljettu ovi, lasi-ikkunat – ei aukkoikkunoita) antaa tehosteen **Mukava lämpötila** (+0,5 terveyttä/s, nälkä kuluu 30 % hitaammin, nukkuessa +10 % terveyttä). Kun sisällä palaa nuotio, grillinuotio, seisova soihtu tai seinäsoihtu vähintään 5 s, tehoste on **Lämmin koti** (+1,0/s, nälkä −50 %, nukkuessa +20 %). Ovi saa olla auki 20 s, sitten tehoste harmaantuu; lämmönlähteen sammuttua Lämmin koti kestää 30 s; ulos lähtiessä tehoste hiipuu 20 s:ssa. Nukkuminen ei enää paranna täyteen.
 - **Viholliset ja talot (v2.08):** suljettu ovi estää näkemisen (ikkunoista ja lasista näkee). Vihollinen muistaa sinut 30 s; jos pakenet taloon, se hajottaa oven, jos se on heikompi kuin lähin seinä, muuten lähimmän seinän, ja tulee sisään. Saman lajin lauma 20 m:n päästä liittyy mukaan. Kun muisti loppuu, vihollinen poistuu murtokohdasta.
@@ -187,13 +188,22 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 - **Mitat:** ruudukko `G` 2,5 m, seinä `WH` 2,6 m, oviaukko 1,7 × 2,3 m, portaiden askelma alle `STEPUP`.
 - **Työpenkki** tekee 20 m rakennusalueen (`BENCH_R`, oranssi raja näkyy vasara kädessä). Nuotio ja työpenkki eivät tarvitse aluetta.
-- **Osat (58):** lattiat, seinät (täysi, ikkuna, puoli/neljännes pysty/vaaka, vino, päätykolmio), ovet, katot (olki, loiva, harja + kiviversiot),
+- **Osat:** lattiat, seinät (täysi, ikkuna, puoli/neljännes pysty/vaaka, vino, päätykolmio), ovet, katot (olki, loiva, harja, v3.85 ulko- ja sisäkulmat + kiviversiot),
   palkit, pylväät (ohut, lyhyt, pitkä), raput, portaat, tikkaat, paaluaita, seisova soihtu, työpisteet, sänky, arkku, tynnyri; kiviversiot.
 - **Kohdistustilat (G):** ruudukko (2,5 m), **1 m**, puoli (1,25 m), **3D** (vaaka- + pystyruudukko, korkeus WH/4 portain), vapaa (0,25 m),
   reuna, **jatko** (v2.13). Ruudukkotiloissa kaikki osat kohdistuvat: lattiat ruutujen keskelle, seinät reunoille, **pylväät kulmiin, muut ruudun keskelle**.
+- **Kaluste seinää vasten (v3.85):** ruudukko-/jatkotilassa ruudun reunaa (enintään 0,32·G = 0,8 m reunasta, `FW_EDGE`) tähdätessä kaluste tai
+  työpiste siirtyy ruudun keskeltä tasan reunan seinää vasten (rako 0,02 m), nurkassa molempia vasten; ovi, tikkaat ja seinätön reuna eivät siirrä.
+  Seinään tai kalusteeseen tähdätessä ruudukko on lähimmän lattian ruudukko (ennen maailman).
+- **Katot (v3.85):** räystäs ja olkihapsu vain katon ulkoreunoilla (jatkuva lape, harja ja vierekkäiset katot liittyvät saumatta), harjalla
+  harjapuu. **Kulmakatot** (olki, loiva, kivi, loiva kivi): ulkokulma (räystäät kahdella sivulla, aumakaton kulma) ja sisäkulma (L-talon
+  taitekohta). Hinta 3 puuta / 5 kiveä.
+- **Katon jatko (v3.85, kaikki tilat paitsi vapaa):** kattoon tähdätessä uusi katto katsotulle sivulle niin, että reunat kohtaavat: sivulle
+  samaan tasoon, yläreunasta ylös (sama suunta) tai harjaksi (kierretty vastakkain), alareunasta alas. G **jatko**-tilassa kierto valitaan
+  itse sopivaksi. Lattia jatkuu jatko-tilassa viereiseen ruutuun.
 - **Tikkaat (v2.13):** asennot pysty, 1:3 ja 1:2 (Shift+R): jokainen tikas nousee 2,6 m ja siirtyy 0 / 0,83 / 1,25 m → 3 tikasta 1:3 tai 2 tikasta
   1:2 = tasan 1 ruutu sivulle. Seinän pintaan tähdätessä tikkaat nojaavat seinään (alareuna maassa/seinän alareunassa).
-- **Jatkokohdistus (v2.13):** tikkaat ja portaat (raput, portaikko, kiviversiot) napsahtavat alemman yläpään jatkoksi kaikissa tiloissa (alle 1,3 m),
+- **Jatkokohdistus (v2.13; v3.85 myös katot ja lattiat, ks. yllä):** tikkaat ja portaat (raput, portaikko, kiviversiot) napsahtavat alemman yläpään jatkoksi kaikissa tiloissa (alle 1,3 m),
   G-tilassa **jatko** 3 m päästä. Jatko ottaa alemman kulman ja suunnan; portailla R = 90°: suoraan, käännös 90° tai U-käännös (tasanteeksi lattia).
   Sivupuut, puolat ja portaiden sivupalkit jatkuvat saumattomasti.
 - **3D-tila:** näkyvä 3D-hila haamun ympärillä (pystytolpat ruudukon kulmissa, vaakaruudukot WH/2 välein kahteen kerrokseen).

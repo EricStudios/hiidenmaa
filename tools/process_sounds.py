@@ -1025,6 +1025,42 @@ for _proj, _pre, _list, _tit, _grs in X_PARTS:
     P_CFGS.append({'part': 0, 'title': _tit, 'groups': _g, 'by': _by, 'raw': os.path.join(SND, _proj, 'raw'), 'out': os.path.join(SND, _proj, 'valmiit'),
                    'pre': _pre, 'proj': _proj, 'single': True, 'act': X_ACT.get(_proj, set()), 'list': os.path.join(SND, _proj, _list),
                    'allowed': (lambda by: (lambda g: list(by[g][4])))(_by), 'xlsx': 'menu'})
+# v3.85 KALASTUS (sounds2/kalastus): avaimet p/kalastus/<ääni>_<n> (peli: tkSnd → plSnd('kalastus', ääni)). Paikkamerkit suoraan raw/-kansiossa
+# ('flat': ei ryhmäkansiota), valmiit sounds2/kalastus/valmiit/kalastus_valmis/, manifestin polku '../sounds2/kalastus/valmiit/…'.
+KAL_EV = [('pakki_auki', 'kalastuspakki tai Kalastajan pöytä avataan', 'wooden box latch open, lid creak', (1.2, -22)),
+          ('pakki_kiinni', 'pakki suljetaan / lasketaan maahan tai pöydälle', 'wooden lid close, box thud', (1.2, -22)),
+          ('sivun_kaanto', 'kalakirjan sivun käännös', 'book page turn, paper rustle', (.8, -24)),
+          ('perkaus', 'kalojen perkaus pöydällä', 'knife cutting fish, wet slap', (1.5, -22)),
+          ('virveli_kelaus', 'virvelin kelaus (toistuu 0,5 s välein)', 'fishing reel winding whirr', (.6, -24)),
+          ('virveli_heitto', 'virvelin heitto', 'fishing rod cast swish, reel spin', (1.2, -21)),
+          ('siiman_vaihto', 'siiman vaihto (pöytä tai kenttä)', 'fishing line tighten, knot tying', (1.5, -23)),
+          ('koukun_vaihto', 'koukun, kelan, kohon tai vieheen vaihto', 'small metal click, tackle snap', (.6, -23)),
+          ('mato_koukkuun', 'mato laitetaan koukkuun (E)', 'small wet squish', (.8, -24)),
+          ('kala_satkii', 'kala sätkii koukussa noston jälkeen (3 s)', 'fish tail flapping', (3.0, -22)),
+          ('eka_onki', 'ensimmäisen ongen wow-ilmoitus', 'short celebratory jingle', (4.0, -20)),
+          ('veivaus', 'virvelin kampi pyörii (kelaus, 0,5 s välein)', 'reel crank clicking, gears', (.6, -24)),
+          ('kelan_raikka', 'kala vetää siimaa kelalta (väsytys)', 'fishing reel drag ratchet buzz', (1.5, -22)),
+          ('kala_rimpuilee', 'kala sätkii maassa (hypähdys)', 'wet fish slap on ground', (.8, -22)),
+          ('kala_pomppii', 'pudonnut kala osuu maahan', 'soft wet thud', (.6, -22)),
+          ('lappu_liuku', 'saalislappu liukuu ruudulle', 'paper slide whoosh', (.8, -25)),
+          ('koukun_irrotus', 'syvälle niellyt koukku irtoaa (minipeli onnistuu)', 'small click, relief', (1.2, -22)),
+          ('koukku_syvalla', 'koukku syvällä kalan kurkussa (minipeli alkaa / uusi yritys)', 'short tense sting', (2.5, -21)),
+          ('viehe_pohjaan', 'viehe koskettaa pohjaa', 'muffled underwater knock', (.6, -24)),
+          ('viehe_maahan', 'koho tai viehe putoaa maalle', 'small thud on grass', (.6, -24)),
+          ('kala_karkuun', 'pudonnut kala pomppii veteen ja ui pois', 'splash, tail slap water', (1.5, -21)),
+          ('vapautus', 'kala vapautetaan veteen (E)', 'soft water splash release', (1.5, -22)),
+          ('koho_nykii', 'kala näykkii kohoa (pieni nykäys, renkaat)', 'tiny water plop', (.6, -24)),
+          ('siima_kiristyy', 'siima ylikuormassa väsytyksessä (toistuu)', 'fishing line strain creak, rod groan', (1.2, -23)),
+          ('kala_loiskii', 'kala ravistelee päätään pinnassa', 'fish splash, tail slap surface', (1.2, -21)),
+          ('jarru_luistaa', 'virvelin jarru antaa siimaa kalan syöksyssä (varalla kelan_raikka)', 'reel drag slipping buzz', (1.5, -22))]
+for _e, _m, _k, (_L, _lu) in KAL_EV:
+    P_EV[('kalastus', _e)] = (_m, _k)
+    T_PROF[_e] = (_L, _L, min(.3, round(_L / 8, 2)), _lu)
+_g = [('kalastus', 'Kalastus', '🎣', ['pelaaja'], [e[0] for e in KAL_EV], False)]
+_by = {x[0]: x for x in _g}
+P_CFGS.append({'part': 0, 'title': 'Kalastus (sounds2)', 'groups': _g, 'by': _by, 'raw': os.path.join(ROOT, 'sounds2', 'kalastus', 'raw'), 'out': os.path.join(ROOT, 'sounds2', 'kalastus', 'valmiit'),
+               'pre': 'p', 'proj': '../sounds2/kalastus', 'single': True, 'flat': True, 'act': {'eka_onki', 'koukku_syvalla'}, 'list': os.path.join(ROOT, 'sounds2', 'kalastus', 'AANILISTA_KALASTUS.csv'),
+               'allowed': (lambda by: (lambda g: list(by[g][4])))(_by), 'xlsx': 'menu'})
 T_PROF.update({e: (900.0, 900.0, 1.5, -20) for e in MUSIC_EV})   # v2.66 musiikki
 T_PROF['valisoitto'] = (900.0, 900.0, 1.5, -26, 'qsin', 0.8)   # v3.73 käyttäjä: välisoitto hiljaisempi (−6 dB) ja häivytykset molempiin päihin (alku 0,8 s, loppu 1,5 s; ääntä ~6,6 s)
 T_PROF.update({'ilmoitus': (.8, .8, .1, -25),
@@ -1139,7 +1175,7 @@ def process_toiminnot(ff, init, old, C=None):
             make_placeholder(ff, ph)
             made = dropped = 0
             for g, _, _, _, evs, _ in GROUPS:
-                d = os.path.join(RAWD, g)
+                d = RAWD if C.get('flat') else os.path.join(RAWD, g)   # v3.85 flat: tiedostot suoraan raw/-kansiossa
                 os.makedirs(d, exist_ok=True)
                 for f in sorted(os.listdir(d)):   # v2.21: paikkamerkki äänelle, jota ryhmällä ei enää ole (kerrostus) → pois; oikeat äänet jäävät
                     fp, mm2 = os.path.join(d, f), re.match(r'^(.+)_(\d+)\.mp3$', f)
@@ -1168,8 +1204,8 @@ def process_toiminnot(ff, init, old, C=None):
     if not os.path.isdir(RAWD):
         return sounds, (0, 0, 0), warn, errors
     raws = {}
-    for g in sorted(os.listdir(RAWD)):
-        d = os.path.join(RAWD, g)
+    for g in ([GROUPS[0][0]] if C.get('flat') else sorted(os.listdir(RAWD))):
+        d = RAWD if C.get('flat') else os.path.join(RAWD, g)
         if not os.path.isdir(d):
             continue
         if g not in BY:
