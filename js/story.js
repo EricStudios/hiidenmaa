@@ -164,7 +164,7 @@ function campDress(c,r){const F=campFrame(c),busy=[];
     g.position.set(o.x,gy,o.z);g.rotation.y=ya;const seat=new THREE.Mesh(new THREE.CylinderGeometry(.15,.16,1.6,8),lg);seat.rotation.z=Math.PI/2;seat.position.y=top-gy;seat.castShadow=true;seat.receiveShadow=true;g.add(seat);
     for(const e of [-.82,.82]){const cap=new THREE.Mesh(new THREE.CircleGeometry(.15,8),mat(0xc08a52));cap.position.set(e,top-gy,0);cap.rotation.y=e>0?Math.PI/2:-Math.PI/2;g.add(cap);}
     for(const lx of [-.55,.55])for(const sd of [-1,1]){const h=top-gy+.05,leg=bx(.07,h/Math.cos(.28),.07,lg,lx,h/2-.04,sd*Math.tan(.28)*h/2);leg.rotation.x=-sd*.28;g.add(leg);}   // A-jalat maahan asti
-    statics.add(g);const cs=Math.abs(Math.cos(ya)),sn=Math.abs(Math.sin(ya)),hx=.82*cs+.2*sn,hz=.82*sn+.2*cs;addBox(o.x-hx,gy,o.z-hz,o.x+hx,top+.15,o.z+hz,'static');c.bench={x:o.x,z:o.z,y:top};}
+    statics.add(g);const cs=Math.abs(Math.cos(ya)),sn=Math.abs(Math.sin(ya)),hx=.82*cs+.2*sn,hz=.82*sn+.2*cs;addBox(o.x-hx,gy,o.z-hz,o.x+hx,top+.15,o.z+hz,'static');c.bench={x:o.x,z:o.z,y:top,seat:{t:'leiripenkki',x:o.x,y:gy,z:o.z,rot:ya/(Math.PI/4),sh:top+.15-gy,camp:1}};}   // v3.94 istuttava (player.js SEATS.leiripenkki)
   // säkki satunnaiseen suuntaan
   {const o=campPlace(c,F,busy,r,.4,2.2,3.6),sy=campGround(o.x,o.z,.3),key='camp:'+c.k,sk=new THREE.Group();sk.position.set(o.x,sy,o.z);sk.rotation.y=r()*TAU;
     sk.add(bx(.55,.52,.42,mat(0x8a7454),0,.26,0),bx(.2,.12,.2,mat(0x6a5434),0,.57,0));statics.add(sk);addCircle(o.x,o.z,.32,sy,sy+.63,'static');c.sack={x:o.x,z:o.z};   // säkki (v2.63 kiinteä)

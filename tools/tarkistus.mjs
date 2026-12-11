@@ -707,7 +707,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         const sg=suggestCrafts({tyopenkki:1});if([...sg.now,...sg.next].some(x=>x.r.lvl>=35))return 'ehdotus 34';
         setL(35);if(late.some(r=>!recipeKnown(r)))return 'piilossa tasolla 35';if(!/Kalmanuhri/.test(lvlUnlockRows()))return 'J-lista 35';
         if(!/recipeKnown/.test(renderInv.toString()))return 'haku ilman recipeKnown';}finally{flags.xp=sx;flags.seen=ss;LVL_M.xp=-1;}return true;})()===true);
-    ck('v3.90 istuessa kehote Nouse',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(!t||t.label!=='Nouse')return 'kehote '+(t&&t.label);}finally{P.sit=sv;}return true;})()===true);
+    // v3.94 käyttäjä: istuessa ei kehotetta (nousu E/Käytä/liike), leirin hirsi istuttava, Istu vain suoraan istuinpaikkaan katsottaessa
+    ck('v3.94 istuessa ei kehotetta',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(t)return 'kehote '+t.label;}finally{P.sit=sv;}if(!/P\.sit\)\{sitStand/.test(interact.toString()))return 'E nousee';return true;})()===true);
+    ck('v3.94 leirin hirsi ja tarkka katse',(()=>{if(!SEATS.leiripenkki||!CAMPS.length||!CAMPS.every(c=>!c.bench||c.bench.seat&&c.bench.seat.t==='leiripenkki'))return 'leirin penkki';
+      if(!/kind==='seat'/.test(interact.toString())||!/look===2/.test(findInteract.toString())||!(SEAT_LOOK[0]<.27&&SEAT_LOOK[1]<.35))return 'tarkka katse';if(!/S\.p\.camp/.test(sitHold.toString()))return 'sitHold';return true;})()===true);
     // v3.91 käyttäjä (Samsung): kyykkytähtäimen viivasto väärässä kohdassa – #hud on zoomattu (--hudK) ja siirretty turva-alueen verran
     ck('v3.91 kyykkytähtäin näytön koordinaateissa',(()=>{if($('#dropRet').closest('#hud'))return 'v3.93 #dropRet #hudin sisällä (zoom)';if(!/viewBox="0 0 \$\{W\} \$\{H\}"/.test(updDropRet.toString()))return 'updDropRet';if(getComputedStyle($('#dropRet')).position!=='fixed')return 'position';
       let css=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules)if(r.selectorText==='html.mob #cross'&&/--sal/.test(r.cssText))css=true;}catch(e){}}if(!css)return 'css #cross';

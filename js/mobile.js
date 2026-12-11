@@ -276,7 +276,7 @@ function mobTapAct(x,y){if(state!=='play'||P.dead||openPanel||SET.mobTap===false
   let n=0;const go=()=>{if(tk!==MOB.turnTk)return;if(++n<3){requestAnimationFrame(go);return;}if(state!=='play'||openPanel)return;   // kaksi ruutua: kohde ja rakennushaamu päivittyvät uuteen suuntaan
     /* v3.52 rakennustilassa napautus rakentaa (kuten hiiren vasen), ei poimi lähellä olevaa; jousella napautus ei vedä (veto = lyöntinappi pohjassa) */
     const bld=typeof isBuilding==='function'&&isBuilding(),bow=(curWeapon()||{}).cat==='bow';
-    if(lookTarget&&!bld){mobBuzz();mobKey(BIND.interact);return;}
+    if((lookTarget||P.sit)&&!bld){mobBuzz();mobKey(BIND.interact);return;}   // v3.94 istuessa napautus nousee (ei kehotetta)
     if(bow)return;
     mouseL=true;onPrimary();setTimeout(()=>{if(mouseL){mouseL=false;onPrimaryUp();}},140);};
   requestAnimationFrame(dy?turn:go);}

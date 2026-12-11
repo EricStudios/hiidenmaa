@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.93, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.94, 11.12.2026)
+
+- **Versio 3.94 – istuminen: leirin hirsi, ei nousukehotetta, tarkka katse** (käyttäjä 11.12., kuva iPhonelta: "hylätyn leirin hirren päälle pääsee istumaan … kun istuu ei ole opastetta miten mennään seisomaan, ei millään käyttöjärjestelmällä … istumiselle vinkki vain jos katsoo kohtisuoraan istumispaikkaa, pieni error sallittu"):
+  1. **Hylätyn leirin istuinhirsi** istuttava: `SEATS.leiripenkki` (2 paikkaa ±0,4 m, ei selkänojaa), story.js `c.bench.seat` (näennäinen osa: `rot` = hirren kulma, oma istuinkorkeus `sh`, `camp:1` → `sitHold` ei vaadi `pieces`-listaa).
+  2. **Istuessa ei kehotetta** (`findInteract` → null kaikilla alustoilla). Nousu kuten ennen: E / Käytä-nappi / liike / hyppy; puhelimella myös napautus ruutuun (`mobTapAct`).
+  3. **Istu-vinkki vain istuinpaikkaan katsottaessa**: jokainen paikka (`sp`) erikseen, katseen säde `SEAT_LOOK` = t·0,05 + 0,14 m (t = etäisyys kamerasta; muut kohteet t·0,27 + 0,35), pelaajasta enintään 2,4 m; istutaan katsottuun paikkaan (`sitStart(p,sp)`, `kind:'seat'`).
+  4. **Testit:** tietokone + Galaxy S24: tarkka katse kumpaankin paikkaan → Istu, 0,25 m sivuun → Istu, 0,45 m ja 0,75 m → ei, paikkojen välissä → ei; istuu hirrellä (korkeus 0,6 m, kuva), kehote tyhjä, E nousee vapaalle paikalle; tuoli 0 / 0,2 m → Istu, 0,4 / 0,7 m → ei; puhelimen napautus istuessa nousee; tarkistus KAIKKI OK.
+
 
 - **Versio 3.93 – kyykkytähtäin varmasti oikeaan kohtaan myös iPhonella** (käyttäjä 11.12., kuva iPhonelta: viivasto "40 / 136 m ▼" pään kohdalla vasemmalla ylhäällä + "Iphonella on myös sama ongelma"): v3.91:n korjaus nojasi #hudin CSS-zoomin laskemiseen takaisin, ja iPhonen Safari (WebKit) käsittelee zoomia eri tavalla kuin Chromium. Nyt `#dropRet` on kokonaan **#hudin ulkopuolella** (index.html, `position:fixed`), joten zoom ja turva-aluesiirtymä eivät koske sitä: SVG = näytön pikselit (`viewBox 0 0 W H`). Piilossa, kun #hud on piilossa. Testi: tietokone (HUD 100 % ja 80 %), Galaxy S24 vaaka/pysty turva-alueella 36 px, iPhone 13 vaaka (lovi 47 px) ja pysty (kierretty), iPhone 14 Pro Max vaaka → viivasto tasan näytön keskellä ja merkit lentoradan projektion kohdalla; tarkistus KAIKKI OK (KORJAUKSET 151).
 
@@ -693,6 +700,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.94 (käyttäjä 11.12.: istuminen)
+- player.js `SEATS.leiripenkki`, `sitStart(p,sp)`, `h:p.sh||S.h`, `sitHold` hyväksyy `S.p.camp`; story.js `c.bench.seat`; actions.js `findInteract` istuessa null, istuimet `kind:'seat'` + tarkka katse `look===2`/`SEAT_LOOK` [0,05, 0,14]; mobile.js napautus istuessa → nousu. Tarkistusrivit v3.94 (korvaa v3.90 "Nouse").
 
 ### v3.93 (käyttäjä 11.12.: iPhone, kyykkytähtäin)
 - `#dropRet` pois #hudista (index.html), `position:fixed` (style.css), `updDropRet` piirtää näytön pikseleinä ilman zoomin kompensointia (ui.js). KORJAUKSET 151 täydennetty, tarkistusrivi v3.91 päivitetty.
