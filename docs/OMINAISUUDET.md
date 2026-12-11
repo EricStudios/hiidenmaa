@@ -1248,6 +1248,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.96:** Puhelimella pomon terveyspalkki on noin 70 % tietokoneen koosta ja heti yläreunan nappien (Reppu, Lisää, Valikko) alla. Tietokoneella ennallaan.
 - **v3.95:** Ongella (vapa ilman kelaa) ei kuulu kelausääniä (veivaus, jarru): vain heitto, koho veteen ja siima poikki sekä kalan omat äänet. Virvelin (kela) äänet ennallaan.
 - **v3.94:** Hylätyn leirin istuinhirrelle voi istua (kaksi paikkaa). Istuessa ei näytetä kehotetta; nousu E:llä, Käytä-napilla, liikkeellä, hypyllä tai puhelimella napautuksella. Istu-vinkki näkyy vain, kun katse osuu istuinpaikkaan (säde t·0,05 + 0,14 m kamerasta).
 - **v3.93:** Kyykkytähtäimen viivasto on oma kerroksensa HUDin ulkopuolella, joten se on näytön keskellä kaikilla selaimilla (myös iPhonen Safari) HUD-koosta riippumatta.

@@ -337,9 +337,10 @@ function mobHudPos(){const g=$('#goal'),w=$('#weight'),l=$('#lvlbox'),st=$('#sta
   const y0=Math.max(g.offsetHeight?g.offsetTop+g.offsetHeight:6,hb)+6,y1=y0+(w.offsetHeight||20),y2=y1+(l.offsetHeight||20)+6,k=y0+'|'+y1+'|'+y2;
   if(MOB.hudP===k)return;MOB.hudP=k;w.style.top=y0+'px';l.style.top=y1+'px';if(st)st.style.top=y2+'px';}
 /* viestit yläreunan nappien alle (Lisää-rivi, DEV ja rakentaminen vaihtavat korkeutta); #msgs on skaalattu (zoom), joten px muunnetaan sen omaan mittakaavaan */
+const MOB_BB_GAP=1;   // v3.96 pomopalkin rako yläreunan nappeihin (px)
 function mobMsgPos(){const m=$('#msgs'),t=$('#mobTop');if(!m||!t)return;let b=t.getBoundingClientRect().bottom;
   /* v3.52 pomopalkki yläreunan nappien alle (muuten Reppu/Lisää/Valikko jäävät sen alle), viestit sen alle */
-  const bb=$('#bossbar');if(bb&&bb.offsetWidth>0){const q=bb.getBoundingClientRect(),zb=q.width/bb.offsetWidth||1,v=Math.round((b+4)/zb);if(bb._mobTop!==v){bb._mobTop=v;bb.style.top=v+'px';}if(!bb.hidden&&getComputedStyle(bb).display!=='none')b=Math.max(b,bb.getBoundingClientRect().bottom);}
+  const bb=$('#bossbar');if(bb&&bb.offsetWidth>0){const q=bb.getBoundingClientRect(),zb=q.width/bb.offsetWidth||1,v=Math.round((b+MOB_BB_GAP)/zb);if(bb._mobTop!==v){bb._mobTop=v;bb.style.top=v+'px';}if(!bb.hidden&&getComputedStyle(bb).display!=='none')b=Math.max(b,bb.getBoundingClientRect().bottom);}
   const r=m.getBoundingClientRect(),z=m.offsetWidth>0?r.width/m.offsetWidth:(MOB.msgZ||1);MOB.msgZ=z;
   const v=Math.round((b+6)/z);if(v!==MOB.msgT){MOB.msgT=v;m.style.top=v+'px';}}
 /* repussa ja arkussa (v3.50 käyttäjä): napauta pinoa (valinta) ja PIDÄ POHJASSA KOHDERUUTUA → puolet pinosta siirtyy sinne. Pidä pohjassa valittua

@@ -3,8 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.95, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.96, 11.12.2026)
 
+- **Versio 3.96 – puhelimen pomopalkki pienempi** (käyttäjä 11.12.: "bossien hp bar näytön yläällä scala pienemmäksi ja aika lähellä ylänappeja … vain mobiiliversiolla"). style.css `html.mob #bossbar…` ~70 % (leveys min(460px, 54 vw), nimi 19px, palkki 12px, riimut 21px, vaihe 22px); mobile.js `MOB_BB_GAP` 1 px (oli 4) – palkki heti Reppu/Lisää/Valikko-nappien alla. Tietokone ennallaan. Tarkistusrivi 'v3.96 mobiilin pomopalkki'.
 - **Versio 3.95 – onki ei soita kelausääniä** (käyttäjä 11.12.: "ONGELLA EI TOISTETA KELAUS ÄÄNIÄ (virvelillä äänet hyvä) ongessa siis vain heitto ja koho veteen äänet ja siimapoikki"). Syy: kalan tarttuessa `fishHook` soitti aina `onkiminen/kelaus` (alias → `kalastus/veivaus`). Nyt `fishReelSnd` (fish.js) ja tackle.js `tkReelOn` – veivaus, jarrun luisto ja nykäys vain, kun vavassa on kela (`FS.rod.reel`); `tkCrank`/`tkDrag` eivät tee mitään ilman kelaa. Virvelin äänet ennallaan. Tarkistusrivi 'v3.95 onki ei kelaa ääniä'.
 - **Versio 3.94 – istuminen: leirin hirsi, ei nousukehotetta, tarkka katse** (käyttäjä 11.12., kuva iPhonelta: "hylätyn leirin hirren päälle pääsee istumaan … kun istuu ei ole opastetta miten mennään seisomaan, ei millään käyttöjärjestelmällä … istumiselle vinkki vain jos katsoo kohtisuoraan istumispaikkaa, pieni error sallittu"):
   1. **Hylätyn leirin istuinhirsi** istuttava: `SEATS.leiripenkki` (2 paikkaa ±0,4 m, ei selkänojaa), story.js `c.bench.seat` (näennäinen osa: `rot` = hirren kulma, oma istuinkorkeus `sh`, `camp:1` → `sitHold` ei vaadi `pieces`-listaa).
@@ -701,6 +702,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.96 (käyttäjä 11.12.: puhelimen pomopalkki)
+- style.css `html.mob #bossbar` pienemmät mitat, mobile.js `MOB_BB_GAP`. Kuvat Galaxy/iPhone vaaka + kierretty pysty: palkki 260×42 px (oli 375×58) iPhone 13:lla, kiinni napeissa. tarkistus KAIKKI OK.
 
 ### v3.95 (käyttäjä 11.12.: ongen äänet)
 - fish.js `fishReelSnd` (isku: kelaus vain kelalla), tackle.js `tkReelOn`, `tkCrank`/`tkDrag` vain kelalla. Selaintesti: onki → heitto, ei kelausta; virveli → kelaus + veivaussilmukka. tarkistus KAIKKI OK.
