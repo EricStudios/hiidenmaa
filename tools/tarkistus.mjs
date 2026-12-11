@@ -658,6 +658,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('ei kiihdy',!/tries/.test(hgSpeed.toString())&&!/zw-/.test(fpUnhookTick.toString())&&/kExp/.test(fpUnhookTick.toString()));
     ck('kidukset',/kiduksiin/.test(fpUnhookStart.toString())&&/Uistin/.test(fpUnhookStart.toString()));
     ck('hiiriohje',HG_HINT_N===10&&/hgMouse/.test(fpUnhookStart.toString())&&/off/.test(fpUnhookMove.toString())&&typeof hgHintN==='function');
+    // v3.83 käyttäjä: kalakirjan kultainen laatta vain Ennätysluokasta alkaen, ei 'tuntematon', päivä ilman +1
+    ck('v3.83 palkintolaatta harvinainen',(()=>{if(FB_PLAQUE_CLS!==4||FB_CLS[4].n!=='Ennätysluokka')return 'FB_PLAQUE_CLS';const src=fbPages.toString();if(!/b\.cls>=FB_PLAQUE_CLS/.test(src))return 'laatta ei katso luokkaa';
+      if(/tuntematon'\)/.test(src)||/\?\?0\)\+1/.test(src))return 'tuntematon tai päivä+1 jäljellä';const np=nauPlaqueTick.toString();return /f\.nm\|\|pName\(\)\|\|'Sinä'/.test(np)&&!/\?\?0\)\+1/.test(np)||'naulakon laatta: nimi/päivä';})()===true);
+    // v3.83 käyttäjä: koukun irrotuksen punainen alue vaihtelee nykyisestä puolet kapeampaan
+    ck('v3.83 irrotusalue vaihtelee',(()=>{if(typeof hgWidth!=='function'||HG_ZW!==.2||HG_ZW_MIN!==.5)return 'hgWidth/HG_ZW_MIN puuttuu';if(!/hgWidth\(\)/.test(fpUnhookStart.toString())||!/zw:W\.zw/.test(fpUnhookStart.toString()))return 'fpUnhookStart ei arvo leveyttä';
+      let mn=1,mx=0;for(let i=0;i<400;i++){const w=hgWidth().zw;mn=Math.min(mn,w);mx=Math.max(mx,w);}return mn>=.0999&&mx<=.2001&&mn<.12&&mx>.18||`leveys ${mn.toFixed(3)}–${mx.toFixed(3)}`;})()===true);
     ck('vesi',/path\*\.85/.test(WATER_MATS.low.fragmentShader)&&/smoothstep\(1\.5,12\./.test(WATER_MATS.low.fragmentShader));
     {const a=terrCol(0,0,-.1,0,'sea'),b=terrCol(0,0,-7,0,'sea');ck('pohja',b[0]+b[1]+b[2]<(a[0]+a[1]+a[2])*.6);}
     return e.length?'puuttuu: '+e.join(', '):true;});

@@ -1064,6 +1064,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ## v3.35 – koukun irrotus ja vesi
 - Syvä koukku: alue liikkuu tasaisesti (nopeus vaihtelee pehmeästi ±16 %, ei kiihdy eikä kapene yrityksistä); "kiduksiin!"-ilmoitus; hiiriohje 10 ensimmäisellä kerralla.
+- **v3.83:** punaisen alueen leveys arvotaan joka irrotukselle 20 %:sta puoleen (10 %): kapein harvinainen (~10 % kerroista alle 12 %), arvokas kala ja syvälle nielty koukku kaventavat. Leveys pysyy samana uusissa yrityksissä. Kapeimmissa (vaikeus yli 0,65) otsikko "…jäi todella pahasti kiinni – syvälle kiduksiin!". Sama kaikilla alustoilla.
 - Vesi samenee syvyyden mukaan (pohja häipyy 2–3 m:ssä, lähes peittävä ~12 m), merenpohja tummenee syvemmällä.
 
 ## v3.34 – siimakerä
@@ -1127,7 +1128,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Vapautus:** E kala kädessä veden äärellä → repliikki (pieni/iso/mikä tahansa), +1 XP, seuraava tärppi samassa vedessä ×0,9 aika.
 - **Naulakot:** Kalanaulakko (1 kala, taso 3) ja Palkintotaulu (3 kalaa, taso 6, puu 6 + rauta 2 + pihka 2). Paikka tähtäyksen mukaan. Laatan tiedot lähellä (4,5 m) katsottaessa.
   Seikkailijan nimi `flags.pname` (v3.29; ennen `flags.angler`), enintään 24 merkkiä.
-- **Kalakirja:** lajisivulla syvyys + palkintolaatta (kalastaja, päivä, kello, paino, pituus, luokka); sivu "Mikä vaikuttaa saaliiseen"; huhu 20 % vedelle tullessa (0,5 pv väli) → laji ilman kuvaa.
+- **Kalakirja:** lajisivulla syvyys + palkintolaatta (kalastaja, päivä, kello, paino, pituus, luokka; v3.83 vain Ennätysluokasta alkaen eli paras 10 %, ilman nimeä "Ennätyssaalis", päivä = pelin päivä); sivu "Mikä vaikuttaa saaliiseen"; huhu 20 % vedelle tullessa (0,5 pv väli) → laji ilman kuvaa.
 - **Kalastuspakki:** kyljissä enintään 8 viehettä/koukkua (2 / laji).
 - **Virveli kädessä:** vasen käsi (toinen käsi vapautetaan), oikea IK kammelle, kampi 2,2 kierrosta/s × kelan nopeus kelatessa.
 

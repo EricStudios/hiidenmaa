@@ -360,7 +360,7 @@ const fishClock=t=>{const h=((t%1)+1)%1*24;return `${String(Math.floor(h)).padSt
 function nauPlaqueTick(){const el=document.getElementById('plaqueInfo')||(()=>{const e=document.createElement('div');e.id='plaqueInfo';e.hidden=true;document.getElementById('hud').appendChild(e);return e;})();
   const t=lookTarget,p=t&&t.kind==='piece'?t.p:null;if(!isNau(p)||state!=='play'||dist2(p.x,p.z,P.pos.x,P.pos.z)>4.5*4.5){if(!el.hidden)el.hidden=true;return;}
   const i=nauSlotAim(p),f=nauNorm(p).fs[i];if(!f){if(!el.hidden)el.hidden=true;return;}const key=p.x+','+p.z+','+i+','+f.kg;if(el.hidden||el._k!==key){el._k=key;
-    const V=fishValue(f.sp,f.kg,f.cm),C=FB_CLS[V.cls];el.innerHTML=`<div class="plT">🏆 ${ITEMS[f.sp].n}</div><div class="plR"><span>Kalastaja</span><b>${esc(f.nm||'tuntematon')}</b></div><div class="plR"><span>Pyydetty</span><b>päivä ${(f.day??0)+1}, klo ${fishClock(f.tod??0)}</b></div>`+
+    const V=fishValue(f.sp,f.kg,f.cm),C=FB_CLS[V.cls];el.innerHTML=`<div class="plT">🏆 ${ITEMS[f.sp].n}</div><div class="plR"><span>Kalastaja</span><b>${esc(f.nm||pName()||'Sinä')}</b></div><div class="plR"><span>Pyydetty</span><b>päivä ${f.day??1}, klo ${fishClock(f.tod??0)}</b></div>`+
       `<div class="plR"><span>Paino</span><b style="color:${C.c}">${fishKg(f.kg)} kg</b></div><div class="plR"><span>Pituus</span><b>${f.cm} cm</b></div><div class="plR"><span>Arvoluokka</span><b style="color:${C.c}">${C.n}</b></div>`;}
   el.hidden=false;}
 // kalastajan nimi: näppäimistöllä kirjoitettava ikkuna (toimii hiiren lukituksessa), Enter hyväksyy, Esc peruu
