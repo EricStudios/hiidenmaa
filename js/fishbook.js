@@ -10,8 +10,8 @@
 'use strict';
 const FB_N=3000,FB_WISH_DAYS=7;
 const FISH_LEN={ahven:40,hauki:120,lahna:70,silakka:25,turska:110,lohi:120,ruutana:40,suonsilma:55,kuha:90,made:80,muikku:22,sarki:40,kiiski:20,toutain:80,siika:60,kampela:45,meritaimen:100,suutari:60};
-// v3.83 käyttäjä: kultainen palkintolaatta vain Ennätysluokasta alkaen (paras 10 %); ilman nimeä 'Henkilökohtainen ennätys', päivä = dayN (ei +1)
-const FB_PLAQUE_CLS=4;
+// v3.83 käyttäjä: kultainen laatta vain koko kirjan parhaaseen saaliiseen (fbTopSp: suurin persentiili lajissaan, tasatilanteessa pisteet), korvaa sen Arvokkain-rivit; päivä = dayN (ei +1)
+function fbTopSp(F){let t=null,tp=-1,ts=-1;for(const sp of FB_SP){const b=(F.best||{})[sp];if(!b||!fbKnown(sp))continue;if(b.pct>tp||(b.pct===tp&&b.s>ts)){t=sp;tp=b.pct;ts=b.s;}}return t;}
 const FB_CLS=[{n:'Roskakala',p:0,c:'#8a8478'},{n:'Tavallinen',p:.15,c:'#e8e2d0'},{n:'Hyvä',p:.5,c:'#6ec85a'},{n:'Harvinainen',p:.75,c:'#4f9fe0'},{n:'Ennätysluokka',p:.9,c:'#b06ae8'},
   {n:'Legendaarinen',p:.97,c:'#f0902a'},{n:'Ikijärkäle',p:.995,c:'#e8483a'},{n:'Maailmanennätysvonkale',p:.999,c:'#ffd24a'}];
 const FB_SP=Object.keys(FISH_B);   // kirjan järjestys = FISH_B
@@ -105,7 +105,7 @@ function fishArt(sp,W,H,sil){const k=sp+W+'x'+H+(sil?'s':'');if(FB_ART[k])return
 function fbHint(sp){const F=fishF();return !!(F.hint&&F.hint[sp]);}   // v3.27 huhu vedeltä: tiedot ilman kuvaa
 function fbKnown(sp){const F=fishF();return !!F.n[sp]||(DEV&&typeof DEVF!=='undefined'&&!!DEVF.fishReveal);}
 function fbPages(){const F=fishF(),P0=[],tot=fishTotal(F),known=FB_SP.filter(fbKnown).length,W=fbWish();
-  const toc=[['Arvoluokat',2],['Toivekalat',3],['Kalat',FB_FIRST_SP],['Vedet',FB_FIRST_SP+FB_SP.length],['Tavoitteet',FB_FIRST_SP+FB_SP.length+1],['Tietoa: vedet',FB_FIRST_SP+FB_SP.length+2],['Tietoa: ajat ja sää',FB_FIRST_SP+FB_SP.length+3],['Tietoa: vieheet ja varusteet',FB_FIRST_SP+FB_SP.length+4],['Tietoa: mikä vaikuttaa saaliiseen',FB_FIRST_SP+FB_SP.length+5]];
+  const top=fbTopSp(F),toc=[['Arvoluokat',2],['Toivekalat',3],['Kalat',FB_FIRST_SP],['Vedet',FB_FIRST_SP+FB_SP.length],['Tavoitteet',FB_FIRST_SP+FB_SP.length+1],['Tietoa: vedet',FB_FIRST_SP+FB_SP.length+2],['Tietoa: ajat ja sää',FB_FIRST_SP+FB_SP.length+3],['Tietoa: vieheet ja varusteet',FB_FIRST_SP+FB_SP.length+4],['Tietoa: mikä vaikuttaa saaliiseen',FB_FIRST_SP+FB_SP.length+5]];
   P0.push(`<div class="fbTitle">Kalastajan kirja</div><div class="fbOrn"></div><p class="fbC">Saaliita ${tot} · lajeja ${known}/${FB_SP.length}${F.wishN?` · toiveita täytetty ${F.wishN}`:''}</p>
     <h4>Sisällys</h4><ol class="fbToc">${toc.map(([t,p])=>`<li data-go="${p}"><span>${t}</span><i></i><b>${p}</b></li>`).join('')}</ol>`);
   const cnt=F.cls||{};P0.push(`<h3>Arvoluokat</h3><p class="fbS">Jokaisen kalan arvo lasketaan painosta ja pituudesta lajin omaa jakaumaa vasten (paino 60 %, koko 40 %).</p>
@@ -115,9 +115,9 @@ function fbPages(){const F=fishF(),P0=[],tot=fishTotal(F),known=FB_SP.filter(fbK
     <span>${w.c?FB_CLS[w.c].n+' tai parempi':'mikä tahansa koko'} · ${['helppo','keskivaikea','vaikea'][w.t]}</span><em>${w.ok?'✔ täytetty':'+'+w.xp+' XP'}</em></div></div>`).join('')}`);
   for(const sp of FB_SP){const B=FISH_B[sp],k=fbKnown(sp),n=F.n[sp]||0,b=(F.best||{})[sp],wt={lake:'järvet',sea:'meri',bog:'suolammet'}[B.w],best=B.t.indexOf(Math.max(...B.t)),wx=Object.entries(B.wx).sort((a,c)=>c[1]-a[1])[0],
       lures=Object.keys(TK_LURE).filter(l=>TK_LURE[l].best.includes(sp)).map(l=>ITEMS[l].n);
-    const hi=!k&&fbHint(sp),pl=b&&b.nm!=null&&b.cls>=FB_PLAQUE_CLS?`<div class="fbPlaque"><b>🏆 ${esc(b.nm||'Henkilökohtainen ennätys')}</b><span>päivä ${b.d??1}${b.tod!=null?', klo '+fishClock(b.tod):''} · ${fbKg(b.kg)} kg · ${b.cm} cm · ${FB_CLS[b.cls].n}</span></div>`:'';
+    const hi=!k&&fbHint(sp),pl=b&&sp===top?`<div class="fbPlaque"><b>🏆 Paras saalis${b.nm?' · '+esc(b.nm):''}</b><span>päivä ${b.d??1}${b.tod!=null?', klo '+fishClock(b.tod):''} · ${fbKg(b.kg)} kg · ${b.cm} cm · ${FB_CLS[b.cls].n}</span><span>parempi kuin ${fbPct(b.pct)} % lajinsa kaloista</span></div>`:'';
     P0.push(k||hi?`<h3>${ITEMS[sp].n}</h3><div class="fbArt"><img src="${fishArt(sp,280,130,!k)}"></div>${hi?'<p class="fbS">Kuulit tästä lajista huhuna – kuva piirretään, kun saat sen.</p>':''}${pl}
-      <table class="fbT"><tr><td>Saatu</td><td>${n} kpl</td></tr><tr><td>Ennätys</td><td>${fbKg(F.rec[sp]||0)} kg</td></tr>${b?`<tr><td>Arvokkain</td><td>${fbKg(b.kg)} kg · ${b.cm} cm ${fbClsTag(b.cls,b.pct)}</td></tr><tr><td></td><td class="fbS">parempi kuin ${fbPct(b.pct)} % lajinsa kaloista (päivä ${b.d})</td></tr>`:''}
+      <table class="fbT"><tr><td>Saatu</td><td>${n} kpl</td></tr><tr><td>Ennätys</td><td>${fbKg(F.rec[sp]||0)} kg</td></tr>${b&&!pl?`<tr><td>Arvokkain</td><td>${fbKg(b.kg)} kg · ${b.cm} cm ${fbClsTag(b.cls,b.pct)}</td></tr><tr><td></td><td class="fbS">parempi kuin ${fbPct(b.pct)} % lajinsa kaloista (päivä ${b.d})</td></tr>`:''}
       <tr><td>Vesi</td><td>${wt}</td></tr><tr><td>Syvyys</td><td>${fishDepthText(sp)}</td></tr><tr><td>Parhaiten</td><td>${FISH_PH[best]}${wx&&wx[1]>1?', '+FISH_WXN[wx[0]]:''}</td></tr><tr><td>Koko</td><td>${fbKg(B.kg[0])}–${fbKg(B.kg[1])} kg, enintään ~${FISH_LEN[sp]} cm${B.big?' · väsytettävä':''}</td></tr>
       ${lures.length?`<tr><td>Vieheet</td><td>${lures.join(', ')}</td></tr>`:''}</table>`
       :`<h3>???</h3><div class="fbArt"><img src="${fishArt(sp,280,130,1)}"></div><p class="fbS">Et ole vielä saanut tätä lajia. Vihje: ${wt}${B.big?', iso kala':''}.</p>`);}
