@@ -197,7 +197,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Seinään tai kalusteeseen tähdätessä ruudukko on lähimmän lattian ruudukko (ennen maailman).
 - **Katot (v3.85):** räystäs ja olkihapsu vain katon ulkoreunoilla (jatkuva lape, harja ja vierekkäiset katot liittyvät saumatta), harjalla
   harjapuu. **Kulmakatot** (olki, loiva, kivi, loiva kivi): ulkokulma (räystäät kahdella sivulla, aumakaton kulma) ja sisäkulma (L-talon
-  taitekohta). Hinta 3 puuta / 5 kiveä.
+  taitekohta), erillisinä rakennusosina Katot- ja Kivikatot-välilehdillä. Ulkokulman viisteellä harjapuu, olkikuvio sama kuin lappeissa. Hinta 3 puuta / 5 kiveä.
 - **Katon jatko (v3.85, kaikki tilat paitsi vapaa):** kattoon tähdätessä uusi katto katsotulle sivulle niin, että reunat kohtaavat: sivulle
   samaan tasoon, yläreunasta ylös (sama suunta) tai harjaksi (kierretty vastakkain), alareunasta alas. G **jatko**-tilassa kierto valitaan
   itse sopivaksi. Lattia jatkuu jatko-tilassa viereiseen ruutuun.

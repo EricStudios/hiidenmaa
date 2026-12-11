@@ -223,12 +223,12 @@ function roofRise(t){const b=bt(t);return b==='katto'||b==='kattokulma'||b==='ka
 function roofCap(y,z,stone){const c=bx(G,.2,.2,stone?MAT.stone:MAT.wood);c.rotation.x=Math.PI/4;c.position.set(0,y+.02,z);return c;}
 // kulman pinta: A laskee +z:aan, B laskee +x:ään. Ulkokulma on min (räystäät +x ja +z), sisäkulma max
 function roofCornerH(x,z,rise,inner){const a=rise*(G/2-z)/G,b=rise*(G/2-x)/G;return inner?Math.max(a,b):Math.min(a,b);}
-function roofCorner(rise,inner,stone){const g=new THREE.Group(),h=G/2,cs=Math.hypot(G,rise)/G,th=.07*cs,e=inner?0:.075/cs,E=h+e,P=[],U=[];
+function roofCorner(rise,inner,stone){const g=new THREE.Group(),h=G/2,cs=Math.hypot(G,rise)/G,SL=Math.hypot(G,rise)+.15,th=.07*cs,e=inner?0:.075/cs,E=h+e,P=[],U=[];
   const H=(x,z,w)=>w==='A'?rise*(h-z)/G:rise*(h-x)/G;
   const tri=(a,b,c,ua,ub,uc,dir)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
     if(n[0]*dir[0]+n[1]*dir[1]+n[2]*dir[2]<0){[b,c]=[c,b];[ub,uc]=[uc,ub];}P.push(...a,...b,...c);U.push(...ua,...ub,...uc);};
   const T=inner?[[[-h,-h],[-h,E],[E,E],'B'],[[-h,-h],[E,-h],[E,E],'A']]:[[[-h,-h],[-h,E],[E,E],'A'],[[-h,-h],[E,-h],[E,E],'B']];
-  for(const [p0,p1,p2,w] of T){const v=[p0,p1,p2].map(([x,z])=>({x,z,y:H(x,z,w)})),uv=q=>w==='A'?[(q.x+h)/G,(q.z+h)/G]:[(q.z+h)/G,(q.x+h)/G];
+  for(const [p0,p1,p2,w] of T){const v=[p0,p1,p2].map(([x,z])=>({x,z,y:H(x,z,w)})),uv=q=>w==='A'?[(q.x+h)/(G+.1),(q.z+h)*cs/SL]:[(q.z+h)/(G+.1),(q.x+h)*cs/SL];   /* v3.85 sama mitoitus kuin roofSlope (leveys G+0,1, lappeen pituus SL) */
     tri([v[0].x,v[0].y+th,v[0].z],[v[1].x,v[1].y+th,v[1].z],[v[2].x,v[2].y+th,v[2].z],uv(v[0]),uv(v[1]),uv(v[2]),[0,1,0]);
     tri([v[0].x,v[0].y-th,v[0].z],[v[1].x,v[1].y-th,v[1].z],[v[2].x,v[2].y-th,v[2].z],uv(v[0]),uv(v[1]),uv(v[2]),[0,-1,0]);
     for(let k=0;k<3;k++){const q=v[k],r=v[(k+1)%3];if(Math.abs(q.x-q.z)<1e-6&&Math.abs(r.x-r.z)<1e-6)continue;   /* lävistäjä on sisäsauma */
@@ -237,6 +237,8 @@ function roofCorner(rise,inner,stone){const g=new THREE.Group(),h=G/2,cs=Math.hy
       tri(a,b,c,[0,1],[L,1],[L,0],[nx,0,nz]);tri(a,c,d,[0,1],[L,0],[0,0],[nx,0,nz]);}}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.computeVertexNormals();
   const m=new THREE.Mesh(geo,stone?MAT.stone:MAT.thatch);m.castShadow=true;m.receiveShadow=true;g.add(m);
+  if(!inner){const a=new THREE.Vector3(h+e,th,h+e),b=new THREE.Vector3(-h,rise+th,-h),d=b.clone().sub(a),hc=bx(.2,.2,d.length(),stone?MAT.stone:MAT.wood);   // v3.85 käyttäjä: harjapuu viisteelle (kuten harjalla)
+    hc.position.copy(a).add(b).multiplyScalar(.5);hc.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d.normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/4));g.add(hc);}
   if(!stone&&!inner){const fp=[],fu=[],W=.25,o=th+.01,fq=(pts,us)=>{fp.push(...pts[0],...pts[1],...pts[2],...pts[0],...pts[2],...pts[3]);fu.push(...us[0],...us[1],...us[2],...us[0],...us[2],...us[3]);};
     const A=z=>rise*(h-z)/G+o,B=x=>rise*(h-x)/G+o,uL=x=>(x+h)/(G+.1);   /* tekstuurin repeat (5) hoitaa toiston */   /* hapsut räystäille, kulmassa viisteinen sauma */
     fq([[-h,A(E-W),E-W],[E-W,A(E-W),E-W],[E+W,A(E+W),E+W],[-h,A(E+W),E+W]],[[uL(-h),0],[uL(E-W),0],[uL(E+W),1],[uL(-h),1]]);   /* v = 1 ulkoreunalla (hapsujen kärjet), kuten roofSlope */
