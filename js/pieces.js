@@ -76,6 +76,19 @@ const PIECES={
   kantele:{n:'Kantele',req:{puu:4,kupari:1,pihka:1},hp:30,snap:'free',cat:'kalusto',lvl:3,wallMount:1},
   hirvensarvet:{n:'Hirvensarvet',req:{luu:6,puu:3,naru:1},hp:50,snap:'free',cat:'kalusto',lvl:4,wallMount:1},
   tapionveistos:{n:'Tapion veistos',req:{puu:8,tervaspuu:2,sulka:1},hp:120,snap:'free',cat:'kalusto',lvl:5},
+  /* v3.88 käyttäjä: 10 hienompaa muunnelmaa tason 30 (LVL_REW_MAX) jälkeen – yksi resepti 5 tason välein (35…80); sankarin laatta tasolla 85.
+     Muunnelma rakentaa pohjamallin (buildPieceMesh) ja lisää koristeet (fineBase/fineSwap). */
+  juhlapoyta:{n:'Juhlapöytä',req:{puu:12,pihka:2,kupari:2,nahka:2},hp:130,snap:'free',cat:'kalusto',lvl:35,fine:'ruokapoyta'},
+  selkapenkki:{n:'Selkänojapenkki',req:{puu:8,naru:2,nahka:2,karhuntalja:1},hp:90,snap:'free',cat:'kalusto',lvl:40,fine:'puupenkki'},
+  kanervaruukku:{n:'Kanervaruukku',req:{kivi:6,hiekka:4,puolukanvarpu:2,kupari:1},hp:60,snap:'free',cat:'kalusto',lvl:45,fine:'varpuruukku'},
+  juhlakilpi:{n:'Juhlakilpi',req:{puu:6,rauta:3,kupari:3,nahka:2},hp:80,snap:'free',cat:'kalusto',lvl:50,wallMount:1,fine:'seinakilpi'},
+  juhlaryijy:{n:'Juhlaryijy',req:{nahka:6,naru:4,sulka:4,pihka:1},hp:50,snap:'free',cat:'kalusto',lvl:55,wallMount:1,fine:'seinaryijy'},
+  astiakaappi:{n:'Astiakaappi',req:{puu:12,kivi:3,kulho:2,rauta:1},hp:110,snap:'free',cat:'kalusto',lvl:60,fine:'astiahylly'},
+  kanteleteline:{n:'Kantele telineessä',req:{puu:6,kupari:2,pihka:1,nahka:1},hp:50,snap:'free',cat:'kalusto',lvl:65,fine:'kantele'},
+  hiidensarvet:{n:'Hiidenhirven sarvet',req:{luu:10,tervaspuu:2,naru:2,kupari:2},hp:60,snap:'free',cat:'kalusto',lvl:70,wallMount:1,fine:'hirvensarvet'},
+  ukonveistos:{n:'Ukon kivipatsas',req:{kivi:20,rauta:2,tervaspuu:2},hp:200,snap:'free',cat:'kalusto',lvl:75,fine:'tapionveistos'},
+  hiidentalja:{n:'Hiidenkarhun talja',req:{karhuntalja:2,nahka:4,sulka:2},hp:70,snap:'free',cat:'kalusto',lvl:80,fine:'karhumatto'},
+  sankarinlaatta:{n:'Sankarin laatta',req:{puu:4,kupari:2,rauta:1},hp:60,snap:'free',cat:'kalusto',lvl:85,wallMount:1},
   tynnyri:{n:'Tynnyri',req:{puu:6},hp:90,snap:'free',cat:'sailytys',store:12},
   kiviseina:{n:'Kiviseinä',req:{kivi:5},hp:500,snap:'wall',cat:'kivi',alku:1},
   kivilattia:{n:'Kivilattia',req:{kivi:3},hp:400,snap:'floor',cat:'kivi',base:'lattia',stone:1},
@@ -194,7 +207,7 @@ function pieceBoxes(t,f=0){const def=PIECES[t];t=bt(t);if(def.dim)return[[0,def.
   case 'portaat_ontelo':{const gm=stairGeom(f%3),d=gm.run/STEP_N,h=gm.rise/STEP_N,out=[];for(let i=0;i<STEP_N;i++)out.push([0,h*(i+1)-.05,G/2-d/2-i*d,G,.1,d]);return out;}
   case 'tynnyri':return[[0,.5,0,.9,1,.9]];
   case 'karhumatto':return[[0,.02,0,1.6,.04,2.2]];
-  case 'ruokapoyta':return[[0,.4,0,1.8,.8,.9]];case 'puupenkki':return[[0,.24,0,1.6,.48,.4]];case 'varpuruukku':return[[0,.3,0,.5,.6,.5]];case 'seinakilpi':case 'seinaryijy':case 'astiahylly':case 'kantele':case 'hirvensarvet':return[];case 'kangaspuut':return[[0,.85,-.05,1.6,1.7,.45]];case 'tapionveistos':return[[0,.95,0,.6,1.9,.6]];   // v3.86 koristekalusteet (seinälle ripustettavat ilman törmäystä kuten kalanaulakko)
+  case 'ruokapoyta':return[[0,.4,0,1.8,.8,.9]];case 'puupenkki':return[[0,.24,0,1.6,.48,.4]];case 'varpuruukku':return[[0,.3,0,.5,.6,.5]];case 'seinakilpi':case 'seinaryijy':case 'astiahylly':case 'kantele':case 'hirvensarvet':return[];case 'kangaspuut':return[[0,.85,-.05,1.6,1.7,.45]];case 'tapionveistos':return[[0,.95,0,.6,1.9,.6]];case 'juhlapoyta':return[[0,.4,0,1.8,.8,.9]];case 'selkapenkki':return[[0,.24,0,1.6,.48,.4],[0,.7,-.17,1.6,.5,.08]];case 'kanervaruukku':return[[0,.3,0,.5,.6,.5]];case 'juhlakilpi':case 'juhlaryijy':case 'hiidensarvet':case 'sankarinlaatta':return[];case 'astiakaappi':return[[0,.9,0,1.05,1.8,.46]];case 'kanteleteline':return[[0,.4,0,.8,.8,.45]];case 'ukonveistos':return[[0,.95,0,.6,1.9,.6]];case 'hiidentalja':return[[0,.02,0,1.6,.04,2.2]];   // v3.88 hienot muunnelmat   // v3.86 koristekalusteet (seinälle ripustettavat ilman törmäystä kuten kalanaulakko)
   // v2.98 isompi teltta (TENT): kangas portaittain (sisään ei pääse sivuilta), takapääty, ja sisällä matala katto 'crouch' (minY TENT_CEIL):
   // seisova pelaaja ei mahdu, kyykyssä pääsee (collision.js COL_CROUCH ohittaa sen). Edestä avoin.
   case 'teltta':{const o=[[0,TENT.H/2,-TENT.L/2,TENT.W,TENT.H,.1],[0,(TENT_CEIL+TENT.H+.1)/2,0,TENT_IN*2,TENT.H+.1-TENT_CEIL,TENT.L,'crouch']];
@@ -277,6 +290,19 @@ function roofJoin(p){const u=p.mesh&&p.mesh.userData.rs;if(!u)return;const b=bt(
 function roofJoinNear(p){for(const q of pieces)if(PIECES[q.t].roof&&Math.abs(q.x-p.x)<G*1.6&&Math.abs(q.z-p.z)<G*1.6&&Math.abs(q.y-p.y)<G*1.2)roofJoin(q);}
 const GLASS_MAT=new THREE.MeshStandardMaterial({color:0x9ccde6,transparent:true,opacity:.42,roughness:.05,metalness:.15,depthWrite:false,side:THREE.DoubleSide});   // v2.07
 const IRON_MAT=new THREE.MeshStandardMaterial({color:0x7c838c,roughness:.5,metalness:.3});
+/* v3.88 hienot muunnelmat: pohjamallin osat ryhmään (fineBase) ja materiaalien vaihto (fineSwap, välimuisti uuid:n mukaan) */
+function fineBase(g,base){const b=buildPieceMesh(base,0);for(const c of [...b.children])g.add(c);return g;}
+function fineSwap(g,fn){const C=new Map();g.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!C.has(m.uuid))C.set(m.uuid,fn(m)||m);o.material=C.get(m.uuid);});}
+const fcyl=(rt,rb,h,m,x,y,z,n=12)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);c.position.set(x,y,z);c.castShadow=true;return c;};
+/* v3.88 sankarin laatta: nimi, taso ja nimike; päivittyy tason noustessa (heroPlaqueRefresh, progress.js addXp) */
+const HERO_PLAQ=[];
+function heroPlaqueDraw(cv){const g=cv.getContext('2d'),W=cv.width,H=cv.height;const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#5a3c22');gr.addColorStop(1,'#3a2614');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(217,183,90,.85)';g.lineWidth=6;g.strokeRect(14,14,W-28,H-28);g.lineWidth=2;g.strokeRect(26,26,W-52,H-52);g.textAlign='center';g.fillStyle='#e8cf8a';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=4;
+  const nm=(typeof pName==='function'&&pName())||'Seikkailija',L=typeof playerLevel==='function'?playerLevel():1,ti=typeof lvlTitle==='function'?lvlTitle(L):'';
+  g.font='600 26px serif';g.fillText('ᚺᛁᛁᛞᛖᚾᛗᚨᚨ',W/2,64);const nm2=String(nm).slice(0,18);g.font=`700 ${nm2.length>12?50:62}px "Uncial Antiqua",serif`;g.fillText(nm2,W/2,142);
+  g.font='700 38px "Alegreya Sans",sans-serif';g.fillText(ti,W/2,200);g.font='800 66px "Alegreya Sans",sans-serif';g.fillStyle='#f3e3b0';g.fillText('Taso '+L,W/2,272);}
+function heroPlaqueRefresh(pruneOnly){for(let i=HERO_PLAQ.length-1;i>=0;i--){const h=HERO_PLAQ[i];let o=h.m;while(o.parent)o=o.parent;if(o!==scene){HERO_PLAQ.splice(i,1);continue;}   /* poistetut ja esikatselut pois */
+  if(!pruneOnly){heroPlaqueDraw(h.cv);h.tx.needsUpdate=true;}}}
 function buildPieceMesh(t,f=0){
   const g=new THREE.Group(),def=PIECES[t],W=def.stone?MAT.stone:MAT.wood;t=bt(t);
   if(def.dim){g.add(bxw(def.dim[0]+.02,def.dim[1],.2,W,0,def.dim[1]/2,0));}
@@ -397,7 +423,7 @@ function buildPieceMesh(t,f=0){
       const pl=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.04,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:1}),W);pl.position.z=.01;pl.castShadow=true;g.add(pl);
       const sk=new THREE.Mesh(new THREE.SphereGeometry(.11,12,8),bn);sk.scale.set(1.15,.75,.7);sk.position.set(0,.02,.1);g.add(sk);const nz=new THREE.Mesh(new THREE.CylinderGeometry(.05,.075,.2,10),bn);nz.position.set(0,-.12,.12);nz.rotation.x=.35;g.add(nz);
       for(const sx of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.022,6,5),dk);e.position.set(sx*.055,-.01,.17);g.add(e);
-        const A=new THREE.Group();A.position.set(sx*.08,.06,.13);A.rotation.set(-.2,sx*.2,.15*sx);A.scale.set(sx*1.25,1.35,1.25);g.add(A);
+        const A=new THREE.Group();A.position.set(sx*.08,.06,.16);A.rotation.set(.12,sx*.2,.15*sx);A.scale.set(sx*1.25,1.35,1.25);g.add(A);
         const bm=new THREE.Mesh(new THREE.CylinderGeometry(.03,.042,.2,8),bn2);bm.position.set(.08,.03,0);bm.rotation.z=-1.2;A.add(bm);
         const ps=new THREE.Shape();ps.moveTo(.12,-.01);ps.quadraticCurveTo(.36,.0,.55,.1);for(const [x,y] of [[.62,.24],[.53,.18],[.54,.33],[.47,.22],[.45,.36],[.39,.24],[.35,.37],[.31,.23],[.25,.33],[.22,.18],[.15,.22]])ps.lineTo(x,y);ps.quadraticCurveTo(.1,.1,.12,-.01);
         const pm=new THREE.Mesh(new THREE.ExtrudeGeometry(ps,{depth:.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.01,bevelSegments:1}),bn);pm.position.z=-.015;pm.castShadow=true;A.add(pm);
@@ -412,6 +438,47 @@ function buildPieceMesh(t,f=0){
       for(let i=0;i<9;i++){const a=i/9*Math.PI*2,m=new THREE.Mesh(new THREE.IcosahedronGeometry(.09,0),i%2?ms:ms2);m.scale.set(1,.6,1);m.position.set(Math.cos(a)*.2,1.6-(i%3)*.04,Math.sin(a)*.2);g.add(m);}
       for(let i=0;i<7;i++){const a=i/7*Math.PI*2,c=new THREE.Mesh(new THREE.ConeGeometry(.04,.22,5),ms2);c.position.set(Math.cos(a)*.13,2.08,Math.sin(a)*.13);c.rotation.set(Math.sin(a)*.4,0,-Math.cos(a)*.4);g.add(c);}
       for(const sx of [-1,1]){const f=bx(.05,.28,.008,mat(sx<0?0x3a3430:0x8a7a6a,{roughness:.9}),sx*.17,2.06,.08);f.rotation.z=sx*.35;g.add(f);}break;}
+    /* v3.88 hienot muunnelmat: pohjamalli + koristeet */
+    case 'juhlapoyta':{fineBase(g,'ruokapoyta');const ln=mat(0xe8e0cc,{roughness:1}),gd=mat(0xd9b75a,{metalness:.6,roughness:.35}),cn=mat(0xf2ead2,{roughness:.8}),fl=new THREE.MeshBasicMaterial({color:0xffc860});
+      g.add(bx(1.86,.012,.5,ln,0,.806,0),bx(.012,.22,.5,ln,-.93,.7,0),bx(.012,.22,.5,ln,.93,.7,0));for(const sz of [-1,1])for(let i=0;i<7;i++)g.add(bx(.1,.05,.012,gd,-.6+i*.2,.68,sz*.407,false));
+      for(const x of [-.55,.55]){g.add(fcyl(.05,.06,.05,gd,x,.825,-.1),fcyl(.022,.022,.2,cn,x,.95,-.1));const f=new THREE.Mesh(new THREE.ConeGeometry(.018,.05,6),fl);f.position.set(x,1.075,-.1);g.add(f);}
+      const hn=new THREE.Mesh(new THREE.ConeGeometry(.045,.32,8,1,true),mat(0xe2d6bc,{roughness:.6,side:THREE.DoubleSide}));hn.rotation.z=1.3;hn.position.set(-.2,.85,.18);g.add(hn);g.add(fcyl(.05,.05,.03,gd,-.05,.84,.18));break;}
+    case 'selkapenkki':{fineBase(g,'puupenkki');const W=MAT.wood,fur=mat(0x5a4030,{roughness:1}),gd=mat(0xd9b75a,{metalness:.6,roughness:.35});
+      for(const sx of [-1,1]){const pst=bxw(.08,.6,.08,W,sx*.66,.72,-.17);g.add(pst);const hd=new THREE.Mesh(new THREE.ConeGeometry(.06,.16,5),W);hd.position.set(sx*.66,1.08,-.15);hd.rotation.x=.5;g.add(hd);}
+      g.add(bxw(1.24,.24,.04,W,0,.82,-.18),bxw(1.3,.05,.06,W,0,.97,-.18));for(let i=0;i<5;i++){const d=bx(.08,.08,.012,gd,-.4+i*.2,.82,-.155,false);d.rotation.z=Math.PI/4;g.add(d);}
+      g.add(bx(.9,.03,.42,fur,.15,.495,.02));for(const sx of [-.27,.57])g.add(bx(.16,.025,.12,fur,sx,.49,.26));break;}
+    case 'kanervaruukku':{const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.16,.42,14),mat(0x9a5a3a,{roughness:.85}));pot.position.y=.21;g.add(pot);   /* poltettu saviruukku, maalatut vyöt, kanervat */
+      const bl=mat(0x2c4a5a,{roughness:.9}),gd=mat(0xd9b75a,{roughness:.6});for(const [y,r,m] of [[.34,.205,bl],[.12,.18,gd]]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.014,5,18),m);t.rotation.x=Math.PI/2;t.position.y=y;g.add(t);}
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(.215,.025,6,16),mat(0x7a4a2e));rim.rotation.x=Math.PI/2;rim.position.y=.42;g.add(rim);g.add(fcyl(.2,.2,.02,mat(0x3a2a1a,{roughness:1}),0,.4,0));
+      const st=mat(0x3e5a2e,{roughness:.9}),fl=[mat(0xa0508a,{roughness:.7}),mat(0xc070a8,{roughness:.7}),mat(0x8a3a78,{roughness:.7})];
+      for(let i=0;i<13;i++){const a=i*2.4,r=i?.06+(i%3)*.04:0,h=.22+(i%4)*.05,x=Math.cos(a)*r,z=Math.sin(a)*r,sm=bx(.012,h,.012,st,x,.41+h/2,z,false);sm.rotation.set(z*1.2,0,-x*1.2);g.add(sm);
+        const fb=new THREE.Mesh(new THREE.CylinderGeometry(.024,.016,.1,6),fl[i%3]);fb.position.set(x*1.5,.41+h,z*1.5);fb.rotation.set(z*1.2,0,-x*1.2);g.add(fb);}break;}
+    case 'juhlakilpi':{fineBase(g,'seinakilpi');const gd=mat(0xd9b75a,{metalness:.75,roughness:.3});   /* kullattu reuna, nupi ja ristikkäiset kultaliuskat */
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(.43,.03,6,30),gd);rim.position.z=.095;g.add(rim);const boss=new THREE.Mesh(new THREE.SphereGeometry(.1,14,8,0,Math.PI*2,0,Math.PI/2),gd);boss.rotation.x=Math.PI/2;boss.position.z=.1;g.add(boss);
+      for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,l=bx(.3,.025,.008,gd,Math.cos(a)*.24,Math.sin(a)*.24,.098,false);l.rotation.z=a;g.add(l);}break;}
+    case 'juhlaryijy':{const cl=mat(0x5a1e22,{roughness:1}),gd=mat(0xd9b75a,{roughness:1}),bl=mat(0x2c4a5a,{roughness:1}),gr=mat(0x3e5a2e,{roughness:1}),wh=mat(0xe8e0cc,{roughness:1});   /* iso ryijy kahdessa tangossa, ruutukuvio, hapsut */
+      g.add(bxw(1.75,.06,.06,MAT.wood,0,.85,.05),bxw(1.6,.05,.05,MAT.wood,0,-.78,.05),bx(1.55,1.6,.02,cl,0,.03,.03));for(const sx of [-1,1])g.add(new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),gd).translateX(sx*.9).translateY(.85).translateZ(.05));
+      for(const y of [-.55,.6])g.add(bx(1.5,.07,.006,gd,0,y,.042));for(const y of [-.45,.5])g.add(bx(1.5,.03,.006,wh,0,y,.042));
+      for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++){const d=bx(i%2?.14:.2,i%2?.14:.2,.006,(i+j)%2?bl:gr,i*.28,j*.3+.03,.044);d.rotation.z=Math.PI/4;g.add(d);const e=bx(.06,.06,.007,gd,i*.28,j*.3+.03,.046);e.rotation.z=Math.PI/4;g.add(e);}
+      for(let i=0;i<17;i++)g.add(bx(.03,.14,.01,i%2?gd:wh,-.72+i*.09,-.88,.04,false));for(const sd of [-1,1])for(let k=0;k<2;k++){const f=bx(.06,.28,.008,mat(k?0x3a3430:0x8a7a6a,{roughness:.9}),sd*(.82+k*.06),.62,.07);f.rotation.z=sd*(.12+k*.15);g.add(f);}break;}
+    case 'astiakaappi':{const W=MAT.wood,ir=mat(0x3a3a3a,{metalness:.6,roughness:.5});   /* kaappi kahdella ovella + astiahylly päällä */
+      g.add(bxw(1.05,.9,.45,W,0,.45,0),bxw(1.1,.05,.48,W,0,.925,0),bxw(1.05,.85,.03,W,0,1.4,-.21));for(const sx of [-1,1]){g.add(bxw(.48,.74,.02,W,sx*.25,.47,.235),bx(.05,.05,.03,ir,sx*.05,.5,.25));for(const y of [.2,.74])g.add(bx(.12,.03,.01,ir,sx*.43,y,.247));}
+      g.add(bx(1.05,.06,.46,mat(0x5a3e26),0,.03,0));const sh=new THREE.Group();fineBase(sh,'astiahylly');sh.position.set(0,1.42,-.195);g.add(sh);
+      for(const sx of [-1,1])g.add(bxw(.05,.9,.28,W,sx*.5,1.4,-.08));break;}
+    case 'kanteleteline':{const W=MAT.wood;g.add(bxw(.8,.05,.42,W,0,.76,0));for(const sx of [-1,1])for(const sz of [-1,1]){const l=bxw(.05,.76,.05,W,sx*.34,.38,sz*.17);l.rotation.z=-sx*.06;g.add(l);}   /* jalallinen teline, kantele vinossa + nahkapussi */
+      g.add(bxw(.66,.04,.04,W,0,.2,.17),bxw(.66,.04,.04,W,0,.2,-.17));const k=new THREE.Group();fineBase(k,'kantele');k.rotation.set(-.95,0,Math.PI/2-.28);k.position.set(.02,.86,-.02);k.scale.setScalar(.95);g.add(k);
+      const bag=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),mat(0x7a5232,{roughness:1}));bag.scale.set(1,.6,.8);bag.position.set(-.3,.81,-.1);g.add(bag);break;}
+    case 'hiidensarvet':{fineBase(g,'hirvensarvet');const glow=new THREE.MeshStandardMaterial({color:0x9ad8d0,emissive:0x2fbfb0,emissiveIntensity:.55,roughness:.35});   /* luu muuttuu hehkuvaksi + riimut laudassa */
+      fineSwap(g,m=>!m.map&&m.color&&m.color.r>.7&&m.color.g>.65?glow:m);const gl=new THREE.MeshBasicMaterial({color:0x5fe6d9});for(let i=0;i<3;i++)g.add(bx(.025,.07,.006,gl,-.08+i*.08,-.16,.065,false));break;}
+    case 'ukonveistos':{fineBase(g,'tapionveistos');const sc=[0x8a8a84,0x6e6e68,0x5a5a55];fineSwap(g,m=>{if(!m.color)return m;const c=m.color;return c.g>c.r?mat(c.g>.35?0x4a6a2e:0x3a5a28,{roughness:1}):mat(sc[(c.r*10|0)%3],{roughness:.95,flatShading:true});});   /* kiveksi, kirves kädessä */
+      const ax=bx(.05,.8,.05,MAT.wood,.3,1.05,.22);ax.rotation.z=-.15;g.add(ax);const hd=bx(.24,.2,.04,mat(0x8a96a3,{metalness:.6,roughness:.4}),.38,1.42,.22);hd.rotation.z=-.15;g.add(hd);break;}
+    case 'hiidentalja':{fineBase(g,'karhumatto');fineSwap(g,m=>m.color&&m.color.r<.25?mat(0x1e2a2c,{roughness:1}):mat(0x2e3a3c,{roughness:1}));const gl=new THREE.MeshBasicMaterial({color:0x5fe6d9});   /* tumma hiidenkarhu: hehkuvat silmät ja kynnet */
+      for(const sd of [-1,1])g.add(bx(.04,.02,.03,gl,sd*.11,.08,1.12,false));for(const [x,z] of [[-.98,.55],[.98,.55],[-.98,-.55],[.98,-.55]])for(let i=0;i<3;i++)g.add(bx(.08,.02,.025,gl,x+Math.sign(x)*.02,.05,z+(i-1)*.07,false));
+      for(let i=0;i<4;i++)g.add(bx(.5-i*.06,.008,.025,gl,0,.045,-.4+i*.25,false));break;}
+    case 'sankarinlaatta':{const W=MAT.wood,gd=mat(0xd9b75a,{metalness:.7,roughness:.3});g.add(bxw(.9,.62,.05,W,0,0,.025));   /* v3.88 pelaajan nimi, taso ja nimike piirretään canvasille (heroPlaqueDraw) */
+      for(const [x,y,w,h] of [[0,.3,.92,.04],[0,-.3,.92,.04],[-.44,0,.04,.62],[.44,0,.04,.62]])g.add(bx(w,h,.03,gd,x,y,.055));const cv=document.createElement('canvas');cv.width=512;cv.height=320;heroPlaqueDraw(cv);
+      const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;const pl=new THREE.Mesh(new THREE.PlaneGeometry(.82,.52),new THREE.MeshStandardMaterial({map:tx,roughness:.6,metalness:.2}));pl.position.z=.052;g.add(pl);HERO_PLAQ.push({cv,tx,m:pl});if(HERO_PLAQ.length>60)heroPlaqueRefresh(true);
+      for(const sd of [-1,1]){const s=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),gd);s.position.set(sd*.44,.3,.06);g.add(s);}break;}
     case 'sanky':g.add(bxw(1.1,.3,2.1,MAT.wood,0,.15,0),bx(1,.12,1.6,mat(0x8a6a4a),0,.36,.2),bx(.8,.14,.35,mat(0xd9cbb0),0,.38,-.8),bxw(1.1,.6,.12,MAT.wood,0,.3,-1.05));break;
     case 'arkku':g.add(makeChest('wood',1,.7,.65));break;   // v1.41 lankut, rautavanteet, niitit, lukonreikä
     case 'tynnyri':{const b=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1,12),W);b.position.y=.5;g.add(b);const mid=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.9,12),W);mid.position.y=.5;g.add(mid);

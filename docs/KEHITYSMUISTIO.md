@@ -3,7 +3,16 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.87, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.88, 11.12.2026)
+
+- **Versio 3.88 – tason 30 jälkeiset palkinnot: hienot kalusteet, sankarin laatta, panssarin koristelu** (käyttäjä 11.12.: "10 yksinkertaista huonekalua, hienompia variaatioita edellisistä … edellisen max levun jälkeen … yksi reseptin auki 5 tason välein … sitten 10 tason välein omasta panssarista hienompi yhdistämällä koristeita … ja jotain muuta vielä … keksi ja tee"; PR vasta käyttäjän hyväksynnän jälkeen):
+  1. **Hienot kalusteet** (pieces.js, `fine:'<pohja>'`, `lvl` 35…80, yksi / 5 tasoa): juhlapöytä 35 (ruokapöytä + liina, kynttilät, juomasarvi), selkänojapenkki 40, kanervaruukku 45, juhlakilpi 50 (seinä), juhlaryijy 55 (seinä), astiakaappi 60 (kaappi + astiahylly), kantele telineessä 65, Hiidenhirven sarvet 70 (seinä, hehkuva luu), Ukon kivipatsas 75 (Tapion veistos kiveksi + kirves), Hiidenkarhun talja 80. Muunnelma = pohjamalli `fineBase(g,pohja)` + koristeet; materiaalinvaihto `fineSwap(g,fn)` (**`!m.map`-ehto, muuten puutekstuurin valkoinen pohjaväri vaihtuu** – nähty hehkuvana kiinnityslautana). Apuri `fcyl` (ei `cyl`: astiahyllyn sisäinen nimi).
+  2. **Sankarin laatta** (taso 85, seinälle, "jotain muuta"): canvas-teksti `heroPlaqueDraw` (nimi `pName`, nimike, taso), rekisteri `HERO_PLAQ` (karsii scenestä puuttuvat), päivitys `heroPlaqueRefresh` tason noustessa (progress.js `addXp`) ja nimen vaihtuessa (fish.js `angOk`).
+  3. **Panssarin koristelu** (`ARMOR_ORN` items.js, tasot 90/100/110: Turkisreunus @ työpenkki, Riimukoristeet @ ahjo, Kultakoristeet @ ahjo): reppu › panssari › "Koristele" (`ornInfo`/`ornApply` ui.js, näkyy tasolta 80). Paikan tieto `s.orn` 0…3 (tallentuu inv-JSONissa, pudotus `d.ex.orn` state.js `playerDrop`). Suoja `armorK(s)` = laatu × (1 + 0,05·orn) (actions.js `hurtPlayer`, ui.js `itemProps`). Ulkoasu `buildArmor(f,id,orn)` = `buildArmorBase` + `armorOrn` (turkiskaulus + hihansuut / olkahihna, riimulaatat, amuletti / viitta kultareunuksin, soljet, kultaolkalevyt, otsarengas rubiinilla); `updateGear`-avain `id#orn`. Nimessä ✦-merkit.
+  4. **Tasoilmoitukset:** "Uusi rakennusohje: X" ja "Panssarin koristelu auki: X"; J-paneelin Taso avaa -lista näyttää tasot 35…110.
+  5. **Valikko:** riimut `margin-top:-5px`, BETA 1.0 `.mBetaT` 700 + hento ääriviiva (käyttäjä: "hieman alaspäin … ei noin paksulla").
+  6. **Korjaus:** hirvensarvien lavat menivät 14 cm seinän sisään (v3.87) → kallistus ulospäin (`A.rotation.x` .12, z .16), KORJAUKSET 149.
+  7. **Testit:** rakennustesti (todellinen säde + `updateGhost` + `placeBuild`) kaikille 22 sisustusosalle 1. ja 2. kerroksessa: lattia, seinän vierus, seinä → 70/70 tietokone + iPhone, tallennus säilyttää 22; koristelupeli (taso, työpiste, pudotus/poiminta, tallennus) + laatan päivitys; tarkistus KAIKKI OK (uudet rivit `v3.88 hienot kalusteet tasoille`, `v3.88 panssarin koristelu`; vanhat `buildArmor.toString()`-rivit lukevat nyt myös `buildArmorBase`:a).
 
 - **Versio 3.87 – pudotetut esineet pursotettuina + 5 sisustusesinettä** (käyttäjä 11.12.: "teen se uudenlainen dropattu item juttu … ja lisäksi vielä 5 sisustusitemiä lisää. Tärkeät semmoiset ja pelin teemaan sopivat"):
   1. **Pudotettu esine** (`dropMesh` → `icoExtrude`, state.js): kuvakkeen 64×64-alfasta (raja `ICOX_A` 115 ≈ vanha alphaTest .45) rakennetaan YKSI BufferGeometry: etu- ja takapinta kuvakkeen muotoisina suorakaiteina (rivit yhdistetty pystysuunnassa), reunapikseleiden sivupalat yhdistettyinä juoksuina; sivujen UV osuu reunapikselin keskelle → väri samasta tekstuurista, tummennus pistevärillä `ICOX_SIDE` .74. Paksuus 2 × `ICOX_T` (6 cm, kuten ennen ±3,3 cm), koko `ICOX_S` .5 m. Materiaali ilman alphaTestiä (ei välkettä/katoavia reunoja kaukana), varjo päällä. Geometria välimuistissa `_icoXGeo` lajeittain, materiaali `_icoMat` – `removeDrop` ei vapauta niitä (älä lisää dispose-kutsua!). 7 piirtoa → 1 (+1 varjossa), noin 300–1300 kolmiota. Vanha `_icoGeo` poistettu. Asetus `SET.drop3d` false = kevyt kuutio ennallaan; 3D-mallit (`dropModel`) ennallaan.
@@ -657,6 +666,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.88 (käyttäjä 11.12.: palkinnot tason 30 jälkeen)
+- 10 hienoa kalustetta (35…80, `fine`/`fineBase`/`fineSwap`), sankarin laatta 85 (`HERO_PLAQ`), panssarin koristelu 90/100/110 (`ARMOR_ORN`, `s.orn`, `armorK`, `armorOrn`), riimut/BETA hienosäätö, hirvensarvien seinäkorjaus. Tarkistusrivit v3.88 ×2.
 
 ### v3.87 (käyttäjä 11.12.: pursotetut pudotukset, 5 sisustusesinettä)
 - `icoExtrude`/`ICOX_*`/`_icoXGeo` (state.js), 7 tasoa → 1 kappale. Kalusto: astiahylly, kangaspuut, kantele, hirvensarvet, tapionveistos. Tarkistusrivit v3.87 ×2.

@@ -680,6 +680,19 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       for(const k in d.req)if(!ITEMS[k])return 'aine '+k;if(!buildPieceMesh(t,0).children.length)return 'malli '+t;if(!SRCH_RULES.some(([re,w])=>re.test(t)&&/sisustus/.test(w)))return 'haku '+t;}
       if(!PIECES.kantele.wallMount||!PIECES.hirvensarvet.wallMount||!PIECES.astiahylly.wallMount||pieceBoxes('kangaspuut',0).length!==1||pieceBoxes('tapionveistos',0).length!==1)return 'ripustus/törmäys';
       const all=['ruokapoyta','puupenkki','varpuruukku','seinakilpi','seinaryijy',...T];if(new Set(all.map(t=>Object.keys(PIECES[t].req).sort().join())).size!==10)return 'reseptit eivät ole monipuolisia';return true;})()===true);
+    // v3.88 käyttäjä: tason 30 jälkeen hieno kaluste 5 tason välein (35…80), sankarin laatta 85, panssarin koristelu 90/100/110
+    ck('v3.88 hienot kalusteet tasoille',(()=>{const F=Object.entries(PIECES).filter(([t,d])=>d.lvl>LVL_REW_MAX&&d.fine).sort((a,b)=>a[1].lvl-b[1].lvl);if(F.length!==10)return 'määrä '+F.length;
+      for(let i=0;i<10;i++){const [t,d]=F[i];if(d.lvl!==35+i*5)return 'taso '+t;if(!PIECES[d.fine]||!PIECE_INFO[t]||d.cat!=='kalusto')return 'pohja/tiedot '+t;const mc=o=>{let n=0;o.traverse(x=>{if(x.isMesh)n++;});return n;};if(mc(buildPieceMesh(t,0))<=mc(buildPieceMesh(d.fine,0)))return 'ei koristeita '+t;
+        for(const k in d.req)if(!ITEMS[k])return 'aine '+k;}
+      if(!PIECES.sankarinlaatta||PIECES.sankarinlaatta.lvl!==85||!PIECES.sankarinlaatta.wallMount)return 'laatta';const n0=HERO_PLAQ.length;const m=buildPieceMesh('sankarinlaatta',0);if(HERO_PLAQ.length!==n0+1)return 'laattarekisteri';
+      const sv=flags.xp;try{flags.xp=0;for(let i=1;i<34;i++)flags.xp+=needXp(i);LVL_M.xp=-1;const a=playerLevel();flags.xp+=needXp(34);LVL_M.xp=-1;const b=playerLevel();if(a!==34||b!==35)return 'tasolaskenta';
+        if(!/Uusi rakennusohje/.test(addXp.toString())||!/heroPlaqueRefresh/.test(addXp.toString()))return 'addXp';if(!/Rakennusohje: /.test(lvlUnlockRows.toString()))return 'J-lista';}finally{flags.xp=sv;LVL_M.xp=-1;}
+      if(/slice\(0,24\)|splice\(0,HERO/.test(heroPlaqueRefresh.toString()))return 'karsinta';return true;})()===true);
+    ck('v3.88 panssarin koristelu',(()=>{if(ARMOR_ORN.map(o=>o.lvl).join()!=='90,100,110')return 'tasot';const s={id:'rautapanssari',n:1,q:1};if(Math.abs(armorK(s)-1)>1e-9||Math.abs(armorK({q:1,orn:3})-1.15)>1e-9)return 'armorK';
+      if(!/armorK\(a\)/.test(hurtPlayer.toString()))return 'vahinko';
+      const f=makePlayer();buildArmor(f,'rautapanssari',0);const n0=f.armorParts.length;buildArmor(f,'rautapanssari',3);if(f.armorParts.length<=n0+20)return 'malli '+n0+'→'+f.armorParts.length;buildArmor(f,'nahkavaatteet',1);
+      const sv=flags.xp;try{flags.xp=0;for(let i=1;i<85;i++)flags.xp+=needXp(i);LVL_M.xp=-1;const oi=ornInfo(s);if(!oi||oi.ok||!/Taso 90/.test(oi.why))return 'lukitus';flags.xp=0;for(let i=1;i<50;i++)flags.xp+=needXp(i);LVL_M.xp=-1;if(ornInfo(s))return 'näkyy liian aikaisin';}finally{flags.xp=sv;LVL_M.xp=-1;}
+      if(!/orn:src\.orn/.test(playerDrop.toString()))return 'pudotus';if(!/a\.orn/.test(updateGear.toString()))return 'updateGear';return true;})()===true);
     // v3.84 käyttäjä: karhu ei jää loikka-asentoon ilmaan, olento ei leiju alamäessä (KORJAUKSET 143)
     // v3.85 käyttäjä: kattojen reunat liittyvät siististi (kulmakatot, harjapuu, räystäät vain reunoilla)
     ck('v3.85 kattokulmat ja liitokset',(()=>{const K=['kattokulma','kattosisakulma','kattokulma_loiva','kattosisakulma_loiva','kivikattokulma','kivikattosisakulma','kivikattokulma_loiva','kivikattosisakulma_loiva'];
@@ -1198,7 +1211,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const a=resinCap({s:RESIN_MIN_S})===10&&resinCap({s:2})===50&&resinCap({s:1.375})===30;
     const kz=nodes.filter(n=>n.type==='kuusi'),big=fellBigS('kuusi');let sm=0,lg=0,N=4000;const small=kz.find(n=>n.s<big),large=kz.find(n=>n.s>=big);
     for(let i=0;i<N;i++){sm+=fellResin(small);lg+=fellResin(large);}const b=sm===0&&Math.abs(lg/N-.25)<.03&&fellResin(large)<=1;
-    const c=/sx\*\.154/.test(makeHeld.toString())&&/\.0575/.test(makeHeld.toString())&&/\[fb,\.164\]/.test(makeHeld.toString())&&/\.392,pant/.test(makePlayer.toString())&&/hip\+\.266\+i\*\.15/.test(buildArmor.toString());
+    const c=/sx\*\.154/.test(makeHeld.toString())&&/\.0575/.test(makeHeld.toString())&&/\[fb,\.164\]/.test(makeHeld.toString())&&/\.392,pant/.test(makePlayer.toString())&&/hip\+\.266\+i\*\.15/.test((buildArmor.toString()+buildArmorBase.toString()));
     return a&&b&&c||`virhe koko ${a} kaato ${sm}/${lg}/${b} mallit ${c}`;});
   t('v2.94 polttoaineet 1,5× (soihdut pihka 4,5 min, nuotio puu 67,5 s), sulatusuuni 2 puuta / sulatus',()=>{const om=msg;msg=()=>{};const made=[];let res;
     try{const x=P.pos.x+60,z=P.pos.z+60,y=terrainH(x,z),u=addPiece('sulatin',x,y,z,0);made.push(u);const D=u.data;D.q[0]={id:'malmi',n:2};D.fuel=100;D.lit=true;D.heat=1;D.done=0;   /* v3.06 jono + polttoaine sekunteina */

@@ -265,6 +265,10 @@ RECIPES.push({id:'kalapakki',st:'kalapoyta',req:{puu:8,nahka:2},lvl:3},
   {id:'hiidenhohtoviehe',st:'kalapoyta',req:{hiidensiru:1,kupari:1},lvl:9},{id:'pohjolanlusikka',st:'kalapoyta',req:{kupari:1,rauta:1},lvl:7},{id:'valkelippa',st:'kalapoyta',req:{kupari:1,lasi:1},lvl:6},
   {id:'verilusikka',st:'kalapoyta',req:{kupari:1,marjat:3},lvl:5},{id:'pintavaappu',st:'kalapoyta',req:{puu:2,sulka:1},lvl:6},{id:'nahkajigi',st:'kalapoyta',req:{nahka:1,rauta:1},lvl:6});
 const RECIPE_BY={};RECIPES.forEach(r=>RECIPE_BY[r.id]=r);
+/* v3.88 käyttäjä: kalusteiden (35…80) jälkeen 10 tason välein oman panssarin koristelu (yhdistetään koristeisiin): s.orn 0…3.
+   Jokainen taso näkyy hahmossa (buildArmor) ja lisää suojaa ORN_ARM (kerroin 1 + 0,05·orn). Säilyy tallennuksessa, pudotuksessa (d.ex) ja haudassa. */
+const ARMOR_ORN=[{lvl:90,n:'Turkisreunus',st:'tyopenkki',req:{karhuntalja:1,nahka:4,naru:2}},{lvl:100,n:'Riimukoristeet',st:'ahjo',req:{kupari:6,tervaspuu:2,pihka:2}},{lvl:110,n:'Kultakoristeet',st:'ahjo',req:{kupari:10,rauta:6,sulka:4}}],ORN_ARM=.05;
+const armorK=s=>s?(1+.2*((s.q||1)-1))*(1+ORN_ARM*(s.orn||0)):1;   // panssarin suojakerroin: laatu ★ ja koristelu
 const STATION_NAME={tyopenkki:'Työpenkki',nuotio:'Nuotio',grilli:'Grillinuotio',ahjo:'Ahjo',pata:'Keittopata',kalapoyta:'Kalastajan pöytä'};   // v3.02 pata: pataruoat   // v3.00 grilli: varras ja juhla-ateria
 // Valmistusvälilehdet: Alkupeli (alku:1) on oletus, muut ryhmitellään esineen tyypin mukaan.
 /* v3.08 käyttäjä: uudet kategoriat Nuolet, Kalastus, Viljely ja Pataruoat (ennen Aseet/Muut/Ruoka) */

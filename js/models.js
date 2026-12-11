@@ -247,7 +247,27 @@ function makePlayer(){
 // v0.90 (kohta 7) painavat haarniskamallit kypärineen. Osat kiinnitetään hahmon nivelryhmiin (rig = vartalo, arm = olkavarsi, elbow =
 // kyynärvarsi, leg = reisi, knee = sääri, head), joten ne liikkuvat animaation mukana. Vanhat osat poistetaan aina ensin.
 // id: nahkavaatteet, karhuhaarniska, kuparipanssari, rautapanssari, hiidenpanssari (muu/ei mitään = pelkät vaatteet).
-function buildArmor(f,id){for(const m of f.armorParts)if(m.parent)m.parent.remove(m);f.armorParts.length=0;for(const h of f.hairTop)h.visible=true;if(!id)return;
+/* v3.88 koristeltu panssari: 1 turkisreunus (kaulus + hihansuut), 2 riimukoristeet (olkahihna, riimulaatat, amuletti), 3 kultakoristeet (viitta, kultaolkalevyt, otsarengas).
+   Tasot kertyvät (orn 3 = kaikki). Lisätään minkä tahansa panssarin päälle. */
+function buildArmor(f,id,orn){buildArmorBase(f,id);if(id&&orn)armorOrn(f,orn);}
+function armorOrn(f,orn){const hip=.8,P=f.armorParts,M=(c,o)=>smat(c,Object.assign({flatShading:true},o||{}));
+  const add=(par,me)=>{par.add(me);me.castShadow=true;P.push(me);return me;};
+  const S=(par,r,m,x,y,z,sx=1,sy=1,sz=1,seg=8)=>{const me=new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.max(5,seg-2)),m);me.position.set(x,y,z);me.scale.set(sx,sy,sz);return add(par,me);};
+  const B=(par,w,h,d,m,x,y,z,rx=0,ry=0,rz=0)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);return add(par,me);};
+  const T=(par,rt,rb,h,m,x,y,z,sx=1,sz=1)=>{const me=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),m);me.position.set(x,y,z);me.scale.set(sx,1,sz);return add(par,me);};
+  {const fur=M(0x7a6046,{roughness:1}),fur2=M(0x5e4834,{roughness:1});for(let i=0;i<14;i++){const a=i/14*TAU;S(f.rig,.075,i%2?fur:fur2,Math.sin(a)*.29,hip+.77,Math.cos(a)*.19,1,.8,1);}
+    for(const e of [f.elbowL,f.elbowR])T(e,.082,.078,.07,fur,0,-.27,0);}
+  if(orn>=2){const br=M(0xb0743a,{metalness:.6,roughness:.4}),dk=M(0x5a3a1e,{roughness:.8}),gl=M(0xe8c27a,{metalness:.7,roughness:.3});
+    B(f.rig,.07,.78,.025,br,0,hip+.42,.205,0,0,.62);for(let i=0;i<4;i++){const y=hip+.2+i*.15,x=-.21+i*.14;B(f.rig,.06,.06,.012,dk,x,y,.222,0,0,.62);B(f.rig,.008,.045,.013,gl,x,y,.224,0,0,.62+(i%2?.5:-.5));}
+    for(let i=0;i<6;i++){const a=(i-2.5)*.42;B(f.rig,.06,.06,.02,br,Math.sin(a)*.31,hip+.12,Math.cos(a)*.2,0,a,0);}
+    const am=new THREE.Mesh(new THREE.TorusGeometry(.045,.01,5,12),gl);am.position.set(0,hip+.58,.215);add(f.rig,am);S(f.rig,.032,br,0,hip+.58,.212,1,1,.4);}
+  if(orn>=3){const red=M(0x8a2020,{roughness:.9}),gd=M(0xf0c850,{metalness:.35,roughness:.35,emissive:0x3a2a08});
+    const cp=B(f.rig,.56,.95,.025,red,0,hip+.3,-.215,.1,0,0);B(f.rig,.58,.05,.02,gd,0,hip-.155,-.18,.1,0,0);for(const sd of [-1,1])B(f.rig,.04,.9,.02,gd,sd*.275,hip+.3,-.236,.1,0,0);   /* viitta kultareunuksin */
+    for(const sd of [-1,1]){S(f.rig,.055,gd,sd*.22,hip+.74,.16,1,1,.5);B(f.rig,.07,.6,.015,gd,sd*.06,hip+.42,.215);}   /* soljet + kultaliuskat rinnassa */
+    for(const [arm,sd] of [[f.armL,1],[f.armR,-1]]){const d=S(arm,.1,gd,sd*.04,.16,0,1,.3,1,10);d.rotation.z=sd*.4;}
+    T(f.head,.262,.262,.04,gd,0,.38,0,1,1.08);S(f.head,.034,M(0xc0182a,{roughness:.3,emissive:0x300008}),0,.38,.285,1,1,.6);}
+}
+function buildArmorBase(f,id){for(const m of f.armorParts)if(m.parent)m.parent.remove(m);f.armorParts.length=0;for(const h of f.hairTop)h.visible=true;if(!id)return;
   const F=(c,o)=>smat(c,Object.assign({flatShading:true},o||{})),M=(c,mt=.45,ro=.45)=>smat(c,{flatShading:true,metalness:mt,roughness:ro}),hip=.8,P=f.armorParts;
   const add=(par,me)=>{par.add(me);me.traverse(o=>{if(o.isMesh)o.castShadow=true;});P.push(me);return me;};
   const T=(par,rt,rb,h,m,x,y,z,sx=1,sz=1,seg=10)=>{const me=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);me.position.set(x,y,z);me.scale.set(sx,1,sz);return add(par,me);};

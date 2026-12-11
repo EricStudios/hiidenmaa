@@ -325,7 +325,7 @@ function renderBiome(){const B=$('#biomeBox');if(!B)return;if(P.inDun||!P.zone||
 let tipEv=null;
 function updateItemTip(){const tip=$('#itemTip');if(!tip)return;const e=tipEv,el=e&&e.shiftKey&&document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest&&el.closest('[data-it]');
   if(!t||!ITEMS[t.dataset.it]){tip.hidden=true;return;}const id=t.dataset.it,d=ITEMS[id],q=+t.dataset.q||1,s={id,n:+t.dataset.n||1,q};
-  tip.innerHTML=`<div class="t">${d.n}${q>1?` <span class="qs">★${q}</span>`:''}</div><div class="s">${d.d||''}</div><table class="props">${itemProps(s,q).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
+  tip.innerHTML=`<div class="t">${d.n}${q>1?` <span class="qs">★${q}</span>`:''}${s.orn?` <span class="qs orn">${'✦'.repeat(s.orn)}</span>`:''}</div><div class="s">${d.d||''}</div><table class="props">${itemProps(s,q).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
   tip.hidden=false;const W=tip.offsetWidth,H=tip.offsetHeight;tip.style.left=Math.min(innerWidth-W-8,e.clientX+18)+'px';tip.style.top=Math.max(8,Math.min(innerHeight-H-8,e.clientY+14))+'px';}
 addEventListener('mousemove',e=>{tipEv=e;updateItemTip();});
 addEventListener('keydown',e=>{if(e.key==='Shift'&&tipEv){tipEv=Object.assign({},{clientX:tipEv.clientX,clientY:tipEv.clientY,shiftKey:true});updateItemTip();}});
@@ -376,7 +376,7 @@ function renderInv(){initSearch();renderEffects();
   else if(!s){det.innerHTML='<h3>Tiedot</h3><div class="s">Napsauta esinettä nähdäksesi sen tiedot. Napsautus toiseen ruutuun siirtää, oikea napsautus ottaa puolet, voit myös raahata. Shift pohjassa oikean napin vapautus kohderuudussa: valitse siirrettävä määrä (1–9 heti).<br><br>Haarniska, vaatteet, kilpi ja nuolet otetaan käyttöön yhdellä napsautuksella (keltainen reunus).<br><br>Ruoka syödään pikapaikan numerolla (1–8).</div>';}
   else{const d=ITEMS[s.id];const q=s.q||1;
     const up=upgradeInfo(s),props=itemProps(s,q),open=up&&upPrev==='item'+selSlot;
-    det.innerHTML=`<div class="selHint">${selHalf?`Puolet valittu (${Math.floor(s.n/2)} kpl) – napsauta ruutua siirtääksesi ne.`:'Valittu – napsauta toista ruutua siirtääksesi.'}</div><div class="t">${d.n}${q>1?` <span class="qs">★${q}</span>`:''}</div>${open?'':`<div class="s">${d.d||''}</div>`}`+
+    det.innerHTML=`<div class="selHint">${selHalf?`Puolet valittu (${Math.floor(s.n/2)} kpl) – napsauta ruutua siirtääksesi ne.`:'Valittu – napsauta toista ruutua siirtääksesi.'}</div><div class="t">${d.n}${q>1?` <span class="qs">★${q}</span>`:''}${s.orn?` <span class="qs orn">${'✦'.repeat(s.orn)}</span>`:''}</div>${open?'':`<div class="s">${d.d||''}</div>`}`+
       (open?upPreviewHTML(props,itemProps(s,q+1),up.req,`★${q} → ★${q+1}`):`<table class="props">${props.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`)+`<div class="btns"></div>`;
     const b=det.querySelector('.btns');
     if(d.food){const x=document.createElement('div');x.className='note';x.textContent=`Syö: siirrä pikapaikkaan ja paina sen numeroa.`;b.appendChild(x);}
@@ -387,6 +387,8 @@ function renderInv(){initSearch();renderEffects();
         y.onclick=()=>{if(!upgradeInfo(s)||!upgradeInfo(s).ok)return;const m0=s.id==='soihtu'?torchMax(s):0;for(const [id,n] of Object.entries(up.req))invRemove(id,n);s.q=q+1;
           if(s.id==='soihtu')s.fuel=(s.fuel??m0)+torchMax(s)-m0;upPrev=null;sfx('craft');plSnd('rakentaminen','valmistus');msg(`${d.n} paranneltu tasolle ${q+1}.`,'loot');invDirty=true;renderInv();};
         det.querySelector('.upPrev').appendChild(y);if(up.why){const w=document.createElement('span');w.className='rq';w.innerHTML=` <span class="mat bad">${up.why}</span>`;det.querySelector('.upPrev').appendChild(w);}}}
+    {const oi=ornInfo(s);if(oi){const x=document.createElement('button');x.className='btn'+(oi.ok?' pri':'');x.textContent=`Koristele: ${oi.def.n} ${'✦'.repeat(oi.o+1)}`;x.disabled=!oi.ok;x.title=oi.why||'';x.onclick=()=>{if(ornApply(s))renderInv();};b.appendChild(x);   /* v3.88 panssarin koristelu */
+      const w=document.createElement('div');w.className='note';w.innerHTML=`${oi.why?`<span class="mat bad">${oi.why}</span> · `:''}${Object.entries(oi.def.req).map(([id,n])=>`<span class="${invCount(id)>=n?'':'miss'}">${n} ${ITEMS[id].n.toLowerCase()}</span>`).join(', ')} · ${STATION_NAME[oi.def.st]}`;b.appendChild(w);}}
     if(s.id==='soihtu'&&(s.fuel??torchMax(s))<torchMax(s)){const x=document.createElement('button');x.className='btn';x.textContent=`Lisää pihkaa (+${fmtMin(TORCH_FUEL.pihka)})`;x.disabled=invCount('pihka')<1;x.onclick=()=>{if(invCount('pihka')<1)return;invRemove('pihka',1);s.fuel=Math.min(torchMax(s),(s.fuel??0)+TORCH_FUEL.pihka);sfx('build');renderInv();};b.appendChild(x);}
     // Ammus: valinta tai automaattinen (heikoimmasta parhaaseen); valitun napin uusi painallus palauttaa automaattiseen
     if(AMMO.includes(s.id)){const sel=flags.ammo===s.id,x=document.createElement('button');x.className='btn'+(sel?' on':'');x.textContent=sel?'Valittu ammus (paina: automaattinen)':'Käytä ammuksena';x.title='Automaattinen: heikoimmasta parhaaseen';x.onclick=()=>{flags.ammo=sel?null:s.id;invDirty=true;renderInv();};b.appendChild(x);}
@@ -412,6 +414,11 @@ function renderInv(){initSearch();renderEffects();
     el.innerHTML=`<div class="ic" style="background-image:url(${icon(r.id)})"></div><div><div class="nm">${ITEMS[r.id].n}${r.n?` ×${r.n}`:''}${why?` <span class="why">${why}</span>`:''}</div><div class="rq">${Object.entries(r.req).map(([id,n])=>`<span class="${invCount(id)>=n?'':'miss'}">${n} ${ITEMS[id].n.toLowerCase()}</span>`).join(', ')}${r.st?` · <span class="${okSt?'':'miss'}">${STATION_NAME[r.st]}</span>`:''}${open?'':` · <span class="miss">Taso ${r.lvl}</span>`}</div></div>`;
     const b=document.createElement('button');b.className='btn pri';b.textContent=open?'Valmista':'Lukittu';b.disabled=!(okSt&&okMat&&open);b.onclick=()=>craft(r);el.appendChild(b);cl.appendChild(el);}
 }
+/* v3.88 panssarin koristelu: näkyy tasolta 80, tehdään tasolla ARMOR_ORN[o].lvl oikealla työpisteellä */
+function ornInfo(s){if(!s||!ITEMS[s.id]||ITEMS[s.id].cat!=='armor')return null;const o=s.orn||0;if(o>=ARMOR_ORN.length)return null;const def=ARMOR_ORN[o],L=playerLevel();if(L<ARMOR_ORN[0].lvl-10)return null;
+  const why=L<def.lvl?`Taso ${def.lvl}`:!nearStations()[def.st]?`Tarvitset: ${STATION_NAME[def.st]}`:!hasReq(def.req)?'Aineita puuttuu':'';return{o,def,ok:!why,why};}
+function ornApply(s){const oi=ornInfo(s);if(!oi||!oi.ok)return false;payReq(oi.def.req);s.orn=oi.o+1;armorId=null;updateGear();sfx('craft');plSnd('rakentaminen',oi.def.st==='ahjo'?'ahjo_valmis':'valmistus');
+  msg(`${ITEMS[s.id].n}: ${oi.def.n} ${'✦'.repeat(s.orn)}`,'loot');xpFirst('orn'+s.orn,40,'koristeltu panssari');invDirty=true;return true;}
 function upgradeInfo(s){const d=ITEMS[s.id];if(!d.cat||d.cat==='hammer'||d.cat==='bowl'||s.id==='naru')return null;   /* v2.91 kulho ja naru: ei parannuksia */const q=s.q||1;if(q>=3)return null;const r=RECIPE_BY[s.id];if(!r)return null;
   const req={};for(const [id,n] of Object.entries(r.req))req[id]=Math.ceil(n/2)*q;const st=r.st||'tyopenkki';const near=nearStations()[st];
   const ok=near&&hasReq(req);return{req,ok,why:near?'':`Tarvitset: ${STATION_NAME[st]}`};}
@@ -432,7 +439,7 @@ const SRCH_RULES=[[/kirves/,'kirves työkalu puu hakkuu kaato metsä'],[/hakku/,
   [/keitto|pata|puuro|risotto|hillo/,'keitto pata ruoka keittiö lusikka lämmin ateria'],[/kala|lohi|ahven|hauki|kuha|made|muikku|siika|sarki|kiiski|toutain|kampela|taimen|suutari|kukko/,'kala kalaruoka'],
   [/vapa|onki|katiska|kalakirja|savustin|kalanaulakko/,'kala kalastus onki saalis vesi'],[/kapy|siemen|varpu|rihma/,'siemen kylvö istutus viljely taimi puutarha'],[/pelto|kohopenkki|viljely/,'viljely pelto kylvö sato puutarha multa'],
   [/soihtu|nuotio|grilli/,'valo tuli lämpö'],[/nuotio|grilli|patanuotio|savustin|hiili|varras|juhla/,'tuli ruoanlaitto paisto kokkaus grilli'],[/marja|sieni|liha|kaura/,'ruoka raaka-aine'],
-  [/arkku|tynnyri/,'säilytys tavara laatikko varasto arkku'],[/sanky|teltta|matto/,'lepo uni nukkua koti kalusto'],[/ruokapoyta|puupenkki|varpuruukku|seinakilpi|seinaryijy|astiahylly|kangaspuut|kantele|hirvensarvet|tapionveistos/,'koriste sisustus kalusto huonekalu koti'],[/ovi/,'ovi kulku sisäänkäynti'],[/ikkuna/,'ikkuna valo lasi'],
+  [/arkku|tynnyri/,'säilytys tavara laatikko varasto arkku'],[/sanky|teltta|matto/,'lepo uni nukkua koti kalusto'],[/ruokapoyta|puupenkki|varpuruukku|seinakilpi|seinaryijy|astiahylly|kangaspuut|kantele|hirvensarvet|tapionveistos|juhlapoyta|selkapenkki|kanervaruukku|juhlakilpi|juhlaryijy|astiakaappi|kanteleteline|hiidensarvet|ukonveistos|hiidentalja|sankarinlaatta/,'koriste sisustus kalusto huonekalu koti'],[/ovi/,'ovi kulku sisäänkäynti'],[/ikkuna/,'ikkuna valo lasi'],
   [/seina|lattia/,'seinä lattia rakennus talo koti'],[/katto/,'katto sade suoja rakennus talo'],[/portaat|raput|tikkaat/,'portaat tikkaat kerros kiipeä'],[/palkki|pylvas/,'palkki pylväs tuki rakennus'],
   [/aita|muuri/,'puolustus aita muuri suoja'],[/kivi/,'kivi'],[/rauta/,'rauta metalli'],[/kupari/,'kupari metalli'],[/hiiden/,'hiisi hiiden harvinainen'],[/ahjo|sulatin|tyopenkki/,'työpiste valmistus takoa sulattaa ahjo'],
   [/kulho|keraaja/,'vesi juoma kulho'],[/naru|nahka/,'materiaali tarvike'],[/pihka/,'pihka tuli'],[/juoma|parannus|elpyminen|sisu/,'juoma parannus terveys']];
@@ -543,7 +550,7 @@ function itemProps(s,q){const d=ITEMS[s.id],o=[],f1=v=>v.toFixed(1).replace('.',
   if(s.id==='kulho')o.push(['Pihka','kiinnitä narulla kaiverrettuun pihkapuuhun (naru toisessa kädessä)'],['Vesi','täytä vedessä (vasen hiiri)']);
   if(s.id==='vesikulho')o.push(['Vesi','vasen hiiri: juo (helpottaa vatsakipua) – jos palat, kaadat veden päällesi'],['Varoitus','vesi ei ole kiinni kulhossa – kulhon kääntäminen kaataa sen']);   // v3.04
   if(s.id==='naru')o.push(['Käyttö','pidä toisessa kädessä, kun kiinnität kulhon pihkapuuhun']);
-  if(d.cat==='armor'){const a=d.arm*(1+.2*(q-1));o.push(['Suoja',a.toFixed(0)],['Vahinko pienenee',pc(1-20/(20+a))]);if(d.warm)o.push(['Lämmin','kyllä']);}
+  if(d.cat==='armor'){const a=d.arm*armorK({q,orn:s.orn});o.push(['Suoja',a.toFixed(0)],['Vahinko pienenee',pc(1-20/(20+a))]);if(s.orn)o.push(['Koristelu',ARMOR_ORN.slice(0,s.orn).map(x=>x.n).join(', ')]);   /* v3.88 */if(d.warm)o.push(['Lämmin','kyllä']);}
   if(AMMO.includes(s.id))o.push(['Ammus',flags.ammo===s.id?'valittu':ammoId()===s.id?'käytössä (automaattinen)':flags.ammo?'ei käytössä':'automaattinen: heikoimmasta parhaaseen']);
   if(s.id==='soihtu'){const m=TORCH_T*(1+.5*(q-1));o.push(['Palamisaika (max)',mss(m)]);if(q===(s.q||1))o.push(['Jäljellä',`${mss(Math.max(0,Math.min(m,s.fuel??m)))} (${Math.round(Math.max(0,(s.fuel??m))/m*100)} %)`],['Tila',s.lit===false?'sammunut':'palaa kun pidät kädessä']);}
   else if(d.cat==='offhand')o.push(['Käsi','toinen käsi']);

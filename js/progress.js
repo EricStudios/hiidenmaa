@@ -30,7 +30,10 @@ const lvlRew=L=>L<2||L>LVL_REW_MAX?{}:LVL_REW[L]||{w:LVL_W};   // v3.16 tason 30
 function lvlBon(L){const o={hp:0,stam:0,w:0};for(let i=2;i<=Math.min(LVL_REW_MAX,L||playerLevel());i++){const r=lvlRew(i);for(const k in r)o[k]+=r[k];}return o;}
 function addXp(n,why){if(!n||P.dead)return;fixFlags();const b=playerLevel(),h0=maxHp();flags.xp+=n;const a=playerLevel();if(maxHp()>h0)P.hp+=maxHp()-h0;   /* v1.20: terveyslisä heti */
   if(n>=10&&why)msg(`+${n} XP · ${why}`,'xp');
-  if(a>b){sfx('craft');recalcMaxW();const rw=[];for(let i=b+1;i<=a;i++){const r=lvlRew(i);for(const k in r)rw.push(bonText({[k]:r[k]}));}msg(`Taso ${a}!${rw.length?' '+rw.join(', '):''}`,'loot');if(lvlTitle(a)!==lvlTitle(b))msg(`Uusi nimike: ${lvlTitle(a)}`,'quest');const un=RECIPES.filter(r=>r.lvl>b&&r.lvl<=a).map(r=>ITEMS[r.id].n);if(un.length)msg(`Uusia ohjeita: ${un.join(', ')}`,'loot');}}
+  if(a>b){sfx('craft');recalcMaxW();const rw=[];for(let i=b+1;i<=a;i++){const r=lvlRew(i);for(const k in r)rw.push(bonText({[k]:r[k]}));}msg(`Taso ${a}!${rw.length?' '+rw.join(', '):''}`,'loot');if(lvlTitle(a)!==lvlTitle(b))msg(`Uusi nimike: ${lvlTitle(a)}`,'quest');const un=RECIPES.filter(r=>r.lvl>b&&r.lvl<=a).map(r=>ITEMS[r.id].n);if(un.length)msg(`Uusia ohjeita: ${un.join(', ')}`,'loot');
+    for(const [t,d] of Object.entries(PIECES))if(d.lvl>LVL_REW_MAX&&d.lvl>b&&d.lvl<=a)msg(`Uusi rakennusohje: ${d.n}`,'loot');   /* v3.88 hienot kalusteet 35…85 */
+    for(const o of ARMOR_ORN)if(o.lvl>b&&o.lvl<=a)msg(`Panssarin koristelu auki: ${o.n} (reppu › panssari)`,'loot');
+    if(typeof heroPlaqueRefresh==='function')heroPlaqueRefresh();}}
 function xpFirst(key,n,why){fixFlags();if(flags.first[key])return;flags.first[key]=1;addXp(n,why);}
 const recipeOpen=r=>!r.lvl||playerLevel()>=r.lvl;
 
@@ -146,5 +149,8 @@ function renderProg(){const li=lvlInfo(),el=$('#progP');
 // v2.70 tasoittain: palkinto + aukeavat reseptit
 function lvlUnlockRows(){const L=playerLevel(),o=[];for(let i=2;i<=LVL_REW_MAX;i++){const rs=RECIPES.filter(r=>r.lvl===i).map(r=>ITEMS[r.id].n+(ITEMS[r.id].rare?' ★':'')),rw=bonText(lvlRew(i));
   o.push(`<div class="ach ${L>=i?'ok':'fut'}"><b>${L>=i?'✔ ':''}Taso ${i}</b><span>${[rw,...rs].filter(Boolean).join(' · ')}</span></div>`);}
-  o.push(`<div class="ach ${L>30?'ok':'fut'}"><b>Tasot 31–${LVL_MAX}</b><span>ei palkintoja – vain kunnia ja nimikkeet</span></div>`);   // v3.16
+  /* v3.88 tason 30 jälkeen: hieno kaluste 5 tason välein (35…80), sankarin laatta 85, panssarin koristelu 90/100/110 */
+  const late=[];for(const d of Object.values(PIECES))if(d.lvl>LVL_REW_MAX)late.push([d.lvl,`Rakennusohje: ${d.n}`]);for(const o of ARMOR_ORN)late.push([o.lvl,`Panssarin koristelu: ${o.n}`]);
+  late.sort((x,y)=>x[0]-y[0]);for(const [l,t] of late)o.push(`<div class="ach ${L>=l?'ok':'fut'}"><b>${L>=l?'✔ ':''}Taso ${l}</b><span>${t}</span></div>`);
+  const top=late.length?late[late.length-1][0]:30;o.push(`<div class="ach ${L>top?'ok':'fut'}"><b>Tasot ${top+1}–${LVL_MAX}</b><span>vain kunnia ja nimikkeet</span></div>`);   // v3.16
   o.push(`<h4 class="lvlTH">Nimikkeet</h4>`+LVL_TITLES.map(([l,n])=>`<div class="ach ${L>=l?'ok':'fut'}"><b>${L>=l?'✔ ':''}${n}</b><span>taso ${l}</span></div>`).join(''));return o.join('');}
