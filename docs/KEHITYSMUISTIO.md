@@ -3,8 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.94, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.95, 11.12.2026)
 
+- **Versio 3.95 – onki ei soita kelausääniä** (käyttäjä 11.12.: "ONGELLA EI TOISTETA KELAUS ÄÄNIÄ (virvelillä äänet hyvä) ongessa siis vain heitto ja koho veteen äänet ja siimapoikki"). Syy: kalan tarttuessa `fishHook` soitti aina `onkiminen/kelaus` (alias → `kalastus/veivaus`). Nyt `fishReelSnd` (fish.js) ja tackle.js `tkReelOn` – veivaus, jarrun luisto ja nykäys vain, kun vavassa on kela (`FS.rod.reel`); `tkCrank`/`tkDrag` eivät tee mitään ilman kelaa. Virvelin äänet ennallaan. Tarkistusrivi 'v3.95 onki ei kelaa ääniä'.
 - **Versio 3.94 – istuminen: leirin hirsi, ei nousukehotetta, tarkka katse** (käyttäjä 11.12., kuva iPhonelta: "hylätyn leirin hirren päälle pääsee istumaan … kun istuu ei ole opastetta miten mennään seisomaan, ei millään käyttöjärjestelmällä … istumiselle vinkki vain jos katsoo kohtisuoraan istumispaikkaa, pieni error sallittu"):
   1. **Hylätyn leirin istuinhirsi** istuttava: `SEATS.leiripenkki` (2 paikkaa ±0,4 m, ei selkänojaa), story.js `c.bench.seat` (näennäinen osa: `rot` = hirren kulma, oma istuinkorkeus `sh`, `camp:1` → `sitHold` ei vaadi `pieces`-listaa).
   2. **Istuessa ei kehotetta** (`findInteract` → null kaikilla alustoilla). Nousu kuten ennen: E / Käytä-nappi / liike / hyppy; puhelimella myös napautus ruutuun (`mobTapAct`).
@@ -700,6 +701,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.95 (käyttäjä 11.12.: ongen äänet)
+- fish.js `fishReelSnd` (isku: kelaus vain kelalla), tackle.js `tkReelOn`, `tkCrank`/`tkDrag` vain kelalla. Selaintesti: onki → heitto, ei kelausta; virveli → kelaus + veivaussilmukka. tarkistus KAIKKI OK.
 
 ### v3.94 (käyttäjä 11.12.: istuminen)
 - player.js `SEATS.leiripenkki`, `sitStart(p,sp)`, `h:p.sh||S.h`, `sitHold` hyväksyy `S.p.camp`; story.js `c.bench.seat`; actions.js `findInteract` istuessa null, istuimet `kind:'seat'` + tarkka katse `look===2`/`SEAT_LOOK` [0,05, 0,14]; mobile.js napautus istuessa → nousu. Tarkistusrivit v3.94 (korvaa v3.90 "Nouse").
