@@ -46,14 +46,22 @@ NOISE_EV = {'askel_kivi'}
 # v2.67 pilkottavat pitkät nauhoitukset (käyttäjä): hytinä ja palamisen kipu → useita versioita, peli arpoo (ei samaa kahdesti peräkkäin)
 SPLIT_EV = {'hytina': dict(k=8, gap=.9, seg_max=2.5), 'kipu_tuli': dict(k=8, gap=.7, seg_max=1.6),
             'heinasirkat': dict(k=14, gap=.25, seg_max=.42, win=.025, pre=3),
-            'kaiverrus': dict(k=14, gap=.3, seg_max=1.3)}   # v3.05 kaiverrus: erilliset vedot (pätkät SEG_FIX) (peli soittaa 1,0–1,4 s välein)   # v2.86 yksittäiset siritykset (~0,25 s, 0,45 s välein) – peli soittaa omassa rytmissään
+            'kaiverrus': dict(k=14, gap=.3, seg_max=1.3),
+            'kala_pomppii': dict(k=10, gap=.25, seg_max=.6), 'jarru_nykii': dict(k=14, gap=.3, seg_max=1.6)}   # v3.86 kalan pomppaukset erikseen; jarrun nykäykset (pätkät SEG_FIX)   # v3.05 kaiverrus: erilliset vedot (pätkät SEG_FIX) (peli soittaa 1,0–1,4 s välein)   # v2.86 yksittäiset siritykset (~0,25 s, 0,45 s välein) – peli soittaa omassa rytmissään
 # v3.05 käsin mitatut pätkät (alku s, pituus s): iskutunnistus osui kaiverruksen hiljaisiin väleihin → vedot 0,05 s ikkunoilla (> −45 dB) mitattuina
-SEG_FIX = {'kaiverrus': [(.75, 1.0), (2.95, 1.1), (5.05, 1.0), (7.8, 1.3), (11.25, 1.3), (14.8, 1.3), (18.15, 1.3), (20.7, 1.3), (23.35, 1.3), (26.05, 1.3)]}   # lyhyet (< 0,6 s) pois: LUFS-mittaus vaatii pidemmän pätkän
-PEAK_EV = {'heinasirkat': -9.0}   # v2.86 huippu dBFS (tasainen taso kaikille pätkille)
+SEG_FIX = {'kala_pomppii': [(.81, .34), (1.41, .3), (1.95, .3), (3.03, .5), (5.05, .4), (6.03, .3), (6.89, .3), (7.75, .3), (9.23, .32)],   # v3.86 selkeät tömähdykset (> −20 dB; hiljaiset kohinaiset pois)
+           'jarru_nykii': [(1.65, 1.35), (3.8, 1.6), (6.7, .75), (8.0, .7), (8.55, 1.1), (10.7, .85), (15.25, 1.1), (17.7, 1.05), (22.8, .75), (24.9, 1.1), (30.7, 1.1), (37.2, .7), (38.4, .75)],   # v3.86 jarrun luisto eri nopeuksilla/voimilla: purskeet 50 ms verhokäyrästä
+           'kaiverrus': [(.75, 1.0), (2.95, 1.1), (5.05, 1.0), (7.8, 1.3), (11.25, 1.3), (14.8, 1.3), (18.15, 1.3), (20.7, 1.3), (23.35, 1.3), (26.05, 1.3)]}   # lyhyet (< 0,6 s) pois: LUFS-mittaus vaatii pidemmän pätkän
+PEAK_EV = {'heinasirkat': -9.0, 'kala_pomppii': -12.0}   # v3.86 kalan tömähdykset alle 0,4 s: LUFS ei mittaa → huipun mukaan   # v2.86 huippu dBFS (tasainen taso kaikille pätkille)
 CHUNK_EV = {'puiden_humina': dict(n=6, ln=22.0), 'pata_kiehuu': dict(n=6, ln=5.0)}   # v3.05 padan kiehuminen 6 × 5 s (tasainen ääni)   # v2.86 pitkästä humina-nauhoituksesta tasavälein n pätkää (ln s) – peli soittaa hiljaa reiluin häivytyksin
 NOCUT_EV = {'salama', 'tausta_myrsky'}   # v2.86 salaman kaiku saa jäädä kokonaan: ei loppuleikkausta eikä pituusrajaa; alusta vain lähes hiljainen osa (−60 dB)
-LOOP_XF = {'aallot_rauhallinen': 3.0, 'aallot_kovat': 3.0}   # v2.87 silmukan saumahäivytys s (oletus 0,25)
-MID_EV = {'ovi_narina': 0.85}   # v2.87 käyttäjä: narina raa'an KESKELTÄ (ei alkuosaa) – pätkän pituus s ≈ oven kääntyminen 0,6 s + häivytys
+LOOP_XF = {'aallot_rauhallinen': 3.0, 'aallot_kovat': 3.0, 'veivaus': .15, 'jarru_luistaa': .4}   # v2.87 silmukan saumahäivytys s (oletus 0,25)
+MID_EV = {'ovi_narina': 0.85}
+# v3.86 silmukan tarkka kohta raa'asta (alku s, pituus s) + silmukan enimmäispituus: veivaus kahden kammen napsahduksen väliltä (0,42–7,82 s), jarru tasaisesta keskiosasta
+LOOP_SEG = {'veivaus': (0.42, 7.4), 'jarru_luistaa': (16.0, 8.4)}
+LOOP_LEN = {'veivaus': 8.0, 'jarru_luistaa': 8.4}
+# v3.86 käyttäjä: eka_onki tummemmaksi (alipäästö) – tiedostokohtainen suodin ennen tasausta
+FILT_EV = {'eka_onki': 'lowpass=f=2600:p=2,lowpass=f=5200'}   # v2.87 käyttäjä: narina raa'an KESKELTÄ (ei alkuosaa) – pätkän pituus s ≈ oven kääntyminen 0,6 s + häivytys
 ATTACK_EV = {'ovi_avaus', 'ovi_kiinni'}   # v2.87 käyttäjä: alku tarkasti iskuun (alun kynnys −30 dB huipusta, loppu tavallisesti)
 _pv0 = lambda ev: f'{PV_T}xf1' if ev in LOOP_XF else f'{PV_T}md1' if ev in MID_EV else f'{PV_T}at2' if ev in ATTACK_EV else f'{PV_T}pk2' if ev in PEAK_EV else f'{PV_T}nc1' if ev in NOCUT_EV else f'{PV_T}c1' if ev in CHUNK_EV else f'{PV_T}w1' if ev in WHOLE_LOOP else f'{PV_T}t3' if ev in TIGHT_EV else f'{PV_T}n2' if ev in NOISE_EV else f'{PV_T}s1' if ev in SPLIT_EV else PV_T
 # v2.72 nopeat kertaäänet: alkuun jää 3 ms hiljaisuutta (ennen 20 ms) → kaikki kertaäänet käsitellään kerran uudelleen (q1); silmukat ja musiikki ennallaan
@@ -411,6 +419,8 @@ def process(ff, src, dst, fmt, ai='hostile', kind='idle', prof=None, big=False, 
         pre = f'volume={max(0.0, -1.0 - pk):.2f}dB,' if pk is not None and pk < -1.0 else ''
         if mode == 'step':   # v2.23: taustakohina (suhina, kahina) pois askelista – FFT-kohinanpoisto seuraa kohinatasoa
             pre += 'afftdn=nr=12:nf=-50:tn=1,'
+        if kind in FILT_EV:   # v3.86 tiedostokohtainen suodin (eka_onki tummemmaksi)
+            pre += FILT_EV[kind] + ','
         if nfix:   # v2.67 tiedostokohtainen kohinanpoisto + portti (NOISE_FIX)
             pre += nfix + ','
         trim_t = 'atrim=start=0.015,asetpts=PTS-STARTPTS,' + trim.replace('-48dB', '-42dB') if kind in TIGHT_EV else trim   # v2.66 valikkoefektit: loppu tiukemmin (viimeiset 15 ms = mahdollinen loppunapsahdus pois, häntä −42 dB)
@@ -448,7 +458,7 @@ def process(ff, src, dst, fmt, ai='hostile', kind='idle', prof=None, big=False, 
         if loop and kind in WHOLE_LOOP:   # v2.76 kokonaisena: sellaisenaan seuraavaan vaiheeseen
             shutil.copyfile(w1, w2)
         elif loop:
-            L = min(d, LONG_LOOP.get(kind, 20.0) if mode == 'act' else 6.0)   # v2.61 sää- ja tunnelmasilmukat 60 s
+            L = min(d, LONG_LOOP.get(kind, 20.0) if mode == 'act' else LOOP_LEN.get(kind, 6.0))   # v3.86 LOOP_LEN   # v2.61 sää- ja tunnelmasilmukat 60 s
             xf = min(LOOP_XF.get(kind, 0.25), L * 0.15)   # v2.87 aallot: pitkä sauma (3 s), ettei aallon kesken katkeava kohta kuulu
             r = run([ff, '-hide_banner', '-loglevel', 'error', '-y', '-i', w1, '-i', w1, '-filter_complex',
                      f'[0:a]atrim=start={xf:.3f}:end={L:.3f},asetpts=PTS-STARTPTS[body];'
@@ -680,7 +690,8 @@ HIT_FI = {'raapaisu': ('kynnet raapaisevat (ilves, karhut, Suonäkki)', 'claw sc
           'sarvet': ('sarvet tai torahampaat iskevät (peura, poro, hirvi, hiidenhirvi, karju)', 'antler horn hit, ram impact'),
           'isku': ('ase tai nyrkki osuu (hiisi, kalmot, ylimys, Kalmaherra, metso nokkaisee)', 'weapon hit body, punch impact'),
           'nuoli': ('nuoli osuu (jousikalmon nuoli pelaajaan, pelaajan nuoli olentoon)', 'arrow hit flesh, arrow impact thud')}
-LOOP_EV = {'palaminen'}   # v2.22: silmukat – ei hiljaisuuden leikkausta eikä häivytyksiä; sauma ristihäivytetään (saumaton silmukka)
+LOOP_EV = {'palaminen', 'veivaus', 'jarru_luistaa'}   # v3.86 kelan veivaus ja jarrun luisto silmukoiksi (peli plLoop)
+_LOOP_EV_OLD = None   # v2.22: silmukat – ei hiljaisuuden leikkausta eikä häivytyksiä; sauma ristihäivytetään (saumaton silmukka)
 # v2.23: toimintosilmukat (käyttäjän pyyntö): pitkä raaka saa olla pitkä – käsitellään saumattomaksi silmukaksi (enintään 20 s); peli soittaa
 # sitä niin kauan kuin eläin tekee toimintoa (syö, tonkii, nuuhkii) ja pysäyttää pehmeästi, kun toiminto loppuu
 WHOLE_LOOP = {'hengastys', 'sydan', 'linnunlaulu'}   # v2.86 linnunlaulu kokonaisena (10 min: peli soittaa suoratoistona)   # v2.76 silmukka kokonaisena (käyttäjä): ei hiljaisuuden leikkausta eikä sauman ristihäivytystä – koko tiedosto toistuu sellaisenaan
@@ -895,7 +906,7 @@ P_PARTS = [   # (osa, kansio, otsikko, [(ryhmä, nimi, emoji, [(ääni, milloin 
                                ('vihainen', 'Vihainen-tila (20 s kaatuneesta vedestä): ärtynyt tuhahdus/murahdus 5–10 s välein', 'annoyed huff, irritated grunt, angry sigh male short')]),
         # v3.06 (käyttäjä): onkimisen äänet (vastaus 11: sounds/extra/onkiminen)
         ('onkiminen', 'Onkiminen', '🎣', [('heitto', 'heität ongen: vavan vihellys ja siiman suhina', 'fishing rod cast whoosh, line whizz'),
-                                        ('loiskahdus', 'koho putoaa veteen (3D, kohon kohdalta)', 'small bobber plop into water'),
+                                        ('loiskahdus', 'koho tai viehe osuu veteen heiton jälkeen (3D, kauempana hiljempaa, sävel vaihtelee)', 'small bobber plop into water'),
                                         ('nykaisy', 'kala nykäisee kohoa (hiljainen, 3D) – myös väsytyksen vedot', 'tiny water bloop, bobber twitch'),
                                         ('tarppays', 'TÄRPPÄÄ: koho sukeltaa (selkeä, 3D)', 'bobber pulled under water, splash plunk'),
                                         ('kelaus', 'kelaat siimaa (lyhyt rätinä ~0,4 s, toistuu kelatessa)', 'fishing reel clicking, ratchet spin short'),
@@ -952,7 +963,7 @@ BIO_FI = [('meadow', 'rantaniitty', 'Rantaniitty'), ('koivu', 'koivulehto', 'Koi
           ('kangas', 'jakalakangas', 'Jäkäläkangas'), ('aarni', 'aarnimetsa', 'Aarnimetsä'), ('moor', 'kalmanummi', 'Kalmanummi'), ('tunturi', 'tunturikangas', 'Tunturikangas'),
           ('rakka', 'rakka', 'Rakka'), ('mountain', 'kivivuori', 'Kivivuori'), ('peak', 'routahuiput', 'Routahuiput'), ('beach', 'hietaranta', 'Hietaranta'), ('sea', 'meri', 'Meri')]
 REALM_FI = [('portal1', 'routaluola', 'Routaluola'), ('portal2', 'kalmankammio', 'Kalmankammio'), ('portal3', 'aarnihauta', 'Aarnihauta')]
-MUSIC_EV = {'teema', 'paavalikko', 'lepohetki', 'tauko', 'toivo', 'aurinko', 'herkka', 'yon_rauha', 'yon_uhka', 'vuoristo', 'kalmanummi', 'kalavesi', 'syvyys', 'kammo', 'kammo_rauha', 'syvyyksien_valtiaat', 'vartijan_legenda', 'vartija_puolivali', 'vartijan_voitto', 'ennatyskala', 'lopputekstit', 'valisoitto'}   # v3.43 käyttäjän kappaleet (stereo, parempi laatu)
+MUSIC_EV = {'teema', 'paavalikko', 'lepohetki', 'tauko', 'toivo', 'aurinko', 'herkka', 'yon_rauha', 'yon_uhka', 'vuoristo', 'kalmanummi', 'kalavesi', 'syvyys', 'kammo', 'kammo_rauha', 'syvyyksien_valtiaat', 'vartijan_legenda', 'vartija_puolivali', 'vartijan_voitto', 'ennatyskala', 'lopputekstit', 'valisoitto', 'niittylehto', 'aarniyo'}   # v3.43 käyttäjän kappaleet (stereo, parempi laatu)
 AMB_PL = REALM_FI + [('barrow', 'hautakumpu', 'Hautakumpu')]
 NAT_BIO = [('korpimetsa', 'Korpimetsä'), ('koivulehto', 'Koivulehto'), ('aarnimetsa', 'Aarnimetsä'), ('upposuo', 'Upposuo'), ('kalmanummi', 'Kalmanummi'), ('rantaniitty', 'Rantaniitty')]   # v2.67 biomien sivuäänet (käyttäjä: metsäiset + niitty)   # v2.61 tunnelmaäänien paikat
 X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
@@ -970,7 +981,9 @@ X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
             ('yon_uhka', 'yöllä, kun vihollisia jahtaa lähellä (voi alkaa hiljaisuuden keskeltä)', 'dark tense night music, enemies near'),
             ('vuoristo', 'vuoristossa ja tuntureilla (iloinen ja rauhallinen)', 'calm cheerful mountain nordic music'),
             ('kalmanummi', 'Kalmanummella', 'eerie grey moor music'),
-            ('kalavesi', 'kalastaessa (voi alkaa hiljaisuuden keskeltä), rannoilla ja merellä', 'calm lake fishing music, nordic')]),
+            ('kalavesi', 'kalastaessa (voi alkaa hiljaisuuden keskeltä), rannoilla ja merellä', 'calm lake fishing music, nordic'),
+            ('niittylehto', 'v3.86 niityt ja vaaleat metsät (Rantaniitty, Koivulehto; harvemmin kangas ja ranta) satunnaisesti, yöllä harvemmin', 'light meadow and birch grove background music, nordic folk'),
+            ('aarniyo', 'v3.86 Aarnimetsän öihin (tunnelmallinen ja tumma); ehkä myös, kun tulet ulottuvuudesta pomon kaaduttua hämärässä', 'atmospheric dark night forest music, nordic')]),
         ('ulottuvuudet', 'Ulottuvuudet ja Hautakumpu (alkaa sisään astuessa)', '🌀', [
             ('syvyys', 'ulottuvuuksissa ja Hautakummussa (erityisesti Routaluola)', 'deep stone dark ambient'),
             ('kammo', 'ulottuvuuksissa (erityisesti Kalmankammio ja Aarnihauta) ja Aarnimetsässä', 'scary dark ambient'),
@@ -1009,7 +1022,8 @@ X_PARTS = [   # (kansio, etuliite, listan nimi, otsikko, ryhmät)
         ('biomit', 'Biomien sivuäänet (hiljaa taustalla)', '🌲', [(f'{fi}_{t}', f'SILMUKKA, satunnaiset jaksot: {nm} – {"päivällä" if t == "paiva" else "yöllä"} (lajien hiljaiset äänet)', f'quiet ambient wildlife loop, {nm.lower()} {"day" if t == "paiva" else "night"}')
                                                               for fi, nm in NAT_BIO for t in ('paiva', 'yo')]),
         ('satunnaiset', 'Satunnaiset tunnelmaäänet', '🎲', [('satunnainen_yhteinen', 'kertaääni 10–40 s välein ulottuvuuksissa ja Hautakummussa – soi, jos paikalla ei ole omaa ääntä', 'eerie distant sound, dungeon creak, distant moan')]
-         + [(f'satunnainen_{fi}', f'kertaääni 10–40 s välein: {nm} (oma; puuttuessa satunnainen_yhteinen)', 'eerie distant sound, ' + nm.lower()) for _, fi, nm in AMB_PL])]),
+         + [(f'satunnainen_{fi}', f'kertaääni 10–40 s välein: {nm} (oma; puuttuessa satunnainen_yhteinen)', 'eerie distant sound, ' + nm.lower()) for _, fi, nm in AMB_PL]
+         + [('valas', 'v3.86 kertaääni: meressä veden alla satunnaisesti – valas ääntelee pelottavasti kaukaa (ei järvissä)', 'distant whale call underwater, eerie')])]),
 ]
 AMB_LOOPS = {'sade', 'tihku', 'myrsky', 'tuuli', 'lumi', 'sumu', 'ukkonen', 'tunnelma_vedenalla'} | {f'tunnelma_{fi}' for _, fi, _ in AMB_PL}
 AMB_LOOPS |= {'linnunlaulu', 'aallot_rauhallinen', 'aallot_kovat'} | {f'{fi}_{t}' for fi, _ in NAT_BIO for t in ('paiva', 'yo')}   # v2.86 heinäsirkat ja puiden humina pätkiksi (SPLIT_EV / CHUNK_EV), ranta silmukoiksi   # v2.67 luonto ja biomien sivuäänet   # v2.67 ukkonen ja vedenalainen silmukoiksi
@@ -1031,28 +1045,29 @@ KAL_EV = [('pakki_auki', 'kalastuspakki tai Kalastajan pöytä avataan', 'wooden
           ('pakki_kiinni', 'pakki suljetaan / lasketaan maahan tai pöydälle', 'wooden lid close, box thud', (1.2, -22)),
           ('sivun_kaanto', 'kalakirjan sivun käännös', 'book page turn, paper rustle', (.8, -24)),
           ('perkaus', 'kalojen perkaus pöydällä', 'knife cutting fish, wet slap', (1.5, -22)),
-          ('virveli_kelaus', 'virvelin kelaus (toistuu 0,5 s välein)', 'fishing reel winding whirr', (.6, -24)),
-          ('virveli_heitto', 'virvelin heitto', 'fishing rod cast swish, reel spin', (1.2, -21)),
+          ('virveli_kelaus', 'virvelin kelaus (v3.86 puuttuessa veivaus)', 'fishing reel winding whirr', (.6, -24)),
+          ('virveli_heitto', 'virvelin heitto (v3.86 puuttuessa lyönnin huitaisu)', 'fishing rod cast swish, reel spin', (1.2, -21)),
           ('siiman_vaihto', 'siiman vaihto (pöytä tai kenttä)', 'fishing line tighten, knot tying', (1.5, -23)),
           ('koukun_vaihto', 'koukun, kelan, kohon tai vieheen vaihto', 'small metal click, tackle snap', (.6, -23)),
-          ('mato_koukkuun', 'mato laitetaan koukkuun (E)', 'small wet squish', (.8, -24)),
+          ('mato_koukkuun', 'mato laitetaan koukkuun (E) (v3.86 puuttuessa hiljainen käden pyyhkäisy)', 'small wet squish', (.8, -24)),
           ('kala_satkii', 'kala sätkii koukussa noston jälkeen (3 s)', 'fish tail flapping', (3.0, -22)),
-          ('eka_onki', 'ensimmäisen ongen wow-ilmoitus', 'short celebratory jingle', (4.0, -20)),
-          ('veivaus', 'virvelin kampi pyörii (kelaus, 0,5 s välein)', 'reel crank clicking, gears', (.6, -24)),
-          ('kelan_raikka', 'kala vetää siimaa kelalta (väsytys)', 'fishing reel drag ratchet buzz', (1.5, -22)),
+          ('eka_onki', 'ensimmäisen ongen wow-ilmoitus (v3.86 hiljaisempi + alipäästö FILT_EV)', 'short celebratory jingle', (4.0, -27)),
+          ('veivaus', 'v3.86 SILMUKKA: kelan kampi pyörii kelatessa (myös virveli_kelaus ja onkiminen/kelaus soittavat tätä)', 'reel crank clicking, gears', (8.0, -26)),
+          ('kelan_raikka', 'kala vetää siimaa kelalta (v3.86 puuttuessa jarru_luistaa)', 'fishing reel drag ratchet buzz', (1.5, -22)),
           ('kala_rimpuilee', 'kala sätkii maassa (hypähdys)', 'wet fish slap on ground', (.8, -22)),
-          ('kala_pomppii', 'pudonnut kala osuu maahan', 'soft wet thud', (.6, -22)),
+          ('kala_pomppii', 'pudonnut kala osuu maahan (v3.86 pätkät, hiljaa)', 'soft wet thud', (.6, -29)),
           ('lappu_liuku', 'saalislappu liukuu ruudulle', 'paper slide whoosh', (.8, -25)),
           ('koukun_irrotus', 'syvälle niellyt koukku irtoaa (minipeli onnistuu)', 'small click, relief', (1.2, -22)),
           ('koukku_syvalla', 'koukku syvällä kalan kurkussa (minipeli alkaa / uusi yritys)', 'short tense sting', (2.5, -21)),
           ('viehe_pohjaan', 'viehe koskettaa pohjaa', 'muffled underwater knock', (.6, -24)),
           ('viehe_maahan', 'koho tai viehe putoaa maalle', 'small thud on grass', (.6, -24)),
-          ('kala_karkuun', 'pudonnut kala pomppii veteen ja ui pois', 'splash, tail slap water', (1.5, -21)),
+          ('kala_karkuun', 'pudonnut kala pomppii veteen ja ui pois (hiljaa)', 'splash, tail slap water', (2.7, -27)),
           ('vapautus', 'kala vapautetaan veteen (E)', 'soft water splash release', (1.5, -22)),
           ('koho_nykii', 'kala näykkii kohoa (pieni nykäys, renkaat)', 'tiny water plop', (.6, -24)),
           ('siima_kiristyy', 'siima ylikuormassa väsytyksessä (toistuu)', 'fishing line strain creak, rod groan', (1.2, -23)),
           ('kala_loiskii', 'kala ravistelee päätään pinnassa', 'fish splash, tail slap surface', (1.2, -21)),
-          ('jarru_luistaa', 'virvelin jarru antaa siimaa kalan syöksyssä (varalla kelan_raikka)', 'reel drag slipping buzz', (1.5, -22))]
+          ('jarru_luistaa', 'v3.86 SILMUKKA: jarru luistaa, räikkä pärisee kalan syöksyssä (sävel ja voimakkuus vedon mukaan)', 'reel drag slipping buzz', (8.4, -24)),
+          ('jarru_nykii', 'v3.86 jarru nykäisee luistamaan (eri nopeuksilla ja voimilla, kun luisto alkaa)', 'reel drag ratchet burst', (1.6, -24))]
 for _e, _m, _k, (_L, _lu) in KAL_EV:
     P_EV[('kalastus', _e)] = (_m, _k)
     T_PROF[_e] = (_L, _L, min(.3, round(_L / 8, 2)), _lu)
@@ -1069,6 +1084,7 @@ T_PROF.update({e: (3.0, 3.0, .5, -21) for e in ['biomi_yhteinen'] + [f'biomi_{fi
 T_PROF.update({e: (15.0, 15.0, 3.0, -20) for e in ['ulottuvuus_yhteinen'] + [f'ulottuvuus_{fi}' for _, fi, _ in REALM_FI]})   # v2.66: 4 → 15 s (käyttäjän ääni hiipuu luonnollisesti ~15 s)
 T_PROF.update({e: (60.0, 60.0, .3, -24) for e in AMB_LOOPS})   # v2.61 sää- ja tunnelmasilmukat
 T_PROF['tunnelma_vedenalla'] = (170.0, 170.0, .3, -24)
+T_PROF['valas'] = (8.0, 8.0, 1.2, -24)   # v3.86
 T_PROF.update({'salama': (900.0, 900.0, .05, -17)})   # v2.86 ei rajaa (kaiku kokonaan), loppuun vain 50 ms naksahduksen esto
 T_PROF.update({'heinasirkat': (.6, .6, .03, -26), 'puiden_humina': (24.0, 24.0, 3.0, -26)})   # v2.86 pätkät   # v2.67 salaman isku (kertaääni)
 T_PROF.update({e: (50.0, 50.0, 1.5, -26) for e in ['satunnainen_yhteinen'] + [f'satunnainen_{fi}' for _, fi, _ in AMB_PL]})   # v2.67: 6 → 50 s (käyttäjän valmiit pitkät äänet kokonaan)
@@ -1240,7 +1256,9 @@ def process_toiminnot(ff, init, old, C=None):
         mode = 'act' if ev in C.get('act', ACT_EV) else 'step' if step_like(ev) else None if ev in LOOP_EV else 'best'   # v2.28: pelaajalla silmukka vain sydän (ei juominen)
         # v2.23: pitkä askelnauhoitus (yli 3 s) → useita askelpätkiä: voimakkain = _n, muut _n01, _n02 … (peli arpoo kaikista)
         jobs = [(base, None)]
-        if ev in MID_EV:   # v2.87 pätkä raa'an keskeltä
+        if ev in LOOP_SEG:   # v3.86 silmukka tarkasta kohdasta
+            jobs = [(base, LOOP_SEG[ev])]
+        elif ev in MID_EV:   # v2.87 pätkä raa'an keskeltä
             dd = duration(ff, p)
             ln = min(MID_EV[ev], dd)
             jobs = [(base, (max(0.0, (dd - ln) / 2), ln))]

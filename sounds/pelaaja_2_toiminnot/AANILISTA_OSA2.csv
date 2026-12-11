@@ -17,7 +17,7 @@
 16,🔨 Rakentaminen ja valmistus,asetus,✅ valmis (1),asetus,rakennusosa asetetaan paikalleen,"wood placement, hammer build"
 17,🔨 Rakentaminen ja valmistus,purku,✅ valmis (1),purku,purat oman rakennusosan,"wood dismantle, deconstruct"
 18,🔨 Rakentaminen ja valmistus,korjaus,✅ valmis (1),korjaus,korjaat rakennusosan,"hammer repair, nail hammering"
-19,🔨 Rakentaminen ja valmistus,valmistus,✅ valmis (1),valmistus,valmistat tai parannat esineen,"crafting sound, workbench craft"
+19,🔨 Rakentaminen ja valmistus,valmistus,⬜ puuttuu,lisää: valmistus.mp3,valmistat tai parannat esineen,"crafting sound, workbench craft"
 20,🔨 Rakentaminen ja valmistus,ahjo_valmis,✅ valmis (1),ahjo_valmis,"v2.99: esine valmistuu ahjolla (tilalla soi tavallinen valmistus, jos tiedostoa ei ole)","blacksmith anvil ding, forge craft complete"
 21,🔨 Rakentaminen ja valmistus,sulatin_valmis,✅ valmis (2),"sulatin_valmis, sulatin_valmis_1","v2.99: sulatusuunista tulee valmis harkko tai lasi (3D, uunin kohdalta)","furnace done, metal ingot clink, smelting complete"
 22,🔨 Rakentaminen ja valmistus,pata_aloitus,✅ valmis (1),pata_aloitus,"v3.02: keittopadassa alkaa valmistus (aineet pataan, roiske + sihaus)","ingredients dropped into cooking pot, splash, sizzle start"

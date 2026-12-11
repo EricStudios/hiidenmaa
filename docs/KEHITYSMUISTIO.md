@@ -3,7 +3,25 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.85, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.87, 11.12.2026)
+
+- **Versio 3.87 – pudotetut esineet pursotettuina + 5 sisustusesinettä** (käyttäjä 11.12.: "teen se uudenlainen dropattu item juttu … ja lisäksi vielä 5 sisustusitemiä lisää. Tärkeät semmoiset ja pelin teemaan sopivat"):
+  1. **Pudotettu esine** (`dropMesh` → `icoExtrude`, state.js): kuvakkeen 64×64-alfasta (raja `ICOX_A` 115 ≈ vanha alphaTest .45) rakennetaan YKSI BufferGeometry: etu- ja takapinta kuvakkeen muotoisina suorakaiteina (rivit yhdistetty pystysuunnassa), reunapikseleiden sivupalat yhdistettyinä juoksuina; sivujen UV osuu reunapikselin keskelle → väri samasta tekstuurista, tummennus pistevärillä `ICOX_SIDE` .74. Paksuus 2 × `ICOX_T` (6 cm, kuten ennen ±3,3 cm), koko `ICOX_S` .5 m. Materiaali ilman alphaTestiä (ei välkettä/katoavia reunoja kaukana), varjo päällä. Geometria välimuistissa `_icoXGeo` lajeittain, materiaali `_icoMat` – `removeDrop` ei vapauta niitä (älä lisää dispose-kutsua!). 7 piirtoa → 1 (+1 varjossa), noin 300–1300 kolmiota. Vanha `_icoGeo` poistettu. Asetus `SET.drop3d` false = kevyt kuutio ennallaan; 3D-mallit (`dropModel`) ennallaan.
+  2. **Sisustus** (Kalusto, pieces.js + `PIECE_INFO` + `SRCH_RULES`): astiahylly (puu 5, kivi 2, kulho; taso 2; seinälle), kangaspuut (puu 10, naru 4, nahka; 3; painoin kiristetyt pystykangaspuut), kantele (puu 4, kupari, pihka; 3; seinälle), hirvensarvet (luu 6, puu 3, naru; 4; seinälle, lapiot `ExtrudeGeometry`-muodosta), Tapion veistos (puu 8, tervaspuu 2, sulka; 5; 2,2 m). Kaikki 10 koristereseptiä erilaisia (tarkistusrivi).
+  3. **Testit:** tarkistus KAIKKI OK (uudet rivit `v3.87 pudotus pursotettuna`, `v3.87 sisustusesineet`), full157 kartat 0 ja 3, eristetyt kuvat pudotuksista ja kalusteista.
+
+- **Versio 3.86 – musiikit, kalastusäänet, valas, 5 koristekalustetta, BETA 1.0** (käyttäjä 11.12.: "musiikit joista käsittelet lagit … käsittele uudet äänet … lisää koristeellisia huonekaluja 5 … kato ettei //-virheitä … pää menuun BETA 1.0 … early access lätkä pois"):
+  1. **Musiikit** (Game DVR, 48 kHz): `tools/korjaa_katkot.py` korjasi niittylehto 7 ja aarniyo 10 aukkoa (alkuperäiset `music/odottaa/*_alkuperainen.mp3`). Aarniyon ~38,0 s 0,1 s tauko on alkuperäisessäkin pehmeästi hiipuva → musiikkia, ei katko. `niittylehto` (Niityt ja lehdot): Rantaniitty/Koivulehto 2,5, Hietaranta 0,8, Jäkäläkangas 0,6, yöllä ×0,5. `aarniyo` (Aarnimetsän yö): Aarnimetsä yöllä 4 (päivällä ei). **Ulottuvuudesta pois pomon kaaduttua hämärässä** (`musDusk` dayT 0,72–0,86; dungeons.js `exitRealm` → main.js `musDuskExit`): 60 % (`MUS_DUSK_P`) todennäköisyydellä aarniyo alkaa (hiljaisuudessa `kick`, soivan kappaleen jälkeen `endSoon`) ja on soittolistan kärjessä `MUS_DUSK_W` 30 / `MUS_DUSK_T` 240 s.
+  2. **Kalastusäänet** (käyttäjän äänet `sounds2/kalastus/raw/`): eka_onki −27 LUFS + alipäästö työkalussa (`FILT_EV`) ja pelissä (`TK_WOW_V` 0,55, `TK_WOW_LP` 3200 Hz). **Jarru = räikän pärinä:** `jarru_luistaa` silmukaksi (tasainen keskiosa 16,0 s + 8,4 s, `LOOP_SEG`/`LOOP_LEN`, sauma 0,4 s), `jarru_luistaa_1` → uusi `jarru_nykii` 13 pursketta eri nopeuksilla (`SEG_FIX`). **Veivaus silmukaksi** kahden kammen napsahduksen väliltä (0,42–7,82 s, sauma 0,15 s); kelaus = veivaus. Peli: `tkCrank()`/`tkDrag(F)` joka ruutu, `tkLoopTick` (tackle.js) pitää silmukat `TK_LOOP_HOLD` 0,15 s, jarrun voimakkuus/sävel luiston voiman `F.slipK` ja kalan koon mukaan, luiston alkaessa nykäys (`TK_NYK_*`). kala_pomppii 9 selkeää tömähdystä huipun mukaan (`PEAK_EV` −12 dB; alle 0,4 s pätkät, KORJAUKSET 147), pelissä hiljaa 3D. Kala loikkii veteen → `kala_karkuun` (nimetty uudelleen) hiljaa 3D. pakki_auki/kiinni, perkaus käsitelty.
+  3. **Korvaavat äänet** (käyttäjä: "en korvaa joka äänimerkkiä"): `PL_ALIAS` (audio.js `plSnd` → `plAlias`): heitot (onkiminen/heitto, virveli_heitto) = lyönnin huitaisu, kelaus = veivaus 0,55 s, mato koukkuun / siiman ja koukun vaihto = hiljainen pyyhkäisy (`valikot/siirto`), nykäisy/tärppäys = hiljainen korkea loiskahdus, kalan sätkintä = pomppu. Viehe pohjassa ei soita loiskahdusta.
+  4. **Koho/viehe osuu veteen** (`extra/raw/onkiminen/loiskahdus.mp3`, käyttäjän tiedosto): 3D kohon kohdalta (`FP_SPLASH_RK` 0,7 → kauempana hiljempaa), sävel ±14 % (`FP_SPLASH_PJ`). **Siima katkeaa** (`extra/onkiminen/siima_katkeaa`) käsitelty (raaka hiljainen, +23,6 dB).
+  5. **Valas** (`saa_ja_tunnelma/raw/satunnaiset/valas.mp3`, avain `a/satunnaiset/valas`): `whaleTick` (audio.js `ambTick`): kamera yli `WHALE_UW` 0,5 m veden alla, vettä yli `WHALE_DEEP` 3 m, ei järvessä (`inlandWater`) → ensimmäinen mahdollisuus 6–18 s, sitten 40–110 s välein, 60 % todennäköisyys; hiljaa, sävel 0,92 ±10 %, vedenalaisen väylän kautta.
+  6. **valmistus.mp3** (= esineen valmistus/parannus, `plSnd('rakentaminen','valmistus')`) käyttäjän pyynnöstä tyhjäksi: alkuperäinen `sounds/pelaaja_2_toiminnot/odottaa/valmistus.mp3`, raw-paikalla paikkamerkki (myös ahjon puuttuva ääni hiljainen).
+  7. **5 koristekalustetta** (Kalusto, haku "koriste"): Ruokapöytä (puu 8, pihka 1, taso 2), Puupenkki (puu 5, naru 1, taso 2), Varpuruukku (kivi 4, hiekka 2, puolukanvarpu 1, taso 3), Koristekilpi (seinälle; puu 4, rauta 1, nahka 1, taso 4), Seinäryijy (seinälle; nahka 3, naru 2, metson sulka 2, taso 5). Tietoikkunat `PIECE_INFO`.
+  8. **Päävalikko:** Early Access -lätkä pois; logon alle hillitty "BETA 1.0" (`.mBetaT`) ja sen alle pienellä läpikuultava "Selviytymispeli · versio X" (`.mVer`, bump.sh päivittää). Versio ei ole enää `.title small`issa.
+  9. **//-kommentit:** tarkistusrivi v2.23 + oma haku boot.js:lle ja index.html:n skripteille → ei koodia kommentin perässä (boot.js:n `\//` on säännöllinen lauseke).
+  - **Testit:** tarkistus KAIKKI OK (uudet rivit v3.86 ×4; v1.26 ja v2.16 päivitetty, KORJAUKSET 148); selain: äänet manifestissa, korvaavat soivat, silmukat päälle/pois, valas meressä (400 s → 4 kertaa) ei järvessä/pinnalla, soittolistat ja hämärä, kalusteet + tallennus/lataus; mobiili iPhone 13 ja Pixel 7 vaaka (html.mob, BETA näkyy, rakennusvalikko + haku, ei virheitä); full157 kartat 0 ja 3.
+  - **Idea (käyttäjä kysyi):** pudotetut esineet nyt 7 kuvatasoa = 7 piirtoa/esine → reunat pursottava yksi kappale (`dropMesh`), 1 piirto ja umpinainen sivulta. Ideajonossa.
 
 - **Versio 3.85 – katot, huonekalut, kodin lämpö, G-jatko ja äänipaikkamerkit** (käyttäjä 11.12.: "katto ja huonekalut … virhe korjaa … varmista äänipaikkamerkit"; "varmista lämmön säilymisen efektin pätevyys … G: jatko toimii kaikissa missä pitääkin"):
   1. **Katot liittyvät siististi** (`roofJoin`/`roofJoinNear` pieces.js, ajetaan `addPiece`/`removePiece`ssa): räystäs/olkihapsu vain katon todellisilla reunoilla (jatkuvan lappeen keskeltä pois), harjalla harjapuu (`roofCap`, vain toisella parista), sivuräystäs pois kun vieressä on katto samalla korkeudella. **Uudet kulmakatot** (8): olki/loiva/kivi × ulko/sisäkulma (`roofCorner`, `roofCornerH`; törmäys 6×6 askelmaa). Lastaus palauttaa liitokset. Käyttäjä 11.12.: kulman tekstuuri oli outo → olkikuvio samalla mitoituksella kuin `roofSlope` (leveys G+0,1, lappeen pituus `SL`), ulkokulman viisteelle harjapuu (puu/kivi) kuten harjalla.
@@ -507,6 +525,9 @@ koukku tiedostoääneen – älä koskaan tee ääntä itse. Puuttuva ääni = h
 6. Commit, push, PR, linkit (commit-SHA, haara, PR) ja muistutus Mergestä.
 - Mallisuositus: rutiiniäänierä = Sonnet, medium. Opus/korkea ajattelu vain uudelle koodille (äänierät B–E: askeleet, sää, musiikki, äänifysiikka).
   Anna äänet isoina erinä (10–20 oliota kerralla), niin konteksti ja testit ajetaan vain kerran.
+- v3.86: kalastusäänet `sounds2/kalastus/raw/` (litteä kansio). Väärin nimetty tiedosto → nimeä tunnetuksi ääneksi (työkalu varoittaa "tuntematon ääni").
+  Pitkä nauhoitus silmukaksi: `LOOP_EV` + `LOOP_SEG` (tarkka kohta) + `LOOP_LEN` + `LOOP_XF`, peliin `PL_WHOLE`. Purskeet: `SEG_FIX` + `SPLIT_EV`. Alle 0,4 s pätkät → `PEAK_EV`
+  (LUFS ei mittaa, KORJAUKSET 147). Tiedostokohtainen suodin `FILT_EV`. Puuttuva ääni ei aina tarvitse omaa: `PL_ALIAS` (audio.js) soittaa toisen.
 
 ## Pysyvät päätökset
 
@@ -636,6 +657,12 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.87 (käyttäjä 11.12.: pursotetut pudotukset, 5 sisustusesinettä)
+- `icoExtrude`/`ICOX_*`/`_icoXGeo` (state.js), 7 tasoa → 1 kappale. Kalusto: astiahylly, kangaspuut, kantele, hirvensarvet, tapionveistos. Tarkistusrivit v3.87 ×2.
+
+### v3.86 (käyttäjä 11.12.: musiikit, kalastusäänet, valas, koristekalusteet, BETA 1.0)
+- `niittylehto`/`aarniyo` + `musDuskExit`; `LOOP_SEG`/`LOOP_LEN`/`FILT_EV`, `jarru_nykii`, `PEAK_EV` kala_pomppii; `tkCrank`/`tkDrag`/`tkLoopTick`; `PL_ALIAS`/`plAlias`; `FP_SPLASH_*`; `whaleTick`/`whaleSea`; 5 kalustetta; BETA 1.0 (`.mBetaT`/`.mVer`), Early Access pois. KORJAUKSET 147–148. Tarkistusrivit v3.86.
 
 ### v3.85 (käyttäjä 11.12.: katot ja huonekalut, kodin lämpö, G-jatko, äänipaikkamerkit)
 - Kattojen liitokset `roofJoin`, kulmakatot (8) `roofCorner`; kaluste seinää vasten `furnWallSnap`, ruudukko seinään tähdätessä `gridOrigin`; katon jatko `roofJatko`, lattian jatko jatko-tilassa; kodin lämpö testattu 20 talolla; kalastusäänet äänityökaluun `KAL_EV`. KORJAUKSET 144–146. Tarkistusrivit v3.85.
@@ -5188,6 +5215,9 @@ kanssa; (3) Ultra-asetuksella jopa ~830 piirtokutsua.
 - Ensimmäinen pelattava versio yhtenä HTML-tiedostona.
 
 ## Ideajono
+
+### 📦 Pudotetut esineet kevyemmiksi – ✅ TEHTY v3.87 (`icoExtrude`)
+- Jatkoidea: sama pursotus käsissä pidettäviin litteisiin esineisiin (jos niitä tulee).
 
 ### 🎵 Musiikki (v3.61)
 - **Käyttäjä tuo lisää maailman kappaleita** (metsät, niityt: liikaa toistoa). Kun tulevat: `music/raw/maailma/<nimi>.mp3` → `MUSIC_EV` + ryhmäkuvaus (`process_sounds.py`) →

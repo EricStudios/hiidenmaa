@@ -331,7 +331,7 @@ function tkHud(el){if(TKA.on){el.hidden=false;el.className='wait';el.innerHTML=`
 /* ---------------- ENSIMMÄINEN ONKI (wow-ilmoitus) ---------------- */
 function tkWowTick(){const F=fishF();if(F.rod1)return;if(!inv.some(s=>s&&ITEMS[s.id].cat==='rod'))return;F.rod1=1;if(fishTotal(F)>0)return;
   /* v3.29 käyttäjä: ei enää ruudun keskelle – sama vasemmalta kurkistava lappu kuin saaliissa */
-  lappu(icon('onki'),`<b class="mW" style="font-size:15px">Ensimmäinen onkesi!</b><br><span class="mG">Vasen heittää veteen (noin 35° ylös pisin) · E laittaa madon koukkuun · kun koho painuu, vasen iskee (vastaisku) · kala rantaan kävelemällä taaksepäin, isolla kalalla odota vedon ajan.<br>Kalastajan pöydällä vaihdat siiman, koukun, kelan, kohon ja vieheen.</span><br><b style="color:#e8c070">Kireitä siimoja!</b>`,{t:9});tkSnd('eka_onki');}
+  lappu(icon('onki'),`<b class="mW" style="font-size:15px">Ensimmäinen onkesi!</b><br><span class="mG">Vasen heittää veteen (noin 35° ylös pisin) · E laittaa madon koukkuun · kun koho painuu, vasen iskee (vastaisku) · kala rantaan kävelemällä taaksepäin, isolla kalalla odota vedon ajan.<br>Kalastajan pöydällä vaihdat siiman, koukun, kelan, kohon ja vieheen.</span><br><b style="color:#e8c070">Kireitä siimoja!</b>`,{t:9});tkSnd('eka_onki',{v:TK_WOW_V,lp:TK_WOW_LP});}
 /* ---------------- KUVAKKEET (items.js icon → tkIcon) ---------------- */
 function tkIcon(g,id,d,circ,line,poly){const hx=n=>'#'+n.toString(16).padStart(6,'0'),T=d.tk;g.lineCap='round';
   if(T==='line'){const c=hx(TK_LINE[id].col);circ(24,24,15,'#6a4a2a','#2a1a0c');circ(24,24,11,c);for(let i=0;i<5;i++){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.beginPath();g.arc(24,24,4+i*1.6,0,TAU);g.stroke();}circ(24,24,3.2,'#3a2614');
@@ -356,7 +356,20 @@ function tkIcon(g,id,d,circ,line,poly){const hx=n=>'#'+n.toString(16).padStart(6
   if(id==='perkeet'){circ(18,28,8,'#8a4a3a','#2a140c');circ(28,30,6,'#a85a4a','#2a140c');circ(24,22,5,'#6a8a4a','#2a140c');line(10,36,38,36,2,'#5a3a2a');return;}}
 /* ---------------- ÄÄNET (sounds2/kalastus/, paikkamerkit; peli käyttää vasta kun käsittelyrakenne on tehty) ---------------- */
 function tkSnd(ev,o){return typeof plSnd==='function'?plSnd('kalastus',ev,o):false;}
+/* v3.86 käyttäjä: kelan veivaus ja jarrun luisto (räikän pärinä) SILMUKKOINA. Fysiikka kutsuu joka ruutu tkCrank() (kelataan) / tkDrag(F) (jarru luistaa);
+   tkLoopTick pitää silmukan päällä TK_LOOP_HOLD s viimeisestä kutsusta ja häivyttää sen pois. Jarru: voimakkuus ja sävel luiston voiman (F.slipK) ja kalan koon (F.S) mukaan,
+   luiston alkaessa lisäksi nykäys (jarru_nykii, eri nopeuksia ja voimia). Kampi: sävel kelan nopeuden mukaan. */
+/* v3.86 käyttäjä: ensimmäisen ongen ilmoitusääni hiljemmaksi ja tummemmaksi (tiedostossa jo alipäästö, pelissä lisäksi) */
+const TK_WOW_V=.55,TK_WOW_LP=3200;
+const TK_LOOP_HOLD=.15,TK_CRANK_V=.45,TK_DRAG_V=.7,TK_NYK_GAP=.6,TK_NYK_MIN=1.1;
+const TKL={crank:-9,drag:-9,dk:0,ds:0,nyk:-9};
+function tkCrank(){TKL.crank=playTime;}
+function tkDrag(F){const k=clamp(F.slipK||0,0,1);if(playTime-TKL.drag>TK_NYK_GAP&&playTime-TKL.nyk>TK_NYK_MIN){TKL.nyk=playTime;tkSnd('jarru_nykii',{v:.45+.4*k,p:.9+.25*k});}
+  TKL.drag=playTime;TKL.ds=TKL.ds+(k-TKL.ds)*.2;TKL.dk=clamp(F.S||0,0,1);}
+function tkLoopTick(){if(typeof plLoop!=='function')return;const on=state==='play'&&!P.dead,sp=FS.rod&&FS.rod.reel&&FS.rod.reel.spd||1;
+  plLoop('tkCrank','kalastus','veivaus',on&&playTime-TKL.crank<TK_LOOP_HOLD,TK_CRANK_V,clamp(.85+.15*sp,.8,1.25),.25);
+  plLoop('tkDrag','kalastus','jarru_luistaa',on&&playTime-TKL.drag<TK_LOOP_HOLD,TK_DRAG_V*(.55+.25*TKL.dk+.2*TKL.ds),.85+.35*TKL.ds,.35);}
 /* ---------------- PÄÄSILMUKKA ---------------- */
-function tkTick(dt){tkPakkiSync();tkFieldTick(dt);tkDangleTick(dt);if((tkTick.w=(tkTick.w||0)-dt)<=0){tkTick.w=.25;tkWowTick();if(FS.st==='idle')fishHud();tkDecoSync();}if(openPanel==='tk'&&tkCur&&!pieces.includes(tkCur))closePanels();}
+function tkTick(dt){tkLoopTick();tkPakkiSync();tkFieldTick(dt);tkDangleTick(dt);if((tkTick.w=(tkTick.w||0)-dt)<=0){tkTick.w=.25;tkWowTick();if(FS.st==='idle')fishHud();tkDecoSync();}if(openPanel==='tk'&&tkCur&&!pieces.includes(tkCur))closePanels();}
 // paistettava filee nuotiolla/grillillä
 COOKABLE.kalafilee='filepaisti';COOK_T.kalafilee=[5,2];

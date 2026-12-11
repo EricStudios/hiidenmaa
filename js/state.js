@@ -134,11 +134,11 @@ let invDirty=true;
 const dropGeo=new THREE.BoxGeometry(.32,.32,.32);
 // v1.34 (lista 3, kohdat 9, 25, 39): maassa oleva esine. Arvoesine (isValuable) ei koskaan katoa, hehkuu (valo + kipinät) ja siirtyy
 // satunnaiseen maailman arkkuun, jos se on ollut maassa 2 min pelaajan ollessa yli 10 m päässä tai toisessa tilassa, tai putoaa kartalta.
-// Grafiikka: SET.drop3d → kuvake syvyydellä (kerrostetut tasot), muuten entinen värikuutio.
+// Grafiikka: SET.drop3d → kuvake syvyydellä (v3.87 pursotettu yksi kappale icoExtrude), muuten entinen värikuutio.
 const VALUABLE=['jaaavain','sinetti','luuavain','aarniavain','sydan','kruunusirpale','hiidenkivi'];   // v2.62 sinetti
 const isValuable=id=>VALUABLE.includes(id)||!!(ITEMS[id]&&ITEMS[id].rare);
 const VAL_LOST=60,VAL_FAR=10;   // v2.62: maassa (pelaaja yli 10 m tai muualla) 60 s → hukattu, siirtyy arkkuun (ennen 120 s)
-const _icoMat={},_icoGeo=new THREE.PlaneGeometry(.5,.5);
+const _icoMat={};
 /* v2.00: juomapullo maassa oikeana 3D-mallina (lasi, värillinen neste joka hehkuu hieman, kaula, korkki) – myös ilman 3D-kuvakkeita. */
 function potionMesh(id){const c=new THREE.Color(ITEMS[id].c),g=new THREE.Group();
   const glass=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),new THREE.MeshStandardMaterial({color:0xd8eef2,transparent:true,opacity:.35,roughness:.1,metalness:.1,depthWrite:false}));
@@ -203,9 +203,31 @@ function dropModel(id){const d=ITEMS[id];if(!d)return null;let m=null;
   const g=new THREE.Group();g.add(inner);const bb=new THREE.Box3().setFromObject(g);g.userData.lift=Math.max(.2,-bb.min.y+.06);g.userData.m3d=1;return g;}
 function dropMesh(id){{const m=dropModel(id);if(m)return m;}if(!(typeof SET!=='undefined'&&SET.drop3d!==false)||typeof THREE.CanvasTexture!=='function'){const me=new THREE.Mesh(dropGeo,mat(new THREE.Color(ITEMS[id].c).getHex()));me.castShadow=true;return me;}
   icon(id);let M=_icoMat[id];if(!M){const tx=new THREE.CanvasTexture(ICONC[id]);tx.anisotropy=2;
-    M=_icoMat[id]=[new THREE.MeshStandardMaterial({map:tx,alphaTest:.45,side:THREE.DoubleSide,roughness:.7}),new THREE.MeshStandardMaterial({map:tx,alphaTest:.45,side:THREE.DoubleSide,color:0x5a5248,roughness:.9})];}
-  const g=new THREE.Group();for(let k=-3;k<=3;k++){const pl=new THREE.Mesh(_icoGeo,Math.abs(k)===3?M[0]:M[1]);pl.position.z=k*.011;g.add(pl);}
-  g.userData.ico=1;return g;}
+    M=_icoMat[id]=new THREE.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.75});}
+  const me=new THREE.Mesh(icoExtrude(id),M);me.castShadow=true;me.userData.ico=1;return me;}
+/* v3.87 pudotettu esine = kuvakkeen alfasta pursotettu YKSI kappale (ennen 7 kuvatasoa = 7 piirtokutsua, sivulta raot):
+   etu- ja takapinta kuvakkeen muotoisina suorakaiderivistöinä + reunapikseleiden sivupalat, joiden väri luetaan samasta
+   tekstuurista (UV reunapikselin sisäpuolelle) ja tummennetaan pistevärillä. Ei alphaTestiä → ei välkettä kaukana. Välimuisti lajeittain. */
+const ICOX_S=.5,ICOX_T=.03,ICOX_A=115,ICOX_SIDE=.74,_icoXGeo={};
+function icoExtrude(id){if(_icoXGeo[id])return _icoXGeo[id];
+  const c=ICONC[id],N=c.width,px=c.getContext('2d').getImageData(0,0,N,N).data,op=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&px[(j*N+i)*4+3]>ICOX_A;
+  const P=[],U=[],C=[],I=[],X=i=>(i/N-.5)*ICOX_S,Y=j=>(.5-j/N)*ICOX_S,uu=i=>i/N,vv=j=>1-j/N;
+  const quad=(v,uv,k,n)=>{const b=P.length/3;for(let q=0;q<4;q++){P.push(...v[q]);U.push(...uv[q]);C.push(k,k,k);}
+    const e1=[v[1][0]-v[0][0],v[1][1]-v[0][1],v[1][2]-v[0][2]],e2=[v[2][0]-v[0][0],v[2][1]-v[0][1],v[2][2]-v[0][2]];
+    const d=(e1[1]*e2[2]-e1[2]*e2[1])*n[0]+(e1[2]*e2[0]-e1[0]*e2[2])*n[1]+(e1[0]*e2[1]-e1[1]*e2[0])*n[2];
+    if(d>=0)I.push(b,b+1,b+2,b,b+2,b+3);else I.push(b,b+2,b+1,b,b+3,b+2);};
+  const open={},rect=(i0,i1,j0,j1)=>{for(const z of [ICOX_T,-ICOX_T])quad([[X(i0),Y(j0),z],[X(i1),Y(j0),z],[X(i1),Y(j1),z],[X(i0),Y(j1),z]],
+      [[uu(i0),vv(j0)],[uu(i1),vv(j0)],[uu(i1),vv(j1)],[uu(i0),vv(j1)]],1,[0,0,Math.sign(z)]);};
+  for(let j=0;j<=N;j++){const runs={};if(j<N)for(let i=0;i<N;){if(!op(i,j)){i++;continue;}const i0=i;while(i<N&&op(i,j))i++;runs[i0+','+i]=1;}
+    for(const k in open)if(!runs[k]){const [i0,i1]=k.split(',').map(Number);rect(i0,i1,open[k],j);delete open[k];}
+    for(const k in runs)if(open[k]===undefined)open[k]=j;}
+  const t=ICOX_T;
+  for(let i=0;i<=N;i++)for(let j=0;j<N;){const a=op(i-1,j),r=op(i,j);if(a===r){j++;continue;}const j0=j;while(j<N&&op(i-1,j)===a&&op(i,j)===r)j++;
+    const s=a?1:-1,ui=(a?i-.5:i+.5)/N;quad([[X(i),Y(j0),t],[X(i),Y(j0),-t],[X(i),Y(j),-t],[X(i),Y(j),t]],[[ui,vv(j0)],[ui,vv(j0)],[ui,vv(j)],[ui,vv(j)]],ICOX_SIDE,[s,0,0]);}
+  for(let j=0;j<=N;j++)for(let i=0;i<N;){const a=op(i,j-1),r=op(i,j);if(a===r){i++;continue;}const i0=i;while(i<N&&op(i,j-1)===a&&op(i,j)===r)i++;
+    const s=a?-1:1,vj=1-(a?j-.5:j+.5)/N;quad([[X(i0),Y(j),t],[X(i0),Y(j),-t],[X(i),Y(j),-t],[X(i),Y(j),t]],[[uu(i0),vj],[uu(i0),vj],[uu(i),vj],[uu(i),vj]],ICOX_SIDE,[0,s,0]);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return _icoXGeo[id]=g;}
 function spawnDrop(id,n,x,y,z,q=1,silent,byPlayer){const me=dropMesh(id);me.position.set(x,y,z);scene.add(me);
   const d={id,n,q,mesh:me,vx:(Math.random()-.5)*3,vy:3+Math.random()*2,vz:(Math.random()-.5)*3,t:0,rest:false,dim:curDim(),noPick:!!byPlayer};drops.push(d);
   if(isValuable(id))valGlow(d);return d;}
