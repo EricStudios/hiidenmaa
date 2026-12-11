@@ -837,7 +837,7 @@ let dropT=0;
 let aimBlink=false;try{aimBlink=localStorage.getItem('hiidenmaa_aimblink')==='1';}catch(e){}
 function aimBlinkToggle(){aimBlink=!aimBlink;try{localStorage.setItem('hiidenmaa_aimblink',aimBlink?'1':'0');}catch(e){}aimHintK='';sfx('pickup',1.6,.3);msg(`Tähtäimen vilkkuminen ${aimBlink?'päällä':'pois'}.`);}
 function aimBlinkOp(){if(!aimBlink)return 1;const t=(performance.now()/1000)%6;return t<3?.55+.45*sstep(0,.4,t):1-.45*sstep(3,3.4,t);}
-function updDropRet(dt){const el=$('#dropRet');if(!el)return;const on=P.drawing&&bowCrouch()&&(P.bowDraw||0)>=1&&state==='play'&&!P.dead;
+function updDropRet(dt){const el=$('#dropRet');if(!el)return;const on=P.drawing&&bowCrouch()&&(P.bowDraw||0)>=1&&state==='play'&&!P.dead&&!$('#hud').hidden;
   aimHint(on);if(!on){if(!el.hidden){el.hidden=true;el.innerHTML='';}return;}
   if(el.hidden){el.hidden=false;dropT=0;}el.style.opacity=aimBlinkOp();dropT-=dt||.016;if(dropT>0)return;dropT=1/30;
   const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,T=bowTraj(),pr=v=>{const q=_prV.copy(v).project(camera);return q.z>1?null:{x:(q.x+1)/2*W,y:(1-q.y)/2*H};};
@@ -849,8 +849,8 @@ function updDropRet(dt){const el=$('#dropRet');if(!el)return;const on=P.drawing&
     if(st==='Pisteet')h+=`<circle class="sh" cx="${f(p.x)}" cy="${f(p.y)}" r="2.4"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.6"/>`+lab;
     else{h+=`<line class="sh" x1="${f(p.x-w/2)}" y1="${f(p.y)}" x2="${f(p.x+w/2)}" y2="${f(p.y)}"/><line x1="${f(p.x-w/2)}" y1="${f(p.y)}" x2="${f(p.x+w/2)}" y2="${f(p.y)}"/>`;if(st!=='Kevyt'||last||i%2===1)h+=lab;}});
   if(ld&&ld.y>cy&&ld.y<H)h+=`<text class="land" x="${f(ld.x)}" y="${f(ld.y+4)}" text-anchor="middle">▼</text><text class="land s" x="${f(ld.x+9)}" y="${f(ld.y+4)}">${T.land.d} m</text>`;
-  const hk=hudZoomK(),ox=MOB.on?mobSafe().l:0;   /* v3.91 #hud on zoomattu (--hudK) ja puhelimella siirretty turva-alueen verran: viewBox palauttaa näytön pikselit (KORJAUKSET 151) */
-  el.innerHTML=`<svg width="${f(W/hk)}" height="${f(H/hk)}" viewBox="${f(ox)} 0 ${W} ${H}">${h}</svg>`;}
+  /* v3.93 #dropRet on #hudin ulkopuolella (ei CSS-zoomia, ei turva-aluesiirtymää): koordinaatit suoraan näytön pikseleinä kaikilla selaimilla (iPhonen Safari zoomaa eri tavalla, KORJAUKSET 151) */
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${h}</svg>`;}
 /* v3.91 #hud:n CSS-zoom (--hudK) sellaisenaan: sama arvo kuin tyylissä (hudScaleApply pyöristää) */
 function hudZoomK(){return parseFloat(document.documentElement.style.getPropertyValue('--hudK'))||1;}
 // täyden vedon ohjeet: C (kyykky / nouse); Z (vaihda tähtäin) vain kyykyssä

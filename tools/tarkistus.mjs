@@ -709,7 +709,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         if(!/recipeKnown/.test(renderInv.toString()))return 'haku ilman recipeKnown';}finally{flags.xp=sx;flags.seen=ss;LVL_M.xp=-1;}return true;})()===true);
     ck('v3.90 istuessa kehote Nouse',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(!t||t.label!=='Nouse')return 'kehote '+(t&&t.label);}finally{P.sit=sv;}return true;})()===true);
     // v3.91 käyttäjä (Samsung): kyykkytähtäimen viivasto väärässä kohdassa – #hud on zoomattu (--hudK) ja siirretty turva-alueen verran
-    ck('v3.91 kyykkytähtäin näytön koordinaateissa',(()=>{if(!/hudZoomK\(\)/.test(updDropRet.toString())||!/mobSafe\(\)\.l/.test(updDropRet.toString()))return 'updDropRet';
+    ck('v3.91 kyykkytähtäin näytön koordinaateissa',(()=>{if($('#dropRet').closest('#hud'))return 'v3.93 #dropRet #hudin sisällä (zoom)';if(!/viewBox="0 0 \$\{W\} \$\{H\}"/.test(updDropRet.toString()))return 'updDropRet';if(getComputedStyle($('#dropRet')).position!=='fixed')return 'position';
       let css=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules)if(r.selectorText==='html.mob #cross'&&/--sal/.test(r.cssText))css=true;}catch(e){}}if(!css)return 'css #cross';
       const sv=document.documentElement.style.getPropertyValue('--hudK');try{document.documentElement.style.setProperty('--hudK','0.5');if(Math.abs(hudZoomK()-.5)>1e-6)return 'hudZoomK';}finally{document.documentElement.style.setProperty('--hudK',sv);}return true;})()===true);
     // v3.92 käyttäjä: puhelimella esineitä raahataan sormella (sivulle veto ei puolita) + kyykkytähtäimen napit

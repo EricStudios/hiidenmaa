@@ -3,7 +3,10 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.92, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v3.93, 11.12.2026)
+
+- **Versio 3.93 – kyykkytähtäin varmasti oikeaan kohtaan myös iPhonella** (käyttäjä 11.12., kuva iPhonelta: viivasto "40 / 136 m ▼" pään kohdalla vasemmalla ylhäällä + "Iphonella on myös sama ongelma"): v3.91:n korjaus nojasi #hudin CSS-zoomin laskemiseen takaisin, ja iPhonen Safari (WebKit) käsittelee zoomia eri tavalla kuin Chromium. Nyt `#dropRet` on kokonaan **#hudin ulkopuolella** (index.html, `position:fixed`), joten zoom ja turva-aluesiirtymä eivät koske sitä: SVG = näytön pikselit (`viewBox 0 0 W H`). Piilossa, kun #hud on piilossa. Testi: tietokone (HUD 100 % ja 80 %), Galaxy S24 vaaka/pysty turva-alueella 36 px, iPhone 13 vaaka (lovi 47 px) ja pysty (kierretty), iPhone 14 Pro Max vaaka → viivasto tasan näytön keskellä ja merkit lentoradan projektion kohdalla; tarkistus KAIKKI OK (KORJAUKSET 151).
+
 
 - **Versio 3.92 – esineiden raahaus sormella + kyykkytähtäimen napit puhelimella** (käyttäjä 11.12.: "mobiilille inventoryihin … dragaamalla liikuttaa itemeitä … jos liikuttaa sivuille niin ei puolita" + "tähtäimiä pystyy muuttamaan kyykyssä napista tietokoneella … toimii myös puhelimella, oma nappi ja myös vilkkumiselle"):
   1. **Raahaus sormella** (mobile.js `MOB.sd`/`mobDragMove`/`mobDragEnd`, `MOB_DRAG_PX` 10): repun/arkun ruudusta alkava veto yli 10 px nostaa koko pinon sormen yläpuolelle (`#ghostIt.drag`), kohderuutu näyttää vihjeen (Siirrä/Yhdistä/Vaihda), nosto pudottaa. Veto peruu pitkän painalluksen puolituksen (`mobSlotH`) – myös jos pito ehti jo valita puolikkaan, raahaus siirtää koko pinon. Pudotus samalla säännöllä kuin hiirellä (`slotDragDrop`, ui.js). Kuuntelijat kosketuksen kohteeseen (paneeli ei piirry uudelleen kesken vedon: `uiBtnHeld` + `MOB.sd`, KORJAUKSET 152). Napautus–napautus-siirto ja pito-puolitus ennallaan.
@@ -690,6 +693,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v3.93 (käyttäjä 11.12.: iPhone, kyykkytähtäin)
+- `#dropRet` pois #hudista (index.html), `position:fixed` (style.css), `updDropRet` piirtää näytön pikseleinä ilman zoomin kompensointia (ui.js). KORJAUKSET 151 täydennetty, tarkistusrivi v3.91 päivitetty.
 
 ### v3.92 (käyttäjä 11.12.: raahaus sormella, tähtäinnapit)
 - mobile.js `MOB.sd`/`mobDragMove`/`mobDragEnd`/`mobDragHover`, `MOB_DRAG_PX` 10; ui.js `slotDragDrop` (yhteinen hiiren kanssa), `uiBtnHeld` huomioi `MOB.sd`; style.css `html.mob .panel .slot[data-g]{touch-action:none}`, `.mbDrag`, `#ghostIt.drag`.

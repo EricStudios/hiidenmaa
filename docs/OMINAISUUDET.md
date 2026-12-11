@@ -1248,6 +1248,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.93:** Kyykkytähtäimen viivasto on oma kerroksensa HUDin ulkopuolella, joten se on näytön keskellä kaikilla selaimilla (myös iPhonen Safari) HUD-koosta riippumatta.
 - **v3.92:** Puhelimella repun ja arkun esineitä voi **raahata sormella**: veto ruudusta siirtää koko pinon sormen nostokohdan ruutuun (sivulle veto ei koskaan puolita; puolitus = pito ilman liikettä). Jousi kädessä kyykyssä yläreunaan tulevat napit **Tähtäin** (tyyli, kuten Z tietokoneella) ja **Vilkku** (vilkkuminen, kuten X).
 - **v3.91:** Jousen kyykkytähtäimen lentorataviivasto ja keskitähtäin ovat näytön keskellä kaikilla laitteilla ja HUD-koon asetuksilla (ennen puhelimella siirtyneenä vasemmalle ylös).
 - **v3.90:** Tasolla 35 tai myöhemmin aukeavat **esineohjeet** (nyt Kalmanuhri) ovat tuntemattomia ennen tasoa 35: eivät näy valmistuksen haussa, välilehdillä, ehdotuksissa eikä J-paneelin tasolistassa (rakennusosat näkyvät kuten ennen). Tasolta 35 ne näkyvät lukittuina oman tasonsa merkinnällä. J-listassa tason 35 rivi on ennen sitä "??? – jotain outoa paljastuu". Istuessa toimintakehote on "Nouse".
