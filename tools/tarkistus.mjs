@@ -110,7 +110,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const g=w(.12),nk=w(b.ar.position.z);P.drawing=false;P.drawK=0;inv=s0;invDirty=true;updateGear();return g[0]>.5&&Math.abs(g[1])<.15&&nk[0]<.3&&nk[1]<0||'veto väärin: '+JSON.stringify([g,nk]);});
   t('v1.23 nuolet, jouset, kestävyys, kilvet, tähtäys, tulinuolen valo',()=>AMMO_STATS.sulkanuolet.spd===1.25&&AMMO_STATS.sulkanuolet.grav===.6&&AMMO_STATS.tulinuolet.fire&&BOW_STATS.hiidenjousi.draw===1.15&&matStamK('rautakirves')===.8&&SHIELD_COST.rautakilpi===.6&&typeof bowSpread==='function'&&'arrowLight' in SET_DEF&&/bowSpread/.test(fireBow.toString())&&/fireLight/.test(igniteMob.toString())||'puuttuu');
   t('v1.25 valikon animoidut kuvat: 10 kuvaa, oletus kuvat, 3D-kamera asetuksena',()=>MBG_SCENES.length>=10&&MBG_SCENES[0].n==='Öinen leiri'&&SET_DEF.menuBg==='img'&&typeof mbgFrame==='function'&&/skip3d/.test(frame.toString())||'puuttuu');
-  t('v1.26 käynnistysvahti: HV = valikon versio, ei virhelaatikkoa',()=>!!window.HV&&document.querySelector('.title small').textContent.includes(window.HV)&&!document.getElementById('bootErr')&&typeof window.__bootBox==='function'||'vahti/versio ristiriidassa');
+  t('v1.26 käynnistysvahti: HV = valikon versio, ei virhelaatikkoa',()=>!!window.HV&&document.querySelector('.mTitle .mVer').textContent.includes(window.HV)&&!document.getElementById('bootErr')&&typeof window.__bootBox==='function'||'vahti/versio ristiriidassa');
   t('v1.29 valikkokamera: v1.25 kuvat käytössä (MENU_V2_OFF=false), vanha kamera tallessa',()=>MENU_V2_OFF===false&&typeof menuCamOld==='function'&&/MENU_V2_OFF\)menuCamOld/.test(frame.toString())||'valikkokamera');
   t('v1.28 WebGL-varmistus: varayritykset + ohje',()=>typeof webglFail==='function'&&!document.getElementById('webglErr')||'webgl');
   t('v1.30 oikea napsautus ottaa puolet (haamu + vihje), raahaus oikealla',()=>typeof pickHalf==='function'&&slotHint.length>=5&&/half/.test(updGhost.toString())&&/button===2/.test(slotUX.toString())||'puolikas puuttuu');
@@ -165,7 +165,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v1.80 erittäin tarkat varjot ohittavat varjoasetukset (8192, oma etäisyys, joka ruutu, aina päällä) ja harmaannuttavat ne',()=>{const o=Object.assign({},SET);SET.shadow='off';SET.shRate='slow';SET.shUltra='soft';applyGfx();const a=renderer.shadowMap.enabled&&sun.shadow.autoUpdate&&sun.shadow.camera.right===110&&!autoOn('q');Object.assign(SET,o);applyGfx();return a&&SHU_OVR.length===6||'virhe';});
   t('v1.81 kolme kuolemaa samalle pomolle → pomo ei enää palauta terveyttään (tallentuu)',()=>{const o=flags.bossDeaths;flags.bossDeaths={kalmaherra:2};const a=!bossTired('kalmaherra');flags.bossDeaths.kalmaherra=3;const b=bossTired('kalmaherra')&&/bossTired/.test(updateMobs.toString());   /* v2.55: Kalmanvartijalla 5 (rivi v2.55) */flags.bossDeaths=o;return a&&b||'virhe';});
   t('v1.82 DEV-työkalut oletuksena pois, kytkin Asetukset › Ohjaus ja ääni -sivun alareunassa',()=>{const o=setTab;setTab='ctl';renderSettings();const ok=DEV===false&&!!$('#s_devOn')&&!devOn('lvl');setTab=o;renderSettings();return ok||'virhe';});
-  t('v1.82 Early Access 1.0 -merkintä version perässä, DEV-viitteet piilossa kun DEV pois',()=>/Early Access 1\.4/.test($('.mTitle small .eaTag').textContent)&&(DEV||!/10× nopeus|DEV-valikko/.test(document.body.innerText))||'puuttuu');
+  t('v1.82 → v3.86 BETA 1.0 -merkintä logon alla (EA pois), DEV-viitteet piilossa kun DEV pois',()=>$('.mTitle .mBetaT').textContent==='BETA 1.0'&&!$('.eaTag')&&(DEV||!/10× nopeus|DEV-valikko/.test(document.body.innerText))||'puuttuu');
   t('v1.83 veren fysiikka päällä Mediumista ylöspäin',()=>{const o=Object.assign({},SET);applyPreset(3);const a=SET.bloodFx;applyPreset(2);const b=!SET.bloodFx;Object.assign(SET,o);applyGfx();return a&&b&&SET_DEF.bloodFx||'virhe';});
   t('v1.84–85 olentojen äänet: VARAANI-ketju eheä, 1–3 versiota (creRes), varaääni, suuttumis- ja jahtiääni, kytkennät, voimakkuusasetus',()=>{const ids=Object.keys(MOBDEF);for(const [k,v] of Object.entries(VARAANI)){if(!ids.includes(k)||!ids.includes(v.to)||!(v.p>0))return 'huono '+k;let c=k,n=0;while(VARAANI[c]&&n<8){c=VARAANI[c].to;n++;}if(n>=8)return 'silmukka '+k;}
     const o=CRE.man;CRE.man={susi_aggro_1:{h:'x'},kalmo_idle_1:{h:'y'},kalmo_idle_3:{h:'z'},susi_chase_2:{h:'w'}};const a=creRes('kalmasusi','aggro'),b=creRes('kalmo','idle'),c=creRes('peura','idle'),d=creRes('kalmasusi','chase');CRE.man=o;
@@ -218,7 +218,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     return a&&b||`virhe havaitseminen ${a} valikko ${b}`;}finally{DEVF.unseen=o;for(const m of ms)if(mobs.includes(m))mobRemove(m);}});
   t('v2.16 ääniprojektit kansioissa: olennot_aanet/ ja olennot_toiminnot/ (raw, valmiit, lista), manifestin f-polku, kivivartija ei lainaa (v2.23 omat äänet)',()=>{
     const M=manJ(),ks=Object.keys(M),a=ks.length>50&&ks.filter(k=>!/^[a-z]+\//.test(k)).every(k=>M[k].f===`olennot_aanet/valmiit/${k}.mp3`)   /* v2.66: m/, i/, mu/, a/ = muut projektit */&&ks.filter(k=>k.startsWith('t/')).every(k=>M[k].f.startsWith('olennot_toiminnot/valmiit/'))
-      &&ks.filter(k=>k.startsWith('p/')).every(k=>/^(pelaaja_[123]_[a-z]+|extra)\/valmiit\//.test(M[k].f));   /* v3.05 extra/ (osa 4) */   /* v2.24: manifesti luetaan tiedostosta (CRE.man voi olla vielä lataamatta), pelaajan p/-avaimet */
+      &&ks.filter(k=>k.startsWith('p/')).every(k=>/^(pelaaja_[123]_[a-z]+|extra|\.\.\/sounds2\/[a-z_]+)\/valmiit\//.test(M[k].f));   /* v3.05 extra/ (osa 4); v3.86 sounds2/kalastus */   /* v2.24: manifesti luetaan tiedostosta (CRE.man voi olla vielä lataamatta), pelaajan p/-avaimet */
     const b=/e\.f\|\|name\+'\.mp3'/.test(creBuf.toString())&&!VARAANI.kivivartija&&!CRE_SILENT.has('kivivartija')&&/CRE_SILENT\.has\(m\.type\)/.test(killMob.toString());   /* v2.23: kivivartija sai omat äänet */
     const c=Object.keys(MOBDEF).every(k=>TG[k]&&TG_STRIDE[TG[k]]);
     return a&&b&&c||`virhe polut ${a} kivivartija ${b} ryhmät ${c}`;});
@@ -658,6 +658,20 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('ei kiihdy',!/tries/.test(hgSpeed.toString())&&!/zw-/.test(fpUnhookTick.toString())&&/kExp/.test(fpUnhookTick.toString()));
     ck('kidukset',/kiduksiin/.test(fpUnhookStart.toString())&&/Uistin/.test(fpUnhookStart.toString()));
     ck('hiiriohje',HG_HINT_N===10&&/hgMouse/.test(fpUnhookStart.toString())&&/off/.test(fpUnhookMove.toString())&&typeof hgHintN==='function');
+    // v3.86 käyttäjä: uudet musiikit (niittylehto, aarniyo + hämärä ulottuvuuden jälkeen), kalastuksen silmukat ja korvaavat äänet, valas, loiskahdus, 5 koristekalustetta, BETA 1.0
+    ck('v3.86 musiikit',(()=>{const dT=dayT;try{dayT=.5;const a=window.__musPool('w:rantaniitty').some(x=>x[0]==='mu/maailma/niittylehto_'),b=!window.__musPool('w:aarnimetsa').some(x=>/aarniyo/.test(x[0]));dayT=.95;const c=window.__musPool('w:aarnimetsa').some(x=>x[0]==='mu/maailma/aarniyo_');
+      dayT=.5;const sv=MUSX.duskAt;MUSX.duskAt=playTime;const d=window.__musPool('w:kivivuori').some(x=>x[0]==='mu/maailma/aarniyo_'&&x[1]>=MUS_DUSK_W);MUSX.duskAt=sv;
+      if(!(a&&b&&c&&d))return 'soittolista '+[a,b,c,d];if(!/musDuskExit/.test(exitRealm.toString())||!/fo\('rb'\)/.test(exitRealm.toString()))return 'exitRealm';dayT=.5;if(musDusk())return 'päivä ei ole hämärä';dayT=.76;if(!musDusk())return 'hämärä';
+      if(!window.__mus.has('mu/maailma/niittylehto_')||!window.__mus.has('mu/maailma/aarniyo_'))return 'manifest';return true;}finally{dayT=dT;}})()===true);
+    ck('v3.86 kalastuksen silmukat ja korvaavat äänet',(()=>{if(typeof tkCrank!=='function'||typeof tkDrag!=='function'||!/tkLoopTick\(\)/.test(tkTick.toString()))return 'tkLoopTick';
+      if(!PL_WHOLE.has('veivaus')||!PL_WHOLE.has('jarru_luistaa'))return 'PL_WHOLE';if(/kelT/.test(fpFightFx.toString())||!/tkDrag\(F\)/.test(fpFightFx.toString()))return 'fpFightFx';
+      for(const k of ['onkiminen/heitto','kalastus/virveli_heitto','onkiminen/kelaus','kalastus/virveli_kelaus','kalastus/mato_koukkuun'])if(!PL_ALIAS[k])return 'PL_ALIAS '+k;
+      if(PL_ALIAS['onkiminen/heitto'][1]!=='huitaisu'||PL_ALIAS['onkiminen/kelaus'][1]!=='veivaus'||!/plAlias\(g,ev,o\)/.test(plSnd.toString()))return 'alias';
+      if(!/lp:TK_WOW_LP/.test(tkWowTick.toString())||TK_WOW_V>.7)return 'eka_onki';if(!/FP_SPLASH_PJ/.test(fpSplash.toString())||!(FP_SPLASH_PJ>=.08))return 'loiskahdus';return true;})()===true);
+    ck('v3.86 valas meressä veden alla',(()=>{if(typeof whaleSea!=='function'||!/whaleTick\(dt,live\)/.test(ambTick.toString()))return 'whaleTick';const sp=P.pos.clone(),cu=CAM_UW;
+      try{P.pos.set(-HALF+25,water.position.y-3,-HALF+25);CAM_UW=0;if(whaleSea())return 'pinnalla';CAM_UW=2;if(water.position.y-terrainH(P.pos.x,P.pos.z)>WHALE_DEEP&&!inlandWater(P.pos.x,P.pos.z)&&!whaleSea())return 'meri';return true;}finally{P.pos.copy(sp);CAM_UW=cu;}})()===true);
+    ck('v3.86 koristekalusteet',(()=>{const T=['ruokapoyta','puupenkki','varpuruukku','seinakilpi','seinaryijy'];for(const t of T){const d=PIECES[t];if(!d||d.cat!=='kalusto'||!PIECE_INFO[t])return 'puuttuu '+t;if(!buildPieceMesh(t,0).children.length)return 'malli '+t;}
+      if(!PIECES.seinakilpi.wallMount||!PIECES.seinaryijy.wallMount||pieceBoxes('ruokapoyta',0).length!==1)return 'ripustus/törmäys';if(new Set(T.map(t=>Object.keys(PIECES[t].req).sort().join())).size!==5)return 'reseptit eivät ole monipuolisia';return true;})()===true);
     // v3.84 käyttäjä: karhu ei jää loikka-asentoon ilmaan, olento ei leiju alamäessä (KORJAUKSET 143)
     // v3.85 käyttäjä: kattojen reunat liittyvät siististi (kulmakatot, harjapuu, räystäät vain reunoilla)
     ck('v3.85 kattokulmat ja liitokset',(()=>{const K=['kattokulma','kattosisakulma','kattokulma_loiva','kattosisakulma_loiva','kivikattokulma','kivikattosisakulma','kivikattokulma_loiva','kivikattosisakulma_loiva'];
@@ -921,7 +935,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('syöksy',INTRO_DIVE===2.6&&Math.abs(introEase(0))<1e-9&&Math.abs(introEase(1)-1)<1e-9&&introEase(.5)>.4&&introEase(.5)<.75&&MIST_LAYERS.length===3&&typeof introMistTick==='function');
     ck('kevennykset',SET_DEF.intro2d===false&&SET_DEF.introPlain===false&&SET_PAGES.gfx.includes('introPlain')&&(()=>{const o=SET.introPlain;SET.introPlain=true;const k=introEdgeK();SET.introPlain=o;return k===0;})());
     ck('suolammet',WB_BOG_H>1.1&&WB_BOG_H<1.6&&biomeAt(0,0,WB_BOG_H)!=='beach'&&/WB_BOGG_K/.test(fishW.toString())&&WBS.some(w=>w.bogg||w.type==='bog'));
-    ck('early access',/Early Access 1\.4/.test(document.body.innerHTML));
+    ck('beta (v3.86)',/BETA 1\.0/.test(document.body.innerHTML)&&!/Early Access/.test(document.body.innerHTML));
     return e.length?'virhe: '+e.join(', '):true;});
   t('v3.12: intron pilvet – peittävät, liikkuvat pilvipallot korkealla (IC_H), aukko projisoitu kameran kautta, maan tasolla vain kevyt usva',()=>{
     const ok=IC_H>=80&&IE_N>=300&&IE_FOG<=.5&&typeof introPuffTex==='function'&&introPuffTex(0).isTexture&&/IC_H\/hc/.test(introCarpet.toString())&&/IE\.t/.test(introCarpet.toString());
@@ -1093,7 +1107,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('pihka-äänet',/plSnd\('pihka','kaiverrus'/.test(carveTick.toString())&&/plSnd\('pihka','tippa'/.test(resinTick.toString())&&RESIN_DRIP_R===6&&!/'kaytto','kaiverrus'/.test(carveTick.toString()));
     ck('ruoho',PRESETS[6].tallGrass===true&&PRESETS[7].tallGrass===true&&PRESETS.slice(0,6).every(q=>q.tallGrass===false)&&SET_DEF.tallGrass===false&&SET_PAGES.gfx.includes('tallGrass')&&!!TALL_GEO&&TALL_K[0]===1);
     {const sv=SET.tallGrass,g=SET.grass;try{SET.tallGrass=true;SET.grass=2;rebuildGrass();ck('ruoho piirtyy',!!tallIM&&tallIM.count>0);}finally{SET.tallGrass=sv;SET.grass=g;rebuildGrass();}}
-    ck('EA 1.4 (v3.78 käyttäjä)',$('.mTitle small .eaTag').textContent==='Early Access 1.4');
+    ck('BETA 1.0 (v3.86 käyttäjä, EA pois)',$('.mTitle .mBetaT').textContent==='BETA 1.0'&&/versio \d/.test($('.mTitle .mVer').textContent));
     return e.length?'virhe '+e.join(', '):true;});
   t('v3.01 nuotio 2 paikkaa kivillä, grilli 6 paikkaa + 30 % nopeampi + palaa vasta 3×, varras ja juhla-ateria vain grillillä; Poistu pelistä; ulottuvuuksien/Hautakummun olennot uusiutuvat 20 min jonossa',()=>{
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};const om=msg;msg=()=>{};const inv0=JSON.stringify(inv),p0=P.pos.clone();const made=[];
@@ -1984,7 +1998,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!b||b.hidden)return 'ruutu ei näy';const ev=()=>b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));ev();ev();ev();if(b.hidden)e.push('3 riittää');ev();if(!b.hidden)e.push('4 ei piilota');
     window.__bootBox('Virhe: uusi');if(b.hidden)e.push('uusi virhe ei näy');b.hidden=true;b.dataset.m='';
     const g=new XMLHttpRequest();g.open('GET','index.html?x='+Date.now(),false);g.send();const h=g.responseText;if(!/window\.__ldLast=Date\.now\(\)/.test(h))e.push('__ldLast');if(!/now-window\.__ldLast>=25000/.test(h))e.push('vahti ei seuraa');
-    if(!/Early Access 1\.4/.test(h))e.push('EA 1.4');return e.length?'virhe '+e.join(','):true;});
+    if(!/BETA 1\.0/.test(h))e.push('BETA 1.0');return e.length?'virhe '+e.join(','):true;});
   t('v3.77 ulottuvuusvinkki 15 s viiveellä; pomon armosääntö näkyy vasta 2. kaatumisesta',()=>{const T=TIPS.find(x=>x.id==='ulottuvuus');if(!T||TIP_REALM_DELAY!==15)return 'viive';
     if(!/tipRealmT>=TIP_REALM_DELAY/.test(T.c.toString()))return 'ehto ei odota';if(!/tipRealmT=P\.inDun&&P\.realm\?tipRealmT\+dt:0/.test(tipsTick.toString()))return 'laskuri';
     if(BOSS_TIP_MIN!==2||!/bk&&bk\.c>=BOSS_TIP_MIN/.test(playerDie.toString()))return 'armosääntö näkyy heti';return true;});

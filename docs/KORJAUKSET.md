@@ -978,3 +978,15 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Oire:** `tools/process_sounds.py` ei käsitellyt `sounds2/`-kansiota lainkaan: oikea ääni `sounds2/kalastus/raw/`-kansiossa ei päätynyt `manifest.json`:iin, eikä `plSnd('kalastus', …)` löytänyt sitä.
 - **Korjaus:** `KAL_EV` + `P_CFGS`-merkintä (`'flat': True` = tiedostot suoraan `raw/`-kansiossa ilman ryhmäkansiota, `proj` `'../sounds2/kalastus'` → manifestin polku `../sounds2/kalastus/valmiit/kalastus_valmis/…`). Uusi kalastusääni koodissa (`tkSnd`) → lisää se `KAL_EV`iin ja paikkamerkki `raw/`-kansioon (tarkistusrivi v3.85 vertaa listaa koodiin).
 - **Testi:** repon kopiossa paikkamerkki korvattu oikealla äänellä → `p/kalastus/pakki_auki_0` manifestiin, peli lataa puskurin (`CRE.buf`).
+
+## 147. Lyhyet äänipätkät saivat +24 dB vahvistuksen (v3.86)
+- **Oire:** `kala_pomppii` pilkottiin 0,3 s tömähdyksiin → jokainen sai `+24.0 dB` (HUOM-rivi), vaikka raaka oli kova (−13 dB).
+- **Syy:** äänekkyys mitataan LUFS:llä (`ebur128`), joka tarvitsee vähintään ~0,4 s ääntä; lyhyestä pätkästä mittaus palauttaa lähes hiljaisen → vahvistus katon mukaan.
+- **Korjaus:** alle 0,4 s pätkät tasataan huipun mukaan: `PEAK_EV['kala_pomppii'] = -12.0` (kuten heinäsirkat). Hiljaiset kohinapätkät pois käsin valitulla `SEG_FIX`-listalla.
+- **Muista:** jos HUOM-rivi näyttää +24 dB lyhyelle pätkälle, käytä `PEAK_EV`:tä.
+
+## 148. Tarkistusrivit vanhenivat: valikon versio ja sounds2-polku (v3.86)
+- **Oire:** tarkistus `v1.26 käynnistysvahti` ja `v2.16 ääniprojektit` epäonnistuivat, vaikka peli toimi.
+- **Syy:** (1) versio siirtyi `.title small`ista logon alle `.mTitle .mVer`:iin (BETA 1.0, Early Access pois); (2) ensimmäiset oikeat kalastusäänet toivat manifestiin `p/kalastus/…`-avaimia polulla `../sounds2/kalastus/valmiit/…`, jota rivi ei sallinut.
+- **Korjaus:** rivit lukevat `.mVer`:n ja sallivat polun `../sounds2/<projekti>/valmiit/`. Uusi `sounds2`-projekti → tarkista rivi v2.16.
+

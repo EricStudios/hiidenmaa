@@ -19,17 +19,17 @@ paikkamerkki, peli käyttää vanhoja vastineita (esim. arkun avaus, onkimisen k
 | koukun_vaihto | koukun, kelan, kohon tai vieheen vaihto | pieni metallinen naksahdus |
 | mato_koukkuun | mato laitetaan koukkuun (E) | pieni märkä ääni |
 | kala_satkii | kala sätkii koukussa noston jälkeen (3 s) | pyrstön läpsytys |
-| eka_onki | ensimmäisen ongen wow-ilmoitus | lyhyt juhlava aihe |
-| veivaus | v3.27 virvelin kampi pyörii (kelaus, 0,5 s välein) | kelan kammen naksutus, rattaat |
+| eka_onki | ensimmäisen ongen wow-ilmoitus (v3.86 hiljaisempi, alipäästö `FILT_EV`) | lyhyt juhlava aihe |
+| veivaus | v3.86 saumaton silmukka kelatessa (`tkCrank`); korvaa myös onkiminen/kelaus ja virveli_kelaus | kelan kammen naksutus, rattaat |
 | kelan_raikka | v3.27 kala vetää siimaa kelalta (väsytys) | kelan räikän surina |
 | kala_rimpuilee | v3.27 kala sätkii maassa (hypähdys) | märkä läpsähdys |
-| kala_pomppii | v3.27 pudonnut kala osuu maahan | pehmeä märkä tömähdys |
+| kala_pomppii | v3.27 pudonnut kala osuu maahan (v3.86 9 pätkää, hiljaisempi) | pehmeä märkä tömähdys |
 | lappu_liuku | v3.27 saalislappu liukuu ruudulle vasemmalta | paperin suhahdus |
 | koukun_irrotus | v3.27 syvälle niellyt koukku irtoaa (minipeli onnistuu) | pieni naksahdus + helpotus |
 | koukku_syvalla | v3.27 koukku on syvällä kalan kurkussa (minipeli alkaa / uusi yritys) | jännittävä lyhyt aihe |
 | viehe_pohjaan | v3.27 viehe koskettaa pohjaa | kumea kopsahdus veden alla |
 | viehe_maahan | v3.27 koho tai viehe putoaa maalle | pieni tömähdys ruohikkoon |
-| kala_karkuun | v3.27 pudonnut kala pomppii veteen ja ui pois | loiskaus + pyrstön isku |
+| kala_karkuun | v3.27 pudonnut kala pomppii veteen ja ui pois (v3.86 hiljaa) | loiskaus + pyrstön isku |
 | vapautus | v3.27 kala vapautetaan veteen (E) | pehmeä loiskaus |
 
 Musiikki: `music/raw/tapahtumat/ennatyskala.mp3` (v3.27) – uuden ennätyskalan lyhyt teema (soi kerran).
@@ -41,4 +41,5 @@ Musiikki: `music/raw/tapahtumat/ennatyskala.mp3` (v3.27) – uuden ennätyskalan
 | koho_nykii | kala näykkii kohoa (pieni nykäys, renkaat) | pieni vesi-pluts |
 | siima_kiristyy | siima on ylikuormassa väsytyksessä (toistuu) | siiman narina, vavan natina |
 | kala_loiskii | kala ravistelee päätään pinnassa | pyrstön läiske, roiske |
-| jarru_luistaa | virvelin jarru antaa siimaa kalan syöksyssä (varalla kelan_raikka) | kelan jarrun surina |
+| jarru_luistaa | v3.86 jarrun räikkä silmukkana, kun siima luistaa (`tkDrag`) | kelan jarrun surina |
+| jarru_nykii | v3.86 räikän lyhyet purskeet (13 pätkää) luiston alkuun; korvaa kelan_raikka | räikän nykäys |

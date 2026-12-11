@@ -64,6 +64,12 @@ const PIECES={
   arkku:{n:'Arkku',req:{puu:10},hp:120,snap:'free',cat:'sailytys',alku:1,store:16},
   teltta:{n:'Teltta',req:{nahka:6,puu:4},hp:90,snap:'free',cat:'kalusto',fine:.12},
   karhumatto:{n:'Karhuntaljamatto',req:{karhuntalja:1},hp:60,snap:'free',cat:'kalusto'},
+  // v3.86 käyttäjä: viisi koristekalustetta monipuolisin reseptein (puu/pihka, puu/naru, puu/rauta/nahka, kivi/hiekka/varpu, nahka/naru/sulka)
+  ruokapoyta:{n:'Ruokapöytä',req:{puu:8,pihka:1},hp:110,snap:'free',cat:'kalusto',lvl:2},
+  puupenkki:{n:'Puupenkki',req:{puu:5,naru:1},hp:80,snap:'free',cat:'kalusto',lvl:2},
+  varpuruukku:{n:'Varpuruukku',req:{kivi:4,hiekka:2,puolukanvarpu:1},hp:50,snap:'free',cat:'kalusto',lvl:3},
+  seinakilpi:{n:'Koristekilpi',req:{puu:4,rauta:1,nahka:1},hp:60,snap:'free',cat:'kalusto',lvl:4,wallMount:1},
+  seinaryijy:{n:'Seinäryijy',req:{nahka:3,naru:2,sulka:2},hp:40,snap:'free',cat:'kalusto',lvl:5,wallMount:1},
   tynnyri:{n:'Tynnyri',req:{puu:6},hp:90,snap:'free',cat:'sailytys',store:12},
   kiviseina:{n:'Kiviseinä',req:{kivi:5},hp:500,snap:'wall',cat:'kivi',alku:1},
   kivilattia:{n:'Kivilattia',req:{kivi:3},hp:400,snap:'floor',cat:'kivi',base:'lattia',stone:1},
@@ -182,6 +188,7 @@ function pieceBoxes(t,f=0){const def=PIECES[t];t=bt(t);if(def.dim)return[[0,def.
   case 'portaat_ontelo':{const gm=stairGeom(f%3),d=gm.run/STEP_N,h=gm.rise/STEP_N,out=[];for(let i=0;i<STEP_N;i++)out.push([0,h*(i+1)-.05,G/2-d/2-i*d,G,.1,d]);return out;}
   case 'tynnyri':return[[0,.5,0,.9,1,.9]];
   case 'karhumatto':return[[0,.02,0,1.6,.04,2.2]];
+  case 'ruokapoyta':return[[0,.4,0,1.8,.8,.9]];case 'puupenkki':return[[0,.24,0,1.6,.48,.4]];case 'varpuruukku':return[[0,.3,0,.5,.6,.5]];case 'seinakilpi':case 'seinaryijy':return[];   // v3.86 koristekalusteet (seinälle ripustettavat ilman törmäystä kuten kalanaulakko)
   // v2.98 isompi teltta (TENT): kangas portaittain (sisään ei pääse sivuilta), takapääty, ja sisällä matala katto 'crouch' (minY TENT_CEIL):
   // seisova pelaaja ei mahdu, kyykyssä pääsee (collision.js COL_CROUCH ohittaa sen). Edestä avoin.
   case 'teltta':{const o=[[0,TENT.H/2,-TENT.L/2,TENT.W,TENT.H,.1],[0,(TENT_CEIL+TENT.H+.1)/2,0,TENT_IN*2,TENT.H+.1-TENT_CEIL,TENT.L,'crouch']];
@@ -344,6 +351,22 @@ function buildPieceMesh(t,f=0){
       for(const sd of [-1,1])for(const z of [-L/2,L/2])g.add(bx(.06,.25,.06,pole,sd*(Wd/2+.15),.1,z));break;}
     case 'karhumatto':{const fur=mat(0x4e3828),dk=mat(0x34241a);g.add(bx(1.2,.04,1.5,fur,0,.02,0),bx(.8,.045,.4,fur,0,.022,.85),bx(.5,.06,.4,dk,0,.04,1.02));   // talja: runko, kaula, pää
       for(const [x,z,r] of [[-.75,.55,.5],[.75,.55,-.5],[-.75,-.55,-.5],[.75,-.55,.5]])g.add(bx(.5,.042,.3,fur,x,.021,z,true));for(const sd of [-1,1])g.add(bx(.14,.08,.12,dk,sd*.2,.06,1.15));break;}
+    case 'ruokapoyta':{const W=MAT.wood;g.add(bxw(1.8,.07,.9,W,0,.765,0));for(const sx of [-1,1])for(const sz of [-1,1])g.add(bxw(.09,.73,.09,W,sx*.8,.365,sz*.36));   // v3.86 kansi, jalat, välipuut, liina ja kulho
+      for(const sz of [-1,1])g.add(bxw(1.52,.09,.04,W,0,.68,sz*.36));for(const sx of [-1,1])g.add(bxw(.04,.09,.64,W,sx*.8,.68,0));g.add(bx(1.5,.012,.32,mat(0x7a2e24,{roughness:1}),0,.806,0),bx(1.5,.013,.03,mat(0xd9b75a,{roughness:1}),0,.807,.12),bx(1.5,.013,.03,mat(0xd9b75a,{roughness:1}),0,.807,-.12));
+      const bw=new THREE.Mesh(new THREE.CylinderGeometry(.16,.1,.1,14),mat(0x6a4a2e,{roughness:.8}));bw.position.set(.25,.85,0);bw.castShadow=true;g.add(bw);const fr=mat(0xb0182a,{roughness:.6});for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),fr);b.position.set(.25+Math.cos(i*1.3)*.06,.9,Math.sin(i*1.3)*.06);g.add(b);}break;}
+    case 'puupenkki':{const W=MAT.wood,rp=mat(0xb8a27a,{roughness:1});g.add(bxw(1.6,.07,.38,W,0,.445,0));for(const sx of [-1,1]){g.add(bxw(.08,.42,.34,W,sx*.62,.2,0),bx(.1,.06,.4,rp,sx*.62,.36,0));}g.add(bxw(1.16,.06,.06,W,0,.16,0));break;}   // v3.86 istuin, jalkalaudat naruin sidottuina, välipuu
+    case 'varpuruukku':{const pot=new THREE.Mesh(new THREE.CylinderGeometry(.24,.17,.4,12),MAT.stone);pot.position.y=.2;pot.castShadow=true;g.add(pot);const rim=new THREE.Mesh(new THREE.TorusGeometry(.235,.03,6,14),MAT.stone);rim.rotation.x=Math.PI/2;rim.position.y=.4;g.add(rim);   // v3.86 kiviruukku + puolukanvarpu
+      const soil=new THREE.Mesh(new THREE.CylinderGeometry(.215,.215,.02,12),mat(0x3a2a1a,{roughness:1}));soil.position.y=.385;g.add(soil);const lf=mat(0x2f5a2a,{roughness:.8}),lf2=mat(0x3e6e32,{roughness:.8}),be=mat(0xb0182a,{roughness:.5});
+      for(let i=0;i<7;i++){const a=i*2.4,r=i?.11:0,s=new THREE.Mesh(new THREE.IcosahedronGeometry(.1+(i%3)*.02,0),i%2?lf:lf2);s.position.set(Math.cos(a)*r,.48+(i?0:.07)+(i%3)*.025,Math.sin(a)*r);s.castShadow=true;g.add(s);}
+      for(let i=0;i<11;i++){const a=i*1.9+.4,r=.15+(i%3)*.025,b=new THREE.Mesh(new THREE.SphereGeometry(.03,6,5),be);b.position.set(Math.cos(a)*r,.47+(i%4)*.045,Math.sin(a)*r);g.add(b);}break;}
+    case 'seinakilpi':{const pt=mat(0x7a2a22,{roughness:.8}),pt2=mat(0xd9c9a0,{roughness:.8}),ir=mat(0x4a4a4a,{metalness:.6,roughness:.45});   // v3.86 maalattu kilpi + ristikkäiset keihäät seinällä
+      for(const sd of [-1,1]){const sp=bx(.035,1.3,.03,MAT.wood,0,0,.02);sp.rotation.z=sd*.72;g.add(sp);const tp=bx(.07,.16,.02,ir,-sd*Math.sin(.72)*.68,Math.cos(.72)*.68,.02);tp.rotation.z=sd*.72;g.add(tp);}
+      const disc=new THREE.CylinderGeometry(.4,.4,.045,24,1,false,0,Math.PI);for(const [m,r] of [[pt,0],[pt2,Math.PI]]){const h=new THREE.Mesh(disc,m);h.rotation.set(Math.PI/2,r,0);h.position.z=.07;h.castShadow=true;g.add(h);}
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(.4,.025,6,28),ir);rim.position.z=.09;g.add(rim);const boss=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8,0,Math.PI*2,0,Math.PI/2),ir);boss.rotation.x=Math.PI/2;boss.position.z=.09;g.add(boss);
+      for(let i=0;i<8;i++){const a=i/8*Math.PI*2,n=new THREE.Mesh(new THREE.SphereGeometry(.02,5,4),ir);n.position.set(Math.cos(a)*.33,Math.sin(a)*.33,.095);g.add(n);}break;}
+    case 'seinaryijy':{const cl=mat(0x6a2e26,{roughness:1}),gd=mat(0xd9b75a,{roughness:1}),bl=mat(0x2c4a5a,{roughness:1}),fe=mat(0x8a7a6a,{roughness:.9}),fe2=mat(0x3a3430,{roughness:.9});   // v3.86 nahkaryijy tangossa, kuviot, hapsut ja metson sulat
+      g.add(bxw(1.15,.05,.05,MAT.wood,0,.6,.05),bx(1,1.1,.02,cl,0,0,.03));for(const y of [-.32,.32])g.add(bx(1,.06,.006,gd,0,y,.042));for(const [x,y] of [[0,0],[-.3,0],[.3,0]]){const d=bx(x?.16:.26,x?.16:.26,.006,x?gd:bl,x,y,.044);d.rotation.z=Math.PI/4;g.add(d);}
+      for(let i=0;i<11;i++)g.add(bx(.025,.1,.01,gd,-.45+i*.09,-.6,.03,false));for(const sd of [-1,1]){g.add(bx(.01,.18,.01,mat(0xb8a27a),sd*.54,.5,.06,false));const f=bx(.06,.26,.008,sd<0?fe:fe2,sd*.54,.3,.06);f.rotation.z=sd*.12;g.add(f);}break;}
     case 'sanky':g.add(bxw(1.1,.3,2.1,MAT.wood,0,.15,0),bx(1,.12,1.6,mat(0x8a6a4a),0,.36,.2),bx(.8,.14,.35,mat(0xd9cbb0),0,.38,-.8),bxw(1.1,.6,.12,MAT.wood,0,.3,-1.05));break;
     case 'arkku':g.add(makeChest('wood',1,.7,.65));break;   // v1.41 lankut, rautavanteet, niitit, lukonreikä
     case 'tynnyri':{const b=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1,12),W);b.position.y=.5;g.add(b);const mid=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.9,12),W);mid.position.y=.5;g.add(mid);

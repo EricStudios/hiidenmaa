@@ -647,7 +647,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Erittäin tarkat varjot ohittavat tavalliset varjoasetukset (näkyvät harmaina): 8192 px, päivitys joka ruutu, etäisyys 90 / 110 / 160 m.
 - Jos kuolet samalle pomolle 3 kertaa (sama maailma), se pomo ei enää koskaan palauta terveyttään. Kuolinruutu näyttää laskurin (1/3, 2/3).
 - Kehittäjätyökalut (DEV) ovat oletuksena pois; päälle Asetukset › Ohjaus › alin rivi (sivu latautuu uudelleen).
-- Päävalikossa versionumeron perässä "Early Access 1.0". DEV-viitteet näkyvät vain DEV-tilassa.
+- Päävalikossa logon alla BETA 1.0 ja pieni versionumero (v3.86; aiemmin Early Access 1.0–1.4). DEV-viitteet näkyvät vain DEV-tilassa.
 - Veren fysiikka (pisarat lentävät ja jäävät maahan) on päällä Medium-esiasetuksesta ylöspäin.
 
 ## Äänet (v1.84–v1.86, äänierä A: olennot)
@@ -1248,6 +1248,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.86:** päävalikossa logon ja riimujen alla läpinäkyvä vesileimamerkintä **BETA 1.0** ja sen alla pienellä "Selviytymispeli · versio X" (Early Access -lätkä poistettu). Uudet kappaleet: *Niityt ja lehdot* (rantaniitty, koivulehto, ripaus kankaalle ja hietarannalle) ja *Aarnimetsän yö* (vain öisin; kun pomon kukistanut pelaaja palaa ulottuvuudesta hämärissä, kappale alkaa 60 %:n todennäköisyydellä). Kalastus: kelan veivaus ja jarrun räikkä ovat saumattomia silmukoita (veivaus vain kelatessa, räikkä kun siima luistaa jarrusta, purskeina nykäisyissä), heitot = huitaisu, mato ja vaihdot = hiljainen käden pyyhkäisy, koho/viehe loiskahtaa veteen (hiljenee etäisyyden mukaan, sävelkorkeus vaihtelee), rannalta karkaava kala polskahtaa veteen, ensimmäinen saalis hiljaisempi ja tummempi. Meren syvyydessä veden alla (yli 3 m, ei järvissä) kuuluu satunnaisesti kaukainen valaan ääni (40–110 s välein). Kalusto: 5 uutta koristetta – ruokapöytä (taso 2), puupenkki (2), varpuruukku (3), seinäkilpi (4, seinälle) ja seinäryijy (5, seinälle).
 - **v3.80:** Kalmansaarilla on 3 sisävettä (2 järveä ja suolampi), joten kaikki 18 kalalajia, kalastustavoitteet ja "Kirja täynnä" onnistuvat myös siellä. Pelattu aika tallentuu minuutin välein sekä tauolla, poistuessa ja automaattitallennuksessa. Kaadetut puut, kivet, malmit ja poimittavat eivät uusiudu 3 m lähemmäs pelaajan jälkiä (maassa olevat esineet, haudat, kaivettu tai korotettu maa, polut, istutetut taimet, tukit) eivätkä pelaajan viereen.
 - **v3.79:** jos portin avain on kadonnut kokonaan ja sen lähde on jo käyty (varareitti), portti aukeaa itsestään (15 s sisällä) ja näyttää avoimelta. Kehittäjätila aukeaa julkaistussa pelissä vain asetusten salasanalla (`?dev=1` vain omalla koneella).
 - **v3.78:** punainen virheruutu piiloon napauttamalla/klikkaamalla sitä 4 kertaa 2 s:n sisällä (uusi virhe tuo sen takaisin); "Peli ei käynnistynyt" vasta, kun lataus on ollut 25 s jumissa, ja se poistuu itsestään pelin käynnistyessä. Valikossa Early Access 1.4.
