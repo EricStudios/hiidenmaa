@@ -17,7 +17,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Biomit (`biomeAt`/`zoneAt`/`BIOMES`, world.js, v0.82):** Rantaniitty (aloitus), Koivulehto, Korpimetsä, Upposuo (liike −15 %, lätäköt),
   Jäkäläkangas (männyt, piikivi), Aarnimetsä, Kalmanummi, Tunturikangas, Rakka (lohkareet, kupari), Kivivuori, Routahuiput (> 33 m),
   Hietaranta. Nimi näkyy minikartan alla, ominaisuudet repussa. Ensimmäisellä käynnillä "Uusi alue löydetty: …" (häivytys), `flags.bio`.
-- **Kartat (`MAPS`, world.js):** 6 karttaa – Hiidenmaa, Kalmansaaret (saaristo), Tunturinniemi (iso vuoristo), Routasaari (vuoristo idässä,
+- **Kartat (`MAPS`, world.js):** 6 karttaa – Hiidenmaa, Kalmansaaret (saaristo; v3.80 kaksi järveä + suolampi), Tunturinniemi (iso vuoristo), Routasaari (vuoristo idässä,
   laajat tunturit), Aarnikorpi (neljä aarnimetsää), Nummiluodot (iso keskijärvi, laaja nummi). Uusi peli arpoo kartan; vaihto lataa sivun.
 - **Koko:** noin ±350 m (`HALF`), korkeusruudukko 2 m (`GS`), skaala `WS` = 1,75. Reunat laskevat mereen.
 - **Biomit (`biomeAt`):** meri, ranta, niitty, metsä, aarnimetsä (sumuinen, pimeä, 14–22 m puut), vuori (yli `mtnH` 23 m, lumi yli 33 m),
@@ -110,6 +110,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Pieni puu (s < 0,8) muuttuu suoraan tavaroiksi**; isompi jättää 1–2 tukkia, joita hakataan (lohkeamat, puupartikkelit) → puuta.
 - **Uusiutuminen:** kaadetut puut kasvavat takaisin **kerran yössä** pelaajan **100 m** säteellä (`nightRegrow`), enintään 5 m alkuperäisestä
   paikasta, samaan biomiin. Muut solmut uusiutuvat ajan kuluttua (> 40 m pelaajasta). Marjat ja kasvit uusiutuvat nukkuessa.
+  v3.80: ei koskaan 3 m lähemmäs pelaajan jälkiä (esineet maassa, haudat, kaivettu/korotettu maa, polut; kivelle myös taimi tai tukki) eikä 5 m lähemmäs pelaajaa.
 - **Rakennusalue on suojattu:** ei kasvua 15 m:n säteelle mistään pelaajan rakennusosasta eikä työpenkin alueelle + 30 % (26 m) (`nearBase`).
 - **Myrsky kaataa puun noin 5 s välein** 2–100 m päässä (ei aarnipuita eikä rakennusalueelta); 70 % tuulen suuntaan, 30 % satunnaisesti (v1.19).
 - **Kaatuva puu (v1.19):** kaikki kaatuvat puut (myrsky, kirves, karhu) osuvat rungon alle jääviin: 80 % suurimmasta terveydestä, haarniska ei suojaa;
@@ -1220,6 +1221,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maailmat-näkymässä pelissä oleva maailma: kirkas kultainen ääriviiva + "Pelaat nyt". Kun peli ei ole käynnissä, viimeksi pelattu maailma: vaalea ääriviiva + "Viimeksi pelattu".
 
 ## v3.61 – loppujakso, lopputekstit ja Kalmanummen parantuminen
+- **v3.80:** Kalmansaarilla on 3 sisävettä (2 järveä ja suolampi), joten kaikki 18 kalalajia, kalastustavoitteet ja "Kirja täynnä" onnistuvat myös siellä. Pelattu aika tallentuu minuutin välein sekä tauolla, poistuessa ja automaattitallennuksessa. Kaadetut puut, kivet, malmit ja poimittavat eivät uusiudu 3 m lähemmäs pelaajan jälkiä (maassa olevat esineet, haudat, kaivettu tai korotettu maa, polut, istutetut taimet, tukit) eivätkä pelaajan viereen.
+- **v3.79:** jos portin avain on kadonnut kokonaan ja sen lähde on jo käyty (varareitti), portti aukeaa itsestään (15 s sisällä) ja näyttää avoimelta. Kehittäjätila aukeaa julkaistussa pelissä vain asetusten salasanalla (`?dev=1` vain omalla koneella).
 - **v3.78:** punainen virheruutu piiloon napauttamalla/klikkaamalla sitä 4 kertaa 2 s:n sisällä (uusi virhe tuo sen takaisin); "Peli ei käynnistynyt" vasta, kun lataus on ollut 25 s jumissa, ja se poistuu itsestään pelin käynnistyessä. Valikossa Early Access 1.4.
 - **v3.77:** ulottuvuuden kertavinkki tulee 15 s portista tulon jälkeen; kuolinruudun pomon armosääntö (n/3) näytetään vasta, kun samalle pomolle on kaaduttu 2 kertaa.
 - **v3.76:** Kalmanvartijan kaaduttua sää selkenee täysin (pilvet, sade, pilvipäivä, pilvimatto) samaan tahtiin kuin kello kelautuu keskipäivään; selkeää keskipäivällä.

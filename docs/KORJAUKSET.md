@@ -927,3 +927,15 @@ Testeissä three.js-reitille tarvitaan nyt otsake `Access-Control-Allow-Origin: 
 if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.shown=1;box(MSG);}}
 ```
 
+## 140. ?dev=1 avasi kehittäjätilan julkaistussa pelissä ilman salasanaa (v3.79)
+- **Oire:** kuka tahansa sai huijaukset (jumalvoimat, ilmaiset materiaalit, esinevalikko) lisäämällä osoitteeseen `?dev=1`; asetusten kytkimessä on salasana `DEV_PW`.
+- **Korjaus:** core.js `DEV`: `?dev=1` toimii vain, kun `location.hostname` on localhost/127.0.0.1/::1 tai tiedosto (tyhjä). Testityökalut (localhost:8977) toimivat ennallaan.
+- **Tarkistettu:** DEV pois → kaikki `devOn` epätosi, `godOn` epätosi, nopeudet 1, ei lentoa, ei banneria, Ä/Ö/Å/U eivät avaa mitään, kestävyys kuluu, vahinko tulee, ei ilmaisia materiaaleja – myös DEV-tilassa tallennetusta pelistä jatkettaessa.
+
+
+## 141. Kalmansaarilla vain 6/18 kalalajia; uusiutuminen saattoi osua pelaajan jälkien päälle (v3.80)
+- **Oire 1:** kartalla 1 (saaristo, `lakes:[]`) ei syntynyt yhtään sisävettä (kaikki vesi koskee kartan reunaa = meri) → järvi- ja suolajit, kalastustavoitteet ja "Kirja täynnä" mahdottomia.
+- **Korjaus 1:** `MAPS[1].lakes` kolme painannetta saarten sisäosissa. Sääntöjä: järven pitää olla saaren `land=1`-alueella (keskipisteestä + kohina 14 < `ir−28`), yli 9 yksikköä särkkien (`bars`) janoista (särkkä nostaa pohjan 0,8:aan), kaukana kiinteistä paikoista; vuorilampi ei toimi (vesi on aina korkeudella 0). Suolampi vaatii `biomeAt(x,z,1.3)==='suo'` ≥ 40 % ruuduista: Kalmanummi (`moor`) ja aloitusniitty peittävät suon, aarnimetsä ei (vaatii h > 1,6). Alle ~25 ruudun lampeen heitto lentää helposti yli.
+- **Oire 2:** puu/poimittava saattoi uusiutua maassa olevien esineiden, haudan, polun tai kaivetun maan päälle (vain rakennukset ja löytöpaikat estettiin).
+- **Korjaus 2:** `traceNear` (resources.js) `respawnNode`:ssa. **Varo:** kivelle EI saa laskea luonnollisia naapureita (puut, poimittavat) – ensimmäinen versio jätti 16 % kivistä pysyvästi uusiutumatta; vain `planted`/`isLog`.
+- **Testi:** tarkistusrivi v3.80; uusiutumistesti kaikilla kartoilla (kuolleena jäävät kivet ~0–1 %).
