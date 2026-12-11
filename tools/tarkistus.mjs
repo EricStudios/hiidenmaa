@@ -1903,6 +1903,18 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.82 kelalla vahva kala tulee pelkällä kelauksella (nykien), kävelyohje harvoin: 15 %, virkeä kala, kerran / kala, jumissakin kela 50 %',()=>{const e=[];
+    if(!(FPX.WH_P===.15&&FPX.WH_MAX===1&&FPX.WH_STA===.6&&FPX.REEL_WH===.5&&FPX.REEL_JIT>0))e.push('arvot');const f=fpFxStep.toString();if(!/F\.whN>=X\.WH_MAX/.test(f)||!/X\.REEL_JIT/.test(f))e.push('koodi');
+    let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646;};let ok=0,wt=0,tt=0;
+    for(let i=0;i<40;i++){const F=fpFxNew(6,.75,0,12,0,0,true);let L=12,t=0;for(;t<90;t+=1/30){if(fpFxWalk(F))wt+=1/30;const r=fpFxStep(F,{tx:0,tz:0,L,bv:0,virv:true,reel:true,reelV:1.925,give:null,lineKg:3.75,keep:false},1/30,R);L=Math.max(1.2,L+r.dL);if(r.ev)break;if(Math.hypot(F.x,F.z)<1.4){ok++;break;}}tt+=t;}
+    if(ok<38)e.push('pelkkä kelaus ei tuo vahvaa kalaa '+ok+'/40');if(wt/tt>.04)e.push('nuolet liian usein '+Math.round(wt/tt*100)+' %');return e.length?e.join(', '):true;});
+  t('v3.82 vieheen yläpää aina siiman puolella: kelatessa edellä, heitossa ja vajotessa alapää + koukku edellä',()=>{const e=[],b=new THREE.Group(),L=tkLureMesh(TK_LURE.kuparilusikka,.7);b.add(L);const tip={x:20,y:2,z:0},Y=new THREE.Vector3();
+    const run=(f,st)=>{tkLureReset();for(let i=0;i<40;i++){const p=f(i);tkLureOrient(b,L,p[0],p[1],p[2],tip,st,1/30,TK_LURE.kuparilusikka);}Y.set(0,1,0).applyQuaternion(b.quaternion);return Y.clone();};
+    let y=run(i=>[i*.06,0,0],'spin');if(!(y.x>.9))e.push('kelaus: yläpää ei edellä '+y.x.toFixed(2));
+    y=run(i=>[-i*.3,-i*.02,0],'fly');if(!(y.x>.9))e.push('heitto: alapää ei edellä '+y.x.toFixed(2));
+    y=run(i=>[0,-i*.01,0],'spin');if(!(y.y>.9))e.push('vajoaa: yläpää ei ylhäällä '+y.y.toFixed(2));
+    y=run(i=>i<20?[i*.06,0,0]:[1.2-(i-20)*.3,0,0],'spin');if(!isFinite(y.x)||!(y.x>.9))e.push('suunnanvaihto');
+    if(!/_tkT\.dot\(_tkL\)/.test(tkLureOrient.toString()))e.push('siimapuoli puuttuu');return e.length?e.join(', '):true;});
   t('v3.81 kela: vasen kelaa (syöksyssä jarru luistaa, vahva kala jumittaa hetken, raskas raahataan rantaan), onki ennallaan; viehe kallistuu menosuuntaan, vajoaa nopeammin, nelipiikkinen koukku',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646;};
     {const F=fpFxNew(2,.5,0,10,0,0,false);let L=10,dl=0;for(let i=0;i<60;i++){const r=fpFxStep(F,{tx:0,tz:0,L,bv:0,virv:true,reel:true,reelV:1.9,give:null,lineKg:3.75,keep:false},1/30,R);L+=r.dL;dl+=r.dL;}ck('kela tuo',dl<-1&&F.reel&&F.virv);}
@@ -1920,7 +1932,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
      ck('kallistuu menosuuntaan',Y.x>.95);ck('lippa pyörii',spun);ck('koukku laahaa',Math.abs(L.userData.hp.rotation.z)<.5);
      tkLureReset();for(let i=0;i<40;i++)tkLureOrient(b,L,0,0,0,tip,'land',1/30,TK_LURE.valkelippa);Y.set(0,1,0).applyQuaternion(b.quaternion);ck('maassa kyljellään',Math.abs(Y.y)<.1);}
     ck('viehe vajoaa 30 % nopeammin, nousee hitaasti',Math.abs(TK_SINK-.286)<1e-9&&TK_RISE===.3&&/TK_RISE\*dt/.test(fpSpin.toString())&&/E\.x\+=dx\/d\*v\*dt/.test(fpSpin.toString()));
-    {const f=fpPull.toString();ck('kela raahaa raskaan kalan rantaan pelaajaa kohti',FPX.BEACH_K>0&&/const beach=RL&&hold&&heavy/.test(f)&&/&&!beach,/.test(f)&&/if\(beach\)\{const bx=P\.pos\.x-E\.x/.test(f));
+    {const f=fpPull.toString();ck('kela raahaa raskaan kalan rantaan pelaajaa kohti',FPX.BEACH_K>0&&/const beach=RL&&hold&&heavy/.test(f)&&/&&!beach,/.test(f)&&/if\(beach\)\{E\.x=F\.x=bx0;E\.z=F\.z=bz0;const bx=P\.pos\.x-E\.x/.test(f));
+     ck('raahaus: kalan oma liike ei kumoa, varmistus 6 s',FPX.BEACH_MAX===6&&/if\(beach\)\{E\.x=F\.x=bx0/.test(f)&&/FS\.bchT>FPX\.BEACH_MAX\)\{fishLift\(\)/.test(f));
      ck('roska maalla tulee käsin',/FS\.ppx=null;if\(!wet0&&FS\.pt>\.6\)\{FS\.L=/.test(f));}
     return e.length?e.join(', '):true;});
   t('v3.80 Kalmansaarille 3 järveä (suolampi → kaikki 18 kalaa), pelattu aika 60 s välein, uusiutuminen ei pelaajan jälkien päälle',()=>{const e=[];

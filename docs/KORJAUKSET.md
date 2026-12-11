@@ -945,6 +945,7 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Korjaus 1:** `fpPull`: `hold=(RL||!!FPX.BTN)&&…`, `fpFxStep` saa `reel`/`reelV` vain kelalla (`I.virv&&I.reel`). Onki (`virv` false) kulkee täsmälleen vanhaa polkua: tarkista aina `docs/testit/vasytys_sim.mjs` ilman kelarivejä vanhaa vastaan (satunnaisjono!).
 - **Oire 2:** kelalla painava kala (yli `fpLiftKg`) jäi ikuisesti koukkuun: se kelautui vavan kärjen alle, joka jyrkällä rannalla on veden yllä; raskasta kalaa ei nosteta vedestä, eikä kelalla kävellä rantaan.
 - **Korjaus 2:** `beach` (`fpPull`): siima lyhimmillään (`FS.L ≤ max(FP_TETHER_MIN, dy0+0,45)+0,3`) eikä syöksy/varoitus → kalaa siirretään **pelaajaa kohti** (ei kärkeä!) `BEACH_K` × kelan nopeus, ja `fpFxStep`ille ei anneta kelausta sen ajan (muuten kelan veto kärkeä kohti kumoaa raahauksen). Maalla `!wet` → `fishLift`.
+- **v3.82 lisäkorjaus:** harvoin (~1/60) väsynyt kala jäi veden rajaan, koska `fpFxStep`in oma liike kohti kärkeä kumosi raahauksen. Nyt raahauksen ajan kala pidetään paikallaan ennen siirtoa (`E.x=F.x=bx0`), ja varmistus `BEACH_MAX` 6 s → `fishLift` (ajastin `FS.bchT`, nollaus `fpPullStart`).
 - **Oire 3:** roska (saapas tms.) maalle vedettynä ongella jäi siiman mitan päähän eikä tullut koskaan (vain kala vedettiin käsin).
 - **Korjaus 3:** maalla käsinveto `!wet0&&FS.pt>.6` ilman `fish`-ehtoa.
 - **Oire 4:** heitetty viehe oli `tkLureMesh(…,3.2)` (kädessä 0,7) ja aina pystyssä.
