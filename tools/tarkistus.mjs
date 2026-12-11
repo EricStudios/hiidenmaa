@@ -658,6 +658,40 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('ei kiihdy',!/tries/.test(hgSpeed.toString())&&!/zw-/.test(fpUnhookTick.toString())&&/kExp/.test(fpUnhookTick.toString()));
     ck('kidukset',/kiduksiin/.test(fpUnhookStart.toString())&&/Uistin/.test(fpUnhookStart.toString()));
     ck('hiiriohje',HG_HINT_N===10&&/hgMouse/.test(fpUnhookStart.toString())&&/off/.test(fpUnhookMove.toString())&&typeof hgHintN==='function');
+    // v3.84 käyttäjä: karhu ei jää loikka-asentoon ilmaan, olento ei leiju alamäessä (KORJAUKSET 143)
+    // v3.85 käyttäjä: kattojen reunat liittyvät siististi (kulmakatot, harjapuu, räystäät vain reunoilla)
+    ck('v3.85 kattokulmat ja liitokset',(()=>{const K=['kattokulma','kattosisakulma','kattokulma_loiva','kattosisakulma_loiva','kivikattokulma','kivikattosisakulma','kivikattokulma_loiva','kivikattosisakulma_loiva'];
+      for(const k of K)if(!PIECES[k]||!PIECES[k].roof||pieceBoxes(k).length!==36)return 'kulmapala '+k;if(typeof roofJoin!=='function'||!/roofJoinNear/.test(addPiece.toString())||!/roofJoinNear/.test(removePiece.toString()))return 'roofJoin';
+      const X=P.pos.x+140,Z=P.pos.z+140,Y=terrainH(X,Z)+6,m=[];try{const A=addPiece('katto',X,Y,Z,0);m.push(A);const lo=()=>A.mesh.userData.rs[0].g.userData.fr.lo.visible,hi=()=>A.mesh.userData.rs[0].g.userData.fr.hi.visible,cap=()=>A.mesh.userData.cap.visible;
+        if(!(lo()&&hi()&&!cap()))return 'yksittäinen katto: räystäät molemmissa päissä, ei harjapuuta';const D=addPiece('katto',X,Y-G,Z+G,0);m.push(D);if(lo())return 'lape jatkuu alas, alaräystäs näkyy';
+        const B=addPiece('katto',X,Y,Z-G,4);m.push(B);if(hi()||!cap())return 'harja: yläräystäs näkyy tai harjapuu puuttuu';removePiece(B);m.splice(m.indexOf(B),1);if(cap()||!hi())return 'harjan poisto ei palauta';
+        const C=addPiece('kattokulma',X+G,Y,Z,0);m.push(C);if(!C.mesh||A.rj.ovR!==0)return 'kulma: sivuräystäs ei poistu';if(!/SL=Math\.hypot\(G,rise\)\+\.15/.test(roofCorner.toString())||!/harjapuu viisteelle/.test(roofCorner.toString()))return 'kulman tekstuuri/harjapuu';}finally{for(const q of m)if(pieces.includes(q))removePiece(q);}return true;})()===true);
+    // v3.85 käyttäjä: G-tilan jatko kaikille sopiville osille – katot (ylös/harjaksi/alas/sivulle) ja lattiat
+    ck('v3.85 katon ja lattian jatko',(()=>{if(typeof roofJatko!=='function')return 'roofJatko';const u=updateGhost.toString();if(!/roofJatko\(t,hit,rot,mode0==='jatko'\)/.test(u))return 'updateGhost ei käytä roofJatkoa';
+      if(!/mode0==='jatko'&&isFloorT\(t\)/.test(u))return 'lattian jatko';if(!/gridOrigin\(hx,hz\)/.test(u))return 'seinään tähdätessä lattian ruudukko';
+      const X=P.pos.x+150,Z=P.pos.z+150,Y=terrainH(X,Z)+6,T=addPiece('katto',X,Y,Z,0);try{const V=(x,y,z)=>new THREE.Vector3(x,y,z),h=(x,y,z)=>({pt:V(x,y,z),n:V(0,.7,-.7),piece:T});
+        const up=roofJatko('katto',h(X,Y+G*.9,Z-1),0,true),rid=roofJatko('katto',h(X,Y+G*.9,Z-1),4,true),dn=roofJatko('katto',h(X,Y+G*.1,Z+1),0,true),sd=roofJatko('kattokulma',h(X+1,Y+1,Z),0,true),ld=roofJatko('katto_loiva',h(X,Y+G*.9,Z-1),0,true);
+        const near=(a,b)=>Math.abs(a-b)<.01;if(!(up&&near(up.y,Y+G)&&near(up.z,Z-G)&&up.rot===0))return 'ylös';if(!(rid&&near(rid.y,Y)&&rid.rot===4&&/harja/.test(rid.d)))return 'harjaksi';
+        if(!(dn&&near(dn.y,Y-G)&&near(dn.z,Z+G)))return 'alas';if(!(sd&&near(sd.y,Y)&&near(sd.x,X+G)))return 'kulma sivulle';if(!(ld&&near(ld.y,Y+G)))return 'loiva ylös';}finally{removePiece(T);}return true;})()===true);
+    // v3.85 käyttäjä: huonekalut ruudukkoon – ruudun reunaa tähdätessä kaluste tasan seinää vasten (ovi ei kelpaa)
+    ck('v3.85 kaluste seinää vasten',(()=>{if(typeof furnWallSnap!=='function'||!/furnWallSnap\(/.test(updateGhost.toString()))return 'furnWallSnap';
+      const X=P.pos.x+160,Z=P.pos.z+160,Y=terrainH(X,Z)+.05,W=addPiece('seina',X,Y,Z-G/2,0);try{const r=furnWallSnap('arkku',0,0,X,Y,Z,X+.1,Z-1),B=unionBox(worldBoxes('seina',W.x,W.y,W.z,0,0)),A=r&&unionBox(worldBoxes('arkku',r.x,Y,r.z,0,0));
+        if(!r||!(A.minZ-B.maxZ>-.001&&A.minZ-B.maxZ<.05))return 'ei seinää vasten '+(r&&(A.minZ-B.maxZ).toFixed(3));if(furnWallSnap('arkku',0,0,X,Y,Z,X+.1,Z+.1))return 'keskeltä ei saa siirtyä';
+        removePiece(W);const D=addPiece('ovi',X,Y,Z-G/2,0);const q=furnWallSnap('arkku',0,0,X,Y,Z,X+.1,Z-1);removePiece(D);if(q)return 'oven eteen';}finally{if(pieces.includes(W))removePiece(W);}return true;})()===true);
+    // v3.85 käyttäjä: äänipaikkamerkit – kalastusäänet (sounds2/kalastus) käsitellään työkalulla manifestiin
+    ck('v3.85 kalastusäänet äänityökalussa',(()=>{const x=new XMLHttpRequest();x.open('GET','tools/process_sounds.py',false);x.send();const s=x.responseText;
+      if(!/KAL_EV = \[/.test(s)||!/'flat': True/.test(s)||!/'\.\.\/sounds2\/kalastus'/.test(s))return 'työkalu ei käsittele sounds2/kalastus';
+      const y=new XMLHttpRequest();y.open('GET','js/tackle.js',false);y.send();const used=[...new Set([...y.responseText.matchAll(/tkSnd\('([a-z_0-9]+)'/g)].map(m=>m[1]))];const miss=used.filter(e=>!s.includes(`('${e}',`));return miss.length?'listasta puuttuu: '+miss.join(','):true;})()===true);
+    ck('v3.84 loikka ei jäädy',(()=>{if(typeof lungeLive!=='function'||LUNGE_LIVE>.3)return 'lungeLive';if(!/L\.at=playTime/.test(bearLunge.toString()))return 'bearLunge ei leimaa';
+      if(!/lungeLive\(m\)\)bearLungePose/.test(animMob.toString()))return 'animMob ei tarkista tuoreutta';if(!/m\.lunge=null/.test(mobDeathAnim.toString()))return 'kuolema ei nollaa loikkaa';
+      const mv=moveMob.toString();if(!(MOB_LAG_MAX<=.3&&/MOB_LAG_MAX/.test(mv)&&/MOB_SINK_MAX/.test(mv)))return 'maaston seuraus';
+      const t0=playTime,m={lunge:{t:.5,at:t0-1}};return !lungeLive(m)&&lungeLive({lunge:{t:.5,at:playTime}});})()===true);
+    // v3.83 käyttäjä: kalakirjan kultainen laatta vain Ennätysluokasta alkaen, ei 'tuntematon', päivä ilman +1
+    ck('v3.83 laatta vain parhaalle saaliille',(()=>{const src=fbPages.toString();if(typeof fbTopSp!=='function'||!/sp===top/.test(src)||!/Paras saalis/.test(src))return 'fbTopSp/laatta';if(!/b&&!pl\?/.test(src))return 'laatta ja Arvokkain-rivi toistavat';
+      if(/tuntematon'\)/.test(src)||/\?\?0\)\+1/.test(src))return 'tuntematon tai päivä+1';const np=nauPlaqueTick.toString();if(!/\(f\.nm\|\|pName\(\)\)\?/.test(np)||/tuntematon/.test(np))return 'naulakon laatta';return true;})()===true);
+    // v3.83 käyttäjä: koukun irrotuksen punainen alue vaihtelee nykyisestä puolet kapeampaan
+    ck('v3.83 irrotusalue vaihtelee',(()=>{if(typeof hgWidth!=='function'||HG_ZW!==.2||HG_ZW_MIN!==.5)return 'hgWidth/HG_ZW_MIN puuttuu';if(!/hgWidth\(\)/.test(fpUnhookStart.toString())||!/zw:W\.zw/.test(fpUnhookStart.toString()))return 'fpUnhookStart ei arvo leveyttä';
+      let mn=1,mx=0;for(let i=0;i<400;i++){const w=hgWidth().zw;mn=Math.min(mn,w);mx=Math.max(mx,w);}return mn>=.0999&&mx<=.2001&&mn<.12&&mx>.18||`leveys ${mn.toFixed(3)}–${mx.toFixed(3)}`;})()===true);
     ck('vesi',/path\*\.85/.test(WATER_MATS.low.fragmentShader)&&/smoothstep\(1\.5,12\./.test(WATER_MATS.low.fragmentShader));
     {const a=terrCol(0,0,-.1,0,'sea'),b=terrCol(0,0,-7,0,'sea');ck('pohja',b[0]+b[1]+b[2]<(a[0]+a[1]+a[2])*.6);}
     return e.length?'puuttuu: '+e.join(', '):true;});
@@ -1903,6 +1937,18 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     togglePanel('inv');ck('paneeli',!openPanel);const n=ENDG.q.length;msg('Taso 99!','loot');msg('+3 Kivi');ck('jono',ENDG.q.length===n+1);
     END.prev=true;endFinish();END.healT=-1;ENDG.q=[];state=st;ck('palautus',!ENDG.god&&!ENDG.lock&&!ENDG.noSave&&!ENDG.mute&&!END.ph);
     return e.length?'virhe '+e.join(','):true;});
+  t('v3.82 kelalla vahva kala tulee pelkällä kelauksella (nykien), kävelyohje harvoin: 15 %, virkeä kala, kerran / kala, jumissakin kela 50 %',()=>{const e=[];
+    if(!(FPX.WH_P===.15&&FPX.WH_MAX===1&&FPX.WH_STA===.6&&FPX.REEL_WH===.5&&FPX.REEL_JIT>0))e.push('arvot');const f=fpFxStep.toString();if(!/F\.whN>=X\.WH_MAX/.test(f)||!/X\.REEL_JIT/.test(f))e.push('koodi');
+    let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646;};let ok=0,wt=0,tt=0;
+    for(let i=0;i<40;i++){const F=fpFxNew(6,.75,0,12,0,0,true);let L=12,t=0;for(;t<90;t+=1/30){if(fpFxWalk(F))wt+=1/30;const r=fpFxStep(F,{tx:0,tz:0,L,bv:0,virv:true,reel:true,reelV:1.925,give:null,lineKg:3.75,keep:false},1/30,R);L=Math.max(1.2,L+r.dL);if(r.ev)break;if(Math.hypot(F.x,F.z)<1.4){ok++;break;}}tt+=t;}
+    if(ok<38)e.push('pelkkä kelaus ei tuo vahvaa kalaa '+ok+'/40');if(wt/tt>.04)e.push('nuolet liian usein '+Math.round(wt/tt*100)+' %');return e.length?e.join(', '):true;});
+  t('v3.82 vieheen yläpää aina siiman puolella: kelatessa edellä, heitossa ja vajotessa alapää + koukku edellä',()=>{const e=[],b=new THREE.Group(),L=tkLureMesh(TK_LURE.kuparilusikka,.7);b.add(L);const tip={x:20,y:2,z:0},Y=new THREE.Vector3();
+    const run=(f,st)=>{tkLureReset();for(let i=0;i<40;i++){const p=f(i);tkLureOrient(b,L,p[0],p[1],p[2],tip,st,1/30,TK_LURE.kuparilusikka);}Y.set(0,1,0).applyQuaternion(b.quaternion);return Y.clone();};
+    let y=run(i=>[i*.06,0,0],'spin');if(!(y.x>.9))e.push('kelaus: yläpää ei edellä '+y.x.toFixed(2));
+    y=run(i=>[-i*.3,-i*.02,0],'fly');if(!(y.x>.9))e.push('heitto: alapää ei edellä '+y.x.toFixed(2));
+    y=run(i=>[0,-i*.01,0],'spin');if(!(y.y>.9))e.push('vajoaa: yläpää ei ylhäällä '+y.y.toFixed(2));
+    y=run(i=>i<20?[i*.06,0,0]:[1.2-(i-20)*.3,0,0],'spin');if(!isFinite(y.x)||!(y.x>.9))e.push('suunnanvaihto');
+    if(!/_tkT\.dot\(_tkL\)/.test(tkLureOrient.toString()))e.push('siimapuoli puuttuu');return e.length?e.join(', '):true;});
   t('v3.81 kela: vasen kelaa (syöksyssä jarru luistaa, vahva kala jumittaa hetken, raskas raahataan rantaan), onki ennallaan; viehe kallistuu menosuuntaan, vajoaa nopeammin, nelipiikkinen koukku',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646;};
     {const F=fpFxNew(2,.5,0,10,0,0,false);let L=10,dl=0;for(let i=0;i<60;i++){const r=fpFxStep(F,{tx:0,tz:0,L,bv:0,virv:true,reel:true,reelV:1.9,give:null,lineKg:3.75,keep:false},1/30,R);L+=r.dL;dl+=r.dL;}ck('kela tuo',dl<-1&&F.reel&&F.virv);}
@@ -1920,7 +1966,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
      ck('kallistuu menosuuntaan',Y.x>.95);ck('lippa pyörii',spun);ck('koukku laahaa',Math.abs(L.userData.hp.rotation.z)<.5);
      tkLureReset();for(let i=0;i<40;i++)tkLureOrient(b,L,0,0,0,tip,'land',1/30,TK_LURE.valkelippa);Y.set(0,1,0).applyQuaternion(b.quaternion);ck('maassa kyljellään',Math.abs(Y.y)<.1);}
     ck('viehe vajoaa 30 % nopeammin, nousee hitaasti',Math.abs(TK_SINK-.286)<1e-9&&TK_RISE===.3&&/TK_RISE\*dt/.test(fpSpin.toString())&&/E\.x\+=dx\/d\*v\*dt/.test(fpSpin.toString()));
-    {const f=fpPull.toString();ck('kela raahaa raskaan kalan rantaan pelaajaa kohti',FPX.BEACH_K>0&&/const beach=RL&&hold&&heavy/.test(f)&&/&&!beach,/.test(f)&&/if\(beach\)\{const bx=P\.pos\.x-E\.x/.test(f));
+    {const f=fpPull.toString();ck('kela raahaa raskaan kalan rantaan pelaajaa kohti',FPX.BEACH_K>0&&/const beach=RL&&hold&&heavy/.test(f)&&/&&!beach,/.test(f)&&/if\(beach\)\{E\.x=F\.x=bx0;E\.z=F\.z=bz0;const bx=P\.pos\.x-E\.x/.test(f));
+     ck('raahaus: kalan oma liike ei kumoa, varmistus 6 s',FPX.BEACH_MAX===6&&/if\(beach\)\{E\.x=F\.x=bx0/.test(f)&&/FS\.bchT>FPX\.BEACH_MAX\)\{fishLift\(\)/.test(f));
      ck('roska maalla tulee käsin',/FS\.ppx=null;if\(!wet0&&FS\.pt>\.6\)\{FS\.L=/.test(f));}
     return e.length?e.join(', '):true;});
   t('v3.80 Kalmansaarille 3 järveä (suolampi → kaikki 18 kalaa), pelattu aika 60 s välein, uusiutuminen ei pelaajan jälkien päälle',()=>{const e=[];

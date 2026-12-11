@@ -117,6 +117,19 @@ function jPlace(p,t,f,rot,side){const E=jTop(p);if(JFAM(t)==='lad')return{x:E.x,
   const[lx,lz]=jRot(0,-G/2,p.rot),Lx=E.x+lx,Lz=E.z+lz,[ax,az]=jRot(0,-G,rot);
   if(rel===2||rel===6)return{x:Lx+ax,y:E.y,z:Lz+az,d:'käännös 90° – lisää tasanteeksi lattia'};
   const[sx,sz]=jRot(side*G,0,p.rot);return{x:Lx+sx+ax,y:E.y,z:Lz+sz+az,d:'U-käännös – lisää tasanteeksi 2 lattiaa'};}
+/* v3.85 KATON JATKO: kattoon tähdätessä uusi katto viereiseen ruutuun (katsottu sivu) niin, että yhteinen reuna on samalla korkeudella:
+   sivulle samaan tasoon, yläreunasta ylös (sama suunta) tai harjaksi (vastakkainen), alareunasta alas. Korkeus ja kelpaavat kierrot
+   lasketaan pintojen korkeudesta reunan kolmessa pisteessä (roofSurf). Käyttäjän kierto ensin; jatko-tilassa (G) muuten sopivin kierto. */
+function roofSurf(t,lx,lz){const b=bt(t),r=roofRise(t);if(b==='harjakatto')return G/2-Math.abs(lz);if(b==='katto'||b==='katto_loiva')return r*(G/2-lz)/G;return roofCornerH(lx,lz,r,b.indexOf('sisa')>0);}
+function roofHW(px,pz,t,rot,wx,wz){const a=rot*Math.PI/4,c=Math.cos(a),s=Math.sin(a),dx=wx-px,dz=wz-pz;return roofSurf(t,dx*c-dz*s,dx*s+dz*c);}
+function roofJatko(t,hit,rot,auto){const T=hit.piece;if(!T||!PIECES[T.t]||!PIECES[T.t].roof||!PIECES[t].roof||T.rot%2)return null;
+  const dx=hit.pt.x-T.x,dz=hit.pt.z-T.z,ax=Math.abs(dx)>=Math.abs(dz),sx=ax?Math.sign(dx)||1:0,sz=ax?0:Math.sign(dz)||1,Nx=T.x+sx*G,Nz=T.z+sz*G;
+  const ks=[-.45,0,.45].map(k=>[T.x+sx*G/2+(ax?0:k*G),T.z+sz*G/2+(ax?k*G:0)]),hT=ks.map(([x,z])=>T.y+roofHW(T.x,T.z,T.t,T.rot,x,z));
+  const fit=r=>{const d=ks.map(([x,z],i)=>hT[i]-roofHW(Nx,Nz,t,r,x,z)),m=(d[0]+d[1]+d[2])/3;return{r,y:m,err:Math.max(...d.map(v=>Math.abs(v-m)))};};
+  const n8=r=>((r%8)+8)%8,order=[rot,...(auto?[T.rot,T.rot+4,T.rot+2,T.rot+6]:[])].map(n8);let f=null;
+  for(const r of order){if(r%2)continue;const q=fit(r);if(q.err<.05){f=q;break;}}
+  if(!f){if(rot%2)return null;f={r:rot,y:T.y};}if(roofAt(Nx,f.y,Nz))return null;
+  const up=f.y>T.y+.05?'ylös':f.y<T.y-.05?'alas':n8(f.r-T.rot)===4?((hT[0]+hT[1]+hT[2])/3>T.y+.1?'harjaksi':'laaksoksi'):'samaan tasoon';return{x:Nx,y:f.y,z:Nz,rot:f.r,d:'katto jatkuu '+up};}
 function jFree(p,fam){const E=jTop(p);return !pieces.some(q=>q!==p&&JFAM(q.t)===fam&&Math.abs(q.y-E.y)<.3&&dist2(q.x,q.z,E.x,E.z)<(fam==='lad'?.3:3)**2);}
 function jatkoFind(t,hit,wide){const fam=JFAM(t);if(!fam)return null;let best=null,bd=(wide?3:1.3)**2;
   for(const p of pieces){if(JFAM(p.t)!==fam)continue;const E=jTop(p),d=(E.x-hit.pt.x)**2+.5*(E.y-hit.pt.y)**2+(E.z-hit.pt.z)**2;if(d<bd&&jFree(p,fam)){bd=d;best=p;}}
@@ -148,6 +161,7 @@ function updateGhost(){
   // Maahan tähdätessä viereinen lattia määrää ruudukon paikan ja korkeuden.
   if(!hit.piece){let best=null,bd=(1.6*G)**2;for(const p of pieces){if(!isFloor(p))continue;const d=dist2(p.x,p.z,hx,hz);if(d<bd&&Math.abs(terrainH(hx,hz)-p.y)<1.6){bd=d;best=p;}}if(best){ox=best.x-G/2;oz=best.z-G/2;yAlign=best.y;}}
   else if(isFloor(hit.piece)){ox=hit.piece.x-G/2;oz=hit.piece.z-G/2;}
+  else{[ox,oz]=gridOrigin(hx,hz);}   // v3.85 seinään/kalusteeseen tähdätessä lähimmän lattian ruudukko (ennen maailman origo)
   const cell=(v,o)=>Math.floor((v-o)/G)*G+G/2+o,edge=(v,o)=>Math.round((v-o)/G)*G+o,half=(v,o)=>Math.round((v-o)/(G/2))*(G/2)+o,fr=v=>Math.round(v*4)/4;
   const baseY=hit.n.y>.6?hit.pt.y:(hit.piece?hit.piece.y:hit.pt.y);
   const gcell=a=>{const v=a==='x'?hx:hz,o=a==='x'?ox:oz;return m1?r1(v):hf?half(v,o):cell(v,o);};
@@ -160,9 +174,11 @@ function updateGhost(){
   if(jt){if(JK.tgt!==jt){JK.tgt=jt;buildRot=rot=jt.rot;if(bt(jt.t)===bt(t)&&def.poses&&poseOf(t)!==(jt.f||0)){buildPose=jt.f||0;setBuildSel(t);ghost.visible=true;}}
     const E=jTop(jt),[sx,sz]=jRot(1,0,jt.rot),side=Math.sign((hx-E.x)*sx+(hz-E.z)*sz)||1;jp=jPlace(jt,t,poseOf(t),rot,side);if(jp)JK.desc=jp.d;}
   else JK.tgt=null;
-  const lw=!jp&&hit.piece?ladderWall(t,hit,poseOf(t),mode==='vapaa'):null;
-  const es=!jp&&!lw&&hit.piece&&mode!=='vapaa'?smartSnap(t,rot,poseOf(t),hit,mode==='reuna',gcell):null;
+  const rj=!jp&&!P.inDun&&def.roof&&hit.piece&&mode!=='vapaa'?roofJatko(t,hit,rot,mode0==='jatko'):null;if(rj){JK.tgt=hit.piece;JK.desc=rj.d;}
+  const lw=!jp&&!rj&&hit.piece?ladderWall(t,hit,poseOf(t),mode==='vapaa'):null;
+  const es=!jp&&!rj&&!lw&&hit.piece&&mode!=='vapaa'?smartSnap(t,rot,poseOf(t),hit,mode==='reuna'||(mode0==='jatko'&&isFloorT(t)&&isFloorT(hit.piece.t)),gcell):null;
   if(jp){x=jp.x;z=jp.z;y=jp.y;}
+  else if(rj){x=rj.x;z=rj.z;y=rj.y;rot=rj.rot;}
   else if(lw){x=lw.x;z=lw.z;y=lw.y;rot=lw.rot;}
   else if(es){x=es.x;z=es.z;y=es.y;if(es.rot!==undefined)rot=es.rot;}
   else if(mode==='vapaa'){x=fr(hx);z=fr(hz);y=hit.piece?baseY:def.snap==='floor'?Math.round(baseY*4)/4+.1:def.snap==='cell'?baseY:terrainH(x,z);}
@@ -177,14 +193,27 @@ function updateGhost(){
     y=hit.piece?baseY:yAlign!==null?yAlign:Math.min(terrainH(x-G/2,z),terrainH(x+G/2,z),terrainH(x,z-G/2),terrainH(x,z+G/2))-.05;
     // Seinä ja ovi asettuvat viereisen lattian pintaan, ettei aukko jää lattiaa matalammaksi.
     const fl=floorAtEdge(x,z,y);if(fl!==null)y=fl;}
-  else{if(m1){x=r1(hx);z=r1(hz);}else if(hf){x=half(hx,ox);z=half(hz,oz);}else if(def.col){x=edge(hx,ox);z=edge(hz,oz);}else{x=cell(hx,ox);z=cell(hz,oz);}y=hit.piece?baseY:terrainH(x,z);}
+  else{if(m1){x=r1(hx);z=r1(hz);}else if(hf){x=half(hx,ox);z=half(hz,oz);}else if(def.col){x=edge(hx,ox);z=edge(hz,oz);}else{const pn=hit.piece&&Math.abs(hit.n.y)<.5?.3:0;x=cell(hx+hit.n.x*pn,ox);z=cell(hz+hit.n.z*pn,oz);}y=hit.piece?baseY:terrainH(x,z);
+    if(mode==='ruudukko'&&!def.col&&!def.water&&!P.inDun){const fw=furnWallSnap(t,rot,poseOf(t),x,y,z,hx,hz);if(fw){x=fw.x;z=fw.z;}}}
   if(P.inDun&&!hit.piece){x=Math.round(hx*4)/4;z=Math.round(hz*4)/4;y=DUN.y;}   // v1.99: ulottuvuudessa vapaa sijoitus lattialle
-  if(!P.inDun&&!jp&&!lw&&(vMode||m3)){const ref=hit.piece?hit.piece.y:0;y=es?y+buildLift*VSTEP:ref+Math.round((y-ref)/VSTEP)*VSTEP+buildLift*VSTEP;}
+  if(!P.inDun&&!jp&&!rj&&!lw&&(vMode||m3)){const ref=hit.piece?hit.piece.y:0;y=es?y+buildLift*VSTEP:ref+Math.round((y-ref)/VSTEP)*VSTEP+buildLift*VSTEP;}
   ghost.position.set(x,y,z);ghost.rotation.y=rot*Math.PI/4;ghostPos={x,y,z};ghostRot=rot;
   ghostOk=validPlace(t,x,y,z,rot,poseOf(t));
   const m=ghostOk?MAT.ghostOk:MAT.ghostBad;ghost.traverse(o=>{if(o.isMesh)o.material=m;});
   const step=m1?1:hf?G/2:G,go=m1?0:1;updateGrid(mode==='ruudukko'||hf||m1||m3,go*ox+Math.round((x-go*ox)/step)*step,y,go*oz+Math.round((z-go*oz)/step)*step);
 }
+// v3.85 kaluste seinää vasten: ruudukkotilassa ruudun reunaa (≤ FW_EDGE·G) tähdätessä osa siirtyy tasan reunan seinää vasten (nurkassa molempiin).
+const FW_EDGE=.32,FW_GAP=.02;
+function furnWallSnap(t,rot,pose,x,y,z,hx,hz){if(rot%2)return null;const NB=unionBox(worldBoxes(t,0,0,0,rot,pose)),out={x,z,n:0};
+  for(const ax of ['x','z']){const c=ax==='x'?x:z,h=ax==='x'?hx:hz,s=h>=c?1:-1,E=c+s*G/2;if(Math.abs(h-E)>FW_EDGE*G)continue;
+    const o=ax==='x'?z:x;let face=null;
+    for(const p of pieces){const pd=PIECES[p.t];if(!pd||pd.snap!=='wall'||bt(p.t)==='ovi'||/^tikkaat/.test(bt(p.t))||Math.abs(p.y-y)>WH)continue;
+      for(const b of worldBoxes(p.t,p.x,p.y,p.z,p.rot,p.f||0)){const lo=ax==='x'?b.minX:b.minZ,hi=ax==='x'?b.maxX:b.maxZ,ol=ax==='x'?[b.minZ,b.maxZ]:[b.minX,b.maxX];
+        if(b.maxY<y+.3||b.minY>y+1)continue;if(Math.min(ol[1],o+G/2)-Math.max(ol[0],o-G/2)<.3)continue;
+        const f=s>0?lo:hi;if(Math.abs(f-E)>.45||Math.abs((lo+hi)/2-E)>.45)continue;if(face===null||(s>0?f<face:f>face))face=f;}}
+    if(face===null)continue;const v=s>0?face-NB[ax==='x'?'maxX':'maxZ']-FW_GAP:face-NB[ax==='x'?'minX':'minZ']+FW_GAP;
+    if(Math.abs(v-c)>G/2)continue;out[ax]=v;out.n++;}
+  return out.n?out:null;}
 function floorAtEdge(x,z,y){let best=null;for(const p of pieces){if(!isFloor(p))continue;if(Math.abs(p.y-y)>1.3)continue;if(dist2(p.x,p.z,x,z)<=(G/2+.05)**2&&(best===null||p.y>best))best=p.y;}return best;}
 let lastInvalid='';
 function validPlace(t,x,y,z,rot,f=0){

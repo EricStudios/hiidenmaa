@@ -113,15 +113,17 @@ function tkTrebleMesh(sc){const g=new THREE.Group(),M=tkMat('lhk',0x1d1f22,{meta
 /* v3.81 käyttäjä: HEITETTY VIEHE kallistuu liikkeen mukaan – yläpää (siiman solmu) menosuuntaan (lento, kelaus, vajoaminen siiman varassa), maassa kyljellään.
    Kelatessa lepatus lajin mukaan: lippa pyörii, lusikka lepattaa ja välillä pyörähtää ympäri, vaappu vipattaa, jigi heiluu. Koukku (hp) heilahtaa jousena perässä
    ja riippuu painovoiman suuntaan. Kutsu fish.js fishMeshUpd. */
-const TKO={px:null,py:0,pz:0,d:new THREE.Vector3(0,1,0),roll:0,spinT:0,ax:0,az:0,vx:0,vz:0,t:0},_tkT=new THREE.Vector3(),_tkX=new THREE.Vector3(),_tkZ=new THREE.Vector3(),_tkUp=new THREE.Vector3(0,1,0),
+const TKO={px:null,py:0,pz:0,d:new THREE.Vector3(0,1,0),roll:0,spinT:0,ax:0,az:0,vx:0,vz:0,t:0},_tkT=new THREE.Vector3(),_tkL=new THREE.Vector3(),_tkX=new THREE.Vector3(),_tkZ=new THREE.Vector3(),_tkUp=new THREE.Vector3(0,1,0),
   _tkM=new THREE.Matrix4(),_tkQ=new THREE.Quaternion(),_tkQr=new THREE.Quaternion(),_tkG=new THREE.Vector3(),_tkD0=new THREE.Vector3();
 function tkLureReset(){TKO.px=null;TKO.roll=0;TKO.spinT=0;TKO.ax=TKO.az=TKO.vx=TKO.vz=0;TKO.d.set(0,1,0);}
 function tkLureOrient(b,L,x,y,z,tip,st,dt,U){if(!(dt>0)){b.position.set(x,y,z);return;}const O=TKO;O.t+=dt;
   if(O.px==null){O.px=x;O.py=y;O.pz=z;}const vx=(x-O.px)/dt,vy=(y-O.py)/dt,vz=(z-O.pz)/dt,sp=Math.hypot(vx,vy,vz);O.px=x;O.py=y;O.pz=z;b.position.set(x,y,z);
   const land=st==='land';
   if(land)_tkT.set(tip.x-x,0,tip.z-z);else if(st==='hang'||st==='unhook')_tkT.set(tip.x-x,tip.y-y,tip.z-z);
-  else if(sp>.25&&sp<60)_tkT.set(vx,vy,vz);else _tkT.set((tip.x-x)*.3,Math.max(.5,tip.y-y),(tip.z-z)*.3);   // hidas: siima pitää yläpään ylhäällä
-  if(_tkT.lengthSq()<1e-8)_tkT.set(0,1,0);_tkT.normalize();_tkD0.copy(O.d);O.d.lerp(_tkT,kExp(st==='fly'?14:9,dt)).normalize();
+  else if(sp>.25&&sp<60){_tkL.set(tip.x-x,tip.y-y,tip.z-z);if(_tkL.lengthSq()<1e-6)_tkL.set(0,1,0);_tkL.normalize();_tkT.set(vx/sp,vy/sp,vz/sp);const dd=_tkT.dot(_tkL),s=(dd<0?-1:1)*Math.max(.75,Math.min(1,Math.abs(dd)*3));
+    _tkT.multiplyScalar(s).addScaledVector(_tkL,1-Math.abs(s));}   /* v3.82 yläpää siiman puolella: kelatessa (kohti kärkeä) yläpää edellä, heitossa ja vajotessa alapää + koukku edellä, liike painaa vähintään 75 %, loput siiman suuntaan */
+  else _tkT.set((tip.x-x)*.3,Math.max(.5,tip.y-y),(tip.z-z)*.3);   // hidas: siima pitää yläpään ylhäällä
+  if(_tkT.lengthSq()<1e-8)_tkT.set(0,1,0);_tkT.normalize();_tkD0.copy(O.d);O.d.lerp(_tkT,kExp(st==='fly'?14:9,dt));if(O.d.lengthSq()<1e-4)O.d.set(0,1,0);O.d.normalize();   /* vastakkainen käännös ei mene nollaan */
   // kanta: y = menosuunta, z = lappeen normaali mahdollisimman ylöspäin (lusikka liukuu lappeellaan, maassa kyljellään)
   _tkZ.copy(_tkUp).addScaledVector(O.d,-O.d.dot(_tkUp));if(_tkZ.lengthSq()<1e-4){_tkZ.set(tip.x-x,0,tip.z-z);_tkZ.addScaledVector(O.d,-O.d.dot(_tkZ));}if(_tkZ.lengthSq()<1e-6)_tkZ.set(1,0,0);_tkZ.normalize();
   _tkX.crossVectors(O.d,_tkZ).normalize();_tkZ.crossVectors(_tkX,O.d).normalize();_tkM.makeBasis(_tkX,O.d,_tkZ);_tkQ.setFromRotationMatrix(_tkM);

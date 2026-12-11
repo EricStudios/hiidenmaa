@@ -313,7 +313,7 @@ const LUNGE={c:.3,l:.36,r:.3},SHORE_CALM=3;
 /* v2.99 käyttäjä: hiidenkarhun loikka 50 % pidemmälle samassa ajassa (HK_LUNGE: aloitusmatka ja nopeuskatto × 1,5) ja se lyö loikassa vain eteensä
    ja alleen (pelaaja edessä f > .4 tai rungon alla). Hiidenkarhu kaataa myös aarnipuut (fellAhead). */
 const HK_LUNGE=1.5,lungeK=m=>m.type==='hiidenkarhu'?HK_LUNGE:1;
-function bearLunge(m,dt,dx,dz,dist){const L=m.lunge,d=m.def;L.t+=dt;const t=L.t,c=LUNGE.c,lp=c+LUNGE.l;
+function bearLunge(m,dt,dx,dz,dist){const L=m.lunge,d=m.def;L.t+=dt;L.at=playTime;/* v3.84 tuoreusleima: asento vain kun loikka päivittyy (lungeLive) */const t=L.t,c=LUNGE.c,lp=c+LUNGE.l;
   if(t<c){m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),kExp(10,dt));return[0,0,0];}
   if(t<lp){if(!L.v)L.v=clamp((dist-d.range*.55)/LUNGE.l,2,15*lungeK(m));
     if(!L.hit&&t>=c+LUNGE.l*.72){L.hit=1;tgSnd(m,'huitaisu');
@@ -322,6 +322,10 @@ function bearLunge(m,dt,dx,dz,dist){const L=m.lunge,d=m.def;L.t+=dt;const t=L.t,
     return[dx,dz,dist>d.range*.5?L.v:0];}
   if(t<lp+LUNGE.r)return[0,0,0];
   m.lunge=null;m.atkCd=d.cd*1.4;return[0,0,0];}
+/* v3.84 käyttäjä: hiidenkarhu jäi loikka-asentoon ilmaan. Asento piirrettiin aina kun m.lunge oli olemassa, vaikka jokin muu haara
+   (tönäisy, auringossa syttyminen, kuolema) ohitti bearLungen → aika jäätyi kaaren keskelle. Nyt asento vain, jos loikka päivittyi
+   juuri (LUNGE_LIVE s), muuten loikka päättyy ja asento nollautuu. KORJAUKSET 143. */
+const LUNGE_LIVE=.15,lungeLive=m=>!!(m.lunge&&playTime-(m.lunge.at??-9)<LUNGE_LIVE);
 // asento: kyyristys (takajalat koukkuun, peräpää alas) → loikka (takajalat ojentuvat taakse, kaari, toinen etukäpälä nousee ja lyö) → palautuminen
 function bearLungePose(m,f){const L=m.lunge,t=L.t,c=LUNGE.c,lp=c+LUNGE.l,s=f.s||1,lg=f.legs;let w,y,px,h,hk,f0,f1,k1;
   if(t<c){w=sstep(0,c,t);y=-.14*s;px=-.14;h=-.5;hk=-1.05;f0=-.25;f1=-.25;k1=.3;}
@@ -401,6 +405,7 @@ function sunBurnAI(m,dt){const d=m.def;
 // v3.27 suunta vesirajalta kuivalle maalle: 16 suuntaa, 3 m päässä maata (ja 1,5 m), lähinnä nykyisen vastasuuntaa
 function shoreDir(m){const back=m.yaw+Math.PI;let best=back,bs=-1e9;for(let i=0;i<16;i++){const a=back+i/16*TAU,sx=Math.sin(a),sz=Math.cos(a);
     const h1=terrainH(m.pos.x+sx*1.5,m.pos.z+sz*1.5),h3=terrainH(m.pos.x+sx*3,m.pos.z+sz*3);if(h1<-.6)continue;const sc=Math.min(h1,h3)*.5-Math.abs(Math.atan2(Math.sin(a-back),Math.cos(a-back)));if(sc>bs){bs=sc;best=a;}}return best;}
+const MOB_DOWN_K=25,MOB_LAG_MAX=.25,MOB_SINK_MAX=.12;   // v3.84 maaston seuraus (moveMob)
 function moveMob(m,tx,tz,spd,dt){
   spd*=MOB_SPD;
   // v0.83: Aarnimetsässä hirviöt ovat vihaisia ja liikkuvat 20 % nopeammin (biomi tarkistetaan sekunnin välein)
@@ -430,7 +435,10 @@ function moveMob(m,tx,tz,spd,dt){
     tgSnd(m,hv?'tormays_raskas':'tormays_kevyt',{g:'tormaykset',p:hv?clamp(tgSize(m)*1.1,.75,1.05):clamp(tgSize(m),.85,1.3),v:clamp(spd0/6,.55,1)});}}
   // stuck at player's buildings -> attack them
   if(m.state==='chase'&&spd>0&&moved<spd*dt*.3){m.stuck+=dt;if(m.stuck>.8&&m.atkCd<=0){const c=_hitl.find(c=>c.owner&&c.owner.t&&PIECES[c.owner.t]);if(c){damagePiece(c.owner,m.def.dmg,'mob');m.atkCd=m.def.cd;m.anim=.4;if(c.owner.t==='aita'){damageMob(m,6,'pierce',-(c.owner.x-m.pos.x),-(c.owner.z-m.pos.z));}}}}else m.stuck=0;
-  const g=groundAt(m.pos.x,m.pos.z,m.def.r,m.pos.y);m.pos.y=lerp(m.pos.y,Math.max(g,m.dun?DUN.y:-1.4),kExp(10,dt));
+  /* v3.84 käyttäjä (maasto vs. animaatio): alamäessä keho jäi jopa 0,76 m ilmaan (pehmennys kExp 10). Nyt alas MOB_DOWN_K ja enintään
+     MOB_LAG_MAX m maan yläpuolelle; ylös pehmeästi kuten ennen (kivet ja askelmat), mutta ei maaston sisään yli MOB_SINK_MAX m. */
+  const g=Math.max(groundAt(m.pos.x,m.pos.z,m.def.r,m.pos.y),m.dun?DUN.y:-1.4);
+  if(m.pos.y>g){m.pos.y=Math.min(lerp(m.pos.y,g,kExp(MOB_DOWN_K,dt)),g+MOB_LAG_MAX);}else{m.pos.y=lerp(m.pos.y,g,kExp(10,dt));if(!m.dun)m.pos.y=Math.max(m.pos.y,Math.max(terrainH(m.pos.x,m.pos.z),-1.4)-MOB_SINK_MAX);}
   m.speedNow=moved/dt;
 }
 function animMob(m,dt){
@@ -456,7 +464,7 @@ function animMob(m,dt){
     if(f.animal){for(const l of f.legs){const a=l.rotation.x,kn=l.userData.knee;kn.rotation.x=l.userData.front?.05+Math.max(0,a)*1.1:-.05-Math.max(0,-a)*1.1;}if(f.tail)f.tail.rotation.y=Math.sin(playTime*(m.state==='chase'?9:3)+m.walkPh)*.25;}f.head.rotation.x=m.wind>0?-.5:(m.atkCd>m.def.cd-.2?.4:0);
     if(f.nk){const on=playTime-(m.hdT??-9)<.25;m.hdK=lerp(m.hdK||0,on?1:0,kExp((on?2.2:3.5),dt));const k=m.hdK>.002?sstep(0,1,m.hdK):0;f.nk.rotation.x=k*(m.hdA||0);f.head.rotation.x+=k*(NK_HP-(m.hdA||0));
       const R=f.nkRig,e=R.E*k;f.head.position.set(0,R.hy+R.uy*e,R.hz+R.uz*e);const nt=R.nt;if(nt){nt.scale.y=(R.len+e)/R.len;nt.position.set(0,R.ty0+R.uy*e/2,R.tz0+R.uz*e/2);}}   // kaula venyy
-    if(m.lunge&&m.state==='chase'&&!m.dead&&f.animal)bearLungePose(m,f);else{if(m.lunge&&m.state!=='chase')m.lunge=null;if(f.lgPose){f.lgPose=0;f.g.rotation.x=0;}}}   // v2.25 karhun syöksy   // v2.24 kaula alas (headDown)
+    if(m.lunge&&m.state==='chase'&&!m.dead&&f.animal&&lungeLive(m))bearLungePose(m,f);else{if(m.lunge&&(m.state!=='chase'||m.dead||!lungeLive(m)))m.lunge=null;if(f.lgPose){f.lgPose=0;f.g.rotation.x=0;}}}   // v2.25 karhun syöksy   // v2.24 kaula alas (headDown)
   if(m.eyeFx)animEyes(m,dt);
   if(m.anim>0)m.anim-=dt;
 }

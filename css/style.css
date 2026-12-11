@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'3.81';
+:root{--css-v:'3.85';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1229,7 +1229,7 @@ body:not(.showBH) #menu .mbtn.bhUsed small.bh,body:not(.showBH) #menu .mbtn.bhUs
 #nameDlg .ndH{font-size:11.5px;opacity:.7;margin-top:8px}@keyframes ndBlink{50%{opacity:0}}
 /* v3.27 kalakirjan palkintolaatta ja kohon syvyys pöydällä */
 .fbPlaque{margin:6px auto 8px;max-width:92%;padding:5px 10px;border-radius:4px;background:linear-gradient(160deg,#e8c25a,#a8801e);color:#2a1c06;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,240,180,.6),0 2px 5px rgba(0,0,0,.35)}
-.fbPlaque b{display:block;font-size:13px}.fbPlaque span{font-size:11.5px}
+.fbPlaque b{display:block;font-size:13px}.fbPlaque span{display:block;font-size:11.5px}
 .fbF li{margin:5px 0;line-height:1.35}
 .tkDepth{margin:8px 0 4px;padding:6px 8px;background:rgba(0,0,0,.22);border-left:3px solid #7ab8d8}.tkDepth div{display:flex;align-items:center;gap:8px;margin:4px 0}.tkDepth b{min-width:54px;text-align:center}
 

@@ -173,7 +173,7 @@ function fpSpin(dt){const hold=mouseL&&locked&&state==='play',E=FS.E,R=FS.rod,U=
    fpFxStep on puhdas (ei pelin globaaleja): docs/testit/vasytys_sim.mjs ajaa saman tekstin simulaatiossa. */
 const FPX={LINE_KG:3,LIFT_KG:1.6,DRAG_T:.8,DRAG_K:.45,TIRED:.12,HARD_P:.85,WALK_V:4.6,PRE_T:.55,PRE_T0:1,RUN_DR:.085,TOW_DR:.012,GIVE:5,
   STRAIN_K:2.8,STRAIN_MAX:2,STRAIN_DEC:.7,HOOK_TEAR:.3,LOWER_V:.7,HAND_V:2.4,BTN:0,
-  REEL_SHAKE:.15,REEL_PRE:.3,REEL_WH:.25,REEL_TOW:1.2,REEL_RUNK:1.2,WH_P:.5,WH_T:[1.2,2],BEACH_K:.6};   // v3.81 kela: ravistus/varoitus/jumi hidastavat kelausta, kelaus väsyttää kuin kävely, vahva kala jumittaa (WH_P) hetken
+  REEL_SHAKE:.15,REEL_PRE:.3,REEL_WH:.5,REEL_TOW:1.2,REEL_RUNK:1.2,WH_P:.15,WH_T:[1.2,2],WH_STA:.6,WH_MAX:1,REEL_JIT:.45,BEACH_K:.6,BEACH_MAX:6};   // v3.81 kela: ravistus/varoitus/jumi hidastavat kelausta, kelaus väsyttää kuin kävely, vahva kala jumittaa (WH_P) hetken
 function fpWrap(a){return Math.atan2(Math.sin(a),Math.cos(a));}
 function fpTurn(a,b,m){const d=fpWrap(b-a);return a+Math.max(-m,Math.min(m,d));}
 function fpFxNew(kg,S,x,z,tx,tz,hard){return {x,z,h:Math.atan2(x-tx,z-tz),mode:hard?'pre':'rest',mt:hard?FPX.PRE_T0:.4,sta:1,T:0,strain:0,t:0,kg,S,sp:0,tw:0,slip:0,hard:!!hard};}
@@ -188,7 +188,7 @@ function fpFxStep(F,I,dt,R){const X=FPX,S=F.S,H=F.hard;F.t+=dt;let dx=F.x-I.tx,d
     else if(F.mode==='run')m=p<.35?'shake':'rest';else if(F.mode==='shake')m=p<.3?'pre':'rest';else m=p<.5+.3*S?'pre':'shake';
     F.mode=m;F.mt=m==='pre'?X.PRE_T:m==='run'?(1+R()*1.2)*(.8+.6*S):m==='shake'?.4+R()*.5:(1.4+R()*1.6)*(1.2-.4*S);
     if(m==='run')F.h=out+(R()<.5?-1:1)*(.2+R()*.9);
-    if(I.virv&&H&&m==='rest'&&F.sta>.4&&R()<X.WH_P)F.wh=X.WH_T[0]+R()*(X.WH_T[1]-X.WH_T[0]);else if(m!=='rest')F.wh=0;}   // v3.81 vain kelalla: vahva kala jumittaa → hetki taaksepäin kävelyä
+    if(I.virv&&H&&m==='rest'&&F.sta>X.WH_STA&&!(F.whN>=X.WH_MAX)&&R()<X.WH_P){F.wh=X.WH_T[0]+R()*(X.WH_T[1]-X.WH_T[0]);F.whN=(F.whN||0)+1;}else if(m!=='rest')F.wh=0;}   // v3.81 vain kelalla: vahva kala jumittaa → hetki taaksepäin kävelyä (v3.82 harvoin: 15 %, virkeä kala, kerran / kala)
   const run=F.mode==='run',vMax=run?(1+2.6*S)*(.4+.6*F.sta):F.mode==='shake'?.2:F.mode==='roll'?0:.25;
   if(F.mode==='pre')F.h=fpTurn(F.h,out,1.6*dt);else if(F.mode==='rest')F.h+=(R()-.5)*dt;
   F.sp+=(vMax-F.sp)*(1-Math.exp(-4*dt));
@@ -200,7 +200,7 @@ function fpFxStep(F,I,dt,R){const X=FPX,S=F.S,H=F.hard;F.t+=dt;let dx=F.x-I.tx,d
   if(rl)Tt=Math.max(Tt,!H?.18+.15*sh:run?X.DRAG_T+.1:F.mode==='roll'?.12:(.25+.35*k*F.sta)*(F.wh>0?1.3:1)+.15*sh)+(w>.2?.08:0);   // v3.81 kelaus kiristää; syöksyssä jarru luistaa
   F.slip=0;if(I.virv&&Tt>X.DRAG_T){Tt=X.DRAG_T+(Tt-X.DRAG_T)*X.DRAG_K;F.slip=1;}   // jarru luistaa: siima ulos
   let dL=0;if(r>I.L){if(F.slip||H&&run)dL=Math.min(r-I.L,I.give==null?1e9:Math.max(0,I.give));const Lm=I.L+dL;if(r>Lm){nx=I.tx+ux*Lm;nz=I.tz+uz*Lm;r=Lm;}}   // syöksy vie siimaa (onki enintään GIVE m)
-  if(rl&&!F.slip)dL-=I.reelV*(F.mode==='roll'?1:F.mode==='shake'?X.REEL_SHAKE:F.mode==='pre'?X.REEL_PRE:run?0:F.wh>0?X.REEL_WH:1-(H?.4:.35)*S*F.sta)*dt;   // v3.81 kela tuo siimaa (ei, kun jarru luistaa)
+  if(rl&&!F.slip)dL-=I.reelV*(F.mode==='roll'?1:F.mode==='shake'?X.REEL_SHAKE:F.mode==='pre'?X.REEL_PRE:run?0:F.wh>0?X.REEL_WH:(1-(H?.4:.35)*S*F.sta)*(H?1-X.REEL_JIT*Math.abs(Math.sin(F.t*2.6+Math.sin(F.t*.9)*2)):1))*dt;   // v3.81 kela tuo siimaa (ei, kun jarru luistaa); v3.82 vahva kala tulee nykien (REEL_JIT), jumissakin 50 %
   F.x=nx;F.z=nz;F.T+=(Tt-F.T)*(1-Math.exp(-10*dt));
   if(H&&F.T>1){F.strain+=Math.min(X.STRAIN_MAX,(F.T-1)*X.STRAIN_K+.25)*dt;if(F.strain>=1)return {ev:!I.keep&&R()<X.HOOK_TEAR?'tear':'snap',dL};}else F.strain=Math.max(0,F.strain-X.STRAIN_DEC*dt);
   if(F.mode!=='roll'){F.sta-=dt*((run?X.RUN_DR*(rl&&F.slip?1+X.REEL_RUNK:1):F.mode==='shake'?X.RUN_DR*.4:0)/(.7+.6*S)+X.TOW_DR*Math.max(w,rl?X.REEL_TOW:0)*(H?1:4));   /* v3.81 jarrua vastaan syöksyvä kala väsyy nopeammin */F.sta=Math.max(0,Math.min(1,F.sta));}
@@ -234,7 +234,7 @@ function fpHard(){const sp=FS.sp;if(!FISH_B[sp]||typeof fishValue!=='function')r
 function fpStr(){const B=FISH_B[FS.sp];if(!B)return .2;const kq=clamp((FS.kg-B.kg[0])/(B.kg[1]-B.kg[0]),0,1);return clamp(.15*FISH_DEF[FS.sp].k+.55*kq+(B.big?.15:0),0,1);}
 /* v3.40 käyttäjä: ISKU PEHMEÄKSI – koho nykäisee kohti vapaa (FP_STRIKE_J m) ja painuu, siima kiristyy pehmeästi FP_STRIKE_T:n aikana, kala häivyttyy kohon kohdalle ja alkaa rimpuilla */
 const FP_STRIKE_T=.45,FP_STRIKE_J=.55;
-function fpPullStart(){const E=FS.E||{x:FS.bx,y:water.position.y,z:FS.bz};FS.E=E;FS.sk0=playTime;FS.bob0={x:E.x,z:E.z};FS.H0={x:E.x,z:E.z};FS.pt=0;FS.loose=0;FS.S=fpStr();FS.ph=Math.random()*6;FS.lift=0;FS.T=0;FS.fyaw=null;FS.froll=null;FS.ppx=null;FS.hard=fpHard();FS.fx=FISH_B[FS.sp]?fpFxNew(FS.kg,FS.S,E.x,E.z,P.pos.x,P.pos.z,FS.hard):null;   /* v3.54 väsytysmalli, v3.59 haastava kala */
+function fpPullStart(){const E=FS.E||{x:FS.bx,y:water.position.y,z:FS.bz};FS.E=E;FS.sk0=playTime;FS.bob0={x:E.x,z:E.z};FS.H0={x:E.x,z:E.z};FS.pt=0;FS.bchT=0;FS.loose=0;FS.S=fpStr();FS.ph=Math.random()*6;FS.lift=0;FS.T=0;FS.fyaw=null;FS.froll=null;FS.ppx=null;FS.hard=fpHard();FS.fx=FISH_B[FS.sp]?fpFxNew(FS.kg,FS.S,E.x,E.z,P.pos.x,P.pos.z,FS.hard):null;   /* v3.54 väsytysmalli, v3.59 haastava kala */
   {const t=fpTip();FS.L=Math.max(FP_TETHER_MIN,Math.hypot(E.x-t.x,E.y-t.y,E.z-t.z));FS.Lmax=FS.L+FPX.GIVE;}   // v3.29 siiman pituus koukkuun tarttuessa (kiinteä; virvelillä kelaus lyhentää)
   if(FISH_B[FS.sp]){fpFishDrop();const L=fpFishLen(FS.sp,FS.kg),m=tkFishMesh(FS.sp,L);fpFadeMats(m,0);scene.add(m);FS.fm=m;FS.fa=0;}
   if(FISH_B[FS.sp]&&FS.rod&&FS.rod.reel&&typeof tkHintOnce==='function'&&tkHintOnce('kelaus'))msg('Pidä vasen pohjassa: kela tuo kalan. Älä kävele, kun kala syöksyy.');}   // v3.81 kelan ohje kerran   // v3.40 koho näkyy iskun ajan (fishMeshUpd)
@@ -256,10 +256,11 @@ function fpPull(dt){const E=FS.E,tip=fpTip(),RL=!!(FS.rod&&FS.rod.reel),hold=(RL
   if(fish&&wet0&&FS.fx){const F=FS.fx,Lh=Math.sqrt(Math.max(.04,Le*Le-dy0*dy0));F.x=E.x;F.z=E.z;
     let bv=0;{const ux=P.pos.x-E.x,uz=P.pos.z-E.z,ud=Math.hypot(ux,uz)||1;if(FS.ppx!=null&&dt>1e-4)bv=((P.pos.x-FS.ppx)*ux+(P.pos.z-FS.ppz)*uz)/ud/dt;FS.ppx=P.pos.x;FS.ppz=P.pos.z;}   // v3.59 nopeus poispäin kalasta
     const beach=RL&&hold&&heavy&&FS.pt>FP_STRIKE_T&&F.mode!=='run'&&F.mode!=='pre'&&FS.L<=Math.max(FP_TETHER_MIN,dy0+.45)+.3;   /* v3.81 siima lyhimmillään: kela raahaa raskaan kalan rantaan (KORJAUKSET 142) */
-    F.land=false;const R=fpFxStep(F,{tx:tip.x,tz:tip.z,L:Lh,bv,virv:!!RL,reel:RL&&hold&&FS.pt>FP_STRIKE_T&&!beach,reelV:RL?TK_REEL_V*FS.rod.reel.spd*1.4:0,give:RL?null:(FS.Lmax||FS.L)-FS.L,lineKg:fpLineKg(),keep:!!FS.rod.keep},dt,Math.random);   /* v3.81 kela: vasen pohjassa kelaa */
+    const bx0=E.x,bz0=E.z;F.land=false;const R=fpFxStep(F,{tx:tip.x,tz:tip.z,L:Lh,bv,virv:!!RL,reel:RL&&hold&&FS.pt>FP_STRIKE_T&&!beach,reelV:RL?TK_REEL_V*FS.rod.reel.spd*1.4:0,give:RL?null:(FS.Lmax||FS.L)-FS.L,lineKg:fpLineKg(),keep:!!FS.rod.keep},dt,Math.random);   /* v3.81 kela: vasen pohjassa kelaa */
     E.x=F.x;E.z=F.z;FS.T=F.T;FS.S=FS.S||.3;if(R.dL){FS.L=Math.max(FP_TETHER_MIN,FS.L+R.dL);Le=LeF();}
     if(R.ev){fpFightEnd(R.ev);return;}fpFightFx(dt,F,hold);
-    if(beach){const bx=P.pos.x-E.x,bz=P.pos.z-E.z,bd=Math.hypot(bx,bz)||1,v=Math.min(Math.max(0,bd-.6),TK_REEL_V*FS.rod.reel.spd*FPX.BEACH_K*dt);E.x+=bx/bd*v;E.z+=bz/bd*v;}}   /* v3.81 kelalla raskas kala raahataan siiman lyhimmästä rantaan pelaajaa kohti – ei kärkeä, joka voi olla veden yllä (KORJAUKSET 142) */
+    FS.bchT=beach?(FS.bchT||0)+dt:0;if(FS.bchT>FPX.BEACH_MAX){fishLift();return;}   /* v3.82 varmistus: raahaus ei jää kesken */
+    if(beach){E.x=F.x=bx0;E.z=F.z=bz0;const bx=P.pos.x-E.x,bz=P.pos.z-E.z,bd=Math.hypot(bx,bz)||1,v=Math.min(Math.max(0,bd-.6),TK_REEL_V*FS.rod.reel.spd*FPX.BEACH_K*dt);E.x+=bx/bd*v;E.z+=bz/bd*v;}}   /* v3.81 kelalla raskas kala raahataan siiman lyhimmästä rantaan pelaajaa kohti – ei kärkeä, joka voi olla veden yllä (KORJAUKSET 142) */
   else{FS.T=Math.max(0,(FS.T||0)-dt*2);if(FS.fx){FS.fx.T=FS.T;FS.fx.land=true;}FS.ppx=null;if(!wet0&&FS.pt>.6){FS.L=Math.max(FP_TETHER_MIN,FS.L-FPX.HAND_V*dt);Le=LeF();}}   // v3.54 rantaan vedetty kala vedetään siimasta käsin luokse (v3.58 itsestään, myös kelalla; v3.81 myös roska – ennen jäi maalle siiman mitan päähän)
   fpFishY();const dy=Math.max(0,tip.y-E.y),Lh=Math.sqrt(Math.max(.04,Le*Le-dy*dy)),hx=E.x-tip.x,hz=E.z-tip.z,hd=Math.hypot(hx,hz)||1e-4;
   if(hd>Lh){E.x=tip.x+hx/hd*Lh;E.z=tip.z+hz/hd*Lh;fpFishY();}FS.bx=E.x;FS.bz=E.z;FS.tight=hd>=Lh-.05;
@@ -317,16 +318,20 @@ function fpSwimDir(F){let best=Math.random()*TAU,bd=-1e9;for(let i=0;i<12;i++){c
 /* v3.35 käyttäjä: alue ei nopeudu ollenkaan (ennen +0,07 / yritys ja kapeni) – nopeus vaihtelee pehmeästi ±16 % (HG_SPV) perusnopeuden HG_SP0 ympärillä,
    suunta kääntyy pehmeästi (nopeus lähestyy tavoitetta kExp). Ilmoitus: koukku/uistin jäi kiduksiin. Ohjeena hiiren kuva, joka liikkuu sivuttain silmukassa;
    häipyy kun hiirtä liikutetaan; näytetään 10 ensimmäisellä kerralla (localStorage hiidenmaa_hgHint). */
-const HG_SP0=.16,HG_SPV=.16,HG_ZW=.2,HG_HINT_N=10;
+/* v3.83 käyttäjä: punaisen alueen leveys vaihtelee tilanteittain HG_ZW … HG_ZW×HG_ZW_MIN (puolet kapeampi) – hgWidth: arpa (kapein harvinainen, HG_ZW_POW),
+   arvokas kala ja syvälle nielty (FS.deepK) kaventavat; leveys pysyy saman irrotuksen ajan (myös uusissa yrityksissä). */
+const HG_SP0=.16,HG_SPV=.16,HG_ZW=.2,HG_ZW_MIN=.5,HG_ZW_POW=1.5,HG_HINT_N=10;
 const HG={on:false,el:null,c:.5,cv:0,dir:1,zw:HG_ZW,mk:.5,fill:.35,tries:0,t:0,ph:[0,0],hint:false,moved:0};
 function fpDeepK(){const r=FS.slot&&FS.slot.rig;if(!r)return 1;if(FS.spin&&r.lure&&TK_LURE[r.lure])return TK_LURE[r.lure].deep??1;const H=TK_HOOK[r.hook];return H&&H.deep!=null?H.deep:1;}   // v3.42 koukun/vieheen ominaisuus
 function fpHookP(){const V=typeof fishValue==='function'?fishValue(FS.sp,FS.kg,FS.cm||fbLen(FS.sp,FS.kg,.5)):null;const dk=FS.deepK||1;return Math.min(.3*(dk>1?2:1),lerp(FP_HOOK_P[0],FP_HOOK_P[1],V?clamp(V.pct,0,1):.3)*fpDeepK()*dk);}   // v3.53 myöhäinen isku: nielty syvälle (FS.deepK)
+function hgWidth(){const V=typeof fishValue==='function'&&FS.sp?fishValue(FS.sp,FS.kg,FS.cm||fbLen(FS.sp,FS.kg,.5)):null;
+  const d=clamp(Math.pow(Math.random(),HG_ZW_POW)*.8+(V?clamp(V.pct,0,1):.3)*.2+((FS.deepK||1)>1?.1:0),0,1);return {zw:HG_ZW*(1-(1-HG_ZW_MIN)*d),d};}
 function hgHintN(v){try{if(v!=null)localStorage.setItem('hiidenmaa_hgHint',String(v));return +(localStorage.getItem('hiidenmaa_hgHint')||0);}catch(e){return 0;}}
 const HG_MOUSE='<svg viewBox="0 0 40 46" width="40" height="46"><path d="M4 23h-3m3 0l3-3m-3 3l3 3M36 23h3m-3 0l-3-3m3 3l-3 3" stroke="#f3e6c4" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/><rect x="11" y="6" width="18" height="30" rx="9" fill="rgba(20,16,12,.55)" stroke="#f3e6c4" stroke-width="2"/><line x1="20" y1="6" x2="20" y2="17" stroke="#f3e6c4" stroke-width="1.6"/><rect x="18.6" y="10" width="2.8" height="5" rx="1.4" fill="#e8a44a"/></svg>';
 function fpUnhookStart(){const lure=!!(FS.spin&&FS.rod&&FS.rod.lureId),thing=lure?'Uistin':'Koukku';
-  Object.assign(HG,{on:true,c:.5,cv:0,dir:Math.random()<.5?-1:1,zw:HG_ZW,mk:.5,fill:.35,tries:0,t:0,ph:[Math.random()*6,Math.random()*6],moved:0});FS.st='unhook';
+  const W=hgWidth();Object.assign(HG,{on:true,c:.5,cv:0,dir:Math.random()<.5?-1:1,zw:W.zw,d:W.d,mk:.5,fill:.35,tries:0,t:0,ph:[Math.random()*6,Math.random()*6],moved:0});FS.st='unhook';
   let el=document.getElementById('hookG');if(!el){el=document.createElement('div');el.id='hookG';el.innerHTML='<div class="hgT"></div><div class="hgBar"><i class="hgZ"></i><i class="hgM"></i></div><div class="hgF"><i></i></div><div class="hgMouse">'+HG_MOUSE+'</div><div class="hgH">Liikuta hiirtä sivuttain – pidä viiva punaisella alueella</div>';document.getElementById('hud').appendChild(el);}
-  el.querySelector('.hgT').textContent=`${thing} jäi pahasti kiinni – kiduksiin!`;msg(`${thing} jäi kiduksiin – irrota varovasti.`,'warn');
+  el.querySelector('.hgT').textContent=W.d>.65?`${thing} jäi todella pahasti kiinni – syvälle kiduksiin!`:`${thing} jäi pahasti kiinni – kiduksiin!`;msg(`${thing} jäi kiduksiin – irrota varovasti.`,'warn');
   const n=hgHintN();HG.hint=n<HG_HINT_N;el.querySelector('.hgMouse').classList.toggle('off',!HG.hint);el.querySelector('.hgMouse').style.display=HG.hint?'':'none';if(HG.hint)hgHintN(n+1);
   el.hidden=false;HG.el=el;tkSnd('koukku_syvalla');}
 function fpUnhookMove(dx){if(!HG.on)return false;HG.mk=clamp(HG.mk+dx*.0026,0,1);HG.moved+=Math.abs(dx);if(HG.hint&&HG.moved>40){HG.hint=false;HG.el&&HG.el.querySelector('.hgMouse').classList.add('off');}return true;}

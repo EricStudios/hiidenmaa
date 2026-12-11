@@ -2,8 +2,10 @@
 
 Ensimmäinen `sounds2/`-projekti. Paikkamerkit ovat hiljaisia mp3-tiedostoja (alle 3 kt). Korvaa paikkamerkki samalla nimellä
 (lisäversiot `_2`, `_3` … sallittu). Peli kutsuu näitä avaimilla `kalastus/<nimi>` (`tkSnd` tackle.js → `plSnd('kalastus', nimi)`);
-kun ensimmäiset oikeat äänet tulevat, `tools/process_sounds.py` laajennetaan käsittelemään `sounds2/`-kansiota (rakenne suunnitellaan silloin).
-Siihen asti peli käyttää vanhoja vastineita (esim. arkun avaus, onkimisen kelaus).
+**v3.85: `tools/process_sounds.py` käsittelee tämän kansion.** Korvaa paikkamerkki `raw/`-kansiossa samalla nimellä (esim. `raw/perkaus.mp3`,
+lisäversiot `raw/perkaus_2.mp3` …) ja aja `python3 tools/process_sounds.py` → valmiit `valmiit/kalastus_valmis/`, avaimet `p/kalastus/<nimi>_<n>`
+manifestissa (`sounds/manifest.json`, polku `../sounds2/kalastus/…`), tila listassa `AANILISTA_KALASTUS.csv`. Niin kauan kuin paikalla on
+paikkamerkki, peli käyttää vanhoja vastineita (esim. arkun avaus, onkimisen kelaus).
 
 | Nimi | Milloin | Tyyli |
 | --- | --- | --- |

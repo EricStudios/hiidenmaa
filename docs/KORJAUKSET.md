@@ -945,9 +945,36 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Korjaus 1:** `fpPull`: `hold=(RL||!!FPX.BTN)&&…`, `fpFxStep` saa `reel`/`reelV` vain kelalla (`I.virv&&I.reel`). Onki (`virv` false) kulkee täsmälleen vanhaa polkua: tarkista aina `docs/testit/vasytys_sim.mjs` ilman kelarivejä vanhaa vastaan (satunnaisjono!).
 - **Oire 2:** kelalla painava kala (yli `fpLiftKg`) jäi ikuisesti koukkuun: se kelautui vavan kärjen alle, joka jyrkällä rannalla on veden yllä; raskasta kalaa ei nosteta vedestä, eikä kelalla kävellä rantaan.
 - **Korjaus 2:** `beach` (`fpPull`): siima lyhimmillään (`FS.L ≤ max(FP_TETHER_MIN, dy0+0,45)+0,3`) eikä syöksy/varoitus → kalaa siirretään **pelaajaa kohti** (ei kärkeä!) `BEACH_K` × kelan nopeus, ja `fpFxStep`ille ei anneta kelausta sen ajan (muuten kelan veto kärkeä kohti kumoaa raahauksen). Maalla `!wet` → `fishLift`.
+- **v3.82 lisäkorjaus:** harvoin (~1/60) väsynyt kala jäi veden rajaan, koska `fpFxStep`in oma liike kohti kärkeä kumosi raahauksen. Nyt raahauksen ajan kala pidetään paikallaan ennen siirtoa (`E.x=F.x=bx0`), ja varmistus `BEACH_MAX` 6 s → `fishLift` (ajastin `FS.bchT`, nollaus `fpPullStart`).
 - **Oire 3:** roska (saapas tms.) maalle vedettynä ongella jäi siiman mitan päähän eikä tullut koskaan (vain kala vedettiin käsin).
 - **Korjaus 3:** maalla käsinveto `!wet0&&FS.pt>.6` ilman `fish`-ehtoa.
 - **Oire 4:** heitetty viehe oli `tkLureMesh(…,3.2)` (kädessä 0,7) ja aina pystyssä.
 - **Korjaus 4:** skaala 0,7, `tkLureOrient` (nopeudesta kanta, rulla lajin mukaan, koukun heiluri `hp`), `tkTrebleMesh`.
 - **Testi:** tarkistusrivi v3.81; selaintesti 16 varusteyhdistelmää × 5 kartta/ranta (heitto → tärppi → väsytys → saalis, ei jumeja). **Testivinkki:** testipaikan lähellä oleva vihollinen voi tappaa hahmon → `pDeath` jää ja kuolinkamera kääntää heiton maahan; käytä `DEVF.god`.
 
+## 143. Hiidenkarhu jäi loikka-asentoon ilmaan; olennot leijuivat alamäessä (v3.84)
+- **Oire 1:** karhun loikan asento (`bearLungePose`, animMob) piirrettiin aina, kun `m.lunge` oli olemassa ja tila `chase`. Jos jokin muu haara ohitti `bearLunge`n (tönäisy `m.vel` > 0,5, auringossa syttyminen `sunBurnAI`, kuolema), loikan aika jäätyi kaaren keskelle → olento leijui loikka-asennossa (kuollessa ruumis 7,6 s ilmassa, auringossa koko palamisen ajan).
+- **Korjaus 1:** `bearLunge` leimaa `L.at=playTime`; asento vain `lungeLive(m)` (päivitetty alle `LUNGE_LIVE` 0,15 s sitten), muuten `m.lunge=null` ja `lgPose`/`rotation.x` nollaan. `mobDeathAnim` nollaa loikan ja laskee ruumiin maahan (`y0 = min(m.pos.y, groundAt)`).
+- **Oire 2:** olennon korkeus seurasi maata pehmeästi `kExp(10)` → nopea olento (loikka 22 m/s, juoksu 7,5 m/s) jäi alamäessä jopa 0,76 m ilmaan ja ylämäessä painui maan sisään.
+- **Korjaus 2:** `moveMob`: alas `MOB_DOWN_K` 25 ja enintään `MOB_LAG_MAX` 0,25 m maan yläpuolelle; ylös pehmeästi kuten ennen (kivet, askelmat), mutta ei maaston sisään yli `MOB_SINK_MAX` 0,12 m (ei luolastossa).
+- **Huom:** rivin keskelle lisätty `//`-kommentti katkaisi `bearLunge`n (`t is not defined`) – KORJAUKSET 49, käytä `/* */`.
+- **Testi:** tarkistusrivi v3.84; selaintesti 4 rinnettä (3,7–5,5 m / 8 m) + tönäisy, kuolema ja aurinko kesken loikan.
+
+## 144. Kattoon tai seinään tähdätessä uusi osa väärään kohtaan; kattojen reunat eivät liittyneet (v3.85)
+- **Oire 1:** kattoon tähdätessä uusi katto sai korkeudeksi osumakohdan (lappeen keskeltä) – katot eivät jatkuneet siististi. `smartSnap` ohittaa katot (`TD.roof` → null), ja varapolku käytti `baseY = hit.pt.y`, koska lappeen normaali `n.y` > 0,6.
+- **Korjaus 1:** `roofJatko` (building.js) ennen `smartSnap`ia: viereinen ruutu katsotulta sivulta, korkeus ja kierto lasketaan niin, että yhteinen reuna on samalla korkeudella kolmessa pisteessä (`roofSurf`/`roofHW`). Uusi kattotyyppi → lisää sen pinnan korkeus `roofSurf`iin.
+- **Oire 2:** seinään tai kalusteeseen tähdätessä ruudukon origo oli maailman (0,0), ei talon lattian → huonekalu ruutujen väliin, jos talo ei ole maailman ruudukossa.
+- **Korjaus 2:** `else{[ox,oz]=gridOrigin(hx,hz);}` (lattiaa lähinnä), seinäpinnan osumapiste siirretään 0,3 m normaalin suuntaan, ettei ruutu vaihdu seinän taakse.
+- **Oire 3:** jatkuvan lappeen keskellä räystäshapsut, harjalla rako ja räystäät, kulmissa ei sopivaa palaa.
+- **Korjaus 3:** `roofJoin`/`roofJoinNear` (pieces.js; aina `addPiece`/`removePiece`ssa, myös latauksessa): hapsu vain todellisille reunoille, harjapuu toiselle parista (`r8<4`), sivuräystäs pois naapurin kohdalta; yhdistetty `BMC`-solu puretaan (`bmUnmerge`), jotta muutos näkyy. Kulmakatot `roofCorner` (oma BufferGeometry, kolmioiden kierto `tri()`-apurilla suunnan mukaan – käsin kirjoitettu kierto meni väärin päin).
+- **Huom:** pelkkä kommenttirivi, jossa on `;` ja `=`, laukaisee KORJAUKSET 49 -tarkistuksen (`; ulkokulma = min (` → "koodia kommentin perässä"). Kirjoita kommentti ilman sijoitusmuotoa.
+- **Testi:** tarkistusrivit v3.85 (kattokulmat ja liitokset, katon ja lattian jatko, kaluste seinää vasten); selaintesti 31 jatkotapausta.
+
+## 145. Lattia ei jatkunut G-jatko-tilassa (v3.85)
+- **Oire:** jatko-tila = ruudukko, ja `smartSnap` palauttaa lattian päälle tähdätessä null (`!strict&&tFloor`) → haamu samaan ruutuun: "Paikalla on jo sama rakennus".
+- **Korjaus:** jatko-tilassa lattiaa lattiaan tähdätessä `strict` (kuten reuna-tila) → viereinen ruutu katsotulle puolelle.
+
+## 146. Kalastusäänet (sounds2/kalastus) eivät olisi soineet (v3.85)
+- **Oire:** `tools/process_sounds.py` ei käsitellyt `sounds2/`-kansiota lainkaan: oikea ääni `sounds2/kalastus/raw/`-kansiossa ei päätynyt `manifest.json`:iin, eikä `plSnd('kalastus', …)` löytänyt sitä.
+- **Korjaus:** `KAL_EV` + `P_CFGS`-merkintä (`'flat': True` = tiedostot suoraan `raw/`-kansiossa ilman ryhmäkansiota, `proj` `'../sounds2/kalastus'` → manifestin polku `../sounds2/kalastus/valmiit/kalastus_valmis/…`). Uusi kalastusääni koodissa (`tkSnd`) → lisää se `KAL_EV`iin ja paikkamerkki `raw/`-kansioon (tarkistusrivi v3.85 vertaa listaa koodiin).
+- **Testi:** repon kopiossa paikkamerkki korvattu oikealla äänellä → `p/kalastus/pakki_auki_0` manifestiin, peli lataa puskurin (`CRE.buf`).

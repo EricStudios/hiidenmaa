@@ -142,6 +142,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Hakukenttä hakee kaikista välilehdistä nimen osalla.
 - **Tietopaneeli (reppu, napsautus):** nimi isolla, kaikki ominaisuudet taulukkona (esim. soihtu: palamisaika max ja jäljellä).
 - **Päivitykset (★, reppu, arkku, tynnyri):** ensimmäinen painallus näyttää mitä muuttuu (nyt → uusi) ja hinnan; vasta **Päivitä nyt** päivittää.
+- **Kodin lämpö v3.85 (varmistettu):** toimii 1×1…4×4-taloissa, harjakatolla, kivitalossa, L-talossa kulmakatoilla, kaksikerroksisessa (ylemmän kerroksen lattia käy alakerran katoksi) ja väliseinällisessä talossa; ovi auki yli 20 s → harmaa; aukkoikkuna, puuttuva seinä tai katon ruutu → ei kotia. Teltta ei ole koti (avoin).
 - **Kodin lämpö v2.88:** jokaisen 16 säteen reitti tarkistetaan katon alla seinään asti (~2 m välein, `HOME_ROOF_STEP`): puuttuvan seinän kohdalta karkaava säde ei enää kelpaa, vaikka se osuisi 15 m:n sisällä toiseen rakennukseen, aitaan tai rinteeseen.
 - **Kodin lämpö (v2.09):** kokonaan suljettu talo (seinät, katto, suljettu ovi, lasi-ikkunat – ei aukkoikkunoita) antaa tehosteen **Mukava lämpötila** (+0,5 terveyttä/s, nälkä kuluu 30 % hitaammin, nukkuessa +10 % terveyttä). Kun sisällä palaa nuotio, grillinuotio, seisova soihtu tai seinäsoihtu vähintään 5 s, tehoste on **Lämmin koti** (+1,0/s, nälkä −50 %, nukkuessa +20 %). Ovi saa olla auki 20 s, sitten tehoste harmaantuu; lämmönlähteen sammuttua Lämmin koti kestää 30 s; ulos lähtiessä tehoste hiipuu 20 s:ssa. Nukkuminen ei enää paranna täyteen.
 - **Viholliset ja talot (v2.08):** suljettu ovi estää näkemisen (ikkunoista ja lasista näkee). Vihollinen muistaa sinut 30 s; jos pakenet taloon, se hajottaa oven, jos se on heikompi kuin lähin seinä, muuten lähimmän seinän, ja tulee sisään. Saman lajin lauma 20 m:n päästä liittyy mukaan. Kun muisti loppuu, vihollinen poistuu murtokohdasta.
@@ -187,13 +188,22 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 - **Mitat:** ruudukko `G` 2,5 m, seinä `WH` 2,6 m, oviaukko 1,7 × 2,3 m, portaiden askelma alle `STEPUP`.
 - **Työpenkki** tekee 20 m rakennusalueen (`BENCH_R`, oranssi raja näkyy vasara kädessä). Nuotio ja työpenkki eivät tarvitse aluetta.
-- **Osat (58):** lattiat, seinät (täysi, ikkuna, puoli/neljännes pysty/vaaka, vino, päätykolmio), ovet, katot (olki, loiva, harja + kiviversiot),
+- **Osat:** lattiat, seinät (täysi, ikkuna, puoli/neljännes pysty/vaaka, vino, päätykolmio), ovet, katot (olki, loiva, harja, v3.85 ulko- ja sisäkulmat + kiviversiot),
   palkit, pylväät (ohut, lyhyt, pitkä), raput, portaat, tikkaat, paaluaita, seisova soihtu, työpisteet, sänky, arkku, tynnyri; kiviversiot.
 - **Kohdistustilat (G):** ruudukko (2,5 m), **1 m**, puoli (1,25 m), **3D** (vaaka- + pystyruudukko, korkeus WH/4 portain), vapaa (0,25 m),
   reuna, **jatko** (v2.13). Ruudukkotiloissa kaikki osat kohdistuvat: lattiat ruutujen keskelle, seinät reunoille, **pylväät kulmiin, muut ruudun keskelle**.
+- **Kaluste seinää vasten (v3.85):** ruudukko-/jatkotilassa ruudun reunaa (enintään 0,32·G = 0,8 m reunasta, `FW_EDGE`) tähdätessä kaluste tai
+  työpiste siirtyy ruudun keskeltä tasan reunan seinää vasten (rako 0,02 m), nurkassa molempia vasten; ovi, tikkaat ja seinätön reuna eivät siirrä.
+  Seinään tai kalusteeseen tähdätessä ruudukko on lähimmän lattian ruudukko (ennen maailman).
+- **Katot (v3.85):** räystäs ja olkihapsu vain katon ulkoreunoilla (jatkuva lape, harja ja vierekkäiset katot liittyvät saumatta), harjalla
+  harjapuu. **Kulmakatot** (olki, loiva, kivi, loiva kivi): ulkokulma (räystäät kahdella sivulla, aumakaton kulma) ja sisäkulma (L-talon
+  taitekohta), erillisinä rakennusosina Katot- ja Kivikatot-välilehdillä. Ulkokulman viisteellä harjapuu, olkikuvio sama kuin lappeissa. Hinta 3 puuta / 5 kiveä.
+- **Katon jatko (v3.85, kaikki tilat paitsi vapaa):** kattoon tähdätessä uusi katto katsotulle sivulle niin, että reunat kohtaavat: sivulle
+  samaan tasoon, yläreunasta ylös (sama suunta) tai harjaksi (kierretty vastakkain), alareunasta alas. G **jatko**-tilassa kierto valitaan
+  itse sopivaksi. Lattia jatkuu jatko-tilassa viereiseen ruutuun.
 - **Tikkaat (v2.13):** asennot pysty, 1:3 ja 1:2 (Shift+R): jokainen tikas nousee 2,6 m ja siirtyy 0 / 0,83 / 1,25 m → 3 tikasta 1:3 tai 2 tikasta
   1:2 = tasan 1 ruutu sivulle. Seinän pintaan tähdätessä tikkaat nojaavat seinään (alareuna maassa/seinän alareunassa).
-- **Jatkokohdistus (v2.13):** tikkaat ja portaat (raput, portaikko, kiviversiot) napsahtavat alemman yläpään jatkoksi kaikissa tiloissa (alle 1,3 m),
+- **Jatkokohdistus (v2.13; v3.85 myös katot ja lattiat, ks. yllä):** tikkaat ja portaat (raput, portaikko, kiviversiot) napsahtavat alemman yläpään jatkoksi kaikissa tiloissa (alle 1,3 m),
   G-tilassa **jatko** 3 m päästä. Jatko ottaa alemman kulman ja suunnan; portailla R = 90°: suoraan, käännös 90° tai U-käännös (tasanteeksi lattia).
   Sivupuut, puolat ja portaiden sivupalkit jatkuvat saumattomasti.
 - **3D-tila:** näkyvä 3D-hila haamun ympärillä (pystytolpat ruudukon kulmissa, vaakaruudukot WH/2 välein kahteen kerrokseen).
@@ -765,6 +775,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   20 % hiljempaa, ja kaikkien pelaajan äänten voimakkuus vaihtelee ±5 % joka kerta.
 - **v2.25 sudet:** suuttumis- ja jahtiääni 30 % hiljempaa ja kantama 20 % lyhyempi; ulvonta kuuluu 15 % lyhyemmälle (~128 m, yöulvonta 85–123 m).
 - **v2.25 karhun syöksyisku:** karhu ja hiidenkarhu kyyristyvät, ponnistavat takajaloilla ja loikkaavat 3–6 m:n päästä lyöden toisella käpälällä
+- **v3.84:** loikka keskeytyy siististi, jos tönäisy, auringossa syttyminen tai kuolema katkaisee sen (asento ei jää ilmaan; kuollut olento kaatuu maahan). Olentojen korkeus seuraa maata alamäessä tarkasti (enintään 0,25 m yläpuolelle, ennen jopa 0,76 m) eikä painu ylämäessä maan sisään yli 0,12 m.
   (vahinko ×1,15, tönäisy); enintään 4 s välein. Puita kaatava karhu ei tömähdä kaatamiinsa puihin.
 - **v2.25 pelaajan äänet kolmessa osassa:** `sounds/pelaaja_1_liike/` (askeleet, alastulo, vesi), `sounds/pelaaja_2_toiminnot/` (lyönnit, osumat,
   jousi, rakentaminen, käyttö, valikot), `sounds/pelaaja_3_aanet/` (kipu, kuolema, sydämen syke, hengästys, hytinä, vatsa, ähky, pahoinvointi,
@@ -902,13 +913,13 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Kelallinen vapa (virveli, myös koho + mato kelalla):** koukussa oleva kala **kelataan rantaan vasen pohjassa** (kampi pyörii, kireyskaaren keskellä pyörivä kelamerkki). Ei tarvitse kävellä.
   - Kelan nopeus 1,1 m/s × kelan kerroin (kupari 1,25, hiisi 1,6) × 1,4; levossa olevaa kalaa kelataan hitaammin, mitä vahvempi ja virkeämpi se on (1 − 0,35…0,4 × voima × kunto).
   - Ravistus hidastaa kelausta 15 %:iin, varoitus 30 %:iin; **syöksyssä jarru luistaa** – siima menee ulos eikä kelaus tuo kalaa (oranssi sykkivä kelamerkki = älä kävele, pidä vain pohjassa).
-  - **Vahva kala jumittaa hetken:** haastava kala voi levossa (50 %, 1,2–2 s) pysähtyä niin, ettei kela tuo sitä (25 %) → kaarella näkyy hetken nuolet alas = kävele taaksepäin.
+  - **Vahva kala tulee pelkällä kelauksella, mutta nykien** (v3.82): lepovaiheessa kelan teho vaihtelee 55–100 %. Harvoin (15 % levoista, vain virkeällä kalalla, enintään kerran kalaa kohden, 1,2–2 s) se jumittaa → kela vetää 50 %:lla ja kaarella näkyy hetken nuolet alas = taaksepäin kävely auttaa (ei pakollinen).
   - Kelaus väsyttää kalaa kuten kävely; jarrua vastaan syöksyvä kala väsyy nopeammin. Jos haastavan kalan kanssa kävelee taaksepäin sen syöksyessä, kireys nousee yli rajan ja siima katkeaa (tai koukku repeää).
-  - **Raskas kala** (yli nostorajan), joka on kelattu siiman lyhimmilleen, **raahataan kelalla rantaan pelaajaa kohti** (0,6 × kelan nopeus), kun se ei syöksy – myös jyrkältä rannalta, jossa vavan kärki on veden yllä.
+  - **Raskas kala** (yli nostorajan), joka on kelattu siiman lyhimmilleen, **raahataan kelalla rantaan pelaajaa kohti** (0,6 × kelan nopeus), kun se ei syöksy – myös jyrkältä rannalta, jossa vavan kärki on veden yllä. Jos raahaus kestää yli 6 s (esim. pelaaja seisoo vedessä), kala nostetaan (v3.82).
   - Ensimmäisellä kerralla ohje: "Pidä vasen pohjassa: kela tuo kalan. Älä kävele, kun kala syöksyy." Puhelimessa nappi on "Kelaa".
 - **Roska maalla** (saapas, pulloposti, malmi …) vedetään siimasta luokse kuten rantaan päätynyt kala (myös ongella; ennen jäi siiman mitan päähän).
 - **Viehe vedessä:** vajoaa **0,29 m/s** (30 % nopeammin; pilkki ja jigi 2×, pintavaappu kelluu), kelatessa tulee pelaajaa kohti ja **nousee hitaasti 0,3 m/s** pintaa kohti (vähintään 0,25 m).
-- **Vieheen asento:** heitetty viehe on samankokoinen kuin kädessä (ennen noin 4,6× suurempi). Se kallistuu liikkeen mukaan: yläpää osoittaa menosuuntaan (kelatessa pelaajaa kohti, hieman ylöspäin; vajotessa alas),
+- **Vieheen asento:** heitetty viehe on samankokoinen kuin kädessä (ennen noin 4,6× suurempi). Se kallistuu liikkeen mukaan ja **yläpää (siiman kiinnitys) on aina siiman puolella**, koukku toisessa päässä (v3.82): kelatessa yläpää edellä pelaajaa kohti (hieman ylöspäin), heitossa alapää ja koukku lentävät edellä siiman jäädessä perään, vajotessa yläpää ylhäällä (liike painaa vähintään 75 %, loput siiman suunta),
   hitaasti liikkuessa kärkeä kohti pystyssä, maalla kyljellään. Lippa pyörii kelatessa jatkuvasti, lusikka heiluu ja pyörähtää välillä kokonaan ympäri, vaappu ja pilkki heiluvat vähemmän.
 - **Kolmihaarakoukku:** jokaisen vieheen alapäässä tumma nelipiikkinen koukku (rengas, varsi, 4 J-piikkiä väkäsineen). Koukku roikkuu painovoiman mukaan, laahaa vauhdissa vieheen perässä ja heilahtaa suunnan vaihtuessa.
 
@@ -1064,6 +1075,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ## v3.35 – koukun irrotus ja vesi
 - Syvä koukku: alue liikkuu tasaisesti (nopeus vaihtelee pehmeästi ±16 %, ei kiihdy eikä kapene yrityksistä); "kiduksiin!"-ilmoitus; hiiriohje 10 ensimmäisellä kerralla.
+- **v3.83:** punaisen alueen leveys arvotaan joka irrotukselle 20 %:sta puoleen (10 %): kapein harvinainen (~10 % kerroista alle 12 %), arvokas kala ja syvälle nielty koukku kaventavat. Leveys pysyy samana uusissa yrityksissä. Kapeimmissa (vaikeus yli 0,65) otsikko "…jäi todella pahasti kiinni – syvälle kiduksiin!". Sama kaikilla alustoilla.
 - Vesi samenee syvyyden mukaan (pohja häipyy 2–3 m:ssä, lähes peittävä ~12 m), merenpohja tummenee syvemmällä.
 
 ## v3.34 – siimakerä
@@ -1127,7 +1139,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Vapautus:** E kala kädessä veden äärellä → repliikki (pieni/iso/mikä tahansa), +1 XP, seuraava tärppi samassa vedessä ×0,9 aika.
 - **Naulakot:** Kalanaulakko (1 kala, taso 3) ja Palkintotaulu (3 kalaa, taso 6, puu 6 + rauta 2 + pihka 2). Paikka tähtäyksen mukaan. Laatan tiedot lähellä (4,5 m) katsottaessa.
   Seikkailijan nimi `flags.pname` (v3.29; ennen `flags.angler`), enintään 24 merkkiä.
-- **Kalakirja:** lajisivulla syvyys + palkintolaatta (kalastaja, päivä, kello, paino, pituus, luokka); sivu "Mikä vaikuttaa saaliiseen"; huhu 20 % vedelle tullessa (0,5 pv väli) → laji ilman kuvaa.
+- **Kalakirja:** lajisivulla syvyys + palkintolaatta (v3.83: vain koko kirjan parhaalla saaliilla – suurin "parempi kuin X % lajinsa kaloista"; otsikko "🏆 Paras saalis" + nimi jos asetettu, päivä, kello, paino, pituus, luokka, prosentti; korvaa sen lajin Arvokkain-rivit; naulakon laatassa kalastajarivi vain nimellä); sivu "Mikä vaikuttaa saaliiseen"; huhu 20 % vedelle tullessa (0,5 pv väli) → laji ilman kuvaa.
 - **Kalastuspakki:** kyljissä enintään 8 viehettä/koukkua (2 / laji).
 - **Virveli kädessä:** vasen käsi (toinen käsi vapautetaan), oikea IK kammelle, kampi 2,2 kierrosta/s × kelan nopeus kelatessa.
 
