@@ -900,6 +900,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.20 – metsän valopylväät
+- Harvinainen tunnelma koivulehdoissa: kirkkaana ja tyynenä päivänä, kun aurinko on noin 25–65 asteen korkeudella (kirkkaimmillaan 45 asteessa), puiden latvojen reunoilta ja oksien väleistä laskeutuu läpikuultavia kellertäviä valopylväitä vinosti auringon suunnasta maahan.
+- Valoa on vain yhdessä kohdassa kerrallaan, noin kymmenessä puussa: voimakkaimmin lehdon keskellä, ja se hiipuu reunoille. Jokaisella kartalla on muutama tällainen lehto, ja ilmiö näkyy vain osana päivistä.
+- Säteet kirkastuvat ja levenevät, kun katsot vastavaloon. Läheltä ja kaukaa katsottuna ne häipyvät.
+- Asetus: Grafiikka › Metsän valopylväät. Oletuksena päällä High-, High+- ja Ultra-esiasetuksilla. Kevyt: yksi piirto.
+
 ## v4.19 – hiljaisuus veden alla, valaat
 - Kun kamera menee veden alle, musiikki häipyy pois eikä veden alla ala uutta kappaletta. Tunnelmaäänet, valaat ja ääniefektit kuuluvat edelleen.
 - Kun nouset pintaan (noin sekunnin kuluttua), sama kappale jatkuu häivyttäen siitä kohdasta, johon se jäi. Jos musiikissa oli tauko, tauko jatkuu.

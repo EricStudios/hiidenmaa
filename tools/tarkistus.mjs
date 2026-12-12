@@ -739,6 +739,16 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.20 metsän valopylväät (koivulehto, aurinko 45° ± 20°, tyyni, High+ ja asetus)',(()=>{if(typeof fraysTick!=='function'||typeof FR!=='object')return 'fraysTick';
+      if(!/fraysTick\(dt,sd\)/.test(String(updateEnvironment)))return 'updateEnvironment-kutsu';if(SET_DEF.forestRays!==false)return 'oletus';
+      for(let i=0;i<PRESETS.length;i++)if(PRESETS[i].forestRays!==(i>=5))return 'esiasetus '+i;if(!SET_PAGES.gfx.includes('forestRays')||!PFK.forestRays)return 'asetusrivi';
+      for(const t of ['koivu','kuusi'])if(!FR_TREE[t]||FR_TREE[t].length!==FR_B)return 'FR_TREE '+t;if(frMap().size<FR_MIN_G)return 'lehtoja '+frMap().size;
+      const so=SET.forestRays,wc=weather.cur;SET.forestRays=true;fraysTick(0,new THREE.Vector3(1,1,0));const ka=FR.U&&frCond;
+      const el=e=>{FR.U.uSun.value.set(Math.cos(e*Math.PI/180),Math.sin(e*Math.PI/180),0);return frCond();};const dn=FR.day,dN=FR.dayN;FR.dayN=typeof dayN==='number'?dayN:0;FR.day=true;weather.cur='selkea';
+      const w=windState(),ws=w.spd;w.spd=1;const c45=el(45),c24=el(24),c66=el(66),c35=el(35);weather.cur='sade';const cR=el(45);w.spd=8;weather.cur='selkea';const cW=el(45);
+      w.spd=ws;weather.cur=wc;FR.day=dn;FR.dayN=dN;SET.forestRays=so;fraysTick(0,new THREE.Vector3(0,1,0));
+      if(!ka)return 'FR.U';if(!(c24===0&&c66===0&&cR===0&&cW===0))return 'ehdot '+[c24,c66,cR,cW];if(typeof deckRnd==='number'&&deckRnd<.01&&!(c45>c35&&c35>0))return 'kulma '+c45+'/'+c35;
+      if(FR.mesh&&FR.mesh.castShadow)return 'varjo';return true;})()===true);
     ck('v4.19 musiikki tauolla veden alla, valas useammin ja uusi yritys',(()=>{const M=window.__mus;if(!M||typeof M.uw!=='function')return '__mus.uw';if(typeof musUwTick!=='function')return 'musUwTick';
       const mt=String(musicTick);if(!/musUwTick\(dt\)/.test(mt)||!/M\.uw\(uw\)/.test(mt))return 'musicTick uw';
       const o=musUwOn,ot=musUwT;musUwOn=false;musUwT=0;const cu=CAM_UW;CAM_UW=1;const a=musUwTick(.1);CAM_UW=0;const b=musUwTick(.5),c2=musUwTick(.6);CAM_UW=cu;musUwOn=o;musUwT=ot;if(!a||!b||c2)return 'hystereesi '+a+b+c2;

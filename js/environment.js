@@ -162,6 +162,7 @@ function updateEnvironment(dt){
   const light=sstep(-.4,.45,el);lightK=light;const sunK=sstep(-.12,.08,el),moonK=sstep(-.12,-.32,el);
   const sd=_tmpV.set(Math.sin(ang)*.9,el,.35).normalize();
   if(state==='intro'){if(!INTRO_SD)INTRO_SD=sd.clone();else sd.copy(INTRO_SD);}else INTRO_SD=null;   // v3.08 intro: auringon suunta lukittu (varjot eivät väreile)
+  if(typeof fraysTick==='function')fraysTick(dt,sd);   // v4.20 metsän valopylväät (forestrays.js)
   batmTick(dt);   // v4.18 pomotaistelun pimeneminen
   BFOG.k=lerp(BFOG.k,bossFogArea()?1:0,kExp(BFOG_IN,dt));const bfk=bossFogMul();   // v4.17 pomoalueen usva ohuempi
   if(P.inDun){moorK=moorFK=0;moorSatSet();const rf=P.realm?REALMS[P.realm].fog:0x050403;scene.background.setHex(rf);scene.fog.color.setHex(rf);scene.fog.near=3*bfk;scene.fog.far=28*bfk;hemi.intensity=.06+BOSS_GLOW*1.2;sun.intensity=0;shAmb.intensity=0;amb.intensity=.05+BOSS_GLOW*.5;batmApply();stars.visible=false;sunDisc.visible=false;moon.visible=false;rain.visible=false;snow.visible=false;water.visible=false;for(const c of CLOUDS)if(c.visible)c.visible=false;cloudDeck.visible=false;return;}   // v4.18 pilvet (~200 000 kolmiota, frustumCulled pois) eivät piirry ulottuvuudessa; updateClouds palauttaa maailmassa

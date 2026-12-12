@@ -3,7 +3,16 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.19, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.20, 12.12.2026)
+
+- **Versio 4.20 – metsän valopylväät** (käyttäjä 12.12.; uusi tiedosto `js/forestrays.js`, ladataan environment.js:n jälkeen, kutsu `updateEnvironment` → `fraysTick(dt,sd)`).
+  1. **Milloin:** selkeä sää (`weather.cur` selkea, ei pilvimattoa `deckRnd`, ei Aarnimetsää), tyyni (`windState().spd` alle 2,2 m/s, häviää 3,2:ssa), aurinko 45° ± 20° (25–65°, `FR_EL`/`FR_EL_W`, kirkkain 45°:ssa, smoothstep), päivä arvotaan seedin ja päivän mukaan (`FR_DAY_P` 50 %). Häivytys sisään/ulos ~5–8 s (`FR_IN`).
+  2. **Missä:** lehtokeskittymät koivulehdossa (`frMap`: 80 m ruudut `FR_CELL`, 60 % `FR_CELL_P`, 6 pistettä `FR_TRY`, vähintään 2 lehtoa kartalla `FR_MIN_G`; kartat 0–5 testattu: 2–10 lehtoa). Lähin lehto 120 m sisällä (`FR_NEAR`), 10 lähintä koivua/kuusta keskipisteestä (`FR_N`, säde 24 m), voimakkain keskellä ja hiipuu reunoille (`s.t` = 1 − 0,75 (d/R)^1,2).
+  3. **Ulkoasu:** 3 sädettä/puu (`FR_TREE`): koivulla latvuspallon ääriviivalta auringosta katsottuna (molemmat puolet) ja oksaryhmien välistä latvuksen alta, kuusella kerrosten alareunoilta (1,5 / 2,9 / 4,2 m). Säde kapea lähtökohdassa ja levenee alas, läpikuultava (`FR_A` .28, säteittäin 65–100 %), lämmin keltainen + auringon väri. Kirkkaampi ja leveämpi vastavaloon katsoessa (`sc`), leveämpi kaukana, häipyy alle 3–8 m ja yli 55–95 m sekä kun katse on säteen suuntainen.
+  4. **Suorituskyky:** yksi instanssipiirto (30 nelikulmiota), kääntö kameraa kohti ja pituus varjostimessa (`cameraPosition`), ei varjopassia; asetus pois → ei mitään (mesh luodaan vasta käytössä). Prosessorilla 1,5 s välein lehto (`frScan`) ja 30 läpinäkyvyysarvoa.
+  5. **Asetus** `SET.forestRays` (Grafiikka, "Metsän valopylväät"; oletus pois = Medium; esiasetukset High, High+, Ultra päällä; `PFK` 1). Pois veden alla, ulottuvuuksissa, lopputeksteissä ja valikossa.
+  6. **Tarkistettu:** PR:t #78–#81 kokonaan haarassa; niiden 116 tunnusta löytyvät, muuttuneet rivit = myöhemmät tarkoitukselliset muutokset.
+  Tarkistusrivi v4.20; full157 MAPS=0,3.
 
 - **Versio 4.19 – musiikki tauolla veden alla, valas useammin** (käyttäjä 12.12.).
   1. **Kamera veden alla → musiikki tauolle** (boot.js `muUw` / `__mus.uw`, main.js `musUwTick`/`MUS_UW_IN` .15 m/`MUS_UW_OUT` 1 s): soiva kappale häipyy (`MUC.UW_OUT` 1,2 s) ja sen kohta tallentuu (`MU.svU`). Veden alla ei ala uutta kappaletta (`muStart`-esto ennen `MU.pend`iä – ei jää odottamaan), paitsi taukovalikon tauko/valikko-kappale. Pinnalla (1 s viive aallokon takia) sama kappale jatkuu kohdastaan (`MUC.UW_IN` 1,5 s) tai odottava hiljaisuus/uusi arvonta jatkuu. Musiikkilistan kappale pysähtyy myös. Veden alla kontekstia ei vaihdeta (pomo-, voitto- yms. musiikki alkaa vasta pinnalla). Tunnelma- ja ääniefektit kuuluvat kuten ennen.
@@ -844,6 +853,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.20 (käyttäjä 12.12.: metsän valopylväät)
+- uusi js/forestrays.js (`FR`, `frMap`/`frScan`/`frTrees`/`frCond`/`fraysTick`, `FR_TREE`); environment.js kutsu; settings.js `forestRays` (SET_DEF, PRESETS 5–7, SET_PAGES, PFK, setRow); index.html `__GJS`; tarkistusrivi.
+- Ideajono: valopölyhiukkaset säteisiin (Ultra), sama efekti Korpimetsään harvemmin.
 
 ### v4.19 (käyttäjä 12.12.: musiikki tauolla veden alla, valas useammin)
 - boot.js `muUw`, `MUC.UW_OUT`/`UW_IN`, `muStart`-esto (`MU.uw`); main.js `musUwTick`, musicTick-haara (`jbGameStop`, tauko → `M.set`); audio.js `WHALE_*`, `WHALE_RETRY`; tarkistusrivi; KORJAUKSET 168.
