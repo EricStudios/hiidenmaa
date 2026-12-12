@@ -739,6 +739,20 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    // v4.23 käyttäjä: Poistu sulkee ikkunan tallennuksen jälkeen (ei beforeunload-kyselyä), tallennus myös muuten suljettaessa/taustalle (KORJAUKSET 170)
+    ck('v4.23 Poistu sulkee ikkunan tallennuksen jälkeen, tallennus suljettaessa muuten tai taustalle',(()=>{
+      if(typeof unloadSave!=='function'||typeof quitHow!=='function'||!('closing' in QUIT))return 'unloadSave/quitHow/QUIT.closing';
+      const q=quitGame.toString();if(!(q.indexOf('saveGame(true)')<q.indexOf('window.close()'))||!/QUIT\.closing=/.test(q)||!/QUIT_CLOSE_WAIT/.test(q))return 'quitGame järjestys';
+      const r=new XMLHttpRequest();r.open('GET','js/main.js',false);r.send();if(!/!reloading&&!QUIT\.closing\)/.test(r.responseText))return 'beforeunload ohittaa';
+      if(!/addEventListener\('pagehide',unloadSave\)/.test(r.responseText)||!/document\.hidden\)unloadSave\(\)/.test(r.responseText))return 'kuuntelijat';
+      if(!/W/.test(quitHow()))return 'ohje';
+      const sg=window.saveGame,st=started,cs=curSlot,dd=P.dead,qc=QUIT.closing,rl=reloading,ut=unloadSaveT;let n=0;window.saveGame=()=>{n++;return true;};
+      try{started=true;QUIT.closing=false;reloading=false;P.dead=false;setCurSlot(0);const k=slotKey(0),had=localStorage.getItem(k);if(had===null)localStorage.setItem(k,'{}');
+        const o=[];unloadSaveT=-1e9;o.push(unloadSave()===true);o.push(unloadSave()===false);unloadSaveT=-1e9;reloading=true;o.push(unloadSave()===false);reloading=false;
+        QUIT.closing=true;o.push(unloadSave()===false);QUIT.closing=false;P.dead=true;o.push(unloadSave()===false);P.dead=false;
+        const v=localStorage.getItem(k);localStorage.removeItem(k);o.push(unloadSave()===false);if(had!==null)localStorage.setItem(k,v);else localStorage.removeItem(k);
+        return o.every(x=>x)&&n===1||'suojaukset '+o.join(',')+' n='+n;}
+      finally{window.saveGame=sg;started=st;setCurSlot(cs);P.dead=dd;QUIT.closing=qc;reloading=rl;unloadSaveT=ut;}})()===true);
     ck('v4.22 rullavalinta: vasen syö/juo/pukee, niitty/koivikko tummempi, lopputekstit +10 %, palaminen näkyy palkissa, mobiilin rakennusesikatselu, valopylväät, osoitin ja HUD',(()=>{
       if(typeof wheelClick!=='function'||typeof wheelHand!=='function')return 'wheelClick';const so=SET.wheelHotbar,hs=hotSel,s0=inv[0],s1=inv[1],s2=inv[2],ph=P.hunger;
       SET.wheelHotbar=true;inv[0]={id:'marjat',n:3};inv[1]={id:'nahkavaatteet',n:1};inv[2]={id:'kirves',n:1};P.hunger=40;let r='';

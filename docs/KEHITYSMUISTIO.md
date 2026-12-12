@@ -3,8 +3,12 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.22, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.23, 12.12.2026)
 
+- **Versio 4.23 – Poistu sulkee selainikkunan tallennuksen jälkeen, tallennus myös muuten suljettaessa** (käyttäjä 12.12.: "kun alakulmasta sulki pelin se sulki myös sen selainikkunan … jos se on mahdollista mutta automaattitallennus keretään ottamaan … kaikilla mahdollisilla käyttöliittymillä").
+  1. **Poistu pelistä** (`quitGame` main.js): tallennus (`saveGame` synkroninen localStorage, + `ptSave`, `saveSet`) → `QUIT.closing` → `window.close()`. Selaimen "Poistu sivulta?" -kysely (`beforeunload`) ohitetaan, kun tallennus onnistui – ennen kysely esti/keskeytti sulkemisen. Sulkeminen onnistuu, kun välilehdellä ei ole aiempaa selaushistoriaa (peli avattu omaan välilehteen) tai pelin avannut skripti; asennettu sovellus samoin säännöin. iPhonen kotinäyttösovellus ja välilehti, jolla on historiaa, eivät salli sitä (selaimen sääntö, ei kierrettävissä).
+  2. **Jos selain kielsi** (sivu yhä auki `QUIT_CLOSE_WAIT` 300 ms jälkeen): koko näyttö ja hiiren lukitus pois, sulkuruutu + alustan ohje `quitHow` (tietokone Ctrl/⌘ + W, puhelimen selain välilehtivalikko, sovellus pyyhkäisy pois `quitStandalone`) + selitys historiasta (`.qNote`, ei sovelluksessa).
+  3. **Tallennus muuten suljettaessa** (`unloadSave`): `pagehide` + `visibilitychange` (piiloon) tallentavat (puhelin voi tappaa taustalle jääneen välilehden ilman pagehidea). Ei uudelleenlatauksessa (`reloading`), ei Poistun jälkeen, ei kuolleena, ei poistettuun maailmaan (tallennusavain puuttuu – `slotMeta()` palauttaisi rivin), väli vähintään `UNLOAD_SAVE_GAP` 5 s; nollaa 2 min ajastimen `saveT`.
 - **Versio 4.22 – rullavalinnan klikkaus, palaminen palkissa, mobiilin rakennusesikatselu, valopylväät, sulavampi osoitin** (käyttäjä 12.12.).
   1. **Rullavalinta** (`SET.wheelHotbar`, input.js `wheelHand`/`wheelClick`): rulla varustaa vain käsiesineet (ase, työkalu, kilpi, soihtu, kala; ennen myös panssarin). Vasen klikkaus valitun pikapaikan muulla esineellä = käyttö: ruoka syödään, juoma juodaan, ammus valitaan, käytettävä esine käytetään (`useSlot`), panssari puetaan / riisutaan (`toggleEquip`). Käsiesineellä ja tyhjällä paikalla tavallinen lyönti. Ei rakennustilassa eikä paneelin auki ollessa. Asetuksen kuvaus päivitetty.
   2. **Auringossa palava olento** (kalmo, ylimys …): terveys hupenee palkissa tasaisesti `SUN_BURN_T` (5,2 s) aikana nollaan (`m.sunHp0`, `hurtT` → palkki näkyy). Ennen palkki pysyi täynnä ja olento kuoli yhtäkkiä (KORJAUKSET 169). Tavallinen palaminen (`updateBurn`) vähensi jo terveyttä.
@@ -871,6 +875,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.23 (käyttäjä 12.12.: Poistu sulkee ikkunan tallennuksen jälkeen, kaikilla alustoilla)
+- main.js `QUIT.closing`, `QUIT_CLOSE_WAIT`, `quitStandalone`/`quitHow`, `unloadSave`/`UNLOAD_SAVE_GAP` (pagehide + visibilitychange), beforeunload ohittaa `QUIT.closing`; css `#quitScr .qHow`/`.qNote`; tarkistusrivi v4.23; KORJAUKSET 170.
+- Päätös: 2 min automaattitallennus pysyy; beforeunload-kysely pysyy tavallisessa sulkemisessa (suoja vahinkosulkemiselle), vaikka peli nyt tallentuu myös silloin.
+- Ideajono: asennetun sovelluksen (PWA) ohje päävalikkoon, jotta Poistu sulkee aina (ei selaushistoriaa).
 
 ### v4.22 (käyttäjä 12.12.: rullaklikkaus, palaminen palkissa, mobiilin esikatselu, valopylväät, osoitin)
 - render.js `MEADOW_COL`/`KOIVU_COL`, resources.js `GRASS_DEF` (niitty, koivikko); style.css `#endS` fonttikoot ×1,1 + `.enRoll` leveys;

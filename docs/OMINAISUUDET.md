@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.23 – Poistu sulkee ikkunan, tallennus suljettaessa
+- **Poistu pelistä** (pidä pohjassa 1 s) tallentaa pelin ja sulkee sitten selaimen välilehden/ikkunan, jos selain sallii: peli avattu omaan välilehteen (ei aiempaa selaushistoriaa) tai asennettuna sovelluksena. Selaimen "Poistu sivulta?" -kyselyä ei tule, kun tallennus onnistui.
+- Jos selain ei salli sulkemista, näkyy sulkuruutu: tallennuksen vahvistus, alustan ohje (Ctrl/⌘ + W, välilehtivalikko tai sovelluksen pyyhkäisy pois) ja selitys; koko näyttö ja hiiren lukitus vapautetaan.
+- **Peli tallentuu myös**, kun välilehti, selain tai sovellus suljetaan muuten tai peli jää taustalle (enintään 5 s välein). Ei uudelleenlatauksessa, kuolleena eikä poistettuun maailmaan.
+
 ## v4.22 – rullaklikkaus, palaminen palkissa, mobiilin esikatselu, valopylväät
 - **Hiiren rulla vaihtaa pikapaikkaa** -asetuksella vasen klikkaus käyttää valitun pikapaikan esineen: ruoka syödään, juoma juodaan, nuolet valitaan, panssari puetaan tai riisutaan. Aseella, työkalulla ja tyhjällä paikalla klikkaus lyö kuten ennen. Rulla ottaa käteen vain käsiesineet (ei enää panssaria ohi rullatessa).
 - Auringossa palavan olennon terveyspalkki hupenee nyt tasaisesti nollaan noin 5 sekunnissa (ennen palkki pysyi täynnä ja olento kuoli yhtäkkiä).
