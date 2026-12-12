@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.18';
+window.__BJV='4.19';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -162,7 +162,7 @@ window.__BJV='4.18';
      Hiljaisuus (käyttäjä v3.43): satunnaisten kappaleiden välissä 2 × kappaleen pituus (± 25 %) → noin 1/3 musiikkia, 2/3 hiljaisuutta.
      Biomin vaihtuessa kappale soi loppuun (ei vaihda kesken). Kesken vaihtuessa aina häivytys molempiin päihin: tapahtuma (pomo, ennätys) OUT/IN,
      portaali (maailma ↔ ulottuvuus) nopea PORT. Puuttuva kappale = hiljaisuus. Taso bsVolK('music') (__mus.apply). */
-  var MUC={OVL:.5,OUT:2.5,PAUSE_OUT:1.2,WIN_SIL:20,CUT_W:10,CUT_FO:1,MINI_MIN:3,MINI_MAX:6,IN:2.5,PORT:.9,EV_OUT:1,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:.02,VB_GAP:.02,REC:2,SEQ_GAP:3,SEQ_IN:.8};   /* v3.73 käyttäjä: lopputekstien kappaleiden väli 1,5 → 3 s */   // ajat (s); testit voivat lyhentää
+  var MUC={UW_OUT:1.2,UW_IN:1.5,OVL:.5,OUT:2.5,PAUSE_OUT:1.2,WIN_SIL:20,CUT_W:10,CUT_FO:1,MINI_MIN:3,MINI_MAX:6,IN:2.5,PORT:.9,EV_OUT:1,GAP_MIN:20,GAP_MAX:40,JOIN_MIN:20,JOIN_MAX:75,SIL_K:2,SIL_J:.25,SIL_MIN:30,SIL_MAX:720,BOSS_GAP:.02,VB_GAP:.02,REC:2,SEQ_GAP:3,SEQ_IN:.8};   /* v3.73 käyttäjä: lopputekstien kappaleiden väli 1,5 → 3 s */   // ajat (s); testit voivat lyhentää
   var MU={ctx:null,cur:null,tm:0,tok:0,last:[],m1:false,hold:0,pend:null,plain:false,force:null,live:[],pool:[]};
   /* v3.65 KORJAUKSET 134: iPhone sallii soiton vain soittimelle, joka on avattu kosketuksella → avatut soittimet kierrätetään (MU.pool, enintään 3);
      MediaElementSource luodaan kerran soitinta kohden (el.__s/el.__g). Uusi soitin ilman kosketusta jäi iPhonella mykäksi (pitkän intron jälkeen hiljaista). */
@@ -200,7 +200,7 @@ window.__BJV='4.18';
   function muLater(sec,fn){clearTimeout(MU.tm);var tk=++MU.tok;MU.tmAt=Date.now()+Math.max(0,sec)*1000;MU.tm=setTimeout(function(){MU.tm=0;if(tk===MU.tok)fn();},Math.max(0,sec)*1000);}
   function muSil(d){return Math.min(MUC.SIL_MAX,Math.max(MUC.SIL_MIN,(d||150)*MUC.SIL_K*muRnd(1-MUC.SIL_J,1+MUC.SIL_J)));}   // v3.43 2/3 hiljaisuutta
   // seuraava kappale nykyiselle kontekstille (fi = fade in s); lukossa / puuttuva → odottaa (MU.pend), muTry yrittää uudelleen
-  function muStart(fi){var c=MU.ctx||(MU.jbNext?'jb':null),ac=BS.ac;   /* v4.00 musiikkilista soi myös ilman kontekstia (peli juuri alkanut, tauko) */if(!c||MU.cur)return false;MU.pend={fi:fi};if(!ac||ac.state!=='running'||!BS.man)return false;
+  function muStart(fi){var c=MU.ctx||(MU.jbNext?'jb':null),ac=BS.ac;   /* v4.00 musiikkilista soi myös ilman kontekstia (peli juuri alkanut, tauko) */if(!c||MU.cur)return false;if(MU.uw&&!MU.jbNext&&c!=='tauko'&&c!=='valikko')return false;   /* v4.19 veden alla ei ala kappaletta eikä jää odottamaan (muUw) */MU.pend={fi:fi};if(!ac||ac.state!=='running'||!BS.man)return false;
     if(!MU.jbNext&&MU.gate&&MU.gate(c)){muLater(1,function(){muStart(fi);});return false;}   // v3.46 taukovalikko auki: maailman/ulottuvuuden kappale ei ala (odottaa)
     if(!MU.jbNext&&muType(c)==='dun'&&Date.now()<MU.hold){muLater((MU.hold-Date.now())/1000,function(){muStart(fi);});return false;}
     var key=MU.force&&BS.man[MU.force]?MU.force:muPick(c),ft=MU.force===key?MU.forceT||0:0;MU.force=null;MU.forceT=0;if(!key){MU.pend=null;var t0=muType(c);if(t0==='bio'||t0==='dun')muLater(muSil(90),function(){muStart(MUC.IN);});return false;}
@@ -273,6 +273,12 @@ window.__BJV='4.18';
   function muSave(){var h=MU.cur,c=MU.ctx;if(h&&h.jb&&!h.done){var r=MU.jbSv;MU.jbSv=null;return r||(c?{ctx:c,sil:null}:null);}   /* v4.00 kuunneltu kappale ei ole pelin musiikkia: tallenne = tilanne ennen kuuntelua */
     if(h&&!h.done&&!h.ending)return {ctx:h.ctx,key:h.key,t:h.el.currentTime||0};
     if(!h&&MU.tm&&MU.tmAt)return {ctx:c,sil:Math.max(1,(MU.tmAt-Date.now())/1000)};return c?{ctx:c,sil:null}:null;}
+  /* v4.19 käyttäjä: KAMERA VEDEN ALLA → musiikki tauolle. Soiva kappale häipyy (MUC.UW_OUT) ja sen kohta tallentuu; veden alla ei ala uutta
+     (muStart, paitsi tauko/valikko). Pinnalla sama kappale jatkuu kohdastaan (MUC.UW_IN) tai odottava hiljaisuus jatkuu – jos konteksti ei vaihtunut
+     (kuolema, portti). Tunnelma- ja ääniefektit eivät kulje tätä kautta. main.js musicTick kutsuu. */
+  function muUw(on){on=!!on;if(on===!!MU.uw)return;MU.uw=on;
+    if(on){var h=MU.cur;MU.svU=muSave();muClear();if(h&&!h.done){if(h.jb)muJbDrop();muKill(h,MUC.UW_OUT);MU.cur=null;}return;}
+    var sv=MU.svU;MU.svU=null;if(MU.cur||!MU.ctx)return;if(sv&&sv.ctx===MU.ctx)muResume(sv,.05,MUC.UW_IN);else{var ty=muType(MU.ctx);muLater(ty==='bio'||ty==='dun'?muRnd(MUC.JOIN_MIN,MUC.JOIN_MAX):1,function(){muStart(MUC.IN);});}}
   function muResume(sv,dl,fi){muLater(dl,function(){if(sv.key&&BS.man&&BS.man[sv.key]){MU.force=sv.key;MU.forceT=sv.t;muStart(fi==null?MUC.IN:fi);}
       else if(sv.sil!=null)muLater(sv.sil,function(){muStart(MUC.IN);});else muStart(MUC.IN);});}
   function muSet(c,f){var o=MU.ctx;if(c===o)return;var to=muType(c),fo=muType(o);
@@ -342,7 +348,7 @@ window.__BJV='4.18';
   function muJbSeek(d){var h=MU.cur;if(!muJbOn())return false;var el=h.el,D=el.duration||h.dur||0;try{el.currentTime=Math.max(0,Math.min(D>2?D-1:0,(el.currentTime||0)+d));}catch(e){return false;}return true;}
   function muJbState(){var h=MU.cur,on=muJbOn();return {on:on,key:on?h.key:(MU.jb&&MU.jb.key)||null,t:on?h.el.currentTime||0:0,dur:on?(h.el.duration||h.dur||0):0,wait:!!(MU.jb&&!on)};}
   function muJbList(){var L=[],k;if(!BS.man)return L;for(k in BS.man)if(k.indexOf('mu/')===0)L.push({key:k,cat:k.split('/')[1],title:muTitle(k),dur:BS.man[k].dur||0});return L;}
-  window.__mus={set:muSet,menu:muMenu,soon:muSoon,gate:function(f){MU.gate=f;},kick:muKick,endSoon:muEndSoon,now:muNow,title:muTitle,want:function(c){muSet(c);},stop:function(f){muSet(null,f);},hold:function(ms){MU.hold=Math.max(MU.hold,Date.now()+ms);},
+  window.__mus={uw:muUw,set:muSet,menu:muMenu,soon:muSoon,gate:function(f){MU.gate=f;},kick:muKick,endSoon:muEndSoon,now:muNow,title:muTitle,want:function(c){muSet(c);},stop:function(f){muSet(null,f);},hold:function(ms){MU.hold=Math.max(MU.hold,Date.now()+ms);},
     play:function(k,fi){if(!BS.man||!BS.man[k]||!MU.ctx)return false;muClear();if(MU.cur){muKill(MU.cur,1);MU.cur=null;}MU.force=k;MU.forceT=0;return muStart(fi==null?.05:fi);},   // v3.72 tietty kappale heti (lopputekstien ajoitettu loppukappale)
     queue:function(l){MU.q=l&&l.length?l.filter(function(k){return BS.man&&BS.man[k];}):null;},   // v3.70 kerran soitettavan kontekstin (lopputekstit) seuraavat kappaleet järjestyksessä
     apply:function(){try{window.__acMaster();}catch(e){}var h=MU.cur;if(h&&!h.done)muFade(h,h.plain?Math.min(1,muVol()):muVol(),.08);},

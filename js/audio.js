@@ -738,10 +738,10 @@ function ambStop(h,f){if(!h)return;const a=actx;if(f&&a){try{h.g.gain.cancelSche
 function ambThunder(d){AMB.thT=Math.max(.05,d);AMB.thV=d<.35?1:clamp(1.1-d*.2,.45,1);}
 /* v3.86 käyttäjä: VALAS ääntelee pelottavasti satunnaisesti, kun pelaaja on meressä veden alla (kamera yli WHALE_UW m pinnan alla, syvää vettä, ei järvessä tai lammessa).
    Ensimmäinen mahdollisuus WHALE_FIRST s sukelluksesta, sitten WHALE_MIN–WHALE_MAX s välein; joka kerta soi WHALE_P todennäköisyydellä (hiljaa, matala sävel vaihtelee). */
-const WHALE_CRE_K=.7,WHALE_UW=.5,WHALE_DEEP=3,WHALE_FIRST=[6,18],WHALE_MIN=40,WHALE_MAX=110,WHALE_P=.6,WHALE_V=.75;
+const WHALE_CRE_K=.7,WHALE_UW=.5,WHALE_DEEP=3,WHALE_FIRST=[3,10],WHALE_MIN=18,WHALE_MAX=45,WHALE_P=.85,WHALE_V=.75,WHALE_RETRY=2;   // v4.19 käyttäjä: useammin (ennen 6–18 / 40–110 s, 60 %)
 function whaleSea(){if(P.inDun||P.dead||!(CAM_UW>WHALE_UW))return false;const x=P.pos.x,z=P.pos.z;if(water.position.y-terrainH(x,z)<WHALE_DEEP)return false;return !(typeof inlandWater==='function'&&inlandWater(x,z));}
 function whaleTick(dt,live){if(!live||!whaleSea()){AMB.whT=null;return;}if(AMB.whT==null)AMB.whT=WHALE_FIRST[0]+Math.random()*(WHALE_FIRST[1]-WHALE_FIRST[0]);
-  AMB.whT-=dt;if(AMB.whT>0)return;AMB.whT=WHALE_MIN+Math.random()*(WHALE_MAX-WHALE_MIN);if(Math.random()>=WHALE_P)return;ambLoad();mSnd('satunnaiset','valas',{pre:'a',cat:'cre',v:WHALE_V*WHALE_CRE_K*(.6+.4*Math.random()),p:.92,pj:.1});}   // v4.04 valas = eläin → Eläimet ja olennot -säädin (sama taso kuin ennen: WHALE_CRE_K)
+  AMB.whT-=dt;if(AMB.whT>0)return;AMB.whT=WHALE_MIN+Math.random()*(WHALE_MAX-WHALE_MIN);if(Math.random()>=WHALE_P)return;ambLoad();if(!mSnd('satunnaiset','valas',{pre:'a',cat:'cre',v:WHALE_V*WHALE_CRE_K*(.6+.4*Math.random()),p:.92,pj:.1}))AMB.whT=WHALE_RETRY;}   /* v4.19 ääni ei vielä ladattu → uusi yritys pian (ennen hiljaa koko jakson) */   // v4.04 valas = eläin → Eläimet ja olennot -säädin (sama taso kuin ennen: WHALE_CRE_K)
 function ambTick(dt){const a=actx;if(!a||a.state!=='running'||!soundOn||!CRE.ok){for(const k in AMB.L){ambStop(AMB.L[k].h);delete AMB.L[k];}return;}
   dt=Math.min(dt,.25);uwAudioTick();const vol=volK('amb'),now=a.currentTime,live=sndLive();   /* v3.08 myös Käynnissä-tila */
   // taukovalikko: kaikki hiljenevät 1 s ja palaavat (silmukat jatkuvat)

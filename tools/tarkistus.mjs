@@ -739,6 +739,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.19 musiikki tauolla veden alla, valas useammin ja uusi yritys',(()=>{const M=window.__mus;if(!M||typeof M.uw!=='function')return '__mus.uw';if(typeof musUwTick!=='function')return 'musUwTick';
+      const mt=String(musicTick);if(!/musUwTick\(dt\)/.test(mt)||!/M\.uw\(uw\)/.test(mt))return 'musicTick uw';
+      const o=musUwOn,ot=musUwT;musUwOn=false;musUwT=0;const cu=CAM_UW;CAM_UW=1;const a=musUwTick(.1);CAM_UW=0;const b=musUwTick(.5),c2=musUwTick(.6);CAM_UW=cu;musUwOn=o;musUwT=ot;if(!a||!b||c2)return 'hystereesi '+a+b+c2;
+      if(!(WHALE_MAX<=45&&WHALE_P>=.8&&WHALE_RETRY>0))return 'valas';if(!/WHALE_RETRY/.test(String(whaleTick)))return 'valas uusi yritys';return true;})()===true);
     ck('v4.18 tömistys ilmassa −50 %, ulottuvuuksien suorituskyky (aurinko, olennot, pilvet, rakenteet), pomotaistelun pimeneminen',(()=>{const og=P.onGround;P.onGround=false;const a=stompDmg(10);P.onGround=true;const g=stompDmg(10);P.onGround=og;if(a!==5||g!==10)return 'stompDmg '+a+'/'+g;
       if(!/stompDmg\(d\.dmg\*1\.2\)/.test(realmBossAI.toString())||!/stompDmg\(d\.dmg\*1\.1\)/.test(realmBossAI.toString()))return 'ulottuvuuspomon isku ilman stompDmg';
       const d0=P.inDun;P.inDun=true;sunShadowGate();const sa=sun.shadow.autoUpdate;P.inDun=d0;sunShadowGate();if(sa)return 'auringon varjo päivittyy ulottuvuudessa';

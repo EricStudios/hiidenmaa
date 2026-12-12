@@ -900,6 +900,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.19 – hiljaisuus veden alla, valaat
+- Kun kamera menee veden alle, musiikki häipyy pois eikä veden alla ala uutta kappaletta. Tunnelmaäänet, valaat ja ääniefektit kuuluvat edelleen.
+- Kun nouset pintaan (noin sekunnin kuluttua), sama kappale jatkuu häivyttäen siitä kohdasta, johon se jäi. Jos musiikissa oli tauko, tauko jatkuu.
+- Taukovalikon musiikki soi myös veden alla. Pomo- ja tapahtumamusiikki alkaa vasta pinnalla.
+- Syvällä meressä valas laulaa nyt useammin: ensimmäinen 3–10 sekunnin päästä sukelluksesta, sitten noin 18–45 sekunnin välein.
+
 ## v4.18 – tömistyksen väistö, sujuvammat ulottuvuudet, pimenevä pomotaistelu
 - Jos olet ilmassa (hyppäät), kun pomo tömistää tai iskee maahan (myös ulottuvuuspomojen nova), saat vain puolet vahingosta. Sääntö on sama kaikilla alustoilla.
 - Ulottuvuudet ja pomotaistelut pyörivät kevyemmin: sumun taakse jäävät olennot, taivaan pilvet ja Hautakummun sisätilat eivät enää piirry turhaan ulottuvuudessa, eikä sammunut aurinko laske varjoja. Näkymä ei muutu.

@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.18';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.19';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -180,10 +180,15 @@ if(window.__mus&&window.__mus.gate)window.__mus.gate(c=>state==='paused'&&c!=='t
 /* v4.17 käyttäjä: musiikkilistan kappale loppuu häivyttäen, kun pelaaja jatkaa pelaamista (play/ui) – myös latausruudussa (index.html __ldShow). */
 let JBG_T=-1e9;   // viimeisin pysäytys (stop nollaa paluuajastimen – ei joka ruutu)
 function jbGameStop(M){const J=M&&M.jb;if(!J)return;const s=J.state,n=performance.now();if((s.on||s.wait)&&n-JBG_T>((J.C&&J.C.OUT)||1)*1000+500){JBG_T=n;J.stop();}}
+/* v4.19 käyttäjä: kun kamera on veden alla, musiikki on tauolla (boot.js __mus.uw: häivytys, ei uutta kappaletta, pinnalla jatkuu kohdastaan).
+   Hystereesi: alle MUS_UW_IN m syvyydellä heti, pinnalle vasta MUS_UW_OUT s jälkeen (aallot eivät räpsytä). */
+const MUS_UW_IN=.15,MUS_UW_OUT=1;let musUwOn=false,musUwT=0;
+function musUwTick(dt){const d=!P.inDun&&!P.dead&&typeof CAM_UW==='number'?CAM_UW:0;if(d>MUS_UW_IN){musUwOn=true;musUwT=0;}else if(musUwOn&&d<=0){musUwT+=dt;if(musUwT>=MUS_UW_OUT)musUwOn=false;}else musUwT=0;return musUwOn;}
 const DEAD_MU_FADE=2.5;   // v4.16 musiikin häivytys kuollessa (s)
 function musicTick(){const M=window.__mus;if(!M||!M.set)return;const now=performance.now(),dt=Math.min(.5,(now-musT)/1000);musT=now;const c=M.state.ctx;
   if(state==='paused'&&started){if(now-pausedAt>=PAUSE_MUSIC_T*1000&&c!=='tauko')M.set('tauko');return;}   // alle 15 s: maailman musiikki jatkuu
   if(started&&P.dead&&(state==='play'||state==='ui'||state==='dead')){if(c!==null)M.set(null,DEAD_MU_FADE);return;}   // v4.16 kuollessa musiikki häipyy, uusi vasta herättyä
+  if(started&&(state==='play'||state==='ui')&&M.uw){const uw=musUwTick(dt);M.uw(uw);if(uw){jbGameStop(M);if(c==='tauko')M.set(musicCtx(dt));return;}}   // v4.19 veden alla musiikki tauolla
   if(started&&(state==='play'||state==='ui')){jbGameStop(M);M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);if(M.endSoon)musFitTick(M,dt);return;}
   if(c==='tauko'&&state!=='paused')M.set(null);}
 function startPlay(){if(window.__mus)window.__mus.stop();if(typeof menuClear==='function')menuClear();if(typeof mbgShow==='function'&&MBG.cv)mbgShow(false);setTimeout(()=>{if(typeof applyHudMode==='function')applyHudMode();},50);{const f=$('#menuFade');if(f)f.style.opacity=0;}fig.g.visible=true;started=true;{const h=$('#pcHint');if(h&&!h.hidden){h.classList.add('fade');setTimeout(()=>h.hidden=true,1600);}}state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();invDirty=true;}

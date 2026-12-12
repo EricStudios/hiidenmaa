@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.18, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.19, 12.12.2026)
+
+- **Versio 4.19 – musiikki tauolla veden alla, valas useammin** (käyttäjä 12.12.).
+  1. **Kamera veden alla → musiikki tauolle** (boot.js `muUw` / `__mus.uw`, main.js `musUwTick`/`MUS_UW_IN` .15 m/`MUS_UW_OUT` 1 s): soiva kappale häipyy (`MUC.UW_OUT` 1,2 s) ja sen kohta tallentuu (`MU.svU`). Veden alla ei ala uutta kappaletta (`muStart`-esto ennen `MU.pend`iä – ei jää odottamaan), paitsi taukovalikon tauko/valikko-kappale. Pinnalla (1 s viive aallokon takia) sama kappale jatkuu kohdastaan (`MUC.UW_IN` 1,5 s) tai odottava hiljaisuus/uusi arvonta jatkuu. Musiikkilistan kappale pysähtyy myös. Veden alla kontekstia ei vaihdeta (pomo-, voitto- yms. musiikki alkaa vasta pinnalla). Tunnelma- ja ääniefektit kuuluvat kuten ennen.
+  2. **Valas** (audio.js `whaleTick`): ensimmäinen 3–10 s sukelluksesta, sitten 18–45 s välein, 85 % (ennen 6–18 / 40–110 s, 60 %). **Bugi:** ensimmäisellä kerralla ääni ei ollut vielä ladattu → koko jakso hiljaa; nyt uusi yritys 2 s päästä (`WHALE_RETRY`, KORJAUKSET 168).
+  3. Testattu Playwrightilla (oikea soitin): sukellus → häivytys, `set` veden alla ei käynnistä, pinnalla jatko tallennetusta kohdasta. Huom. headless soittaa ilman äänilaitetta ~4× nopeudella (`currentTime` juoksee nopeasti).
+  Tarkistusrivi v4.19; full157 MAPS=0,3.
 
 - **Versio 4.18 – tömistyksen väistö, ulottuvuuksien suorituskyky, pomotaistelun pimeneminen** (käyttäjä 12.12.).
   1. **Ilmassa (hyppy) tömistyksen/maahaniskun hetkellä vahinko −50 %**: state.js `stompDmg(d)` (`AIR_STOMP_K` .5, ehto `!P.onGround`, ei uidessa/lentäessä); vartijan slam (ai.js), ulottuvuuspomojen slam ja nova (dungeons.js). Vanha korkeusraja (1,5 / 0,9 m) säilyy.
@@ -838,6 +844,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.19 (käyttäjä 12.12.: musiikki tauolla veden alla, valas useammin)
+- boot.js `muUw`, `MUC.UW_OUT`/`UW_IN`, `muStart`-esto (`MU.uw`); main.js `musUwTick`, musicTick-haara (`jbGameStop`, tauko → `M.set`); audio.js `WHALE_*`, `WHALE_RETRY`; tarkistusrivi; KORJAUKSET 168.
 
 ### v4.18 (käyttäjä 12.12.: tömistyksen väistö, ulottuvuuksien suorituskyky, pimeneminen)
 - state.js `stompDmg`/`AIR_STOMP_K`; ai.js `sunShadowGate`, olentojen sumurajaus, `batmFlick`; resources.js `cullStatics` `DUN_ST_PAD`, `statDim`; environment.js `BATM`, pilvet ulottuvuudessa; ui.js `batmSurge`; index.html + css `#bossDark`; save.js `safeSpot`; KORJAUKSET 167; tarkistusrivi.
