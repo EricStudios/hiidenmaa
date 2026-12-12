@@ -2,6 +2,8 @@
 
 Äänitehosteet: Pixabay ([Pixabay Content License](https://pixabay.com/service/license-summary/)) – kiitos tekijöille.
 
+Metson äänet: Jan-Erik Bruun / [LuontoPortti](https://luontoportti.com/) – kiitos.
+
 Peli käyttää myös näitä avoimia osia:
 
 - [three.js](https://threejs.org/) r128 – MIT-lisenssi
