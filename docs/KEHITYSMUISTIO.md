@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.20, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.21, 12.12.2026)
+
+- **Versio 4.21 – valopylväät puuston tiheimpiin kohtiin** (käyttäjä 12.12.: "paikkoihin jossa puita luonnostaan tiheästi, myös Aarnimetsään mutta tosi läpinäkyvinä").
+  1. **Lehdot tiheyden mukaan kaikissa metsäbiomeissa** (`FR_BIO`: koivulehto, korpimetsä, jäkäläkangas, Aarnimetsä): `frMap` arvioi joka 80 m ruudusta 8 pistettä (`FR_TRY`), tiheys `frDens` = puut 14 m säteellä (`FR_DR`, aarnipuu ×4 `FR_TW`); lehto, jos ruudun tihein kohta ≥ 1,35 × saman biomin pisteiden keskiarvo (`FR_DENSE`). Ei enää satunnaista ruutuvalintaa (`FR_CELL_P` pois). Kartat 0–5: 9–21 lehtoa, laskenta kerran 3–22 ms.
+  2. **Mänty ja aarnipuu** mukaan (`FR_TREE`): mänty latvuksen reunoilta (7,2 / 6,7 m) ja oksaryhmän alta; aarnipuu oksakerrosten väleistä (6,9 / 9,1 / 11,3 m), leveämmät säteet (4. arvo = leveyskerroin, varjostimessa `abs(iP.z)`, puoli `sign(iP.z)`).
+  3. **Aarnimetsässä läpikuultavat** (`FR_BIO.aarni` .5 – .3 hävisi pimeään kokonaan, testattu kuvista). Läpinäkyvyys lehdon biomin mukaan (`G.b`), ei pelaajan `aarniK`:n.
+  4. **Sumu**: säteet häipyvät näkymän sumun mukana (`uFog` = `scene.fog` near/far, häivytys sumualueen puolivälistä – Aarnimetsän sumu alkaa 3,6 m:stä). Kirkkaus lehdon sisällä suhteessa 10. puun etäisyyteen (`G.dm`; tiheässä metsässä puut ovat lähellä toisiaan).
+  Tarkistusrivit v4.20 (päivitetty) ja v4.21.
 
 - **Versio 4.20 – metsän valopylväät** (käyttäjä 12.12.; uusi tiedosto `js/forestrays.js`, ladataan environment.js:n jälkeen, kutsu `updateEnvironment` → `fraysTick(dt,sd)`).
   1. **Milloin:** selkeä sää (`weather.cur` selkea, ei pilvimattoa `deckRnd`, ei Aarnimetsää), tyyni (`windState().spd` alle 2,2 m/s, häviää 3,2:ssa), aurinko 45° ± 20° (25–65°, `FR_EL`/`FR_EL_W`, kirkkain 45°:ssa, smoothstep), päivä arvotaan seedin ja päivän mukaan (`FR_DAY_P` 50 %). Häivytys sisään/ulos ~5–8 s (`FR_IN`).
@@ -853,6 +860,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.21 (käyttäjä 12.12.: valopylväät tiheimpiin kohtiin, myös Aarnimetsä)
+- forestrays.js `frDens`, `frMap` (tiheys), `FR_BIO`/`FR_TW`/`FR_DR`/`FR_DENSE`, `FR_TREE` manty + aarnipuu, `uFog`, `G.dm`/`G.b`; tarkistusrivi v4.21.
 
 ### v4.20 (käyttäjä 12.12.: metsän valopylväät)
 - uusi js/forestrays.js (`FR`, `frMap`/`frScan`/`frTrees`/`frCond`/`fraysTick`, `FR_TREE`); environment.js kutsu; settings.js `forestRays` (SET_DEF, PRESETS 5–7, SET_PAGES, PFK, setRow); index.html `__GJS`; tarkistusrivi.

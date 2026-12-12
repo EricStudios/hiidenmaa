@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.21 – valopylväät tiheimpiin metsiin
+- Metsän valopylväät syntyvät nyt kohtiin, joissa puita kasvaa luonnostaan tiheimmin: koivulehdoissa, korpimetsissä, jäkäläkankaiden männiköissä ja Aarnimetsässä. Kartalla on noin 9–21 tällaista kohtaa.
+- Myös männyt ja aarnipuut valaistuvat: männyissä valo tulee latvuksen reunoilta, aarnipuissa oksakerrosten väleistä leveämpinä säteinä.
+- Aarnimetsässä säteet ovat hyvin läpikuultavia, ja ne häipyvät sumuun samoin kuin muukin metsä.
+
 ## v4.20 – metsän valopylväät
 - Harvinainen tunnelma koivulehdoissa: kirkkaana ja tyynenä päivänä, kun aurinko on noin 25–65 asteen korkeudella (kirkkaimmillaan 45 asteessa), puiden latvojen reunoilta ja oksien väleistä laskeutuu läpikuultavia kellertäviä valopylväitä vinosti auringon suunnasta maahan.
 - Valoa on vain yhdessä kohdassa kerrallaan, noin kymmenessä puussa: voimakkaimmin lehdon keskellä, ja se hiipuu reunoille. Jokaisella kartalla on muutama tällainen lehto, ja ilmiö näkyy vain osana päivistä.

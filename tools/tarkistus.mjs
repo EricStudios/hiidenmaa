@@ -739,10 +739,13 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.21 valopylväät puuston tiheimpiin kohtiin kaikissa metsäbiomeissa, Aarnimetsässä läpikuultavat',(()=>{const M=frMap();if(M.size<FR_MIN_G)return 'lehtoja '+M.size;const bs=new Set();
+      for(const [,c] of M){if(!FR_BIO[c.b])return 'biomi '+c.b;if(!(c.d>=FR_MIN_T))return 'tiheys '+c.d;bs.add(c.b);}if(bs.size<2)return 'vain yksi biomi '+[...bs];
+      if(typeof frDens!=='function')return 'frDens';return true;})()===true);
     ck('v4.20 metsän valopylväät (koivulehto, aurinko 45° ± 20°, tyyni, High+ ja asetus)',(()=>{if(typeof fraysTick!=='function'||typeof FR!=='object')return 'fraysTick';
       if(!/fraysTick\(dt,sd\)/.test(String(updateEnvironment)))return 'updateEnvironment-kutsu';if(SET_DEF.forestRays!==false)return 'oletus';
       for(let i=0;i<PRESETS.length;i++)if(PRESETS[i].forestRays!==(i>=5))return 'esiasetus '+i;if(!SET_PAGES.gfx.includes('forestRays')||!PFK.forestRays)return 'asetusrivi';
-      for(const t of ['koivu','kuusi'])if(!FR_TREE[t]||FR_TREE[t].length!==FR_B)return 'FR_TREE '+t;if(frMap().size<FR_MIN_G)return 'lehtoja '+frMap().size;
+      for(const t of ['koivu','kuusi','manty','aarnipuu'])if(!FR_TREE[t]||FR_TREE[t].length!==FR_B)return 'FR_TREE '+t;if(!(FR_BIO.aarni<1&&FR_BIO.forest===1&&FR_BIO.koivu===1&&FR_BIO.kangas===1))return 'FR_BIO';if(!/uFog/.test(FR.mesh?FR.mesh.material.vertexShader:'uFog'))return 'sumu';if(frMap().size<FR_MIN_G)return 'lehtoja '+frMap().size;
       const so=SET.forestRays,wc=weather.cur;SET.forestRays=true;fraysTick(0,new THREE.Vector3(1,1,0));const ka=FR.U&&frCond;
       const el=e=>{FR.U.uSun.value.set(Math.cos(e*Math.PI/180),Math.sin(e*Math.PI/180),0);return frCond();};const dn=FR.day,dN=FR.dayN;FR.dayN=typeof dayN==='number'?dayN:0;FR.day=true;weather.cur='selkea';
       const w=windState(),ws=w.spd;w.spd=1;const c45=el(45),c24=el(24),c66=el(66),c35=el(35);weather.cur='sade';const cR=el(45);w.spd=8;weather.cur='selkea';const cW=el(45);
