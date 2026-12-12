@@ -97,6 +97,11 @@ function creDistK(d,far,rk){return clamp((d-8)/((far?CRE_FAR_R:CRE_NEAR_R)*(rk||
 function creLpf(k){return 15000*Math.pow(1-k,4)+500;}
 function creDistFx(v,d){const k=v.tg?tgDistK(d):creDistK(d,v.far,v.rk),now=actx.currentTime;if(v.df)v.df.frequency.setTargetAtTime(creLpf(k),now,.1);
   if(v.dg)v.dg.gain.setTargetAtTime(1-(v.tg?TG_DG:.3)*k,now,.1);if(v.lg)v.lg.gain.setTargetAtTime(30*k,now,.2);if(v.sdo)v.sdo.gain.setTargetAtTime(.08+1.8*k,now,.1);}
+/* v4.08 käyttäjä: pomojen äänet 10 % hiljempaa musiikin soidessa (BOSS_MUS_K), olentoäänen viimeiset CRE_TAIL s häivytetään (siisti loppu).
+   Pomon karjunta bossRoar(m): oikea aggro-ääni (ennen monessa kohdassa vain hiljainen sfx('roar')): Kalmanvartijan nousu/raivo/kivisade, ulottuvuuspomon raivo/kutsu/viimeinen raivo. */
+const BOSS_MUS_K=.9,CRE_TAIL=.12;
+function musOn(){try{const s=window.__mus&&window.__mus.state;return !!(s&&s.playing);}catch(e){return false;}}
+function bossRoar(m,o){if(!m||m.dead)return 0;return creSnd(m,'aggro',Object.assign({pri:3.5,key:'roar'},o||{}))||0;}
 const CRE_PRI={idle:1,chase:2,aggro:3,hurt:4,death:5},CRE_G={idle:.75,chase:.9,aggro:1,hurt:1,death:1};
 const CRE_VK=.8,CRE_TYPE_V={metso:.6};   // v3.08 käyttäjä: metson äänet −40 %
    // v2.24 (käyttäjä): kaikki olentojen äänet 20 % hiljempaa
@@ -153,13 +158,14 @@ function creSnd(m,kind,o){if(!m)return false;if(kind==='idle'&&!realmIdleOk(m))r
   const src=a.createBufferSource(),g=a.createGain(),pn=a.createPanner();src.buffer=B;src.playbackRate.value=rate;
   const far=!ec&&creIsFar(name),md=Math.sqrt(dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)),rk=creRK(m.type,kind,far);
   pn.panningModel='equalpower';pn.distanceModel='inverse';pn.refDistance=(far?10:boss?6.4:2.4)*rk*SND_DIST_K;pn.maxDistance=(far?220:120)*rk*SND_DIST_K;pn.rolloffFactor=ec?.7:far?.8:1.1;
-  g.gain.value=(CRE_G[kind]||1)*(o&&o.v||1)*CRE_VK*(CRE_TYPE_V[m.type]||1)*(CRE_WOLF.has(m.type)&&CRE_WOLF_V[kind]||1)*(CRE_WOLF.has(m.type)&&far&&kind==='idle'?WOLF_HOWL_V:1);   /* v2.25 sudet; v2.57 ulvonta −30 % */src.connect(g);let df=null,dg=null,lfo=null,lg=null;
+  g.gain.value=(boss&&musOn()?BOSS_MUS_K:1)*(CRE_G[kind]||1)*(o&&o.v||1)*CRE_VK*(CRE_TYPE_V[m.type]||1)*(CRE_WOLF.has(m.type)&&CRE_WOLF_V[kind]||1)*(CRE_WOLF.has(m.type)&&far&&kind==='idle'?WOLF_HOWL_V:1);   /* v2.25 sudet; v2.57 ulvonta −30 % */src.connect(g);let df=null,dg=null,lfo=null,lg=null;
   if(ec){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;g.connect(lp);lp.connect(pn);}   // kaikuääni: tumma, kaukainen
   else{const k0=creDistK(md,far,rk);df=a.createBiquadFilter();df.type='lowpass';df.Q.value=.5;df.frequency.value=creLpf(k0);dg=a.createGain();dg.gain.value=1-.3*k0;g.connect(df);df.connect(dg);dg.connect(pn);   // v2.12/v2.14: etäisyys tummentaa ja hiljentää
     if(src.detune){lfo=a.createOscillator();lfo.frequency.value=.35+Math.random()*.3;lg=a.createGain();lg.gain.value=30*k0;lfo.connect(lg);lg.connect(src.detune);lfo.start();}}   // kaukana pieni huojunta (utuisuus)
   pn.connect(CRE.gain);if(ec)creEchoPos(m,pn);else crePos(pn,m.pos.x,m.pos.y+(m.def.r||.5)*1.6,m.pos.z);
   let sd=null,sdo=null;if(m.dun||rv){const R=creRevOn(a);sd=a.createGain();sd.gain.value=rv||(ec?1.3:m.def.ai==='rboss'?.75:boss?.6:.45);pn.connect(sd);sd.connect(R.inp);}
   else if(!ec&&md>8){const R=creRevOn(a);sd=sdo=a.createGain();sdo.gain.value=.08+1.8*creDistK(md,far,rk);pn.connect(sdo);sdo.connect(R.inp);}   // v2.12: ulkona kaukana kaikuu
+  {const g0=g.gain.value,fe=Math.min(CRE_TAIL,dur*.2);if(dur>.3){g.gain.setValueAtTime(g0,now+dur-fe);g.gain.linearRampToValueAtTime(0,now+dur);}}   // v4.08 pehmeä loppu (töksähtävä häntä, esim. aarnihirvio_chase_1)
   const v={src,pn,g,sd,sdo,df,dg,lg,far,rk,m,pri,t0:now,key,ec,name};CRE.voices.push(v);if(ovl)creFileUse(name,tn);src.onended=()=>{const i=CRE.voices.indexOf(v);if(i>=0)CRE.voices.splice(i,1);try{pn.disconnect();}catch(e){}if(lfo)try{lfo.stop();lfo.disconnect();}catch(e){}if(sd)try{sd.disconnect();}catch(e){}};src.start();return dur;}
 // v1.95: Kalmanvartijan kaikuääni maan alta: ennen ensimmäistä voittoa, kun vartija ei ole hereillä ja pelaaja on alle 80 m Kalmankehästä
 // (maailmassa). Soi 24–48 s välein (ensimmäinen 4–10 s), tumma ja kaiullinen; jos ääni latautuu vielä, uusi yritys 3 s päästä.
@@ -399,7 +405,7 @@ function mLoad(){if(MSND.loaded||!CRE.ok)return;MSND.loaded=1;for(const n in CRE
 /* v2.86 VALIKON TAUSTAKUVIEN ÄÄNET (menubg.js mbgSndTick): valikon väylä (MSND, ei mykisty valikossa), taso Taustaäänet. mbgVoice = kaukainen kertaääni:
    alipäästö (o.lp Hz) + kaiku (viive 0,22 s, palaute o.echo) + sävel o.p; o.off/o.len = satunnainen pätkä pidemmästä (häivytys 0,3 / 0,8 s).
    mbgLong = pitkä tausta (suoratoisto, satunnaisesta kohdasta, häivytys 2 s); mbgChirps = muutama heinäsirkan siritys hiljaa. */
-function mbgOut(a){if(!MSND.gain){MSND.gain=a.createGain();MSND.gain.connect(window.__acOut?window.__acOut(a):a.destination);}return MSND.gain;}
+function mbgOut(a){if(!MSND.gain){MSND.gain=a.createGain();MSND.gain.connect((window.__acSfx||window.__acOut)(a));}return MSND.gain;}
 function mbgVoice(g,ev,o){creInit();if(!CRE.ok)return false;mLoad();return mbgVoiceL(mRes(g,ev,'m'),o);}
 /* v3.18 käyttäjä: taustakuvien äänet mistä tahansa olemassa olevasta äänestä avaimella (a/saa/myrsky, m/uusi_maailma/linnut, susi_idle …). mbgList = versiot,
    mbgVoiceK = kertaääni (lataa puskurit; false = ei vielä ladattu → yritä pian; key puuttuu → true), mbgLoopK = silmukka (puskuri, häivytys sisään MBG_FADE_IN). */
@@ -441,7 +447,7 @@ const BTN_BASE=.8;   // v2.67: hover- ja klikkausäänien perustaso (−20 %)
 function mSnd(g,ev,o){o=o||{};creInit();if(!CRE.ok)return false;mLoad();const L0=mRes(g,ev,o.pre);if(!L0)return false;const L=L0.filter(n=>CRE.buf[n]);if(!L.length)return false;
   const a=actx;if(!a||a.state!=='running'||!soundOn)return false;const vol=volK(o.cat||'ui')*(g==='napit'?BTN_BASE*(SET.btnVol??1):1);   /* v2.67 napit: perustaso −20 % + oma säädin */if(!(vol>0))return false;
   const key=g+'/'+ev;let pick=L;if(pick.length>1&&MSND.last[key])pick=pick.filter(x=>x!==MSND.last[key]);const name=pick[Math.random()*pick.length|0];MSND.last[key]=name;
-  if(!MSND.gain){MSND.gain=a.createGain();MSND.gain.connect(window.__acOut?window.__acOut(a):a.destination);}MSND.gain.gain.value=1;   /* v2.53: taso äänikohtaisesti (kategoria o.cat) */
+  if(!MSND.gain){MSND.gain=a.createGain();MSND.gain.connect((window.__acSfx||window.__acOut)(a));}MSND.gain.gain.value=1;   /* v2.53: taso äänikohtaisesti (kategoria o.cat) */
   const src=a.createBufferSource();src.buffer=CRE.buf[name];src.playbackRate.value=(o.p||1)*(1+(Math.random()*2-1)*(o.pj??.03));
   const gn=a.createGain(),v0=(o.v??1)*vol*(SND_FILE_V[name]||1),h={src,g:gn,done:false,cat:o.cat||'ui',v:o.v??1};src.connect(gn);gn.connect((o.cat==='notif'||o.cat==='amb'||o.cat==='cre')&&!o.menu?sndBus(a):MSND.gain);   /* v2.83 o.menu: valikon/alkulennon taustaäänet eivät mykisty valikossa */   /* v2.67 pelin äänet vedenalaisen väylän kautta */src.onended=()=>{h.done=true;try{gn.disconnect();}catch(e){}};
   if(o.loop){loopSrc(src,src.buffer,o.cat==='amb'?LOOP_X_AMB:LOOP_X_TG,name);gn.gain.setValueAtTime(0,a.currentTime);gn.gain.linearRampToValueAtTime(v0,a.currentTime+.15);}   /* 0,15 s vain naksahduksen esto, ei fade in */
@@ -746,7 +752,7 @@ function ambTick(dt){const a=actx;if(!a||a.state!=='running'||!soundOn||!CRE.ok)
    Kun kamera on veden alla (CAM_UW > 0): diskantti leikataan (UW_LP Hz) ja taso UW_G; siirtymä 0,3 s. Olennot, pelaaja, sää, tunnelma ja
    ilmoitukset (mSnd cat notif/amb) kulkevat väylän kautta. */
 const SBUS={f:null,g:null,uw:false},UW_LP=650,UW_G=.7;
-function sndBus(a){if(!SBUS.f){SBUS.f=a.createBiquadFilter();SBUS.f.type='lowpass';SBUS.f.frequency.value=22000;SBUS.f.Q.value=.7;SBUS.g=a.createGain();SBUS.m=a.createGain();SBUS.f.connect(SBUS.g);SBUS.g.connect(SBUS.m);SBUS.m.connect(window.__acOut?window.__acOut(a):a.destination);}return SBUS.f;}
+function sndBus(a){if(!SBUS.f){SBUS.f=a.createBiquadFilter();SBUS.f.type='lowpass';SBUS.f.frequency.value=22000;SBUS.f.Q.value=.7;SBUS.g=a.createGain();SBUS.m=a.createGain();SBUS.f.connect(SBUS.g);SBUS.g.connect(SBUS.m);SBUS.m.connect((window.__acSfx||window.__acOut)(a));   /* v4.08 musiikkilistan hiljennysväylä */}return SBUS.f;}
 /* v2.83 VALIKOSSA PELIN ÄÄNET HÄIPYVÄT (käyttäjä: sydämen syke kuului päävalikkoon). Kaikki pelin äänet (olennot, toiminnot, pelaaja ja sen
    silmukat, sää ja tunnelma, ilmoitukset) kulkevat väylän SBUS kautta → SBUS.m häivyttää ne ~0,8 s:ssa, kun valikko tai tauko on auki
    (state 'menu'/'paused'), ja palauttaa ~0,6 s:ssa, kun peli jatkuu. Silmukat jatkavat hiljaa samasta kohdasta. Valikon napit (MSND) ja musiikki

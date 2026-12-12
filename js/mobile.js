@@ -72,7 +72,7 @@ function mobVibe(ms,n){try{if(navigator.vibrate)navigator.vibrate(n>1?[ms,60,ms]
 function mobBuzz(){}   // v4.05 (käyttäjä 12.12.): napit eivät enää tärise – tärinä vain pelin tapahtumista (rumble)
 /* v4.05 pelin tapahtumien tärinä (asetus vibGame, sivu Äänet ja musiikki): vain puhelimella pelin aikana. Kevyet = lyönnin/nuolen osuma, hakkuu, louhinta, purku;
    isommat (silti lyhyet) = kaatuva puu, salama, pomon maahanisku. k = voimakkuus 0…1 (etäisyys), alle RUMBLE_MIN ei tärise. */
-const RUMBLE={hit:[16],work:[11],tree:[30,40,18],thunder:[38,50,22],slam:[34,42,20]};
+const RUMBLE={hit:[16],work:[11],tree:[30,40,18],thunder:[38,50,22],slam:[44,40,26]};   // v4.08 käyttäjä "lisää tärinää kun pomot lyö maahan": maahanisku hieman vahvempi
 const RUMBLE_LIGHT=new Set(['hit','work']),RUMBLE_GAP=80,RUMBLE_BIG_GAP=260,RUMBLE_MIN=.15;
 function rumbleOk(){return typeof MOB!=='undefined'&&MOB.on&&!!navigator.vibrate&&SET.vibGame!==false&&state==='play'&&!P.dead;}
 function rumble(kind,k){try{if(!rumbleOk())return false;const pat=RUMBLE[kind];if(!pat)return false;k=k==null?1:clamp(k,0,1);if(k<RUMBLE_MIN)return false;

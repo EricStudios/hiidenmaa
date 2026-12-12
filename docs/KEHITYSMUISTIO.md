@@ -3,7 +3,17 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.07, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.08, 12.12.2026)
+
+- **Versio 4.08 – musiikkilistan hiljennys, saumaton pomosilmukka, pomojen karjunnat ja tärinä, orkesteri** (käyttäjä 12.12.; KORJAUKSET 160–161).
+  1. **Musiikkilistan hiljennys:** kaikki muu kuin musiikki kulkee väylän `window.__acSfx(ac)` kautta (boot.js; `__acSfx` → `__acOut`): `__bootSnd`, audio.js `sndBus` (`SBUS.m`) ja valikon äänet `MSND.gain`. Musiikki (`muStart`) liitetään suoraan `__acOut`:iin. `jbDuckTick` (150 ms): kun `MU.jb` on asetettu (kappale soi tai odottaa), väylä häipyy 0:aan `JBD.OUT` .5 s:ssa; kun listaa ei ole käytetty `JBD.BACK` 3 s, palaa `JBD.IN` 2 s:ssa. Muu musiikki häipyy jo ennestään (`MUJ.OUT` 1 → .7 s). **Uusi ei-musiikkiääni → `__acSfx(a)`, ei `__acOut`.**
+  2. **Saumaton pomosilmukka** (boot.js `MU_LOOP`/`LOOP`/`muLoopTick`/`muLoopMk`/`muLoopOf`): ennen kappale soi loppuun (3 s häivytys), 0,6 s tauko ja alusta hiljainen intro. Nyt mitatut kohdat (biitti + sointu + äänenväri, menetelmä KORJAUKSET 160): legenda e 181,592 → s 29,071 (g 1,15), valtiaat e 98,78 → s 33,948 (g 1,3). `LOOP.PREP` 7 s ennen e:tä toinen soitin mykkänä kohdasta s − (e − t), tahdistus `playbackRate` ±6 % (`RK`, `OK` 12 ms, `SNAP` .3 s), ristihäivytys `LOOP.XF` 2,2 s, tasoero `g` palaa 1:een `GT` 9 s. Manifestin hash `h` tarkistetaan (vaihtunut tiedosto → e = kesto − `TAIL` 4,2, s = 0). Varatapa (tavallinen elementti / kelaus ei onnistu): heti kohdasta s, `BOSS_GAP`/`VB_GAP` .02. Tapahtumakappaleet (voitto, ennätys, välisoitto, lopputekstit) soivat kerran – ei silmukkaa. Testi Range-palvelimella: tahdistusero 0,5–9 ms.
+  3. **Pomojen karjunnat:** monessa kohdassa oli vain hiljainen `sfx('roar')` → audio.js `bossRoar(m,o)` (`creSnd` 'aggro', pri 3,5): Kalmanvartijan herätys, 2. vaihe, kivisade; ulottuvuuspomon vaihe, kutsu, viimeinen raivo. Kaikki 4 pomoa testattu (Aarnihirviön tiedostot `VARAANI`). Olentoäänen loppu häivytetään `CRE_TAIL` .12 s (chase_1 loppui äkisti).
+  4. **Pomoäänet 10 % hiljempaa musiikin aikana:** `creSnd` × `BOSS_MUS_K` .9, kun `musOn()` (`__mus.state.playing`).
+  5. **Tärinä maahaniskuista:** `rumble('slam',…)` Kalmanvartijan herätys, ulottuvuuspomon vaihe ja raivo, uuden kierroksen herätys (cycle.js); `RUMBLE.slam` [44,40,26].
+  6. **Orkesteri:** musiikkilistan yläpuolelle `.jbOff` "Hiidenmaan virallinen alkuperäismusiikki – Säveltänyt ja tuottanut EricStudios · esittää EricStudiosin Sinfoniaorkesteri"; lopputeksteissä Musiikkituotanto = EricStudiosin Sinfoniaorkesteri (sama rivimäärä, korkeus mitattu ennen/jälkeen 23027 px = sama).
+  7. **Korjaus (KORJAUKSET 161):** v4.07:n ääniesimerkit ja säätimien kuvaukset eivät näkyneet – `vr` antoi ne 4. parametrina `row`:lle (ottaa 3). Nyt arvo, kuvaus ja esimerkit allekkain (`.volV`/`.volN`/`.eg`). Musiikkisäätimen kuvaus "kaikki pelin musiikki". Lisäksi tarkistusrivit v4.05–v4.07 eivät kaatuneet virhetekstiin (`===true` puuttui) – korjattu.
+  8. Testattu: silmukka Range-palvelimella (molemmat kappaleet), hiljennys ja paluu (0 → 3 s → nousu), pomojen karjunnat, lopputekstien korkeus, kuvakaappaukset asetuksista; tarkistusrivi 'v4.08 …', KAIKKI OK.
 
 - **Versio 4.07 – saumattomat silmukat, suoaskeleet, joystickin juoksu, ääniesimerkit, ohitusteksti** (käyttäjä 12.12.; KORJAUKSET 159).
   1. **Silmukat (kaikki):** audio.js `loopBake(B,X)`/`loopSrc` – sauma ristihäivytetään puretusta äänestä tasateholla (loppu X s → alku), silmukka = koko puskuri (ei MP3-reunoja). `LOOP_X_AMB` 3 s (sää, tunnelmat, ranta, valikon taustat, intron tuuli; enintään 20 % kestosta, puskuri korvataan `CRE.buf`:ssa), `LOOP_X_TG` .3 s (olentojen silmukat: palaminen, nuuhkiminen …). Pelaajan silmukat (`PL_WHOLE`) ennallaan. Mitattu saumahyppy ennen/jälkeen: ukkonen_1 19 → 2, hautakumpu 21 → 3, lumi 12 → 1, intron tuuli 14 → 2, palaminen 10 → 0,3.
@@ -774,6 +784,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ## Versioloki
 
+### v4.08 (käyttäjä 12.12.: musiikkilistan hiljennys, pomosilmukka, karjunnat, tärinä, orkesteri)
+- boot.js `__acSfx`, `JBD`/`jbDuckSet`/`jbDuckTick`, `MUJ.OUT` .7, `LOOP`/`MU_LOOP`/`muLoopOf`/`muLoopMk`/`muLoopTick`/`muLoopKill`, `BOSS_GAP`/`VB_GAP` .02, `__mus.LOOP/LP/loopTick`, `jb.D/duckTick`; audio.js `__acSfx`-väylä, `BOSS_MUS_K`/`CRE_TAIL`/`musOn`/`bossRoar`; ai.js + dungeons.js karjunnat ja tärinä; cycle.js tärinä; mobile.js `RUMBLE.slam`; settings.js `.jbOff`, äänisäätimien kuvaus näkyviin; ending.js orkesteri; style.css `.jbOff`, `.volV`/`.volN`; KORJAUKSET 160–161; tarkistusrivi + v4.05–v4.07-rivien `===true`.
+
 ### v4.07 (käyttäjä 12.12.: silmukat, suoaskeleet, joystick, ääniesimerkit, ohitus)
 - audio.js `loopBake`/`loopSrc`/`LOOP_X_*`, `sndStream` ristihäivytys (`STREAM_XF`), `AMB_WX_FADE`, `HUM_*`; process_sounds.py `askel_suo`-profiili + `SOFT_EV` (21 suoaskelta uudelleen); mobile.js `MOB_RUN_EX`/`MOB.jrun`; settings.js ääniesimerkit; boot.js/main.js mobiilin ohitusteksti; KORJAUKSET 159.
 
@@ -969,7 +982,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   Varmistus: jos se ei vielä alkanut, käynnistyksen latausnäytössä riimukivien puolivälissä (`index.html` `__ldSet` → `ldMu`, kerran `window.__ldMuDone`;
   ei aloitusjakson aikana `__splashOn`, ei myöhemmissä latauksissa `dataset.later`, ei kun käynnistys jatkuu suoraan peliin `sessionStorage.hiidenmaa_pending`).
 - **Mykistys = kaikki äänet** (käyttäjä: "mykistysnappi pitäisi ottaa kaikki äänet 0 %, mutta esim. 2D-taustan meteli jää"): boot.js pääsolmu `window.__acOut(ac)` (GainNode → destination),
-  `__acMaster()` (0, kun `SET.volMaster` 0 tai `SET.sound` pois; kutsutaan `__mus.apply`:sta). Kaikki `a.destination`-liitokset (boot.js, audio.js `mbgOut`/`mSnd`/`sndBus`) → `__acOut`. KORJAUKSET 136.
+  `__acMaster()` (0, kun `SET.volMaster` 0 tai `SET.sound` pois; kutsutaan `__mus.apply`:sta). Kaikki `a.destination`-liitokset (boot.js, audio.js `mbgOut`/`mSnd`/`sndBus`) → `__acOut`. KORJAUKSET 136. v4.08: ei-musiikkiäänet välissä `__acSfx` (musiikkilistan hiljennys), musiikki suoraan `__acOut`:iin.
 - **Pitkä intro:** teema alkaa 1 s ennen HIIDENMAA-logoa (spStudio-vaiheen lopussa) ja soi latausnäytön läpi valikkoon; `muMenu` ei katkaise sitä, päävalikon kappale teeman jälkeen.
 - `muMenu` vain kerran (`MU.menuDone`): latauksen lopun kutsu ei vaihda/aloita uudelleen jo soivaa kappaletta.
 - **Puhelin pystyssä (kierto) – HUD tuplaantui** (käyttäjä: "kun puhelimen laittaa pystyyn, peli pysyy oikein vaakasuunnassa, mutta HUD-koko sovittuu uudelleen"): `browserZoom()` = outerWidth / innerWidth,
@@ -1233,7 +1246,7 @@ Testattu emuloidulla puhelimella kosketustapahtumin (CDP), turva-alueet 59/59/21
   `WIN_SIL` 20 s hiljaista ja sitten jatko; ennätyksen jälkeen 3 s. Tapahtuma menee aina edelle: vanha häivytys `EV_OUT` 1,0 s, uusi alkaa 0,5 s:n kohdalla.
   Pomomusiikki alkaa vasta herätyksen jälkeen (`musicCtx`: `BB.m.state!=='rise'`).
   Voiton jälkeen ilman tallennettua kappaletta: 20 s + normaali hiljaisuus (`muSil`), ei uutta kappaletta heti; hiljainen kammo estetty 3 min voitosta (`MU.winAt`, käyttäjä: ei kammoa aina voiton jälkeen).
-  Taistelumusiikki looppaa: kappaleen loputtua SAMA kappale alusta (`muAfter` → `MU.force=key`, `BOSS_GAP`/`VB_GAP` 0,6 s) – ennen arvonta vältti viimeksi soitettua ja vaihtoi toiseen pomokappaleeseen.
+  Taistelumusiikki looppaa: SAMA kappale (ennen arvonta vaihtoi toiseen pomokappaleeseen). v4.08: saumaton silmukka mitatuilla kohdilla `MU_LOOP` (ristihäivytys 2,2 s, `muLoopTick`); varatapa heti kohdasta s (`BOSS_GAP`/`VB_GAP` .02). Uusi pomokappale → mittaa e/s (KORJAUKSET 160) ja lisää `MU_LOOP`:iin hashin kanssa.
 - **Hiljainen kammo** (`kammo_rauha`) vain Routaluolassa painolla 0,5 (harvinainen); poistettu Hautakummusta, muista ulottuvuuksista, Aarnimetsästä, Kalmanummelta ja Upposuolta.
 - **Ei AFK-animaatioita** kalastaessa (`FS.st!=='idle'`) eikä vapa kädessä (player.js afk-tunnistus; estää myös AFK-lähitarkastelun).
 - **Onki ei palaa kaukaa:** `fpRetrStart` – nosto kaarena vain `FP_ARC_R` 4,5 m sisältä vavan kärjestä; kauempaa heilautus `FP_SWING` 1,5 m lähemmäs pintaa pitkin (`FS.swing`, 0,45 s),

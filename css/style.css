@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.07';
+:root{--css-v:'4.08';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1503,3 +1503,7 @@ html.mobB #game canvas,html.mobB #raysC{width:100%!important;height:100%!importa
 html.fitFix:not(.rot) body{position:fixed;left:0;top:0;margin:0;width:var(--rW);height:var(--rH);transform:translate(0,0)}
 html.fitFix{background:#000}
 .setRow .note .eg{display:block;margin-top:2px;opacity:.72;font-style:italic}   /* v4.07 ääniasetusten esimerkit */
+.setRow .note .volV{display:block;font-weight:600;color:#efe2c4}.setRow .note .volN{display:block}   /* v4.08 äänisäätimen arvo, kuvaus ja esimerkit allekkain */
+/* v4.08 musiikkilistan virallinen maininta (EricStudiosin Sinfoniaorkesteri) */
+#settings .jbOff{margin:4px 0 8px;font:400 17px var(--font-ch);color:#e8c98a;letter-spacing:.05em;text-align:center}
+#settings .jbOff small{display:block;margin-top:3px;font:italic 400 13px var(--font-b);color:#bfae8c;letter-spacing:.02em}

@@ -237,7 +237,7 @@ const CREDITS=[   // v3.70 käyttäjä: noin 30 % karsittu (toistuvat alatehtäv
       ['Spatiaalinen ääni ja 3D-panorointi',['Sven Hjortlykta',CR_N.minato]],['Konvoluutiokaiku',['Edvin Brasvik']]],
     [['Äänimiksaus',['KSPK-Tech','Paavo Pajunpilli']],['Masterointi',['KSPK-Tech']],['Äänen integrointi',['Edvin Brasvik']]]]],
   ['Musiikki',[
-    [['Säveltäjä',['EricStudios']],['Musiikkituotanto',['EricStudios-tiimi']]],
+    [['Säveltäjä',['EricStudios']],['Musiikkituotanto',['EricStudiosin Sinfoniaorkesteri']]],
     [['Musiikkileikkaaja / -koordinaattori (MX)',['KSPK-Tech',EL]],['Lopetuskohtien leikkaus',['KSPK-Tech']],['Adaptiivinen musiikki',['KSPK-Tech','Mikael Tiderunner']]]]],
   ['Käyttöliittymä ja käyttökokemus',[
     [['Käyttöliittymäsuunnittelu',['Priya Lanternwick']],['Käyttöliittymäartisti (UI)',['Siiri Hiidenhovi']],['Käyttäjäkokemussuunnittelija (UX)',['Harper Lanternhill']]],

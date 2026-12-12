@@ -52,7 +52,8 @@ function cycStart(){const n=cycN()+1;flags.cyc=n;
   CYC_W.on=true;CYC_W.t=0;flags.moorHeal=0;
   msg(`Pahuus herää! ${n}. kierros – pomot ${cycPct(cycK())} % vahvempia.`,'warn');
   setTimeout(()=>msg('Portit sulkeutuivat ja Jääavain on taas kätketty.','warn'),2400);
-  sfx('roar');shake(.9);if(typeof shockwave==='function')shockwave(LOC.circle.x,6,LOC.circle.z,14);
+  sfx('roar');shake(.9);if(typeof rumble==='function')rumble('slam',rumbleK(LOC.circle.x,LOC.circle.z,10,60));   // v4.08 maa järisee
+  if(typeof shockwave==='function')shockwave(LOC.circle.x,6,LOC.circle.z,14);
   try{saveGame(true);}catch(e){console.error(e);}}
 /* ---------------- harmaa aalto ja saaren himmeneminen ---------------- */
 const CYC_W={on:false,t:0,T:22,R:270};let curseK=0;
