@@ -739,7 +739,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
-    ck('v4.22 rullavalinta: vasen syö/juo/pukee, palaminen näkyy palkissa, mobiilin rakennusesikatselu, valopylväät, osoitin ja HUD',(()=>{
+    ck('v4.22 rullavalinta: vasen syö/juo/pukee, niitty/koivikko tummempi, lopputekstit +10 %, palaminen näkyy palkissa, mobiilin rakennusesikatselu, valopylväät, osoitin ja HUD',(()=>{
       if(typeof wheelClick!=='function'||typeof wheelHand!=='function')return 'wheelClick';const so=SET.wheelHotbar,hs=hotSel,s0=inv[0],s1=inv[1],s2=inv[2],ph=P.hunger;
       SET.wheelHotbar=true;inv[0]={id:'marjat',n:3};inv[1]={id:'nahkavaatteet',n:1};inv[2]={id:'kirves',n:1};P.hunger=40;let r='';
       hotSel=0;const a=wheelClick();if(!a||!(inv[0]?inv[0].n<3:true)||!(P.hunger>40))r='syönti '+a;
@@ -753,7 +753,9 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         const mk=k=>({x:camera.position.x+fw.x*k,z:camera.position.z+fw.z*k,y:P.pos.y,b:'forest',T:[],dm:6});const sd=new THREE.Vector3(.5,.7,.3);
         FR.scanT=99;FR.grove=mk(-70);FR.vis=1;fraysTick(1/30,sd);const vB=FR.vis;FR.grove=mk(70);FR.vis=0;fraysTick(1/30,sd);const vF=FR.vis;FR.grove=mk(12);FR.vis=0;fraysTick(1/30,sd);const vN=FR.vis;
         FR.grove=sg;FR.scanT=st;FR.vis=sv;SET.forestRays=so;fraysTick(0,sd);if(!(vB===0&&vF>0&&vF<.5&&vN===1))return 'näkyvyys takana/kaukana/lähellä '+[vB,vF,vN];}
-      if(typeof vcDraw!=='function'||!(UI3D_COST_K>0)||typeof htmlIf!=='function')return 'osoitin/HUD';if(!/htmlIf\(\$\('#clock'\)/.test(String(updateHUD)))return 'kello';
+      if(typeof vcDraw!=='function'||!(UI3D_COST_K>0)||typeof htmlIf!=='function')return 'osoitin/HUD';
+      if(!(MEADOW_COL[1]<.6&&KOIVU_COL[1]<.58&&GRASS_DEF[0][3]<0x9ccf52&&GRASS_DEF[1][3]<0x8cc04a))return 'niityn/koivikon väri';
+      {const css=[...document.styleSheets].flatMap(sh=>{try{return [...sh.cssRules];}catch(e){return [];}}).map(r=>r.cssText).join('\n');if(!/\.enN \{[^}]*15\.4px/.test(css)||!/\.enRoll \{[^}]*572px/.test(css))return 'lopputekstit +10 %';}if(!/htmlIf\(\$\('#clock'\)/.test(String(updateHUD)))return 'kello';
       return true;})()===true);
     ck('v4.21 valopylväät puuston tiheimpiin kohtiin kaikissa metsäbiomeissa, Aarnimetsässä läpikuultavat',(()=>{const M=frMap();if(M.size<FR_MIN_G)return 'lehtoja '+M.size;const bs=new Set();
       for(const [,c] of M){if(!FR_BIO[c.b]&&!c.any)return 'biomi '+c.b;if(FR_NO[c.b])return 'kielletty biomi '+c.b;if(!(c.d>=FR_MIN_T))return 'tiheys '+c.d;bs.add(c.b);}if(bs.size<2)return 'vain yksi biomi '+[...bs];

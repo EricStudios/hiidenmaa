@@ -12,6 +12,8 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
   4. **Valopylväät** (forestrays.js): aurinko 42° ± 22° (`FR_EL`/`FR_EL_W`) = noin klo 6.50–10 ja 14–17.10, kirkkaimmillaan noin 7.45 ja 16.15, keskipäivällä (75°) ei säteitä. Sää: selkeä tai puolipilvinen pilvien vähetessä (`FR_WX`, `clr`), tuuli häviää vasta 4,8 m/s (`FR_WIND` – selkeän sään tuuli 1–4 m/s sallitaan). 50 % päivistä (`FR_DAY_P`). Lehdot: tiheät metsät aina + 30 % muista ruuduista, joissa puita (`FR_ANY_P`, myös niitty/suo/tunturi/vuoret/ranta, läpinäkyvyys `FR_BIO_ANY` .8; ei meri/nummi/huippu/rakka `FR_NO`). Vain maan tasolla (`FR_HI` 14–30 m lehdon maanpinnan yläpuolella häviää). **Katseen suunta:** lehto näkökartion ulkopuolella → ei piirretä (`FR.vis` 0); näkyviin palatessa yli 25 m päässä (`FR_POP`) häivytys esiin `FR_VIS_IN`, lähellä heti. Kaukohäivytys 45–80 m, aktivointi 100 m (`FR_NEAR`).
   5. **Osoitin sulavammaksi:** `vcDraw` kirjoittaa sijainnin kerran ruudunpäivityksessä (ennen joka hiiritapahtumassa, jopa 1000/s); paneelin takana 3D-kuvan väli kasvaa osoitinta liikutettaessa piirron hinnan mukaan (`ui3dCost` × `UI3D_COST_K` 6, enintään `UI3D_GAP_MAX` 250 ms; kevyellä koneella ennallaan 15/s).
   6. **Optimointi:** HUD-tekstit (#status, #clock, #prompt) ja olentojen palkit kirjoitetaan DOMiin vain muuttuessaan (`htmlIf`/`styIf` ui.js) – ennen 10/s uusi innerHTML ja joka ruutu tyylit → turhaa asettelua (myös mobiilin MutationObserver `mobFix` ajoi turhaan).
+  7. **Niitty ja koivikko ~7 % tummemmat** (käyttäjä: vaaleimmat vihreät alueet hieman tummemmiksi): maa `MEADOW_COL` [.40,.56,.225] (ennen .43/.6/.24) ja `KOIVU_COL` [.375,.54,.235] (ennen .4/.58/.25) render.js `terrCol`; heinätupsut `GRASS_DEF` niitty 0x39631f→0x91c14c (ennen 0x3d6a22→0x9ccf52), koivikko 0x365f21→0x83b345 (ennen 0x3a6624→0x8cc04a). Mitattu maan keskiväri kuvasta: niitty (152,206,79) → (141,192,74). Ennen/jälkeen-kuvat otettu (High+).
+  8. **Lopputekstit +10 %**: kaikkien `#endS`-tekstien `font-size` ×1,1 (px- ja vh-arvot, myös clamp-rajat), palsta `.enRoll` 520 → 572 px / 36 → 39,6 vw (rivitys ennallaan).
   Tarkistusrivit v4.22 (+ v4.20/v4.21 päivitetty); full157 MAPS=0,3 virheetön.
 
 - **Versio 4.21 – valopylväät puuston tiheimpiin kohtiin** (käyttäjä 12.12.: "paikkoihin jossa puita luonnostaan tiheästi, myös Aarnimetsään mutta tosi läpinäkyvinä").
@@ -871,6 +873,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ## Versioloki
 
 ### v4.22 (käyttäjä 12.12.: rullaklikkaus, palaminen palkissa, mobiilin esikatselu, valopylväät, osoitin)
+- render.js `MEADOW_COL`/`KOIVU_COL`, resources.js `GRASS_DEF` (niitty, koivikko); style.css `#endS` fonttikoot ×1,1 + `.enRoll` leveys;
 - input.js `wheelHand`/`wheelClick`/`vcDraw`; ai.js `SUN_BURN_T`, `m.sunHp0`; buildinfo.js `BI_TOUCH_T`/`BI_TOUCH_KEEP`/`binfoMobPlace`/`binfoEatClick`; index.html `#bMobTip`; css `.biHold`; forestrays.js `FR_EL` 42/`FR_EL_W` 22, `FR_WIND` [4.8,3.8], `FR_WX`, `FR_ANY_P`/`FR_BIO_ANY`/`FR_NO`/`frBioK`, `FR_HI`, `FR_POP`/`FR_VIS_IN`/`FR.vis`, `FR_NEAR` 100; main.js `ui3dCost`/`UI3D_COST_K`/`UI3D_GAP_MAX`; ui.js `htmlIf`/`styIf`; KORJAUKSET 169; tarkistusrivi v4.22.
 - Ideajono: sama katsesuunnan häivytys muille kaukaisille yksityiskohdille (vaatii materiaalikohtaisen läpinäkyvyyden – tutkittava suorituskyky ensin).
 
