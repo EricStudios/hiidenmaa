@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.23';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.24';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -537,9 +537,20 @@ const QUIT={saved:false,closing:false};
    window.close() toimii, kun välilehdellä ei ole aiempaa selaushistoriaa (peli avattu omaan välilehteen) tai asennetussa sovelluksessa; muuten
    näytetään sulkuruutu ja alustan mukainen ohje (QUIT_HOW). QUIT.closing ohittaa beforeunload-kyselyn (KORJAUKSET 170). */
 const QUIT_CLOSE_WAIT=300;   // ms: jos sivu on yhä auki tämän jälkeen, selain kielsi sulkemisen
-function quitStandalone(){try{return !!(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches);}catch(e){return false;}}
-function quitHow(){const mob=typeof MOB!=='undefined'&&MOB.on;if(quitStandalone())return 'Sulje sovellus pyyhkäisemällä se pois sovellusvaihtajasta.';
-  if(mob)return 'Sulje välilehti selaimen välilehtivalikosta.';return 'Sulje välilehti: '+(/Mac|iP(hone|ad)/.test(navigator.platform||'')?'⌘ + W':'Ctrl + W')+'.';}
+function quitStandalone(){try{if(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: minimal-ui),(display-mode: window-controls-overlay)').matches)return true;
+  /* display-mode: fullscreen täsmää myös selaimen koko näyttöön (F11, K) – sovellukseksi vain puhelimen kotinäyttö (manifest fullscreen) ilman Fullscreen API:a */
+  return typeof MOB!=='undefined'&&MOB.on&&!(document.fullscreenElement||document.webkitFullscreenElement)&&matchMedia('(display-mode: fullscreen)').matches;}catch(e){return false;}}
+function quitHow(){const mob=typeof MOB!=='undefined'&&MOB.on,mac=/Mac|iP(hone|ad)/.test(navigator.platform||''),K=mac?'⌘ + W':'Ctrl + W';
+  if(quitStandalone())return mob?'Sulje sovellus pyyhkäisemällä se pois sovellusvaihtajasta.':'Sulje ikkuna ruksista tai '+K+'.';
+  if(mob)return 'Sulje välilehti selaimen välilehtivalikosta.';return 'Sulje välilehti: '+K+'.';}
+/* v4.24 käyttäjä ("oikeasti sulkeutuu kuin Ctrl+W"): selain ei anna sivun sulkea välilehteä, jolla on historiaa (myös Uusi välilehti -sivu).
+   Asennettuna sovelluksena (oma ikkuna, ei historiaa) Poistu sulkee ikkunan. Tietokoneella sulkuruutuun asennusnappi (boot.js window.__inst)
+   tai ohje selaimen valikosta. iPhone ei sulje kotinäyttösovellusta skriptillä, joten sille ei neuvota asennusta tähän tarkoitukseen. */
+function quitInstallHtml(){if(quitStandalone())return '';const mob=typeof MOB!=='undefined'&&MOB.on,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&(navigator.maxTouchPoints||0)>1);
+  let h='<p class="qNote">Selain sulkee itse vain välilehden, jossa ei ole aiempaa selaushistoriaa (Uusi välilehti -sivukin lasketaan).';
+  if(ios)return h+' Avaa peli linkistä uuteen välilehteen, niin Poistu sulkee sen.</p>';
+  if(window.__inst)return h+' <b>Asenna peli sovellukseksi</b>: se aukeaa omaan ikkunaansa, ja Poistu sulkee ikkunan heti tallennuksen jälkeen.</p><button class="btn" id="bInstall">Asenna sovellukseksi</button> ';
+  return h+(mob?' Lisää peli aloitusnäyttöön selaimen valikosta, niin Poistu sulkee sovelluksen.</p>':' Asenna peli sovellukseksi: Chromen ⋮-valikko › Asenna sivu sovelluksena (tai osoiterivin asennuskuvake). Sovelluksena Poistu sulkee ikkunan heti.</p>');}
 function quitGame(){let sv=null;try{ptSave();}catch(e){}if(started){try{sv=!!saveGame(true);if(sv)QUIT.saved=true;}catch(e){sv=false;}}try{saveSet();}catch(e){}
   try{if(window.__mus)window.__mus.stop();}catch(e){}try{if(window.__AC)window.__AC.suspend();}catch(e){}state='paused';QUIT.closing=sv!==false;
   try{window.close();}catch(e){}
@@ -548,9 +559,10 @@ function quitGame(){let sv=null;try{ptSave();}catch(e){}if(started){try{sv=!!sav
     const d=document.createElement('div');d.id='quitScr';const sa=quitStandalone();
     d.innerHTML='<div class="qBox"><div class="qRunes" aria-hidden="true">ᚺᛁᛁᛞᛖᚾᛗᚨᚨ</div><h2>Peli on suljettu</h2>'+(sv===true?'<p class="qSaved">Peli tallennettiin ennen sulkemista ✓</p>':sv===false?'<p class="qSaved bad">Tallennus epäonnistui!</p>':'')+
       '<p>Voit nyt sulkea '+(sa?'sovelluksen':'selaimen välilehden')+'.<br><span class="qHow">'+quitHow()+'</span></p>'+
-      (sa?'':'<p class="qNote">Selain ei anna sivun sulkea itseään, jos välilehdellä on aiempaa selaushistoriaa. Avaa peli omaan uuteen välilehteen, niin Poistu sulkee sen jatkossa itse.</p>')+
+      quitInstallHtml()+
       '<button class="btn pri" id="bReopen">Avaa peli uudelleen</button></div>';
-    document.body.appendChild(d);document.getElementById('bReopen').onclick=()=>{reloading=true;location.reload();};},QUIT_CLOSE_WAIT);}
+    document.body.appendChild(d);document.getElementById('bReopen').onclick=()=>{reloading=true;location.reload();};
+    const bi=document.getElementById('bInstall');if(bi)bi.onclick=()=>{const e=window.__inst;if(!e)return;try{e.prompt();Promise.resolve(e.userChoice).then(c=>{if(c&&c.outcome==='accepted'){window.__inst=null;bi.textContent='Asennettu – avaa Hiidenmaa sovelluksena';bi.disabled=true;}}).catch(()=>{});}catch(x){}};},QUIT_CLOSE_WAIT);}
 /* v4.23 käyttäjä: tallennus myös, kun peli suljetaan muuten (selaimen ruksi, Ctrl+W, sovelluksen pyyhkäisy pois) tai se jää taustalle (puhelimessa
    taustalle jäänyt välilehti voidaan tappaa ilman pagehidea). Ei uudelleenlatauksessa (reloading: polku tallentaa itse), ei Poistu-napin jälkeen,
    ei kuolleena (kuten Poistu-napin painallus), ei poistettuun maailmaan (tallennusavain puuttuu) – KORJAUKSET 170. Väli vähintään UNLOAD_SAVE_GAP s. */
