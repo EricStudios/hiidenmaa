@@ -300,7 +300,7 @@ function tgPlay(m,ev,g,o,lay,own){let L0=tgRes(g,ev),bp=1;if(!L0&&TG_BORROW[g]){
   const key=L0[0].replace(/_\d+$/,'');let pick=L;if(L.length>1&&TGV.last[key])pick=L.filter(x=>x!==TGV.last[key]);const name=pick[Math.random()*pick.length|0];TGV.last[key]=name;
   const B=CRE.buf[name],rate=(o.p||1)*bp*(1+(Math.random()*2-1)*.06),q=o.pos||m.pos,md=Math.sqrt(dist2(q.x,q.z,P.pos.x,P.pos.z)),k0=tgDistK(md),big=TG_BIG.has(own||g);
   if(!CRE.gain){CRE.gain=a.createGain();CRE.gain.connect(sndBus(a));}CRE.gain.gain.value=vol;
-  const src=a.createBufferSource();src.buffer=B;src.playbackRate.value=rate;if(o.loop)loopSrc(src,B,LOOP_X_TG);   /* v4.07 saumaton silmukka */
+  const src=a.createBufferSource();if(!o.loop)src.buffer=B;src.playbackRate.value=rate;if(o.loop)loopSrc(src,B,LOOP_X_TG);   /* v4.13 puskuri vain kerran (iOS InvalidStateError, KORJAUKSET 163) */   /* v4.07 saumaton silmukka */
   const gn=a.createGain();gn.gain.value=o.v??1;const df=a.createBiquadFilter();df.type='lowpass';df.Q.value=.5;df.frequency.value=creLpf(k0);const dg=a.createGain();dg.gain.value=1-TG_DG*k0;
   const pn=a.createPanner();pn.panningModel='equalpower';pn.distanceModel='inverse';pn.refDistance=(big?5:step?1.6:2.4)*TG_RK;pn.maxDistance=120*TG_RK;pn.rolloffFactor=step?1.8:1.45;
   src.connect(gn);gn.connect(df);df.connect(dg);dg.connect(pn);pn.connect(CRE.gain);crePos(pn,q.x,(q.y??m.pos.y)+.3,q.z);
@@ -324,7 +324,7 @@ function loopBake(B,X){if(!B)return null;if(B._lbSelf)return B;const ck='_lb'+X;
     for(let j=0;j<x;j++){const t=(j+.5)/x*Math.PI/2;z[k0+j]=d[a+x+k0+j]*Math.cos(t)+d[a+j]*Math.sin(t);}}   // loppu → alku tasatehoisesti; z[viim] ≈ d[a+x-1], z[0] = d[a+x]
   o._lbSelf=true;o._lp=[0,o.duration];B[ck]=o;return o;}
 /* silmukka lähteeseen: leivottu puskuri (koko puskuri silmukkana) tai vanha tapa (hiljaiset reunat pois); name + inPlace → CRE.buf korvataan (ei kahta kopiota muistissa) */
-function loopSrc(src,B,X,name){const L=loopBake(B,X);if(L&&name&&CRE.buf[name]===B)CRE.buf[name]=L;const U=L||B;src.buffer=U;src.loop=true;const lp=tgLoopPts(U);src.loopStart=lp[0];src.loopEnd=lp[1];return lp;}
+function loopSrc(src,B,X,name){const L=loopBake(B,X);if(L&&name&&CRE.buf[name]===B)CRE.buf[name]=L;const U=src.buffer||L||B;if(!src.buffer)src.buffer=U;src.loop=true;   /* v4.13: AudioBufferSourceNode.buffer asetetaan vain kerran */const lp=tgLoopPts(U);src.loopStart=lp[0];src.loopEnd=lp[1];return lp;}
 function tgStop(v){if(Array.isArray(v)){for(const x of v)tgStop(x);return;}if(!v||!v.src)return;try{v.g.gain.setTargetAtTime(0,actx.currentTime,.08);v.src.stop(actx.currentTime+.35);}catch(e){}v.loop=false;}
 // alusta olennon jalkojen alla (askeleet)
 function tgSurface(m,g){if(m.dun)return m.realm==='portal1'?'jaa':m.realm==='portal3'?'ruoho':'kivi';
@@ -460,9 +460,9 @@ function mSnd(g,ev,o){o=o||{};creInit();if(!CRE.ok)return false;mLoad();const L0
   const a=actx;if(!a||a.state!=='running'||!soundOn)return false;const vol=volK(o.cat||'ui')*(g==='napit'?BTN_BASE*(SET.btnVol??1):1);   /* v2.67 napit: perustaso −20 % + oma säädin */if(!(vol>0))return false;
   const key=g+'/'+ev;let pick=L;if(pick.length>1&&MSND.last[key])pick=pick.filter(x=>x!==MSND.last[key]);const name=pick[Math.random()*pick.length|0];MSND.last[key]=name;
   if(!MSND.gain){MSND.gain=a.createGain();MSND.gain.connect((window.__acSfx||window.__acOut)(a));}MSND.gain.gain.value=1;   /* v2.53: taso äänikohtaisesti (kategoria o.cat) */
-  const src=a.createBufferSource();src.buffer=CRE.buf[name];src.playbackRate.value=(o.p||1)*(1+(Math.random()*2-1)*(o.pj??.03));
+  const src=a.createBufferSource();if(!o.loop)src.buffer=CRE.buf[name];src.playbackRate.value=(o.p||1)*(1+(Math.random()*2-1)*(o.pj??.03));
   const gn=a.createGain(),v0=(o.v??1)*vol*(SND_FILE_V[name]||1),h={src,g:gn,done:false,cat:o.cat||'ui',v:o.v??1};src.connect(gn);gn.connect((o.cat==='notif'||o.cat==='amb'||o.cat==='cre')&&!o.menu?sndBus(a):MSND.gain);   /* v2.83 o.menu: valikon/alkulennon taustaäänet eivät mykisty valikossa */   /* v2.67 pelin äänet vedenalaisen väylän kautta */src.onended=()=>{h.done=true;try{gn.disconnect();}catch(e){}};
-  if(o.loop){loopSrc(src,src.buffer,o.cat==='amb'?LOOP_X_AMB:LOOP_X_TG,name);gn.gain.setValueAtTime(0,a.currentTime);gn.gain.linearRampToValueAtTime(v0,a.currentTime+.15);}   /* 0,15 s vain naksahduksen esto, ei fade in */
+  if(o.loop){loopSrc(src,CRE.buf[name],o.cat==='amb'?LOOP_X_AMB:LOOP_X_TG,name);gn.gain.setValueAtTime(0,a.currentTime);gn.gain.linearRampToValueAtTime(v0,a.currentTime+.15);}   /* 0,15 s vain naksahduksen esto, ei fade in */
   else gn.gain.value=v0;src.start();return h;}   // v2.52: palauttaa kahvan (mStop)
 // v2.52 äänen pysäytys häivyttäen (f s): silmukat (tuuli, linnut) ja kesken jäävät kertaäänet (intro ohitetaan)
 function mStop(h,f){if(!h||h.done||!actx)return;const t=actx.currentTime,g=h.g.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+f);h.src.stop(t+f+.05);}catch(e){}h.done=true;}

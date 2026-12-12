@@ -3,7 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.12, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.13, 12.12.2026)
+
+- **Versio 4.13 – iPhonen "Buffer"-virhe ja DEV-ilmaiset parannukset** (käyttäjä 12.12.).
+  1. **Punainen virheruutu iPhonella ("Failed to set the 'buffer' property on 'AudioBufferSourceNode'")**: v4.07:n saumaton silmukka asetti äänilähteen puskurin kahdesti (`tgPlay` ja `mSnd` ensin `src.buffer=B`, sitten `loopSrc` uudelleen) → InvalidStateError. Näkyi kun silmukkaääni (sää, tuli, olennon silmukka) käynnistyi, esim. puhelimen heräämisen jälkeen äänten palatessa. Korjaus: silmukassa puskuri asetetaan vain `loopSrc`:ssa, ja `loopSrc` ei koskaan aseta jo asetettua puskuria (KORJAUKSET 163).
+  2. **DEV › Ilmaiset materiaalit ja esineiden parannus (★)**: parannus kulutti silti oikeat aineet (`invRemove` suoraan), hinta näkyi punaisena, ja ahjolla tehdyt esineet vaativat ahjon. Nyt `payReq`, hinta vihreänä "DEV", ja DEV-ilmaisilla mikä tahansa työpiste (työpenkki, ahjo, kalastajan pöytä) käy parannukseen. Samalla kaikki valmistusohjeet näkyvät (ei odota uusien aineiden löytämistä) ja valmistuslistan/ehdotusten/koristelun aineet näkyvät vihreinä (KORJAUKSET 164).
 
 - **Versio 4.12 – nuolen pääosuman tärinä** (käyttäjä 12.12.): mobile.js `RUMBLE.head` [20,45,26] (terävä kaksoisnykäys, iso-luokka: ei katkea kevyistä); state.js `updateProjs` pääosuma `hit=2` → `rumble('head',1)`, tavallinen osuma ennallaan `rumble('hit',.8)`. Android; iPhonen Safari ei tue tärinää (`navigator.vibrate` puuttuu).
 
@@ -801,6 +805,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.13 (käyttäjä 12.12.: iPhonen Buffer-virhe, DEV-ilmaiset parannukset)
+- audio.js `tgPlay`/`mSnd`/`loopSrc` puskuri kerran; ui.js `upgradeInfo` (DEV: mikä tahansa työpiste), parannus `payReq`, `costChips`/reseptirivit/koristelu DEV vihreänä, `recipeKnown` DEV; KORJAUKSET 163–164; tarkistusrivi.
 
 ### v4.12 (käyttäjä 12.12.: pääosuman tärinä)
 - mobile.js `RUMBLE.head`; state.js pääosuma `hit=2`; tarkistusrivi.
