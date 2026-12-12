@@ -900,6 +900,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.12 – pääosuman tärinä
+- Puhelin (Android): nuolen pääosuma tärähtää omalla terävällä kaksoisnykäyksellä; tavallinen osuma pysyy lyhyenä nykäyksenä.
+
 ## v4.11 – loiskahdus ja musiikkilistan teksti
 - Heiton loiskahdus (koho tai viehe osuu veteen) 20 % kovempi.
 - Musiikkilistan otsikko: "Hiidenmaan viralliset musiikit" (ennen "virallinen alkuperäismusiikki").

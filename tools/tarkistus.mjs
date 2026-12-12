@@ -739,6 +739,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.12 nuolen pääosuman oma tärinä',(()=>{if(!RUMBLE.head||RUMBLE.head.length<3||RUMBLE.head.some(v=>v>60))return 'RUMBLE.head';if(!/rumble\(hit===2\?'head':'hit'/.test(updateProjs.toString()))return 'pääosuma ei tärise omalla kuviolla';return true;})()===true);
     ck('v4.11 heiton loiskahdus +20 %, musiikkilistan teksti',(()=>{if(Math.abs(FP_SPLASH_V-1.2)>1e-9||!/FP_SPLASH_V/.test(fpSplash.toString()))return 'FP_SPLASH_V';if(!/Hiidenmaan viralliset musiikit/.test(jbHTML.toString()))return 'jbOff-teksti';return true;})()===true);
     ck('v4.10 pikapaikan nimi pikapaikan kohdalla (myös siirretyssä #hudissa) ja puhelimella palkkien yllä',(()=>{const h=$('#hud'),e=$('#hotName'),sv=inv[0],ol=h.style.left;
       try{if(!inv[0])inv[0]={id:'kivi',n:1};h.style.left='40px';showHotName(0);const r=e.getBoundingClientRect(),q=document.querySelectorAll('#hotbar .slot')[0].getBoundingClientRect();
