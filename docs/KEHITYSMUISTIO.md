@@ -3,7 +3,12 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.10, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.11, 12.12.2026)
+
+- **Versio 4.11 – loiskahdus +20 %, musiikkilistan teksti** (käyttäjä 12.12.).
+  1. fishphys.js `FP_SPLASH_V` 1 → 1,2: heiton loiskahdus (`fpSplash`, koho ja viehe) 20 % kovempi. Muut loiskahdukset (kalan vapautus, väsytys) ennallaan.
+  2. settings.js `.jbOff`: "Hiidenmaan viralliset musiikit" (käyttäjä: monikko, ei "alkuperäis-"). Alarivi (EricStudiosin Sinfoniaorkesteri) ja lopputekstit ennallaan.
+  3. Käyttäjä kysyi: korkeiden tasojen tavarat (hienot kalusteet 35–80, Sankarin laatta 85, panssarin koristelu 90/100/110: panssari repussa → valitse → "Koristele", työpenkki/ahjo 8 m sisällä + aineet; nappi näkyy tasolta 80). DEV: Ä › Jumalvoimat › Korkein taso (`DEVF.lvl` → `lvlInfo` = `LVL_MAX`) + Ilmaiset materiaalit (`DEVF.free`); työpiste tarvitaan silti, panssarin saa Å-valikosta.
 
 - **Versio 4.10 – pikapaikan nimi oikeaan kohtaan puhelimella** (käyttäjä 12.12., kuva iPhonelta: "Hiidenvapa" pikapaikan 7 oikealla puolella palkkien päällä; KORJAUKSET 162).
   1. ui.js `showHotName`: vaakasijainti suhteessa `#hud`in reunaan (`offsetParent` rect) – puhelimella `#hud` alkaa turva-alueen `--sal` kohdalta (lovi), joten nimi siirtyi oikealle sen verran (iPhone 47–59 px). Puhelimella (`MOB.on`) nimi nostetaan palkkien (`#bars`, pikapaikkojen yllä) yläpuolelle `HN_GAP` 6 px.
@@ -794,6 +799,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.11 (käyttäjä 12.12.: loiskahdus, musiikkilistan teksti)
+- fishphys.js `FP_SPLASH_V` 1,2; settings.js `.jbOff` teksti; tarkistusrivi.
 
 ### v4.10 (käyttäjä 12.12.: pikapaikan nimi väärässä kohdassa puhelimella)
 - ui.js `showHotName` (#hud-suhteellinen, `HN_GAP`, palkkien väistö puhelimella); style.css `html.mob #ammoT`, `html.mob #fishHud`; KORJAUKSET 162; tarkistusrivi.

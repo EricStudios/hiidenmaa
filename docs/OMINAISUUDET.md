@@ -900,6 +900,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.11 – loiskahdus ja musiikkilistan teksti
+- Heiton loiskahdus (koho tai viehe osuu veteen) 20 % kovempi.
+- Musiikkilistan otsikko: "Hiidenmaan viralliset musiikit" (ennen "virallinen alkuperäismusiikki").
+
 ## v4.10 – pikapaikan nimi
 - Pikapaikan valinnan nimi näkyy valitun paikan kohdalla myös puhelimella, jossa on lovi (turva-alue). Puhelimella nimi on terveys-, kestävyys- ja kylläisyyspalkkien yläpuolella, nuoliteksti ja kalastuksen tila sen yläpuolella.
 
@@ -910,7 +914,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ## v4.08 – musiikkilistan hiljennys, saumaton pomomusiikki, pomojen karjunnat
 - Musiikkilistasta kuunneltaessa pelin ja valikon taustakuvien äänet häipyvät pois heti, kun painat Toista (0,5 s), samoin muu musiikki. Ne palaavat 2 s:n häivytyksellä, kun listaa ei ole käytetty 3 s (kappale loppui tai pysäytit sen).
-- Musiikkilistan yläpuolella: "Hiidenmaan virallinen alkuperäismusiikki – Säveltänyt ja tuottanut EricStudios · esittää EricStudiosin Sinfoniaorkesteri". Lopputeksteissä Musiikkituotanto: EricStudiosin Sinfoniaorkesteri.
+- Musiikkilistan yläpuolella (v4.11 teksti): "Hiidenmaan viralliset musiikit – Säveltänyt ja tuottanut EricStudios · esittää EricStudiosin Sinfoniaorkesteri". Lopputeksteissä Musiikkituotanto: EricStudiosin Sinfoniaorkesteri.
 - Pomotaistelun musiikki toistuu saumattomasti: ennen kappaleen outroa se liukuu 2,2 s:ssa takaisin kohtaan intron jälkeen samassa tahdissa (ei taukoa, ei hiljaista introa uudelleen).
 - Pomot karjuvat herätessään, vaihetta vaihtaessaan, kutsuessaan apuja, viimeisessä raivossa ja Kalmanvartijan kivisateessa. Pomojen äänet ovat 10 % hiljempaa musiikin soidessa. Olentojen äänet loppuvat pehmeästi.
 - Puhelin: pomon maahanisku (herätys, vaiheen vaihto, raivo, uuden kierroksen herätys) tärähtää lyhyesti.

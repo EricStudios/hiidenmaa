@@ -268,7 +268,7 @@ function fpPull(dt){const E=FS.E,tip=fpTip(),RL=!!(FS.rod&&FS.rod.reel),hold=(RL
   if(!hv&&(h2<1.4||Le<=dy+.35)||(!wet&&FS.pt>.6&&h2<4))fishLift();}   // v3.58 rannalla nousee itsestään
 // väsytyksen äänet ja renkaat: jarru, ylikuorman narina, ravistus pinnassa
 /* v3.86 käyttäjä: koho tai viehe osuu veteen – 3D (kauempana hiljempaa, FP_SPLASH_RK pienentää kuuluvuussädettä), sävel vaihtelee ±FP_SPLASH_PJ */
-const FP_SPLASH_V=1,FP_SPLASH_PJ=.14,FP_SPLASH_RK=.7;
+const FP_SPLASH_V=1.2,FP_SPLASH_PJ=.14,FP_SPLASH_RK=.7;   // v4.11 käyttäjä: heiton loiskahdus +20 % (koho ja viehe osuvat veteen)
 function fpFightFx(dt,F,hold){if(typeof tkDrag==='function'){if(F.slip)tkDrag(F);else if(FS.rod&&FS.rod.reel&&hold)tkCrank();}   // v3.86 jarrun luisto ja veivaus silmukoina joka ruutu (tackle.js tkLoopTick)
   FS.fxT=(FS.fxT||0)-dt;if(FS.fxT>0)return;FS.fxT=.45;const E=FS.E,wy=water.position.y;
   if(F.T>.92)tkSnd('siima_kiristyy');
