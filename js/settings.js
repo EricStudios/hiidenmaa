@@ -109,6 +109,7 @@ function browserZoom(){if((window.__rot&&window.__rot.a)||(typeof MOB!=='undefin
 function hudK(){const z=browserZoom(),k0=clamp(+SET.hudScale||1,.6,1.5),k=k0>1?Math.max(1,Math.min(k0,innerWidth*z/HUD_MIN_W,innerHeight*z/HUD_MIN_H)):k0;return k/z*(typeof mobHudK==='function'?mobHudK():1);}   // v3.49 mobiilissa HUD pienemmäksi
 function hudScaleApply(){const k=hudK();document.documentElement.style.setProperty('--hudK',String(+k.toFixed(3)));document.documentElement.style.setProperty('--chatK',String(clamp(+SET.chatScale||1,.6,1.6)));}   // v2.99 --chatK: viestit (chat) ja ilmoitukset
 let zoomLast=1;addEventListener('resize',()=>{hudScaleApply();const z=browserZoom();if(z!==zoomLast){zoomLast=z;if(typeof renderer!=='undefined'&&started)applyGfx();}});   // v3.29 zoomin muutos → resoluutio
+let SUN_SH_AUTO=true;   // v4.18 auringon varjon automaattipäivitys asetuksista (ai.js sunShadowGate)
 function applyGfx(){if(typeof hintApply==='function')hintApply();   /* v3.08 */if(typeof mobApply==='function')mobApply();   /* v3.49 */
   hudScaleApply();
   if(typeof blendApply==='function')blendApply(+SET.biomeBlend||0);   // v2.65 biomien sekoitus
@@ -120,7 +121,7 @@ function applyGfx(){if(typeof hintApply==='function')hintApply();   /* v3.08 */i
   const zK=browserZoom(),dpr=(devicePixelRatio||1)/zK,pr=(SET.res==='native'?Math.min(dpr,2):Math.min(dpr,1.5)*(+SET.res||1))*AUTO_K.res[AUTO.res]*zK;   // v3.29 zoom ei muuta piirrettävien pikselien määrää
   if(Math.abs(renderer.getPixelRatio()-pr)>.001){renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);}
   {const ps=+SET.ptRes||384,l=LIGHTS[0];if(l.shadow.mapSize.x!==ps){l.shadow.mapSize.set(ps,ps);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null;}l.shadow.needsUpdate=true;}}
-  sun.shadow.autoUpdate=shUltraOn()||SET.shRate!=='slow'&&!SET.shFar;   // v1.44 shFar: ai.js päivittää itse; v1.80 shUltra: joka ruutu
+  SUN_SH_AUTO=shUltraOn()||SET.shRate!=='slow'&&!SET.shFar;sun.shadow.autoUpdate=SUN_SH_AUTO&&!(typeof P!=='undefined'&&P.inDun);   // v4.18 ulottuvuudessa ei auringon varjoa (sunShadowGate)   // v1.44 shFar: ai.js päivittää itse; v1.80 shUltra: joka ruutu
   /* v1.76: erittäin tarkat varjot (shUltra, ei esiasetuksissa): sharp = 8192 kartta, soft = 8192 + pehmeät reunat (PCF, säde 3,5),
      wide = 8192 + 1,6× alue näkymän suuntaan sovitettuna + päivitys joka ruutu (raskain, punainen). Kartan koko render.js setQuality. */
   {const u=SET.shUltra||'off',want=u==='soft'?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;if(renderer.shadowMap.type!==want){renderer.shadowMap.type=want;lastShadowOn=null;}

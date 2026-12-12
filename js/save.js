@@ -35,8 +35,8 @@ function loadData(s){
   // Versio < 3 on vanhasta, pienemmästä maailmasta: tavarat ja eteneminen säilyvät, rakennukset ja sijainti eivät.
   const oldWorld=(s.v||1)<3;
   const q=s.P;P.pos.set(q.x,q.y,q.z);P.hp=q.hp;P.stam=q.stam;P.hunger=q.hunger;P.buffs=q.buffs||{};P.spawn=q.spawn;P.deaths=q.deaths||0;P.kills=q.kills||0;P.inDun=false;
-  if(q.inDun&&q.realm&&REALMS[q.realm]){P.inDun=false;P.realm=null;const F=portalFront(q.realm);P.pos.set(F.x,terrainH(F.x,F.z),F.z);}
-  else if(q.inDun){P.inDun=false;const L=LOC.barrow;P.pos.set(L.x+12.5,terrainH(L.x+12.5,L.z),L.z);}
+  if(q.inDun&&q.realm&&REALMS[q.realm]){P.inDun=false;P.realm=null;const F=portalFront(q.realm),S=safeSpot(F.x,F.z);P.pos.set(S.x,S.y,S.z);}   // v4.18 ei kiven sisään (safeSpot)
+  else if(q.inDun){P.inDun=false;const L=LOC.barrow,S=safeSpot(L.x+BARROW_EXIT_DX,L.z);P.pos.set(S.x,S.y,S.z);}   // v4.18 kuten exitDungeon (KORJAUKSET 166)
   if(oldWorld){P.pos.set(LOC.spawn.x,terrainH(LOC.spawn.x,LOC.spawn.z),LOC.spawn.z);P.spawn=null;}
   if(s.cam){camYaw=s.cam[0];camPitch=s.cam[1];}
   P.packLv=q.packLv||0;P.lifeStart=playTime;P.safe=null;migrateProgress();inv=(s.inv||[]).slice(0,invN());while(inv.length<invN())inv.push(null);

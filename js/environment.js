@@ -50,6 +50,21 @@ function bossFogArea(){if(P.dead)return false;if(P.inDun)return !!P.realm&&typeo
   const L=LOC.circle;if(L&&dist2(L.x,L.z,P.pos.x,P.pos.z)<BFOG_R*BFOG_R)return true;return typeof boss!=='undefined'&&!!boss&&!boss.dead&&boss.state!=='sleep'&&dist2(boss.pos.x,boss.pos.z,P.pos.x,P.pos.z)<60*60;}
 function bossFogCut(){return BFOG.k*(BOSS_FOG_CUT+(BFOG.ultra?0:BOSS_FOG_XCUT));}
 function bossFogMul(){return 1/(1-bossFogCut());}
+/* v4.18 käyttäjä: POMOTAISTELUN TUNNELMA – pimeneminen. Kun pomotaistelu alkaa (pomopalkin pomo hereillä ja musiikki päällä, bossMusOn),
+   ympäristön valo (taivas-, ympäristö- ja auringonvalo, sumun ja taustan väri) hämärtyy hitaasti BATM_DARK[vaihe] verran; soihdut, tulet ja pomon
+   omat valot jäävät → kontrasti ja uhka. Vaiheen vaihtuessa (ui.js bossBarTick → batmSurge) pimeysaalto: hetkellinen lisäpimeys BATM_SURGE, joka
+   hellittää ~1,5 s:ssa. Reunoilta hengittävä tumma vinjetti #bossDark (opasiteetti vain arvon muuttuessa). Soihdut lepattavat levottomammin
+   (ai.js batmFlick). Pomon kaaduttua tai pelaajan kuollessa valo palaa ~3 s:ssa. Vain näkymä – sama kaikilla alustoilla. */
+const BATM_DARK=[0,.32,.4,.48,.56],BATM_SURGE=.28,BATM_IN=.45,BATM_OUT=.8,BATM_VIG=.85,BATM={k:0,s:0,dk:0,ph:1,op:-1};
+function batmOn(){if(typeof BB==='undefined'||!BB.m||BB.m.dead||P.dead||state==='menu'||(typeof ENDG!=='undefined'&&ENDG.lock))return false;   // loppujaksolla oma valaistus
+  const m=BB.m;if(!!m.dun!==!!P.inDun)return false;return typeof bossMusOn!=='function'||bossMusOn(m);}
+function batmSurge(){BATM.s=1;}
+function batmTick(dt){const on=batmOn();if(on)BATM.ph=Math.max(1,Math.min(4,typeof bbPhaseOf==='function'?bbPhaseOf(BB.m):1));
+  BATM.k=lerp(BATM.k,on?1:0,kExp(on?BATM_IN:BATM_OUT,dt));if(BATM.k<.002&&!on)BATM.k=0;BATM.s=Math.max(0,BATM.s-dt/1.5);
+  BATM.dk=Math.min(.75,BATM.k*BATM_DARK[BATM.ph]+BATM.s*BATM.s*BATM_SURGE*(on?1:0));
+  const el=document.getElementById('bossDark');if(el){const br=.88+.12*Math.sin(playTime*1.6),op=Math.round(Math.min(1,(BATM.dk/.56)*BATM_VIG*br+BATM.s*.25)*100)/100;if(op!==BATM.op){BATM.op=op;el.style.opacity=op;}}}
+function batmApply(){const dk=BATM.dk;if(dk<=0)return;const f=1-dk;hemi.intensity*=f;amb.intensity*=f;shAmb.intensity*=f;sun.intensity*=1-dk*.85;
+  scene.fog.color.multiplyScalar(1-dk*.6);if(scene.background&&scene.background.isColor)scene.background.multiplyScalar(1-dk*.6);}
 const MOOR_FAR=52,MOOR_SAT=.42,MOOR_GREY=.7,MOOR_IN=.2,cMoor=new THREE.Color(0x8b9094),_cMoor=new THREE.Color(),MOOR_P=.6,MOOR_LO=.55,MOOR_HEAL_FOG=.5;let moorFK=0,moorK=0,moorDayN=-1,moorDayV=1,moorSat=-1,MOOR_HEAL=0;
 function moorDay(){const n=typeof dayN==='number'?dayN:0;if(n!==moorDayN){moorDayN=n;const r=mulberry32(Math.imul(n+577,2654435761)^0x5bd1e995);r();moorDayV=r()<MOOR_P?1:MOOR_LO+.25*r();}return moorDayV;}   // v2.63: täysi usva 60 % päivistä, muina 55–80 % (ennen 50 % / 30–55 % – käyttäjän palaute: liian vähän usvaa)
 function moorSatSet(){const v=Math.round((1-MOOR_SAT*moorK)*(1-CURSE_SAT*(P.inDun?0:curseK))*50)/50;   /* v4.15 2 %:n portaat: kanvaasin suodin päivittyy puolet harvemmin (puhelimella raskas) */   /* v3.89 kirous himmentää koko saaren (cycle.js) */if(v!==moorSat){moorSat=v;renderer.domElement.style.filter=v<.995?`saturate(${v})`:'';}}
@@ -147,8 +162,9 @@ function updateEnvironment(dt){
   const light=sstep(-.4,.45,el);lightK=light;const sunK=sstep(-.12,.08,el),moonK=sstep(-.12,-.32,el);
   const sd=_tmpV.set(Math.sin(ang)*.9,el,.35).normalize();
   if(state==='intro'){if(!INTRO_SD)INTRO_SD=sd.clone();else sd.copy(INTRO_SD);}else INTRO_SD=null;   // v3.08 intro: auringon suunta lukittu (varjot eivät väreile)
+  batmTick(dt);   // v4.18 pomotaistelun pimeneminen
   BFOG.k=lerp(BFOG.k,bossFogArea()?1:0,kExp(BFOG_IN,dt));const bfk=bossFogMul();   // v4.17 pomoalueen usva ohuempi
-  if(P.inDun){moorK=moorFK=0;moorSatSet();const rf=P.realm?REALMS[P.realm].fog:0x050403;scene.background.setHex(rf);scene.fog.color.setHex(rf);scene.fog.near=3*bfk;scene.fog.far=28*bfk;hemi.intensity=.06+BOSS_GLOW*1.2;sun.intensity=0;shAmb.intensity=0;amb.intensity=.05+BOSS_GLOW*.5;stars.visible=false;sunDisc.visible=false;moon.visible=false;rain.visible=false;snow.visible=false;water.visible=false;return;}
+  if(P.inDun){moorK=moorFK=0;moorSatSet();const rf=P.realm?REALMS[P.realm].fog:0x050403;scene.background.setHex(rf);scene.fog.color.setHex(rf);scene.fog.near=3*bfk;scene.fog.far=28*bfk;hemi.intensity=.06+BOSS_GLOW*1.2;sun.intensity=0;shAmb.intensity=0;amb.intensity=.05+BOSS_GLOW*.5;batmApply();stars.visible=false;sunDisc.visible=false;moon.visible=false;rain.visible=false;snow.visible=false;water.visible=false;for(const c of CLOUDS)if(c.visible)c.visible=false;cloudDeck.visible=false;return;}   // v4.18 pilvet (~200 000 kolmiota, frustumCulled pois) eivät piirry ulottuvuudessa; updateClouds palauttaa maailmassa
   water.visible=true;stars.visible=true;
   // Aarnimetsässä tiheä sumu ja hämärä valo.
   {const bh=biomeHere(P.pos.x,P.pos.z);aarniK=lerp(aarniK,bh==='aarni'?1:0,kExp(.8,dt));moorK=lerp(moorK,bh==='moor'?moorDay()*(1-MOOR_HEAL):0,kExp(MOOR_IN,dt));if(MOOR_HEAL>0)moorK=Math.min(moorK,moorDay()*(1-MOOR_HEAL));moorSatSet();
@@ -176,7 +192,7 @@ function updateEnvironment(dt){
   if(SET.shUltra==='wide'){const o=160*.45,fx=-Math.sin(camYaw)*o,fz=-Math.cos(camYaw)*o;sun.target.position.x+=fx;sun.target.position.z+=fz;sun.position.x+=fx;sun.position.z+=fz;}   // v1.76: laaja alue sovitetaan näkymän suuntaan
   shadowSnap();if(state==='intro'&&!sun.shadow.autoUpdate)sun.shadow.needsUpdate=true;   // v3.08 KORJAUKSET 84: varjokamera texel-ruudukkoon; intro joka kuva
   hemi.intensity=((.07+.2*light*(1-wDark*.4))*(1-.45*aarniK)*(1-.2*moorK)+flash*.55)*(1-.6*indoorK)+BOSS_GLOW*.8;amb.intensity=(.03+.025*light+flash*.22)*(1-.5*indoorK)+BOSS_GLOW*.3;
-  hemi.color.setHex(light>.3?0xcfe4ff:0x6a7fa8);hemi.color.lerp(cIndoor,indoorK);
+  hemi.color.setHex(light>.3?0xcfe4ff:0x6a7fa8);hemi.color.lerp(cIndoor,indoorK);batmApply();   // v4.18 pomotaistelun pimeneminen (ennen updateSky:tä)
   stars.material.opacity=(1-light)*(1-wDark);stars.position.copy(camera.position);
   sunDisc.position.set(camera.position.x+sd.x*380,camera.position.y+sd.y*380,camera.position.z+sd.z*380);sunDisc.visible=el>-.1&&wDark<.3;
   moon.position.set(camera.position.x-sd.x*370,camera.position.y-sd.y*370,camera.position.z-sd.z*370);moon.visible=-sd.y>-.08&&wDark<.5;moon.material.color.setScalar(.35+.65*ph);

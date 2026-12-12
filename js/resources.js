@@ -194,11 +194,14 @@ function makeChunkIM(type,k,cap){const cx=k%CHN,cz=(k/CHN)|0,x0=-HALF+cx*CHS,z0=
 // Kaukaiset ruudut piiloon (sumu peittää ne joka tapauksessa).
 // Staattiset kohteet (riimukivet, rauniot, portaalit, kumpu, löytöpaikat): piirtoetäisyyden (sumun) takana olevia ei piirretä.
 // Keskipiste ja säde lasketaan kerran (userData.cs). Luolaston sisätilat näkyvät vain kun pelaaja on siellä.
-let statT=0;const _sb=new THREE.Box3(),_sv=new THREE.Vector3();
+let statT=0;const _sb=new THREE.Box3(),_sv=new THREE.Vector3(),DUN_ST_PAD=40;
 function cullStatics(){const cx=camera.position.x,cz=camera.position.z,f=scene.fog.far+30;
   for(const o of statics.children){let c=o.userData.cs;if(!c){if(o.isInstancedMesh){_sb.makeEmpty();for(let i=0;i<o.count;i++){o.getMatrixAt(i,_m4);_sb.expandByPoint(_sv.setFromMatrixPosition(_m4));}}else _sb.setFromObject(o);if(_sb.isEmpty()){o.userData.cs=c={x:o.position.x,z:o.position.z,r:1,dun:false};}else{_sb.getCenter(_sv);c=o.userData.cs={x:_sv.x,z:_sv.z,r:Math.min(400,_sb.getSize(_sv).length()/2),dun:_sb.min.y>DUN.y-5&&_sb.max.y<DUN.y+20&&Math.abs(_sb.min.x)>HALF+50};}}
-    const vis=o.userData.mg?false:c.dun?P.inDun:(!P.inDun&&dist2(cx,cz,c.x,c.z)<(f+c.r)*(f+c.r));if(o.visible!==vis)o.visible=vis;}}
-function updateChunkVis(){statT-=1/30;if(statT<=0){statT=.5;cullStatics();mergeTick();if(typeof bmTick==='function')bmTick();}else if(bmDirty&&typeof bmTick==='function')bmTick();terrLodTick();
+    /* v4.18 SUORITUSKYKY: ulottuvuuksien rakenteet piirrettiin kaikki aina luolastossa (myös muiden, aiemmin käytyjen ulottuvuuksien ja oman kaukaiset
+       osat). Nyt sama etäisyysraja kuin maailmassa + DUN_ST_PAD (sumu peittää; tarkistus 0,5 s välein). */
+    const vis=o.userData.mg?false:c.dun?(P.inDun&&dist2(cx,cz,c.x,c.z)<(f+c.r+DUN_ST_PAD)*(f+c.r+DUN_ST_PAD)):(!P.inDun&&dist2(cx,cz,c.x,c.z)<(f+c.r)*(f+c.r));if(o.visible!==vis)o.visible=vis;}}
+let statDim='';   // v4.18 tila vaihtui (maailma/luolasto/ulottuvuus) → rakenteiden näkyvyys heti
+function updateChunkVis(){{const dk=P.inDun?'d'+(P.realm||'b'):'w';if(dk!==statDim){statDim=dk;statT=0;}}statT-=1/30;if(statT<=0){statT=.5;cullStatics();mergeTick();if(typeof bmTick==='function')bmTick();}else if(bmDirty&&typeof bmTick==='function')bmTick();terrLodTick();
   const ie=typeof introEdgeOn==='function'&&introEdgeOn(),cx=ie?P.pos.x:camera.position.x,cz=ie?P.pos.z:camera.position.z,f=ie?1e4:scene.fog.far;   // v3.10 intron pilvimatto: raja pelaajan ympäriltä
   const lod=+SET.treeLod||0,h=CHS/2,dy=typeof introLight==='function'&&introLight()?Math.max(0,camera.position.y-P.pos.y):0,dy2=dy*dy;   // v3.10 intro: LOD 3D-etäisyydestä (yläkamerassa kevyt)
   for(const im of CHUNK_IMS){const R=Math.min(f,im.userData.vis*RDK*(im.userData.vis<80?DETK:1))+CHS*.72,on=im.count>0&&!P.inDun&&dist2(cx,cz,im.userData.cx,im.userData.cz)<R*R;im.userData.on=on;

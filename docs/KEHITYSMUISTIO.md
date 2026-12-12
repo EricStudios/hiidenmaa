@@ -3,7 +3,19 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.17, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.18, 12.12.2026)
+
+- **Versio 4.18 – tömistyksen väistö, ulottuvuuksien suorituskyky, pomotaistelun pimeneminen** (käyttäjä 12.12.).
+  1. **Ilmassa (hyppy) tömistyksen/maahaniskun hetkellä vahinko −50 %**: state.js `stompDmg(d)` (`AIR_STOMP_K` .5, ehto `!P.onGround`, ei uidessa/lentäessä); vartijan slam (ai.js), ulottuvuuspomojen slam ja nova (dungeons.js). Vanha korkeusraja (1,5 / 0,9 m) säilyy.
+  2. **Ulottuvuuksien suorituskyky, mittaukset (Playwright, pomohuone, 4 suuntaa):** piirtokutsut ~760–1120 → ~490–620, kolmiot ~405–538 000 → ~172–221 000. Ulkoasu ei muutu (kaikki karsittu on sumun takana tai kuvan ulkopuolella; rakenteissa ei `fog:false`-materiaaleja – tarkistettu).
+     - Ulottuvuuden olennot (64–160 osaa kukin) piilotetaan sumurajan takana kuten maailmassa (ai.js `updateMobs`, `DUN_FOG_PAD` 8 m, `m.dunFogHid`; pomot pois, kuolinanimaatiossa palautus). Ennen piirrettiin 100+ m päästä.
+     - Taivaan 26 pilveä (~200 000 kolmiota, `frustumCulled` pois) piiloon ulottuvuudessa (environment.js; `updateClouds` palauttaa maailmassa).
+     - Luolaston rakenteet (`statics`, `cs.dun` = Hautakummun sisätilat) etäisyysrajalla `DUN_ST_PAD` 40 m (resources.js `cullStatics`) – ennen piirrettiin myös ulottuvuuksissa. Tilan vaihtuessa näkyvyys lasketaan heti (`statDim`).
+     - Auringon varjokartta ei päivity ulottuvuudessa (ai.js `sunShadowGate`, `shadow.autoUpdate` – ei shaderien uudelleenkääntöä; asetusten arvo `SUN_SH_AUTO` settings.js). three r128 piirtää varjon voimakkuudesta riippumatta.
+     - Ei muutettu (riski ulkoasulle): olentojen osumavälähdyksen emissive-silmukka, pomomallien osamäärä, soihdun kuutiovarjo (asetus).
+  3. **Pomotaistelun tunnelma – pimeneminen** (environment.js `BATM`, `batmOn`/`batmTick`/`batmApply`/`batmSurge`): taistelun alkaessa (pomopalkin pomo, `bossMusOn`) ympäristövalo (hemi, amb, shAmb, aurinko, sumun ja taustan väri) hämärtyy ~3 s:ssa `BATM_DARK[vaihe]` .32/.4/.48/.56; vaiheen vaihtuessa pimeysaalto `BATM_SURGE` .28 (ui.js `bossBarTick`); reunoilta hengittävä vinjetti `#bossDark` (#hudin ulkopuolella, HUD ei tummu); soihdut ja tulet lepattavat levottomammin (ai.js `batmFlick`, `BATM_FLK` .16). Pomon kaaduttua / kuollessa / loppujaksossa (`ENDG.lock`) valo palaa ~3 s:ssa.
+  4. **Tallennuksen lataus Hautakummusta/ulottuvuudesta** (save.js) käyttää `safeSpot`ia (ennen vanha kohta 12,5 m → kiven sisään, KORJAUKSET 167).
+  Tarkistusrivi v4.18; full157 MAPS=0,3 OK.
 
 - **Versio 4.17 – pomotaistelun musiikki, usva ja tömistys** (käyttäjä 12.12.).
   1. **Ulottuvuuspomojen musiikki (syvyyksien valtiaat) alkaa herätyksen aikana**, `BOSS_MU_EARLY` 3 s ennen nousun loppua (`BOSS_RISE` 8 s): main.js `bossMusOn(m)` (`musicCtx`). Kalmanvartijalla musiikki alkoi jo ennestään nousun alussa (`musVartija`).
@@ -826,6 +838,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.18 (käyttäjä 12.12.: tömistyksen väistö, ulottuvuuksien suorituskyky, pimeneminen)
+- state.js `stompDmg`/`AIR_STOMP_K`; ai.js `sunShadowGate`, olentojen sumurajaus, `batmFlick`; resources.js `cullStatics` `DUN_ST_PAD`, `statDim`; environment.js `BATM`, pilvet ulottuvuudessa; ui.js `batmSurge`; index.html + css `#bossDark`; save.js `safeSpot`; KORJAUKSET 167; tarkistusrivi.
 
 ### v4.17 (käyttäjä 12.12.: pomomusiikki, musiikkilista, pomoalueen usva, tömistys)
 - main.js `bossMusOn`/`BOSS_MU_EARLY`, `jbGameStop`; index.html `__ldShow`; environment.js `BFOG`/`bossFogMul`, settings.js `BFOG.ultra`, dungeons.js `smkDraw`; state.js `slamZone`/`SLAM_R`/`NOVA_R`, `shockwave`-vapautus; ai.js, dungeons.js iskut; tarkistusrivi.

@@ -900,6 +900,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.18 – tömistyksen väistö, sujuvammat ulottuvuudet, pimenevä pomotaistelu
+- Jos olet ilmassa (hyppäät), kun pomo tömistää tai iskee maahan (myös ulottuvuuspomojen nova), saat vain puolet vahingosta. Sääntö on sama kaikilla alustoilla.
+- Ulottuvuudet ja pomotaistelut pyörivät kevyemmin: sumun taakse jäävät olennot, taivaan pilvet ja Hautakummun sisätilat eivät enää piirry turhaan ulottuvuudessa, eikä sammunut aurinko laske varjoja. Näkymä ei muutu.
+- Pomotaistelun alkaessa ympäristö pimenee hitaasti, reunat hämärtyvät ja soihdut lepattavat levottomasti. Pomon hehku ja tulet erottuvat pimeästä. Jokainen uusi vaihe tuo hetkellisen pimeysaallon, ja pimeys syvenee vaihe vaiheelta. Kun pomo kaatuu tai kuolet, valo palaa muutamassa sekunnissa. Palkit ja muu käyttöliittymä eivät tummu.
+- Tallennuksen lataus Hautakummun tai ulottuvuuden kohdalta ei enää aseta hahmoa kiven sisään.
+
 ## v4.17 – pomotaistelun musiikki, usva ja tömistys
 - Ulottuvuuspomojen taistelumusiikki alkaa jo pomon noustessa, 3 sekuntia ennen kuin se on noussut kokonaan (nousu kestää 8 s).
 - Musiikkilistalta kuunneltu kappale loppuu häivyttäen, kun palaat peliin tai latausruutu aukeaa. Sen jälkeen pelin oma musiikki jatkuu.

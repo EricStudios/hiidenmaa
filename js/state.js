@@ -357,7 +357,10 @@ function crushPlayer(n,a,src){const ck=treeCrushK(n);
   if(treeHit(n,a,P.pos.x,P.pos.z,P.pos.y)){const d=maxHp()*ck;P.hp-=d;P.hurtFlash=.8;shake(.6);sfx('hurt');floatText('-'+Math.round(d),P.pos.x,P.pos.y+2.2,P.pos.z,'#e0614f');if(P.hp<=0){P.deathCause='tree';playerDie();}else msg('Kaatuva puu osui! Väistä sivuun, kun puu kallistuu.','warn');}}   // v1.70: lyhyt vihje sivuilmoituksena, kuolema → kuolinruudun vihje   // v1.70: kuolinsyy → vihje kuolinruudussa
 /* v4.17 käyttäjä: pomojen tömistyksen (slam, nova) vahinkosäde −20 % (BOSS_STOMP_K) ja selkeä alue: slamZone piirtää täsmälleen vahinkosäteen
    kokoisen täytetyn kiekon + reunarenkaan (rengas laajenee SZ_GROW s:ssa säteeseen ja jää paikalleen; häipyy SZ_LIFE s). Uusi alueisku → sama säde molempiin. */
-const BOSS_STOMP_K=.8,SLAM_R=7*BOSS_STOMP_K,NOVA_R=11*BOSS_STOMP_K,SZ_GROW=.18,SZ_LIFE=.75;let _szDisc=null,_szRing=null;
+const BOSS_STOMP_K=.8,SLAM_R=7*BOSS_STOMP_K,NOVA_R=11*BOSS_STOMP_K,SZ_GROW=.18,SZ_LIFE=.75;
+/* v4.18 käyttäjä: jos pelaaja on ilmassa (hyppy) tömistyksen/maahaniskun hetkellä, vahinko −50 % (AIR_STOMP_K). Sama sääntö kaikilla alustoilla. */
+const AIR_STOMP_K=.5;
+function stompDmg(d){return P.onGround||P.swim||P.flying?d:d*AIR_STOMP_K;}let _szDisc=null,_szRing=null;
 function slamZone(x,y,z,R,color=0x8ffff0){if(!_szDisc){_szDisc=new THREE.CircleGeometry(1,48);_szRing=new THREE.RingGeometry(.9,1,64);}
   const g=new THREE.Group(),md=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide}),mr=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}),
     d=new THREE.Mesh(_szDisc,md),r=new THREE.Mesh(_szRing,mr);d.scale.setScalar(R);g.add(d,r);g.rotation.x=-Math.PI/2;g.position.set(x,y+.16,z);d.renderOrder=r.renderOrder=2;scene.add(g);

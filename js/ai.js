@@ -35,11 +35,14 @@ function packAlert(m){if(m.def.stalk)return;for(const o of mobs){if(o===m||o.dea
 function updateMobs(dt){
   refreshFire(dt);
   for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];HURT_K=m.def.ai==='boss'||m.def.ai==='rboss'?1.2:m.guard?1.8:1;
-    if(m.dead){if(m.born!==undefined)bornEnd(m);if(m.fireFx)stopBurn(m);m.deadT+=dt;if(mobDeathAnim(m,dt))mobRemove(m);continue;}   // v1.37 (kohta 23b): lössähtäminen / tuhka, < 10 s
+    if(m.dead){if(m.dunFogHid){m.dunFogHid=0;m.f.g.visible=true;}   /* v4.18 sumurajaus pois kuolinanimaatiolta */if(m.born!==undefined)bornEnd(m);if(m.fireFx)stopBurn(m);m.deadT+=dt;if(mobDeathAnim(m,dt))mobRemove(m);continue;}   // v1.37 (kohta 23b): lössähtäminen / tuhka, < 10 s
     const d=m.def,dx=P.pos.x-m.pos.x,dz=P.pos.z-m.pos.z,dist=Math.hypot(dx,dz);
     if(!m.dun&&m!==boss&&dist>120){mobRemove(m);continue;}
     // Piirtoetäisyyden ulkopuolella (sumun takana) mobia ei piirretä eikä animoida
     if(m!==boss&&!m.dun){const far=dist>scene.fog.far+8;if(far!==!m.f.g.visible){m.f.g.visible=!far;}if(far){m.f.g.position.copy(m.pos);}}
+    /* v4.18 SUORITUSKYKY: ulottuvuuden olennot (64–160 osaa kukin) piirrettiin 100+ m päästä, vaikka sumu peittää kaiken fog.far-rajalla (28–40 m) –
+       yli puolet ulottuvuuden piirtokutsuista. Sama raja kuin maailmassa (+DUN_FOG_PAD). Pomot (rboss) pois: niiden näkyvyys on herätyksen hallinnassa. */
+    else if(m.dun&&P.inDun&&d.ai!=='rboss'&&m.born===undefined){const far=dist>scene.fog.far+DUN_FOG_PAD;if(far===m.f.g.visible){m.f.g.visible=!far;if(far)m.dunFogHid=1;else m.dunFogHid=0;}}
     if(m.dun!==P.inDun){continue;}
     m.flash=Math.max(0,m.flash-dt);for(const mt of m.mats)mt.emissive.setHex(m.flash>0?0x661111:0x000000);
     if(m.born!==undefined&&bornTick(m,dt,dist))continue;   // v2.14 syntyanimaatio (nousee makuulta)
@@ -503,7 +506,7 @@ function bossAI(m,dt,dx,dz,dist){
   // (0,8 → 1,12 s ja 1,1 → 1,54 s), iskujen väli +20 %, ryntäys puolet harvemmin (25 %, vähintään 8 s välein).
   if(m.act){m.act.t+=dt/BOSS_SLOW;const a=m.act;const f=m.f;
     if(a.k==='swipe'){f.armR.rotation.x=a.t<1.12?-2.6*a.t/1.12:lerp(-2.6,-.2,Math.min(1,(a.t-1.12)/.2));if(a.t>=1.12&&!a.hit){a.hit=1;if(!tgSnd(m,'huitaisu'))sfx('swing');if(dist<4.8+.4){const fc=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1);if(fc>.1)mobHurtP(m,VT.swipe,m.pos.x,m.pos.z);}}if(a.t>1.75)m.act=null;}
-    else if(a.k==='slam'){slamArms(f,a.t,1.54);if(a.t>=1.54&&!a.hit){a.hit=1;sfx('slam');shake(.6);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;slamZone(fx,terrainH(fx,fz),fz,SLAM_R,0xc8c2b0);burst(fx,m.pos.y+.3,fz,0x5d5a54,16,7);if(dist2(fx,fz,P.pos.x,P.pos.z)<SLAM_R*SLAM_R&&P.pos.y-m.pos.y<1.5)hurtPlayer(VT.slam,fx,fz);}if(a.t>2.35)m.act=null;}
+    else if(a.k==='slam'){slamArms(f,a.t,1.54);if(a.t>=1.54&&!a.hit){a.hit=1;sfx('slam');shake(.6);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;slamZone(fx,terrainH(fx,fz),fz,SLAM_R,0xc8c2b0);burst(fx,m.pos.y+.3,fz,0x5d5a54,16,7);if(dist2(fx,fz,P.pos.x,P.pos.z)<SLAM_R*SLAM_R&&P.pos.y-m.pos.y<1.5)hurtPlayer(stompDmg(VT.slam),fx,fz);}if(a.t>2.35)m.act=null;}
     else if(a.k==='spikes'){slamArms(f,a.t,.9);if(a.t>=.9&&!a.hit){a.hit=1;spikeLine(m);}if(a.t>1.6)m.act=null;}
     else if(a.k==='rain'){f.armL.rotation.x=f.armR.rotation.x=-3*Math.min(1,a.t/.9);if(a.t>=.9&&!a.hit){a.hit=1;sfx('roar',.8,.7);bossRoar(m,{p:.85,v:.8});shake(.3);rockRain(m);}if(a.t>1.7)m.act=null;}
     else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),15*spd,dt);if(!a.hit&&dist<2.8){a.hit=1;mobHurtP(m,VT.charge,m.pos.x,m.pos.z);P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}   // v1.90: etukeno + silmät
@@ -617,6 +620,13 @@ function spawner(dt){
       if(type==='emakko')for(let j=0,n=2+(Math.random()*3|0);j<n;j++){const pg=spawnMob('porsas',x+1.2+j*.8,z-1+j*.6);pg.mom=m;}}return;}  // emakko + 2–4 porsasta
 }
 // v3.06: respawnNodes poistettu – kivet arvotaan nukkuessa (regrowForest), poimittavat pickFarTick (resources.js)
+/* v4.18 SUORITUSKYKY: ulottuvuudessa aurinko on sammuksissa (environment.js sun.intensity 0), mutta varjokartta piirrettiin silti joka ruutu
+   (three r128 ei katso voimakkuutta) – Routaluolan pomotaistelussa ~8900 piirtokutsua → ~60. sunShadowGate: auringon varjo ei päivity
+   ulottuvuudessa (shadow.autoUpdate pois, ei shaderien uudelleenkääntöä kuten castShadow-vaihdossa), palatessa päivitys heti. SUN_SH_AUTO = asetusten arvo (applyGfx). */
+let sunShWas=true;const DUN_FOG_PAD=8;
+/* v4.18 pomotaistelussa soihdut ja tulet lepattavat levottomammin (BATM.k, environment.js) – kahden aallon summa, keskiarvo ennallaan ±BATM_FLK. */
+const BATM_FLK=.16;function batmFlick(i){const k=typeof BATM==='undefined'?0:BATM.k;if(k<=0)return 1;return 1+k*BATM_FLK*(Math.sin(playTime*(9.3+i*1.3)+i*2.1)*.6+Math.sin(playTime*(23.7+i*2.9)+i)*.4);}   // SUN_SH_AUTO: settings.js
+function sunShadowGate(){const on=!P.inDun;if(on!==sunShWas){sunShWas=on;if(on)sun.shadow.needsUpdate=true;}const au=SUN_SH_AUTO&&on;if(sun.shadow.autoUpdate!==au)sun.shadow.autoUpdate=au;if(!on)sun.shadow.needsUpdate=false;return on;}
 const LIGHT_CAP=3.0;let shFrame=0,shNearPrev=false;const ALL_LIGHTS=[...LIGHTS,torchLight,torchFill];
 let shYaw0=null;
 /* v2.17 KOVA SADE SAMMUTTAA NUOTION: sateessa (wRain > 0,9, sade tai myrsky) taivasalla oleva nuotio/grilli sihisee ja sammuu 4 s:ssa
@@ -649,7 +659,7 @@ function updateStations(dt){
   for(const g of graves){const same=(g.dim||'world')===curDim()&&!g.hid,near=same&&dist2(g.x,g.z,P.pos.x,P.pos.z)<50*50;g.mesh.visible=same;g.beam.visible=near;   /* v2.73 hid: piilossa kuolinkamerassa */   // v1.33 (kohta 13): majakka myös ulottuvuuksissa, hauta näkyy vain omassa tilassaan
     if(near)graveFx(g,dt);}
   for(let i=0;i<LIGHTS.length;i++){const l=LIGHTS[i];{const s=l.userData.src;if(s&&s.move)l.position.set(s.x,s.y,s.z);}   /* v1.23 liikkuvat valot (tulinuoli, palava mob) */
-    const u=l.userData.fl||(l.userData.fl={cur:1,target:1,t:Math.random()*.2});{const s=l.userData.src;if(s&&s.fade!==false&&l.userData.base)l.userData.base=s.i*1.15;}l.intensity=!l.userData.base?0:l.userData.base*flick(u,dt)*(.95+Math.sin(playTime*(7+i*1.7)+i*3)*.05);}
+    const u=l.userData.fl||(l.userData.fl={cur:1,target:1,t:Math.random()*.2});{const s=l.userData.src;if(s&&s.fade!==false&&l.userData.base)l.userData.base=s.i*1.15;}l.intensity=!l.userData.base?0:l.userData.base*flick(u,dt)*(.95+Math.sin(playTime*(7+i*1.7)+i*3)*.05)*batmFlick(i);}
   // Pistevalojen varjokartat päivitetään harvemmin (autoUpdate pois, needsUpdate nostetaan itse): pimeällä joka 2. (soihtu) / 3. (tuli) kehys,
   // päivällä harvemmin; vain jos valo palaa. Kun lähin tuli vaihtuu (updateLights), kartta päivitetään heti. Laatutaso (`QUAL`) voi harventaa lisää.
   {shFrame++;const dark=P.inDun||isNight()||indoorK>.5||wDark>.55,q=QUAL.lvl,rate=SET.shRate==='fast'?.5:SET.shRate==='slow'?2.5:1,fT=SET.shRate==='slow'?2:1;
@@ -658,7 +668,8 @@ function updateStations(dt){
    const nearL=dist2(LIGHTS[0].position.x,LIGHTS[0].position.z,P.pos.x,P.pos.z)<17*17,left=shNearPrev&&!nearL;shNearPrev=nearL;
    // kaukana tulesta: pimeällä 12, päivällä 30 kehyksen välein (ennen 60/120 → tulen lähellä liikkuvien varjot näyttivät jähmettyvän)
    const fF=Math.max(1,Math.round((nearL?(dark?2:4):(dark?12:30)*(SET.shFar?2:1))*(q>=1?2:1)*rate));
-   if(SET.shRate==='slow'&&shFrame%3===0)sun.shadow.needsUpdate=true;
+   const sunSh=sunShadowGate();
+   if(!sunSh){}else if(SET.shRate==='slow'&&shFrame%3===0)sun.shadow.needsUpdate=true;
    // v1.44 (lista 4, kohta 30) shFar: paikallaan (ei liikettä, hyökkäystä eikä kameran kääntöä) auringon varjot joka 4. kuva, muuten joka kuva
    else if(SET.shFar&&SET.shRate!=='slow'){const mv=Math.hypot(P.vel.x,P.vel.z)>.2||P.atk||Math.abs(camYaw-(shYaw0??camYaw))>.002;shYaw0=camYaw;if(mv||shFrame%4===0)sun.shadow.needsUpdate=true;}
    if((QUAL.pointShadow||torchSharpOn())&&torchLight.castShadow&&torchLight.intensity>0&&(torchSharpOn()||shFrame%fT===0))torchLight.shadow.needsUpdate=true;   /* v2.45 terävät: joka ruutu */
