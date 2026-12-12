@@ -739,6 +739,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.09 kaukaiset äänet (suodatus, kaiku) ja joystickin juoksu 1/6 halkaisijasta',(()=>{if(typeof farK!=='function'||typeof farLpf!=='function'||typeof farEcho!=='function')return 'far-apurit puuttuvat';
+      if(farK(FAR_SND.R0)!==0||farK(FAR_SND.R)!==1||!(farLpf(0)>15000&&farLpf(1)<1000))return 'farK/farLpf';
+      if(!/farLpf\(fk\)/.test(plSnd.toString())||!/farEcho\(/.test(plSnd.toString())||!/farEcho\(/.test(tgPlay.toString()))return 'plSnd/tgPlay ilman etäisyysefektiä';
+      if(!/puu_tomahdys'[^)]*big:1/.test(fallTree.toString()))return 'puun tömähdys ilman kaikua';
+      if(Math.abs(MOB_RUN_EX-1/6)>1e-9||!/T\.bx/.test(mobTouchMove.toString())||!/MOB_RUN_EX\*2\*R/.test(mobTouchMove.toString()))return 'joystickin juoksuraja';
+      return true;})()===true);
     ck('v4.08 musiikkilistan hiljennys, saumaton pomosilmukka, pomojen karjunnat, orkesteri',(()=>{const M=window.__mus;if(typeof window.__acSfx!=='function'||!M||!M.jb||!M.jb.D||typeof M.jb.duckTick!=='function')return 'hiljennysväylä puuttuu';
       const ax=new XMLHttpRequest();ax.open('GET','js/audio.js',false);ax.send();if((ax.responseText.match(/\(window\.__acSfx\|\|window\.__acOut\)\(a\)/g)||[]).length<3)return 'audio.js ei käytä __acSfx-väylää';
       const D=M.jb.D,MU=M._mu,on=D.on,t0=D.t,jb=MU.jb;if(D.BACK!==3||D.OUT>1)return 'JBD-ajat';try{MU.jb={key:'x'};M.jb.duckTick();if(!D.on)return 'ei hiljennä';MU.jb=null;D.t=Date.now()-1000;M.jb.duckTick();if(!D.on)return 'palasi liian aikaisin';D.t=Date.now()-3100;M.jb.duckTick();if(D.on)return 'ei palaa 3 s jälkeen';}
@@ -757,7 +763,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       for(const k of ['ambStart','mbgLoopK','tgPlay','mSnd'])if(typeof window[k]==='function'&&!/loopSrc\(/.test(window[k].toString()))return 'loopSrc puuttuu: '+k;
       const tx=new XMLHttpRequest();tx.open('GET','tools/process_sounds.py',false);tx.send();if(!/'askel_suo': \(\.85, 1\.0, \.3,/.test(tx.responseText)||!/SOFT_EV = \{'askel_suo'\}/.test(tx.responseText))return 'suoaskelprofiili';
       const sm=CRE.man&&CRE.man['p/askeleet/askel_suo_1'];if(sm&&!(sm.dur>.7&&sm.pv==='9q5sf1'))return 'suoaskel käsittelemättä';
-      if(typeof MOB_RUN_EX!=='number'||MOB_RUN_EX<8)return 'MOB_RUN_EX';{const jx=MOB.jx,jy=MOB.jy,jr=MOB.jrun,on=MOB.on,rn=MOB.run;try{MOB.on=true;MOB.run=false;MOB.jx=0;MOB.jy=-1;MOB.jrun=false;if(mobKd('run'))return 'reuna juoksee';MOB.jrun=true;if(!mobKd('run'))return 'jrun ei juokse';}finally{MOB.jx=jx;MOB.jy=jy;MOB.jrun=jr;MOB.on=on;MOB.run=rn;}}
+      if(typeof MOB_RUN_EX!=='number'||!(MOB_RUN_EX>=1/6-1e-9&&MOB_RUN_EX<.5))return 'MOB_RUN_EX';{const jx=MOB.jx,jy=MOB.jy,jr=MOB.jrun,on=MOB.on,rn=MOB.run;try{MOB.on=true;MOB.run=false;MOB.jx=0;MOB.jy=-1;MOB.jrun=false;if(mobKd('run'))return 'reuna juoksee';MOB.jrun=true;if(!mobKd('run'))return 'jrun ei juokse';}finally{MOB.jx=jx;MOB.jy=jy;MOB.jrun=jr;MOB.on=on;MOB.run=rn;}}
       const st=setTab;openSettings('snd');const n=document.querySelectorAll('#settings .note .eg').length;$('#settings').hidden=true;setTab=st;if(n<9)return 'ääniesimerkit '+n;
       const bx=new XMLHttpRequest();bx.open('GET','js/boot.js',false);bx.send();if(!/Napauta ohittaaksesi/.test(bx.responseText))return 'mobiilin ohitusteksti';
       return true;})()===true);
@@ -1653,7 +1659,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     pick(0);rup(6,true);const b=SPL.on;splitClose();selSlot=-1;selHalf=false;
     locked=pv;vcSync();closePanels();for(const [e,d] of hid)e.style.display=d;return s1&&s2&&a&&b||`virhe lähde ${s1} ${s2} puolitus ${a} slider ${b}`;});
   t('v2.31 poimintaääni: hieman kimeämpi (×1,1), sävel ±20 %, tumma alipäästö 2,4 kHz',()=>{let lo=9,hi=0;for(let i=0;i<400;i++){const q=PL_PICK();lo=Math.min(lo,q.p);hi=Math.max(hi,q.p);}
-    const q=PL_PICK(),a=q.lp===2400&&q.v===.55&&lo<.92&&lo>=.88-1e-9&&hi>1.28&&hi<=1.32+1e-9,b=/o\.lp\)\{const lf=a\.createBiquadFilter\(\);lf\.type='lowpass'/.test(plSnd.toString());
+    const q=PL_PICK(),a=q.lp===2400&&q.v===.55&&lo<.92&&lo>=.88-1e-9&&hi>1.28&&hi<=1.32+1e-9,b=/o\.lp(\|\|fk>0)?\)\{const lf=a\.createBiquadFilter\(\);lf\.type='lowpass'/.test(plSnd.toString())&&/o\.lp\|\|22000/.test(plSnd.toString());   /* v4.09: sama suodin myös etäisyydelle */
     return a&&b||`virhe ${a} ${b} sävel ${lo.toFixed(3)}…${hi.toFixed(3)}`;});
   t('v2.30 Shift ratkaistaan vapautus-/klikkaushetkellä (oikea raahaus myös Shift pohjassa), jumiin jäänyt näppäintila ei estä puolitusta, Siirrä ei sulje reppua, poiminta lyhyempi ja hiljaisempi',()=>{
     const a=/e\.shiftKey&&e\.button===0/.test(slotUX.toString())&&/shiftKey:e&&e\.isTrusted\?!!e\.shiftKey/.test(vcInit.toString());

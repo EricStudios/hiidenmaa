@@ -20,9 +20,9 @@ const MOB={on:false,det:false,ui:null,rot:null,close:null,joy:null,knob:null,jx:
 const MOB_TURN_T=[.14,.22];   // v3.51 napautuskääntymisen kesto s: perus + kulman mukaan (täysi = 0,36 s)
 const MOB_JOY_ZONE=.30,MOB_JOY_TOP=.25,MOB_JOY_FOLLOW=.1,MOB_JOY_HOME_T=2000;
 /* v4.07 käyttäjä: "auto juokseminen kävelyjoystickillä on huono … joystick päähän venytys ei aloita juoksemista vaan jos joystickiä liikuttaa niin paljon että se lähtee
-   näytöllä liikkumaan hieman, sitten juoksu". Juoksu alkaa vasta, kun sormi on vähintään MOB_RUN_EX px renkaan ulkopuolella (pohja lähtee silloin näkyvästi
-   sormen perään); pelkkä nuppi reunassa = kävely. Loppuu, kun nuppi palaa alle MOB_RUN_OFF × säde tai sormi nostetaan (MOB.jrun). Ei kertymää: reunalla heiluttelu ei käynnistä juoksua. */
-const MOB_RUN_EX=12,MOB_RUN_OFF=.7;
+   näytöllä liikkumaan hieman, sitten juoksu". Juoksu alkaa vasta, kun pohja on siirtynyt MOB_RUN_EX × halkaisija (v4.09 1/6, ennen 12 px sormen ylitys; pohja seuraa
+   sormea renkaan ulkopuolella); pelkkä nuppi reunassa = kävely. Loppuu, kun nuppi palaa alle MOB_RUN_OFF × säde tai sormi nostetaan (MOB.jrun). Ei kertymää: reunalla heiluttelu ei käynnistä juoksua. */
+const MOB_RUN_EX=1/6,MOB_RUN_OFF=.7;   /* v4.09 käyttäjä: juoksu vasta, kun joystickin POHJA on siirtynyt 1/6 joystickin halkaisijasta (2 × MOB_JOY_R) – ennen 12 px sormen ylitys */
 const MOB_JOY_R=54,MOB_LOOK_K=.0052,MOB_TAP_T=.35,MOB_TAP_PX=12,MOB_PINCH_K=.022,MOB_LONG_T=520;
 function mobDetect(){try{const ua=navigator.userAgent||'',touch=(navigator.maxTouchPoints||0)>0||'ontouchstart' in window,coarse=matchMedia('(pointer:coarse)').matches,
   phoneUA=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile/i.test(ua),ipad=/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1,
@@ -253,7 +253,7 @@ function mobTouchStart(e){if(!MOB.on)return;e.preventDefault();mobAudio();mobFs(
       if(A.down)A.down();if(A.long)MOB.T[t.identifier].lt=setTimeout(()=>{const T=MOB.T[t.identifier];if(T&&T.id===id){T.lg=true;mobBuzz(25);A.long();}},MOB_LONG_T);continue;}
     if(state!=='play')continue;
     const ur=MOB.ui.getBoundingClientRect(),lx=t.clientX-ur.left,ly=t.clientY-ur.top;   // #mobUI on turva-alueiden sisällä → paikat sen omissa koordinaateissa
-    if(lx<ur.width*MOB_JOY_ZONE&&ly>ur.height*MOB_JOY_TOP&&MOB.T.joy==null){MOB.T[t.identifier]={k:'j',x0:t.clientX,y0:t.clientY,rl:ur.left,rt:ur.top};MOB.T.joy=t.identifier;
+    if(lx<ur.width*MOB_JOY_ZONE&&ly>ur.height*MOB_JOY_TOP&&MOB.T.joy==null){MOB.T[t.identifier]={k:'j',x0:t.clientX,y0:t.clientY,bx:t.clientX,by:t.clientY,rl:ur.left,rt:ur.top};MOB.T.joy=t.identifier;
       MOB.joy.classList.remove('home');MOB.joy.style.left=lx+'px';MOB.joy.style.top=ly+'px';MOB.joy.classList.add('on');mobJoySet(0,0);}
     else{MOB.T[t.identifier]={k:'l',x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,t0:mobEvT(e),mv:0};mobPinchStart();}}}
 /* v3.57 käyttäjä: "napit ylhäällä vaikea painaa". Sormen kosketus on alue, ei piste: ehdokkaiksi kaikki näkyvät napit, joiden reuna on sormen säteellä
@@ -270,8 +270,8 @@ function mobLookTouches(){const L=[];for(const id in MOB.T){const T=MOB.T[id];if
 function mobPinchStart(){const L=mobLookTouches();MOB.pinch=L.length>=2?{d:Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y)}:null;if(MOB.pinch)for(const T of L)T.mv=99;}   // nipistys ei ole napautus
 function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
   for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;
-    if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){const fx=dx*(1-R/d)*MOB_JOY_FOLLOW,fy=dy*(1-R/d)*MOB_JOY_FOLLOW;T.x0+=fx;T.y0+=fy;if(d-R>=MOB_RUN_EX)MOB.jrun=true;dx*=R/d;dy*=R/d;}   // pohja seuraa sormea vain vähän (v3.50); v4.07 pohjan siirtymä → juoksu
-      else if(d<R*MOB_RUN_OFF)MOB.jrun=false;
+    if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){const fx=dx*(1-R/d)*MOB_JOY_FOLLOW,fy=dy*(1-R/d)*MOB_JOY_FOLLOW;T.x0+=fx;T.y0+=fy;if(Math.hypot(T.x0-T.bx,T.y0-T.by)>=MOB_RUN_EX*2*R)MOB.jrun=true;dx*=R/d;dy*=R/d;}   // pohja seuraa sormea vain vähän (v3.50); v4.07 pohjan siirtymä → juoksu
+      else if(d<R*MOB_RUN_OFF){MOB.jrun=false;T.bx=T.x0;T.by=T.y0;}   // v4.09 uusi juoksu vaatii taas pohjan siirron tästä kohdasta
       MOB.joy.style.left=(T.x0-T.rl)+'px';MOB.joy.style.top=(T.y0-T.rt)+'px';mobJoySet(dx/R,dy/R);}
     else if(T.k==='l'){const dx=t.clientX-T.x,dy=t.clientY-T.y;T.x=t.clientX;T.y=t.clientY;T.mv=Math.max(T.mv,Math.hypot(t.clientX-T.x0,t.clientY-T.y0));
       if(!MOB.pinch&&T.mv>MOB_TAP_PX*.5)mobLook(dx,dy);}

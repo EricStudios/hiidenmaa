@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.08, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.09, 12.12.2026)
+
+- **Versio 4.09 – kaukaiset äänet ja joystickin juoksuraja** (käyttäjä 12.12.).
+  1. **Tapahtumamusiikit = laukaisimen pakottamat kappaleet** (käyttäjä: "esim bossfight"): kaikki pomotaistelut (Kalmanvartija ja ulottuvuuspomot) käyttävät kontekstia 'boss' → saumaton silmukka v4.08 (`MU_LOOP`). `vboss` (vartija_puolivali) ei ole manifestissa. Voittotunnus, ennätyskala, välisoitto ja lopputekstit soivat kerran (ei silmukkaa) – tarkoituksella.
+  2. **Kaukaiset äänet** (audio.js `FAR_SND`/`farK`/`farLpf`/`farEcho`): pelaajan maailmaan sijoitetut äänet (`plSnd` + `o.pos`: puun narina ja tömähdys, kiven/tukin hajoaminen, ovet, rakentaminen, loiskahdukset) saivat ennen vain 3D-vaimennuksen. Nyt yli `R0` 8 m: alipäästö `farLpf` (16 kHz → 700 Hz, täysi 60 m:ssä) ja ulkona kaikulähetys .06 + 1,2 × k. Isot iskut (`o.big`: puun tömähdys; `TG_BIG`-olentojen iskut/kaatumiset tgPlay:ssä) saavat yli `ECHO_D0` 14 m:ssä metsän/rinteen kaiun `farEcho` (viive .18–.5 s, palaute .28–.4, alipäästö 1800 → 900 Hz, märkä enintään .55; ei luolastossa). Olennot ja toimintoäänet olivat jo suodatettuja (v2.12) – ennallaan. Alle 8 m ei muutosta.
+  3. **Joystickin juoksu:** juoksu vasta, kun joystickin POHJA on siirtynyt `MOB_RUN_EX` = 1/6 halkaisijasta (2 × `MOB_JOY_R` 54 → 18 px; ennen sormi 12 px renkaan yli). Viite `T.bx/by` nollautuu, kun juoksu loppuu (nuppi alle `MOB_RUN_OFF`). Testi (CDP-kosketus): juoksu alkoi pohjan siirryttyä 18,3 px; reunalla heiluttelu (8 px yli) ei käynnistä.
+  4. Testattu: kaiku syntyy kaukana (40 m) eikä lähellä (3 m), karhun kaatuminen 45 m:ssä; tarkistusrivi 'v4.09 …' + v2.31- ja v4.07-rivit päivitetty; KAIKKI OK.
 
 - **Versio 4.08 – musiikkilistan hiljennys, saumaton pomosilmukka, pomojen karjunnat ja tärinä, orkesteri** (käyttäjä 12.12.; KORJAUKSET 160–161).
   1. **Musiikkilistan hiljennys:** kaikki muu kuin musiikki kulkee väylän `window.__acSfx(ac)` kautta (boot.js; `__acSfx` → `__acOut`): `__bootSnd`, audio.js `sndBus` (`SBUS.m`) ja valikon äänet `MSND.gain`. Musiikki (`muStart`) liitetään suoraan `__acOut`:iin. `jbDuckTick` (150 ms): kun `MU.jb` on asetettu (kappale soi tai odottaa), väylä häipyy 0:aan `JBD.OUT` .5 s:ssa; kun listaa ei ole käytetty `JBD.BACK` 3 s, palaa `JBD.IN` 2 s:ssa. Muu musiikki häipyy jo ennestään (`MUJ.OUT` 1 → .7 s). **Uusi ei-musiikkiääni → `__acSfx(a)`, ei `__acOut`.**
@@ -783,6 +789,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.09 (käyttäjä 12.12.: kaukaiset äänet, joystickin juoksuraja, tapahtumamusiikin tarkennus)
+- audio.js `FAR_SND`/`farK`/`farLpf`/`farEcho`, `plSnd` etäisyyssuodatus + kaikulähetys + `o.big`-kaiku, `tgPlay` kaiku `TG_BIG`; state.js puun tömähdys `big:1`; mobile.js `MOB_RUN_EX` 1/6 halkaisijasta (`T.bx/by`); tarkistusrivi + v2.31/v4.07-rivit.
 
 ### v4.08 (käyttäjä 12.12.: musiikkilistan hiljennys, pomosilmukka, karjunnat, tärinä, orkesteri)
 - boot.js `__acSfx`, `JBD`/`jbDuckSet`/`jbDuckTick`, `MUJ.OUT` .7, `LOOP`/`MU_LOOP`/`muLoopOf`/`muLoopMk`/`muLoopTick`/`muLoopKill`, `BOSS_GAP`/`VB_GAP` .02, `__mus.LOOP/LP/loopTick`, `jb.D/duckTick`; audio.js `__acSfx`-väylä, `BOSS_MUS_K`/`CRE_TAIL`/`musOn`/`bossRoar`; ai.js + dungeons.js karjunnat ja tärinä; cycle.js tärinä; mobile.js `RUMBLE.slam`; settings.js `.jbOff`, äänisäätimien kuvaus näkyviin; ending.js orkesteri; style.css `.jbOff`, `.volV`/`.volN`; KORJAUKSET 160–161; tarkistusrivi + v4.05–v4.07-rivien `===true`.

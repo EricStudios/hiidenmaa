@@ -95,6 +95,17 @@ function creRK(type,kind,far){return CRE_WOLF.has(type)?(CRE_WOLF_R[kind]||(kind
 function creAgR(m){const f=creHasFar(m.type,'aggro');return ((f?CRE_FAR_R:CRE_NEAR_R)*creRK(m.type,'aggro',f))**2;}   // suuttumisäänen kantama (neliö)
 function creDistK(d,far,rk){return clamp((d-8)/((far?CRE_FAR_R:CRE_NEAR_R)*(rk||1)-8),0,1);}
 function creLpf(k){return 15000*Math.pow(1-k,4)+500;}
+/* v4.09 käyttäjä: kaukaa tulevat äänet tummemmiksi ja kaikuviksi (esim. puun kaatuminen). Pelaajan maailmaan sijoitetut äänet (plSnd o.pos) saivat ennen
+   vain 3D-vaimennuksen → nyt sama etäisyyssuodatus kuin olennoilla (farLpf, FAR_SND.R0…R m) ja ulkona kaiku-lähetys. Isot iskut (o.big / TG_BIG) saavat
+   kaukana lisäksi metsän/rinteen kaiun farEcho: viive .18–.5 s, palaute .28–.4, alipäästö 1800 → 900 Hz; ei luolastossa eikä alle ECHO_D0 m:n. */
+const FAR_SND={R0:8,R:60,REV:1.2,ECHO_D0:14,ECHO_R:70,ECHO_MAX:.55};
+function farK(d){return clamp((d-FAR_SND.R0)/(FAR_SND.R-FAR_SND.R0),0,1);}
+function farLpf(k){return 16000*Math.pow(1-k,3)+700;}
+function farEcho(a,from,d,amt,out,dur){if(!a||!from||!out||P.inDun||!(d>=FAR_SND.ECHO_D0)||!(amt>0))return null;const k=clamp((d-FAR_SND.ECHO_D0)/(FAR_SND.ECHO_R-FAR_SND.ECHO_D0),0,1);
+  const dl=a.createDelay(1),fb=a.createGain(),lp=a.createBiquadFilter(),wet=a.createGain();dl.delayTime.value=.18+.32*k;fb.gain.value=.28+.12*k;lp.type='lowpass';lp.frequency.value=1800-900*k;lp.Q.value=.5;
+  wet.gain.value=Math.min(1,amt)*FAR_SND.ECHO_MAX*(.3+.7*k);from.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(out);
+  setTimeout(()=>{try{from.disconnect(dl);}catch(e){}setTimeout(()=>{for(const n of [dl,fb,lp,wet])try{n.disconnect();}catch(e){}},3500);},Math.max(.1,dur||1)*1000+50);   // häntä soi 3,5 s
+  return {dl,fb,lp,wet,k};}
 function creDistFx(v,d){const k=v.tg?tgDistK(d):creDistK(d,v.far,v.rk),now=actx.currentTime;if(v.df)v.df.frequency.setTargetAtTime(creLpf(k),now,.1);
   if(v.dg)v.dg.gain.setTargetAtTime(1-(v.tg?TG_DG:.3)*k,now,.1);if(v.lg)v.lg.gain.setTargetAtTime(30*k,now,.2);if(v.sdo)v.sdo.gain.setTargetAtTime(.08+1.8*k,now,.1);}
 /* v4.08 käyttäjä: pomojen äänet 10 % hiljempaa musiikin soidessa (BOSS_MUS_K), olentoäänen viimeiset CRE_TAIL s häivytetään (siisti loppu).
@@ -295,6 +306,7 @@ function tgPlay(m,ev,g,o,lay,own){let L0=tgRes(g,ev),bp=1;if(!L0&&TG_BORROW[g]){
   src.connect(gn);gn.connect(df);df.connect(dg);dg.connect(pn);pn.connect(CRE.gain);crePos(pn,q.x,(q.y??m.pos.y)+.3,q.z);
   let sd=null,sdo=null;if(m.dun){const Rv=creRevOn(a);sd=a.createGain();sd.gain.value=big?.5:.35;pn.connect(sd);sd.connect(Rv.inp);}
   else if(!step&&md>8){const Rv=creRevOn(a);sd=sdo=a.createGain();sdo.gain.value=.08+1.8*k0;pn.connect(sdo);sdo.connect(Rv.inp);}
+  if(big&&!step&&!o.loop&&!m.dun&&!lay)farEcho(a,pn,md,.8,CRE.gain,B.duration/rate);   // v4.09 ison olennon iskun/kaatumisen kaiku kaukaa
   const v={src,pn,g:gn,sd,sdo,df,dg,far:false,tg:1,m,step,loop:!!o.loop,fixed:!!o.pos,ev,lay:!!lay};TGV.v.push(v);
   src.onended=()=>{const i=TGV.v.indexOf(v);if(i>=0)TGV.v.splice(i,1);try{pn.disconnect();}catch(e){}if(sd)try{sd.disconnect();}catch(e){}};
   if(o.loop&&o.rnd){const lp=tgLoopPts(B);src.start(0,lp[0]+Math.random()*Math.max(0,lp[1]-lp[0]-.05));gn.gain.setValueAtTime(0,a.currentTime);gn.gain.linearRampToValueAtTime(o.v??1,a.currentTime+.25);}else src.start();return o.loop?v:B.duration/rate;}
@@ -501,8 +513,10 @@ function plSnd(g,ev,o){o=o||{};if(PL_HUMAN_K[g])o=Object.assign({},o,{v:(o.v??1)
   if(o.loop){src.loop=true;if(!PL_WHOLE.has(ev)){const lp=tgLoopPts(B);src.loopStart=lp[0];src.loopEnd=lp[1];}}   /* v2.76 PL_WHOLE: koko tiedosto silmukkana (käyttäjän saumaton tiedosto) */
   const gn=a.createGain();gn.gain.value=o.loop?0:(o.v??1)*(1+(Math.random()*2-1)*(o.vj??.05));   /* v2.26: voimakkuus ±5 % joka kerta (o.vj: oma vaihtelu) */if(o.loop)gn.gain.linearRampToValueAtTime(o.v??1,a.currentTime+.4);let pn;if(o.pos){pn=a.createPanner();pn.panningModel='equalpower';pn.distanceModel='inverse';pn.refDistance=4*SND_DIST_K*(o.rk||1);pn.maxDistance=60*SND_DIST_K*(o.rk||1);pn.rolloffFactor=1;}
   else{pn=a.createGain();const ref=4*SND_DIST_K*(o.rk||1),d=camera.position.distanceTo(_plMonoV.set(P.pos.x,P.pos.y+1.2,P.pos.z));pn.gain.value=d<=ref?1:ref/d;}   /* v3.13 käyttäjä: pelaajasta lähtevät äänet MONO (ei 3D-panorointia olkakameran takia), sama voimakkuus kuin ennen; o.pos = 3D */   /* v2.67 o.rk: kuuluvuuskerroin */
-  if(o.lp){const lf=a.createBiquadFilter();lf.type='lowpass';lf.frequency.value=o.lp;lf.Q.value=.6;src.connect(gn);gn.connect(lf);lf.connect(pn);}else{src.connect(gn);gn.connect(pn);}pn.connect(PLV[GK]);   /* v2.31 o.lp: tumma alipäästö (Hz) */if(o.pos)crePos(pn,q.x,(q.y??P.pos.y)+.2,q.z);
-  let sd=null;{const rw=plRevAmt();if(rw>0){const R=creRevOn(a);sd=a.createGain();sd.gain.value=rw;pn.connect(sd);sd.connect(R.inp);}}   // v2.99 kaiku paikan mukaan (plRevAmt)
+  const fd=o.pos?Math.hypot(q.x-P.pos.x,q.z-P.pos.z):0,fk=farK(fd);   // v4.09 etäisyys (vain maailmaan sijoitetut äänet)
+  if(o.lp||fk>0){const lf=a.createBiquadFilter();lf.type='lowpass';lf.frequency.value=Math.min(o.lp||22000,fk>0?farLpf(fk):22000);lf.Q.value=.6;src.connect(gn);gn.connect(lf);lf.connect(pn);}else{src.connect(gn);gn.connect(pn);}pn.connect(PLV[GK]);   /* v2.31 o.lp: tumma alipäästö (Hz) */if(o.pos)crePos(pn,q.x,(q.y??P.pos.y)+.2,q.z);
+  let sd=null;{const rw=Math.max(plRevAmt(),o.pos&&!P.inDun&&fd>FAR_SND.R0?.06+FAR_SND.REV*fk:0);if(rw>0){const R=creRevOn(a);sd=a.createGain();sd.gain.value=rw;pn.connect(sd);sd.connect(R.inp);}}   // v2.99 kaiku paikan mukaan (plRevAmt); v4.09 + kaukana ulkona
+  if(o.big&&o.pos&&!o.loop)farEcho(a,pn,fd,o.big,PLV[GK],B.duration/src.playbackRate.value);   // v4.09 ison iskun kaiku kaukaa
   if(!o.loop&&g!=='askeleet'&&g!=='vesi'&&g!=='keho')plActT=performance.now()/1000;   // v2.67 pelaajan toimintaääni (ilmoitusääni ei päälle)
   const v={src,sd,g:gn,loop:!!o.loop};if(!o.loop)PLV.v.push(v);src.onended=()=>{v.done=1;try{pn.disconnect();}catch(e){}if(sd)try{sd.disconnect();}catch(e){}};
   /* v2.29 o.until: soi enintään näin monta sekuntia ja häivyttää 0,1 s (puun narina loppuu maahan osuessa); o.fit: harvoin (25 %) aloitus keskeltä

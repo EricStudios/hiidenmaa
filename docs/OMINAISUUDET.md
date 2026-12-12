@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.09 – kaukaiset äänet ja joystickin juoksu
+- Kaukaa kuuluvat äänet (esim. puun kaatuminen, kiven hajoaminen, rakentaminen, loiskahdus) tummenevat etäisyyden mukaan (yli 8 m, täysin 60 m:ssä) ja kaikuvat ulkona. Isot iskut (puun tömähdys, karhun ja pomojen iskut ja kaatuminen) kaikuvat yli 14 m:n päästä metsästä/rinteestä (viive 0,2–0,5 s). Luolastossa oma kaiku kuten ennen.
+- Puhelin: juoksu alkaa vasta, kun joystickin pohja on siirtynyt sormen perässä 1/6 joystickin halkaisijasta (noin 18 px). Pelkkä reunaan vienti tai reunalla heiluttelu = kävely.
+- Pomotaisteluiden musiikki (kaikki pomot) toistuu saumattomasti; voittotunnus, ennätyskala ja lopputekstit soivat kerran.
+
 ## v4.08 – musiikkilistan hiljennys, saumaton pomomusiikki, pomojen karjunnat
 - Musiikkilistasta kuunneltaessa pelin ja valikon taustakuvien äänet häipyvät pois heti, kun painat Toista (0,5 s), samoin muu musiikki. Ne palaavat 2 s:n häivytyksellä, kun listaa ei ole käytetty 3 s (kappale loppui tai pysäytit sen).
 - Musiikkilistan yläpuolella: "Hiidenmaan virallinen alkuperäismusiikki – Säveltänyt ja tuottanut EricStudios · esittää EricStudiosin Sinfoniaorkesteri". Lopputeksteissä Musiikkituotanto: EricStudiosin Sinfoniaorkesteri.
@@ -911,7 +916,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 ## v4.07 – saumattomat silmukat ja muuta
 - Kaikki toistuvat äänet (tuuli, myrsky, sade, ukkonen, ulottuvuuksien tunnelmat, aallot, nuotion palaminen …) jatkuvat saumattomasti: sauma liukuu 0,3–4 s ristihäivytyksellä, ei naksahdusta eikä tason hyppäystä. Sää voimistuu ja hiipuu 5 s, puiden humina 7–8 s.
 - Suolla kävelyn askeleet hiipuvat pehmeästi (eivät katkea kesken).
-- Puhelin: joystick reunaan asti = kävely. Juoksu alkaa, kun vedät sormen selvästi renkaan yli (joystick lähtee liikkumaan sormen perässä), ja loppuu, kun palaat kohti keskustaa.
+- Puhelin: joystick reunaan asti = kävely. Juoksu alkaa, kun vedät sormen selvästi renkaan yli (joystick lähtee liikkumaan sormen perässä; v4.09: pohja siirtyy 1/6 halkaisijasta), ja loppuu, kun palaat kohti keskustaa.
 - Asetukset › Äänet ja musiikki: jokaisen säätimen alla esimerkkejä äänistä (esim. hengitys, karhun karjaisu).
 - Aloitusjakson ohitusteksti himmeämpi ja pienempi; puhelimella "Napauta ohittaaksesi".
 
