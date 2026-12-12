@@ -538,7 +538,7 @@ const QUIT={saved:false,closing:false};
    näytetään sulkuruutu ja alustan mukainen ohje (QUIT_HOW). QUIT.closing ohittaa beforeunload-kyselyn (KORJAUKSET 170). */
 const QUIT_CLOSE_WAIT=300;   // ms: jos sivu on yhä auki tämän jälkeen, selain kielsi sulkemisen
 function quitStandalone(){try{if(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: minimal-ui),(display-mode: window-controls-overlay)').matches)return true;
-  /* display-mode: fullscreen täsmää myös selaimen koko näyttöön (F11, K) – sovellukseksi vain puhelimen kotinäyttö (manifest fullscreen) ilman Fullscreen API:a */
+  /* display-mode: fullscreen täsmää myös selaimen koko näyttöön (F11 tai puhelinversion mobFull) – sovellukseksi vain puhelimen kotinäyttö (manifest fullscreen) ilman Fullscreen API:a */
   return typeof MOB!=='undefined'&&MOB.on&&!(document.fullscreenElement||document.webkitFullscreenElement)&&matchMedia('(display-mode: fullscreen)').matches;}catch(e){return false;}}
 function quitHow(){const mob=typeof MOB!=='undefined'&&MOB.on,mac=/Mac|iP(hone|ad)/.test(navigator.platform||''),K=mac?'⌘ + W':'Ctrl + W';
   if(quitStandalone())return mob?'Sulje sovellus pyyhkäisemällä se pois sovellusvaihtajasta.':'Sulje ikkuna ruksista tai '+K+'.';
