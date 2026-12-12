@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.06 – iPhonen kotinäyttö
+- Kotinäytöltä avattuna peli täyttää aina koko näytön (ei palkkia alareunaan), myös pystylukituksella.
+- Liikeanturin lupa ("Motion and Orientation") kysytään vain kerran; sitä tarvitaan vain, jotta näkymä kääntyy toisin päin, kun puhelimen kääntää ympäri pystylukituksella. Peruttua ei kysytä uudelleen. Asetukset › Ohjaus › **Liikeanturi (180° kääntö)**.
+- iPhonessa ei tärinää (selain ei salli sitä verkkosivuille).
+
 ## v4.05 – puhelimen tärinä
 - Napit eivät tärise. Puhelin (Android) tärähtää kevyesti, kun lyönti tai nuoli osuu olentoon, kun hakkaat puuta, louhit kiveä tai purat rakennusta; hieman isommin (silti lyhyesti) kun puu kaatuu maahan lähellä, salama jyrähtää tai pomo iskee maahan. Kauempana tärähdys on heikompi tai sitä ei ole.
 - Tärinä vain pelin aikana (ei valikoissa, tauolla tai kuolleena). Asetukset › Äänet ja musiikki › Tärinä: **Tärinä pelissä** ja **Tärinä osumista** (vahinko). iPhonessa ei tärinää.

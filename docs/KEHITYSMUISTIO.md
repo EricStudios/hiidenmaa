@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.05, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.06, 12.12.2026)
+
+- **Versio 4.06 – iPhonen kotinäyttö ja liikeanturin lupa** (käyttäjä 12.12., kuva: "Would Like to Access Motion and Orientation – mikä tää on"; kuvassa myös palkki alhaalla ja kääntöohje pystylukituksella; KORJAUKSET 158).
+  1. **Koko näyttö kotinäytöllä:** boot.js `fixDims` – iPhonen kotinäyttötilassa näkymä vähintään näytön koko, `html.fitFix` (style.css). Kääntöohje `#fitHint` jää käytännössä varalle.
+  2. **Liikeanturin lupa kerran:** `MOTION_LS` ('ok'/'no'), peruttu → ei kysytä uudelleen. Asetus Ohjaus › **Liikeanturi (180° kääntö)** (`SET.mobMotion`, vain iPhone; päälle → lupa kysytään heti).
+  3. **iPhonen tärinä:** Safari ei salli verkkosivun tärisyttää puhelinta (`navigator.vibrate` puuttuu). v3.51:n kytkinhaptiikkakokeilu ei toiminut, ja se toimisi vain napautuksesta – ei pelin tapahtumista. Siksi tärinä vain Androidilla; Ääni-sivun tärinärivit näkyvät vain siellä.
+  4. Testattu iPhone-emuloinnilla (kotinäyttö pysty/vaaka lyhyt, oikea koko, selain, lupa peruttu/uudelleenlataus). Tarkistusrivi 'v4.06 iPhonen kotinäyttö…'.
 
 - **Versio 4.05 – puhelimen tärinä pelin tapahtumista** (käyttäjä 12.12.: "ottaa napeista pois tärähdyksen … kun lyö … osuu johonkin tai hakkaa tai purkaa kevyt tärinä … isompi kun puu kaatuu tai salama ääni (vain pelissä) ja jos boss lyö maahan. Mutta pieniä tärähdyksiä nekin … voi ottaa tärinän pois ääniasetuksista").
   1. **Napit eivät enää tärise:** `mobBuzz` tyhjä (kutsut jäävät), asetus `mobVib` poistettu.
@@ -757,6 +763,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.06 (käyttäjä 12.12.: iPhonen kotinäyttö, liikeanturin lupa)
+- boot.js `fixDims`/`pwaNow`/`ROT.fix`/`rWraw`/`rHraw`, `MOTION_LS`/`ROT.motionAsk`/`motionOff`, `onOri` + `SET.mobMotion`; style.css `html.fitFix`; settings.js `mobMotion` (SET_DEF, ctl, rivi, tgl kysyy luvan); KORJAUKSET 158; tarkistusrivi.
 
 ### v4.05 (käyttäjä 12.12.: tärinä)
 - mobile.js `mobBuzz` tyhjä, `rumble`/`rumbleOk`/`rumbleK`/`RUMBLE*`; koukut actions.js, state.js, building.js, audio.js, ai.js, dungeons.js, effects.js; settings.js `vibGame` + tärinärivit Ääni-sivulle, `mobVib` pois; tarkistusrivi + v3.50-rivi päivitetty.

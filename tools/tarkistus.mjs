@@ -739,6 +739,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.06 iPhonen kotinäyttö koko näyttöön + liikeanturin lupa kerran',(()=>{const src=[...document.scripts].map(s=>s.src).find(s=>/boot\.js/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'js/boot.js',false);x.send();const t=x.responseText;
+      for(const r of [/function fixDims\(w,h\)/,/Math\.max\(w,L\)/,/classList\.toggle\('fitFix',FIX\.on\)/,/MOTION_LS='hiidenmaa_motion'/,/m==='no'\|\|motionOff\(\)/,/SET\.mobMotion===false\)\)return/])if(!r.test(t))return 'boot.js: '+r;
+      if(SET_DEF.mobMotion!==true||!SET_PAGES.ctl.includes('mobMotion'))return 'asetus mobMotion';const css=[...document.styleSheets].some(s=>{try{return [...s.cssRules].some(q=>/fitFix/.test(q.selectorText||''));}catch(e){return false;}});if(!css)return 'css fitFix';
+      return !document.documentElement.classList.contains('fitFix')||'fitFix tietokoneella';})());
     ck('v4.05 tärinä pelin tapahtumista, ei napeista',(()=>{if(typeof rumble!=='function'||typeof rumbleK!=='function'||!RUMBLE.hit||!RUMBLE.work||!RUMBLE.tree||!RUMBLE.thunder||!RUMBLE.slam)return 'rumble puuttuu';
       if(SET_DEF.vibGame!==true||!SET_PAGES.snd.includes('vibGame')||!SET_PAGES.snd.includes('mobHitVib')||SET_PAGES.ctl.includes('mobHitVib')||SET_PAGES.ctl.includes('mobVib')||'mobVib' in SET_DEF)return 'tärinäasetukset väärällä sivulla';
       if(Math.max(...RUMBLE.hit,...RUMBLE.work)>20||RUMBLE.tree.concat(RUMBLE.thunder,RUMBLE.slam).some((v,i)=>v>60))return 'tärinät liian pitkiä';

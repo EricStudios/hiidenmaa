@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.05';
+window.__BJV='4.06';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -28,7 +28,15 @@ window.__BJV='4.05';
     try{var gs=+localStorage.getItem('hiidenmaa_rotgs');if(gs===-1)ROT.gs=-1;var pf=+localStorage.getItem('hiidenmaa_rotpref');if(pf===-90)ROT.pref=-90;}catch(e){}
     function dsc(o,n){var d;while(o&&!(d=Object.getOwnPropertyDescriptor(o,n)))o=Object.getPrototypeOf(o);return d;}
     var dW=dsc(window,'innerWidth'),dH=dsc(window,'innerHeight');if(!dW||!dH||!dW.get||!dH.get){ROT.on=false;return;}
-    function rW(){return dW.get.call(window);}function rH(){return dH.get.call(window);}ROT.rW=rW;ROT.rH=rH;
+    /* v4.06 käyttäjä (kuva): iPhonen kotinäytöllä (ei selainpalkkeja, tilarivi läpinäkyvä) iOS voi antaa liian pienen innerWidth/innerHeight → sivu jää lyhyeksi ja
+       alas jää palkki – myös pystylukituksella, jolloin kääntöohje ei auta. Siksi kotinäytöllä näkymä = vähintään näytön koko (screen, suunta näkymän mukaan),
+       html.fitFix kiinnittää sivun tähän kokoon (style.css). Selaimessa (palkit näkyvät) ei muutosta. KORJAUKSET 158. */
+    var PWA_C=null;function pwaNow(){if(PWA_C!==null)return PWA_C;try{return PWA_C=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;}catch(e){return PWA_C=false;}}   // kotinäyttötila ei muutu kesken istunnon
+    var FIX={on:false};ROT.fix=FIX;
+    function fixDims(w,h){FIX.on=false;if(!MB.ios||!pwaNow())return [w,h];var S=Math.min(screen.width||0,screen.height||0),L=Math.max(screen.width||0,screen.height||0);if(!S||!L)return [w,h];
+      var W=w>h?Math.max(w,L):Math.max(w,S),H=w>h?Math.max(h,S):Math.max(h,L);FIX.on=W!==w||H!==h;return [W,H];}
+    function rWraw(){return dW.get.call(window);}function rHraw(){return dH.get.call(window);}ROT.rWraw=rWraw;ROT.rHraw=rHraw;
+    function rW(){return fixDims(rWraw(),rHraw())[0];}function rH(){return fixDims(rWraw(),rHraw())[1];}ROT.rW=rW;ROT.rH=rH;
     try{Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return ROT.a?rH():rW();}});Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return ROT.a?rW():rH();}});}catch(e){ROT.on=false;return;}
     // näkymän (virtuaali) ↔ todelliset koordinaatit
     ROT.v2r=function(x,y){return ROT.a===90?[rW()-y,x]:ROT.a===-90?[y,rH()-x]:[x,y];};
@@ -44,14 +52,14 @@ window.__BJV='4.05';
     if(esp)Document.prototype.elementsFromPoint=function(x,y){var q=ROT.v2r(x,y);return esp.call(this,q[0],q[1]);};
     function oAng(){var a=null;try{if(screen.orientation&&typeof screen.orientation.angle==='number')a=screen.orientation.angle;else if(typeof window.orientation==='number')a=window.orientation;}catch(e){}return a;}
     function want(){var W=rW(),H=rH();return ROT.on&&H>W*1.05?ROT.pref:0;}   // pysty → käännetään
-    function vars(){de.style.setProperty('--rW',rW()+'px');de.style.setProperty('--rH',rH()+'px');de.style.setProperty('--vw',(innerWidth/100)+'px');de.style.setProperty('--vh',(innerHeight/100)+'px');}
+    function vars(){var fw=rW();de.classList.toggle('fitFix',FIX.on);de.style.setProperty('--rW',fw+'px');de.style.setProperty('--rH',rH()+'px');de.style.setProperty('--vw',(innerWidth/100)+'px');de.style.setProperty('--vh',(innerHeight/100)+'px');}
     ROT.apply=function(){var W=rW(),H=rH();if(W>H){var o=oAng();if(o===90)ROT.pref=90;else if(o===270||o===-90)ROT.pref=-90;}   // vaaka: muistetaan puoli
       var a=want(),ch=a!==ROT.a;ROT.a=a;de.classList.toggle('rot',!!a);de.classList.toggle('rot90',a===90);de.classList.toggle('rotm',a===-90);vars();return ch;};
     ROT.apply();
     addEventListener('resize',function(){ROT.apply();},true);
     addEventListener('orientationchange',function(){setTimeout(function(){if(ROT.apply())dispatchEvent(new Event('resize'));},120);});
     /* pystylukitus: 180° käännös liikeanturilla (gamma = kallistus sivulle; vasen reuna alas → näkymä myötäpäivään). Merkki kalibroidaan, kun selain itse on vaaka-asennossa. */
-    var gT=0,gW=0;function onOri(e){var g=e.gamma;if(g==null)return;var W=rW(),H=rH(),now=performance.now();
+    var gT=0,gW=0;function onOri(e){var g=e.gamma;if(g==null||(typeof SET!=='undefined'&&SET.mobMotion===false))return;var W=rW(),H=rH(),now=performance.now();
       if(W>H){var o=oAng();if(Math.abs(g)>55&&(o===90||o===270||o===-90)){var sg=((o===90)===(g<0))?1:-1;if(sg!==ROT.gs){ROT.gs=sg;try{localStorage.setItem('hiidenmaa_rotgs',String(sg));}catch(er){}}}return;}
       if(Math.abs(g)<55){gW=0;return;}var w=(g*ROT.gs<0)?90:-90;if(w===ROT.pref){gW=0;return;}if(gW!==w){gW=w;gT=now;return;}
       if(now-gT>350){gW=0;ROT.pref=w;try{localStorage.setItem('hiidenmaa_rotpref',String(w));}catch(er){}if(ROT.apply())dispatchEvent(new Event('resize'));}}
@@ -63,9 +71,9 @@ window.__BJV='4.05';
        2) css html.mobB #game canvas = aina 100 % (vanha koko ei jätä aukkoa). 3) iPhonen kotinäytöllä (ei selainpalkkeja) näkymän on oltava koko näyttö:
        jos se jää lyhyemmäksi (FIT_TOL px) yli FIT_SETTLE ms, ohje #fitHint "käännä puhelin pystyyn ja takaisin" (Jatka silti = ei enää tällä kerralla). */
     var FIT_BURST=[60,200,450,900,1600,2600,4000],FIT_POLL=700,FIT_TOL=8,FIT_SETTLE=1500,FIT={k:'',ch:0,t0:performance.now(),el:null,skip:false,on:false};ROT.fit=FIT;
-    function fitKey(){var v=window.visualViewport;return rW()+'x'+rH()+'|'+(v?Math.round(v.width)+'x'+Math.round(v.height):'')+'|'+de.clientWidth+'x'+de.clientHeight;}
+    function fitKey(){var v=window.visualViewport;return rWraw()+'x'+rHraw()+'/'+rW()+'x'+rH()+'|'+(v?Math.round(v.width)+'x'+Math.round(v.height):'')+'|'+de.clientWidth+'x'+de.clientHeight;}
     function fitPwa(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;}catch(e){return false;}}
-    function fitBad(){if(!MB.ios||!fitPwa())return false;var S=Math.min(screen.width||0,screen.height||0),L=Math.max(screen.width||0,screen.height||0),W=rW(),H=rH();if(!S||!L)return false;
+    function fitBad(){if(!MB.ios||!fitPwa())return false;var S=Math.min(screen.width||0,screen.height||0),L=Math.max(screen.width||0,screen.height||0),W=rW(),H=rH();if(!S||!L)return false;   /* v4.06: rW/rH = korjattu koko → ohje käytännössä vain, jos näytön kokoa ei saada */
       return W>H?(H<S-FIT_TOL||W<L-FIT_TOL):(W<S-FIT_TOL||H<L-FIT_TOL);}
     function fitHint(on){if(on===FIT.on)return;FIT.on=on;var el=FIT.el;
       if(!el&&on){el=FIT.el=document.createElement('div');el.id='fitHint';
@@ -84,8 +92,13 @@ window.__BJV='4.05';
     addEventListener('orientationchange',fitBurst);addEventListener('pageshow',fitBurst);addEventListener('load',fitBurst);
     document.addEventListener('visibilitychange',function(){if(!document.hidden)fitBurst();});
     if(window.visualViewport)visualViewport.addEventListener('resize',function(){setTimeout(fitCheck,30);});
-    var asked=false;addEventListener('touchend',function(){if(asked||!ROT.a)return;var D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function'){asked=true;return;}asked=true;
-      try{D.requestPermission().catch(function(){});}catch(e){}},{capture:true,passive:true});
+    /* v4.06 käyttäjä: "Would Like to Access Motion and Orientation – mikä tää on". Lupaa tarvitaan vain 180° käännökseen pystylukituksella. Kysytään KERRAN:
+       peruttu → ei enää koskaan (MOTION_LS 'no'), sallittu → 'ok' (myöhemmillä kerroilla pyyntö hiljaa, iOS muistaa). Asetus Ohjaus › Liikeanturi (SET.mobMotion, settings.js). */
+    var MOTION_LS='hiidenmaa_motion',asked=false;ROT.motionLS=MOTION_LS;
+    function motionOff(){try{var s=JSON.parse(localStorage.getItem('hiidenmaa_set')||'{}');return s.mobMotion===false;}catch(e){return false;}}
+    ROT.motionAsk=function(force){var D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function')return;var m=null;try{m=localStorage.getItem(MOTION_LS);}catch(e){}
+      if(!force&&(m==='no'||motionOff()))return;asked=true;try{D.requestPermission().then(function(r){try{localStorage.setItem(MOTION_LS,r==='granted'?'ok':'no');}catch(e){}}).catch(function(){try{localStorage.setItem(MOTION_LS,'no');}catch(e){}});}catch(e){}};
+    addEventListener('touchend',function(){if(asked||!ROT.a)return;var D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function'){asked=true;return;}ROT.motionAsk(false);asked=true;},{capture:true,passive:true});
   })();
   /* v1.62: aloitusjakso + testi VAIN ensimmäisellä käynnillä: merkintä localStorage 'hiidenmaa_intro' tallennetaan jakson lopussa (v1.71),
      ja jos se löytyy, mennään suoraan latausnäyttöön ja valikkoon (F5 ei tyhjennä sitä). Maailman käynnistys/karttavaihto (sivun

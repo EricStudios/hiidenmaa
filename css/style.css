@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.05';
+:root{--css-v:'4.06';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1499,3 +1499,6 @@ html.mobB #game canvas,html.mobB #raysC{width:100%!important;height:100%!importa
 #fitHint b{font:600 17px 'Cinzel',serif;color:#f2ead8}#fitHint span{font-size:13px;line-height:1.4;color:#c9bca0}
 #fitHint button{margin-top:6px;padding:8px 18px;border-radius:6px;border:1px solid #8c7448;background:#2a2016;color:#e8dcc0;font:600 13px var(--font-b)}
 @keyframes fhRot{0%,20%{transform:rotate(90deg)}45%,70%{transform:rotate(0deg)}95%,100%{transform:rotate(90deg)}}
+/* v4.06 iPhonen kotinäyttö: iOS antaa liian pienen näkymän → sivu kiinnitetään näytön kokoon (boot.js fixDims, KORJAUKSET 158); käännetyssä tilassa html.rot body käyttää samoja muuttujia */
+html.fitFix:not(.rot) body{position:fixed;left:0;top:0;margin:0;width:var(--rW);height:var(--rH);transform:translate(0,0)}
+html.fitFix{background:#000}
