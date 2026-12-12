@@ -624,6 +624,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ## v1.65
 - Jousta kannetaan jousikädessä kaari alas (aukeaa ylöspäin) ja jänne suorana ylhäällä; jousi heiluu käsivarren mukana (vedossa normaali asento).
+- v4.01 aloitusjakson HIIDENMAA-logo on kaikilla laitteilla noin kolmannes näytön leveydestä (`min(760px, 36 vw, 78 vh)`).
+- v4.01 puhelimessa pitkän intron studionimet ovat noin 30 % leveydestä (kuten tietokoneella) ja tekijänoikeusteksti pienellä alhaalla.
 - Aloitusjaksossa ei ohitustekstiä ensikäynnillä; palaavalle kävijälle pieni "Ohita: mikä tahansa näppäin".
 - Hakukentän napsautus valitsee vanhan tekstin, joten uusi haku kirjoitetaan suoraan päälle.
 - HIIDENMAA-otsikko nousee mustasta savusta ja vajoaa mustaan reunat edellä (ensikäynnillä studioiden jälkeen 0,5 s mustaa).
@@ -897,6 +899,15 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   3 kaikki toimintovihjeet (E-kehotteet). Ylempi porras piilottaa myös alemmat; piilotus kysyy varmistuksen (2 punainen, 3 "Oletko IHAN varma?").
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
+
+## v4.03 – iPhonen vaaka-avaus
+- Peli mittaa näytön uudelleen latauksen ja käännön jälkeen ja säännöllisesti, joten vaakaan avattu iPhone ei jätä harmaata palkkia alas. 3D-kuva venyy puhelimella aina koko näytölle.
+- Kotinäytöltä avattuna: jos näyttö ei silti täyty, ohje "Käännä puhelin hetkeksi pystyyn ja takaisin vaakaan" (Jatka silti ohittaa).
+
+## v4.02 – puhelimen kuvaustila
+- **Lisää › Kuvaustila** (vain puhelimella): kaikki napit ja HUD piiloon (myös tähtäin, viestit, pomopalkki, joystickin kuva). Kamera, nipistys ja joystick toimivat; napautus maailmaan ei tee mitään.
+- **Paluu:** kosketus yläreunan nappien kohdalla (24 px varalla), vaikka niitä ei näy – kosketus vain palauttaa näkymän eikä paina nappia. Päättyy itsestään tauolla, paneelin avautuessa, kuollessa ja pystyasennossa.
+- Alussa 2,6 s ohje "Kuvaustila · napauta yläreunaa palataksesi".
 
 ## v3.60 – mobiiliversio aina vaakaan, mykistysnappi
 - **Mobiiliversio on aina vaakanäkymässä.** Jos puhelinta pidetään pystyssä, peli piirretään silti vaakaan (sivuttain), täsmälleen samannäköisenä kuin vaakaan käännettynä.

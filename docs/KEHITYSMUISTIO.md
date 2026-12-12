@@ -3,7 +3,25 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.00, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.03, 12.12.2026)
+
+- **Versio 4.03 – iPhonen vaaka-avauksen harmaa palkki** (käyttäjä 12.12.: "Jos iPhonella avaa valmiiksi vaaka-asennossa, se sovittaa väärin … alhaalla harmaa palkki … pitää avata pystyssä ja kääntää vaakaan … voisiko olla tunnistus … tai palkki 'käännä puhelinta'"; KORJAUKSET 157).
+  1. **Vahti** (boot.js `ROT.fit`, `fitCheck`/`fitBurst`): koko luetaan uudelleen 60 ms…4 s latauksen, käännön, pageshow:n, palaamisen ja visualViewportin muutoksen jälkeen sekä 700 ms välein (`FIT_POLL`); muutos → `ROT.apply()` + resize (iOS ei aina lähetä resize-tapahtumaa).
+  2. **Kangas aina koko näkymä:** css `html.mobB #game canvas,#raysC{width/height:100%!important}` – vanha koko ei jätä aukkoa edes hetkeksi.
+  3. **Tunnistus kotinäytöllä** (iPhone, `navigator.standalone`): näkymän pitää olla koko näytön kokoinen (`screen`, toleranssi `FIT_TOL` 8 px). Jos se jää lyhyemmäksi yli 1,5 s (`FIT_SETTLE`) → `#fitHint` "Näyttö ei täyttynyt kokonaan – Käännä puhelin hetkeksi pystyyn ja takaisin vaakaan" + Jatka silti (ei enää samalla kerralla); pelissä peli pysähtyy. Safarissa ei tunnistusta (palkkien korkeus vaihtelee) – siellä vahti + 100 % kangas.
+  4. Testattu simuloimalla iOS-vika (aidot resize-tapahtumat estetty, näkymä muuttuu): vaaka ja kierretty pysty korjautuvat, ohje tulee ja poistuu, Jatka silti toimii, ei ohjetta oikean kokoisena / Safarissa / Androidilla / tietokoneella. Tarkistusrivi 'v4.03 iPhonen vaaka-avauksen sovitus'.
+
+- **Versio 4.02 – puhelimen kuvaustila** (käyttäjä 12.12.: "Lisää mobiilille peliin ylös Lisää-napista avattava: kuvaustila. Se piilottaa kaikki napit ja HUDin ja tulee näkyviin, kun yrittää painaa sieltä ylhäältä nappien kohdalta, vaikka ei näy mitään. Toggle, joka lähtee helposti pois … vain mobiililla").
+  1. **Lisää › Kuvaustila** (mobile.js `MOB_BTNS` 'photo', kuvake `MOB_ICO.camera`, `mobPhotoSet`): `html.mobPhoto` piilottaa `#hud`in (kaikki lapset), napit, joystickin kuvan, kyykkytähtäimen, kireyskaaren, opastuksen ja vihjeet (`visibility:hidden!important` – asettelu säilyy ja osumat estyvät). Ohje "Kuvaustila · napauta yläreunaa palataksesi" `#mobPhotoTip` häipyy 2,6 s (`MOB_PHOTO_TIP_T`).
+  2. **Poistuminen:** kosketus yläpalkin nappien alueella (`#mobTop`:n suorakulmio + `MOB_PHOTO_R` 24 px) palauttaa näkymän – kosketus EI paina alla olevaa nappia. Päättyy myös itsestään, kun peli ei ole käynnissä (tauko, paneeli, kuolema, pystyasento).
+  3. Kuvaustilassa kameran veto, nipistys ja joystick toimivat; napautus maailmaan ei lyö eikä käytä (`mobTapAct`), pikapalkki ja piilotetut napit eivät reagoi. Painettu nappi vapautetaan siirryttäessä. Tietokone ennallaan (vain `MOB.on`).
+  4. Testattu kosketustapahtumilla (iPhone 13 vaaka): päälle, vihje häviää, maailma/pikapalkki/lyöntinappi eivät reagoi, kameran veto toimii, Reppu-kohdan kosketus palauttaa avaamatta reppua, Reppu toimii heti sen jälkeen, napin vierestä palauttaa, kaukaa ei, tauko lopettaa. Tarkistusrivi 'v4.02 mobiilin kuvaustila'.
+
+- **Versio 4.01 – aloituslogo pienempi kuten käyttäjän kuvassa** (käyttäjä 12.12., iPhone-kuva: logo noin kolmannes näytön leveydestä, "jopa hienompi"; "Muuta hieman pienemmäksi kuten kuvassa").
+  1. `#splash #spLogo` leveys `min(760px, 36 vw, 78 vh)` kaikilla laitteilla (ennen tietokone `min(820px, 88 vw)` = 31–62 %, puhelin v3.59 `min(820px, 76 vw, 196 vh)` ≈ 73 %). Mobiilin oma sääntö poistettu – sama koko kaikkialla.
+  2. Mitattu kuvakaappauksista (näkyvä teksti): 1280×720, 1920×1080, iPhone 13 / 14 Pro Max, Galaxy S9+, iPad ≈ 34–35 % leveydestä; 2560×1440 760 px:n katolla 29 %.
+  3. **Pitkän intron studiosivu puhelimessa** (käyttäjä 12.12.: "sovitus pitkässä introssa studiot ja se copyright-teksti pienellä alhaalla mobiililla"): `html.mobB` studionimet `clamp(20px, min(8,5 vh, 4 vw), 74px)` ≈ 30 % leveydestä (ennen 38–47 %; tietokone 1920 = 29 %), &-merkki `min(3,4 vh, 1,6 vw)`, tekijänoikeusteksti `clamp(6,5px, min(2,1 vh, 1 vw), 13px)` ≈ 38–46 % leveydestä (ennen 51–64 %). Tietokone ennallaan. Mitattu iPhone 13 / 14 Pro Max / SE, Galaxy S9+, iPad ja pystyasento (kierretty).
+  4. Tarkistusrivi 'v4.01 aloituslogo pienempi kaikilla + mobiilin studiot ja tekijänoikeus' (+ v3.59-rivi päivitetty).
 
 - **Versio 4.00 – musiikkilista pelin läpäisyn jälkeen** (käyttäjä 11.12.: "Kun pelin on läpäissyt … asetuksiin musiikki-kategorian alle alas musiikit: lista kaikista pelin kappaleista ja niitä voi toistaa … play-nappi ja kelaaminen 20 s … yhtä saa kerralla kuunnella. Fadet ja samat musiikkifysiikat … kun päättyy, palaa normaaliin toistoon … DEV-tilassa näkyy jo").
   1. **Asetukset › Äänet ja musiikki › Musiikit** (settings.js `jbHTML`/`jbBind`/`jbSync`, tyylit `#jbList`): kaikki `mu/`-kappaleet ryhmittäin (Valikko, Maailma, Ulottuvuudet, Pomot, Tapahtumat; `JB_CAT`), toisto/pysäytys (SVG-kuvakkeet `JB_ICO`, ei emojeja), −20 s / +20 s vain soivalle, aika "0:42 / 3:08".
@@ -726,6 +744,15 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.03 (käyttäjä 12.12.: iPhonen vaaka-avaus)
+- boot.js vahti `ROT.fit` (`fitKey`/`fitCheck`/`fitBurst`/`fitBad`/`fitHint`, `FIT_*`), style.css 100 % kangas + `#fitHint`; KORJAUKSET 157; tarkistusrivi.
+
+### v4.02 (käyttäjä 12.12.: puhelimen kuvaustila)
+- mobile.js nappi 'photo' (Lisää-rivi), `mobPhotoSet`/`mobPhotoZone`/`MOB_PHOTO_R`/`MOB_PHOTO_TIP_T`, mobTouchStart/mobTapAct/mobTick ehdot; style.css `html.mob.mobPhoto`, `#mobPhotoTip`; tarkistus 'v4.02 mobiilin kuvaustila'.
+
+### v4.01 (käyttäjä 12.12.: aloituslogo pienempi)
+- style.css `#splash #spLogo` leveys `min(760px,36vw,78vh)` kaikille, `html.mobB`-sääntö poistettu; puhelimen studiosivu: `.spStudioN` min(8,5 vh, 4 vw), `.spAmp`, `.spCopy` min(2,1 vh, 1 vw); tarkistusrivi.
 
 ### v4.00 (käyttäjä 11.12.: musiikkilista)
 - boot.js `__mus.jb` (MUJ, muJb*), muStart/muSet/muSave/muEndSoon/muNow kuuntelun ehdot; settings.js musiikkilista + avaus `JB_LS`; ending.js `jbWon`; style.css `#jbList`; tarkistus 'v4.00 musiikkilista'. Selaintesti (oikea musiikki, Range-palvelin) + puhelinkuvat; tarkistus KAIKKI OK.
