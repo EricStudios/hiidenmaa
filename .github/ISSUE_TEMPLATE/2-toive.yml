@@ -1,0 +1,15 @@
+name: Toive tai idea
+description: Ehdota uutta asiaa tai parannusta peliin.
+title: "[Toive] "
+labels: ["toive"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Mikä on ideasi?
+    validations:
+      required: true
+  - type: textarea
+    id: miksi
+    attributes:
+      label: Miksi se tekisi pelistä paremman?

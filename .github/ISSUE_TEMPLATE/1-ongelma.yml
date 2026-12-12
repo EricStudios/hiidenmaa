@@ -1,0 +1,49 @@
+name: Ilmoita ongelmasta
+description: Jokin ei toimi pelissä niin kuin pitäisi.
+title: "[Ongelma] "
+labels: ["ongelma"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kiitos ilmoituksesta! Mitä tarkemmin kerrot, sitä nopeammin vika löytyy.
+        Älä kirjoita tähän henkilötietoja tai salasanoja – ilmoitus näkyy kaikille.
+  - type: textarea
+    id: mita
+    attributes:
+      label: Mitä tapahtui?
+      description: Kerro lyhyesti, mikä meni vikaan.
+    validations:
+      required: true
+  - type: textarea
+    id: miten
+    attributes:
+      label: Miten ongelman saa toistettua?
+      description: Mitä teit juuri ennen ongelmaa? Esim. 1. avasin repun, 2. siirsin esineen, 3. …
+  - type: dropdown
+    id: laite
+    attributes:
+      label: Millä pelasit?
+      options:
+        - Tietokone
+        - Puhelin (Android)
+        - Puhelin (iPhone)
+        - Tabletti
+        - Muu
+    validations:
+      required: true
+  - type: input
+    id: selain
+    attributes:
+      label: Selain
+      placeholder: esim. Chrome, Edge, Safari, Firefox
+  - type: input
+    id: versio
+    attributes:
+      label: Pelin versio
+      description: Näkyy päävalikossa logon alla (esim. versio 4.24).
+  - type: textarea
+    id: kuva
+    attributes:
+      label: Kuvakaappaus tai video
+      description: Voit raahata kuvan tai videon tähän.
