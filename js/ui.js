@@ -387,18 +387,18 @@ function renderInv(){initSearch();renderEffects();
     // Paranna: ensimmäinen painallus näyttää mitä muuttuu, vasta "Päivitä nyt" tekee päivityksen.
     if(up){const x=document.createElement('button');x.className='btn'+(open?' on':'');x.textContent=open?`Piilota ★${q+1}`:`Paranna ★${q+1} …`;x.onclick=()=>{upPrev=open?null:'item'+selSlot;renderInv();};b.appendChild(x);
       if(open){const y=document.createElement('button');y.className='btn pri';y.textContent='Päivitä nyt';y.disabled=!up.ok;y.title=up.why||'';
-        y.onclick=()=>{if(!upgradeInfo(s)||!upgradeInfo(s).ok)return;const m0=s.id==='soihtu'?torchMax(s):0;for(const [id,n] of Object.entries(up.req))invRemove(id,n);s.q=q+1;
+        y.onclick=()=>{if(!upgradeInfo(s)||!upgradeInfo(s).ok)return;const m0=s.id==='soihtu'?torchMax(s):0;payReq(up.req);s.q=q+1;   /* v4.13 DEV-ilmaiset: ei kuluta (KORJAUKSET 164) */
           if(s.id==='soihtu')s.fuel=(s.fuel??m0)+torchMax(s)-m0;upPrev=null;sfx('craft');plSnd('rakentaminen','valmistus');msg(`${d.n} paranneltu tasolle ${q+1}.`,'loot');invDirty=true;renderInv();};
         det.querySelector('.upPrev').appendChild(y);if(up.why){const w=document.createElement('span');w.className='rq';w.innerHTML=` <span class="mat bad">${up.why}</span>`;det.querySelector('.upPrev').appendChild(w);}}}
     {const oi=ornInfo(s);if(oi){const x=document.createElement('button');x.className='btn'+(oi.ok?' pri':'');x.textContent=`Koristele: ${oi.def.n} ${'✦'.repeat(oi.o+1)}`;x.disabled=!oi.ok;x.title=oi.why||'';x.onclick=()=>{if(ornApply(s))renderInv();};b.appendChild(x);   /* v3.88 panssarin koristelu */
-      const w=document.createElement('div');w.className='note';w.innerHTML=`${oi.why?`<span class="mat bad">${oi.why}</span> · `:''}${Object.entries(oi.def.req).map(([id,n])=>`<span class="${invCount(id)>=n?'':'miss'}">${n} ${ITEMS[id].n.toLowerCase()}</span>`).join(', ')} · ${STATION_NAME[oi.def.st]}`;b.appendChild(w);}}
+      const w=document.createElement('div');w.className='note';w.innerHTML=`${oi.why?`<span class="mat bad">${oi.why}</span> · `:''}${Object.entries(oi.def.req).map(([id,n])=>`<span class="${invCount(id)>=n||devFree()?'':'miss'}">${n} ${ITEMS[id].n.toLowerCase()}</span>`).join(', ')} · ${STATION_NAME[oi.def.st]}`;b.appendChild(w);}}
     if(s.id==='soihtu'&&(s.fuel??torchMax(s))<torchMax(s)){const x=document.createElement('button');x.className='btn';x.textContent=`Lisää pihkaa (+${fmtMin(TORCH_FUEL.pihka)})`;x.disabled=invCount('pihka')<1;x.onclick=()=>{if(invCount('pihka')<1)return;invRemove('pihka',1);s.fuel=Math.min(torchMax(s),(s.fuel??0)+TORCH_FUEL.pihka);sfx('build');renderInv();};b.appendChild(x);}
     // Ammus: valinta tai automaattinen (heikoimmasta parhaaseen); valitun napin uusi painallus palauttaa automaattiseen
     if(AMMO.includes(s.id)){const sel=flags.ammo===s.id,x=document.createElement('button');x.className='btn'+(sel?' on':'');x.textContent=sel?'Valittu ammus (paina: automaattinen)':'Käytä ammuksena';x.title='Automaattinen: heikoimmasta parhaaseen';x.onclick=()=>{flags.ammo=sel?null:s.id;invDirty=true;renderInv();};b.appendChild(x);}
     const dr=document.createElement('button');dr.className='btn';dr.textContent='Pudota (Q / Shift+Q)';dr.onclick=()=>{inv[selSlot]=null;if(s.eq){s.eq=false;}playerDrop(s.id,s.n,s.q,s);invDirty=true;updateGear();selSlot=-1;selEq=null;renderInv();};b.appendChild(dr);}
   // crafting
   const st=nearStations();
-  $('#stationLine').textContent='Lähellä: '+(Object.keys(st).map(k=>STATION_NAME[k]).join(', ')||'ei työpisteitä')+'. Uusia ohjeita aukeaa, kun löydät uusia aineita.';
+  $('#stationLine').textContent='Lähellä: '+(Object.keys(st).map(k=>STATION_NAME[k]).join(', ')||'ei työpisteitä')+(devFree()?'. DEV: ilmaiset materiaalit, kaikki ohjeet näkyvät.':'. Uusia ohjeita aukeaa, kun löydät uusia aineita.');
   const cl=$('#craftList');cl.innerHTML='';
   const tabs=$('#craftTabs');tabs.innerHTML='';
   // Haku ohittaa välilehdet ja hakee kaikista tunnetuista ohjeista; Ehdotukset = suggestCrafts().
@@ -414,7 +414,7 @@ function renderInv(){initSearch();renderEffects();
     const okSt=!r.st||st[r.st];const okMat=hasReq(r.req);
     const el=document.createElement('div');el.className='rec'+(okSt&&okMat&&open?'':' na');
     el.dataset.it=r.id;el.dataset.n=r.n||1;
-    el.innerHTML=`<div class="ic" style="background-image:url(${icon(r.id)})"></div><div><div class="nm">${ITEMS[r.id].n}${r.n?` ×${r.n}`:''}${why?` <span class="why">${why}</span>`:''}</div><div class="rq">${Object.entries(r.req).map(([id,n])=>`<span class="${invCount(id)>=n?'':'miss'}">${n} ${ITEMS[id].n.toLowerCase()}</span>`).join(', ')}${r.st?` · <span class="${okSt?'':'miss'}">${STATION_NAME[r.st]}</span>`:''}${open?'':` · <span class="miss">Taso ${r.lvl}</span>`}</div></div>`;
+    el.innerHTML=`<div class="ic" style="background-image:url(${icon(r.id)})"></div><div><div class="nm">${ITEMS[r.id].n}${r.n?` ×${r.n}`:''}${why?` <span class="why">${why}</span>`:''}</div><div class="rq">${Object.entries(r.req).map(([id,n])=>`<span class="${invCount(id)>=n||devFree()?'':'miss'}">${n} ${ITEMS[id].n.toLowerCase()}</span>`).join(', ')}${r.st?` · <span class="${okSt?'':'miss'}">${STATION_NAME[r.st]}</span>`:''}${open?'':` · <span class="miss">Taso ${r.lvl}</span>`}</div></div>`;
     const b=document.createElement('button');b.className='btn pri';b.textContent=open?'Valmista':'Lukittu';b.disabled=!(okSt&&okMat&&open);b.onclick=()=>craft(r);el.appendChild(b);cl.appendChild(el);}
 }
 /* v3.88 panssarin koristelu: näkyy tasolta 80, tehdään tasolla ARMOR_ORN[o].lvl oikealla työpisteellä */
@@ -423,8 +423,8 @@ function ornInfo(s){if(!s||!ITEMS[s.id]||ITEMS[s.id].cat!=='armor')return null;c
 function ornApply(s){const oi=ornInfo(s);if(!oi||!oi.ok)return false;payReq(oi.def.req);s.orn=oi.o+1;armorId=null;updateGear();sfx('craft');plSnd('rakentaminen',oi.def.st==='ahjo'?'ahjo_valmis':'valmistus');
   msg(`${ITEMS[s.id].n}: ${oi.def.n} ${'✦'.repeat(s.orn)}`,'loot');xpFirst('orn'+s.orn,40,'koristeltu panssari');invDirty=true;return true;}
 function upgradeInfo(s){const d=ITEMS[s.id];if(!d.cat||d.cat==='hammer'||d.cat==='bowl'||s.id==='naru')return null;   /* v2.91 kulho ja naru: ei parannuksia */const q=s.q||1;if(q>=3)return null;const r=RECIPE_BY[s.id];if(!r)return null;
-  const req={};for(const [id,n] of Object.entries(r.req))req[id]=Math.ceil(n/2)*q;const st=r.st||'tyopenkki';const near=nearStations()[st];
-  const ok=near&&hasReq(req);return{req,ok,why:near?'':`Tarvitset: ${STATION_NAME[st]}`};}
+  const req={};for(const [id,n] of Object.entries(r.req))req[id]=Math.ceil(n/2)*q;const st=r.st||'tyopenkki',ns=nearStations(),near=ns[st]||(devFree()&&(ns.tyopenkki||ns.ahjo||ns.kalapoyta));   /* v4.13 DEV-ilmaiset: mikä tahansa työpiste käy (KORJAUKSET 164) */
+  const ok=near&&hasReq(req);return{req,ok,why:near?'':`Parannus vaatii lähelle: ${STATION_NAME[st]}`};}
 function craft(r){if(!recipeOpen(r))return;if(!hasReq(r.req)){msg('Aineita puuttuu.','warn');return;}if(r.st&&!nearStations()[r.st]){msg(`Tarvitset lähelle: ${STATION_NAME[r.st]}.`,'warn');return;}   /* v3.27 varmistus: ei koskaan ilman aineita (KORJAUKSET 97) */if(r.st==='pata'){if(potCraft(r))renderInv();return;}   /* v3.02 pataruoka kypsyy padassa */payReq(r.req);bump('crafted');xpFirst('c_'+r.id,6,'uusi esine');const left=invAdd(r.id,r.n||1);if(left)spawnDrop(r.id,left,P.pos.x,P.pos.y+1,P.pos.z);if(!((r.st||'tyopenkki')==='ahjo'&&plSnd('rakentaminen','ahjo_valmis')))plSnd('rakentaminen','valmistus');sfx('craft');msg(`Valmistit: ${ITEMS[r.id].n}`,'loot');   /* v2.99 ahjolla oma ääni (puuttuessa tavallinen) */
   if(ITEMS[r.id].cat&&!equipped(ITEMS[r.id].cat==='bow'||ITEMS[r.id].cat==='hammer'?'weapon':ITEMS[r.id].cat)){const s=inv.find(s=>s&&s.id===r.id&&!s.eq);if(s)toggleEquip(s);}
   invDirty=true;renderInv();}
@@ -454,7 +454,7 @@ function srchTags(kind,id){const k=kind+id;let t=_srch.get(k);if(t!=null)return 
   else{if(d.food)w.push('ruoka syötävä syödä');if(d.potion)w.push('juoma juoda');if(SRCH_CAT[d.cat])w.push(SRCH_CAT[d.cat]);const r=RECIPE_BY&&RECIPE_BY[id];if(r){const c=CRAFT_CATS.find(x=>x[0]===recipeCat(r));if(c)w.push(c[1]);if(r.alku)w.push('alkupeli');}else{const c=DEV_ICATS.find(x=>x[0]===itemCat(id));if(c&&c[0]!=='muut')w.push(c[1]);}if(d.tk)w.push('kalastus varuste');}
   t=fold(w.join(' '));_srch.set(k,t);return t;}
 const srchTag=(kind,id,q)=>srchTags(kind,id).split(/\s+/).some(x=>x.startsWith(q))||(q.length>=4&&srchTags(kind,id).includes(q));
-const recipeKnown=r=>!recipeHidden(r)&&(Object.keys(r.req).some(id=>flags.seen[id])||!r.st);   // v3.90 myöhäiset ohjeet piilossa tasoon 35
+const recipeKnown=r=>devFree()||!recipeHidden(r)&&(Object.keys(r.req).some(id=>flags.seen[id])||!r.st);   // v3.90 myöhäiset ohjeet piilossa tasoon 35
 // Varusteen vertailuryhmä ja teho: kirveet hakkuutehon, hakut louhinnan, aseet vahingon, haarniskat suojan, kilvet torjunnan mukaan.
 function gearKey(d){return d.cat==='weapon'?(d.chop?'chop':d.pick?'pick':'weapon'):d.cat;}
 function gearPow(d){return d.chop?d.chop*10+d.dmg*.01:d.pick?d.pick*10+d.dmg*.01:d.cat==='armor'?d.arm:d.cat==='shield'?d.block:d.dmg||1;}
@@ -482,7 +482,7 @@ function suggestCrafts(st){const hasBow=inv.some(s=>s&&ITEMS[s.id].cat==='bow'),
   const bucket=r=>{const d=ITEMS[r.id];if(!made(r.id)&&!own(r.id))return SUG_REPEAT.includes(r.id)?1:0;if(SUG_REPEAT.includes(r.id)||d.food)return 1;if(!own(r.id))return 2;return 3;};
   const now=[],next=[];
   for(const r of RECIPES){if(!recipeKnown(r)||!recipeOpen(r))continue;const u=useful(r);if(!u)continue;
-    const okMat=Object.entries(r.req).every(([id,n])=>invCount(id)>=n),okSt=!r.st||st[r.st],built=!r.st||stBuilt(r.st);
+    const okMat=hasReq(r.req),okSt=!r.st||st[r.st],built=!r.st||stBuilt(r.st);
     const have=Object.entries(r.req).reduce((a,[id,n])=>a+Math.min(1,invCount(id)/n),0)/Object.keys(r.req).length,b=newUse(r.id)&&!ITEMS[r.id].cat&&!ITEMS[r.id].food&&!SUG_REPEAT.includes(r.id)?3:bucket(r);
     const d0=ITEMS[r.id],pri=(d0.chop||d0.pick||d0.cat==='hammer'?0:d0.cat==='bow'||d0.cat==='weapon'?1:d0.cat==='armor'||d0.cat==='shield'?2:d0.cat==='shovel'?3:1.5)*.8;   // tasapelissä: keräystyökalut → aseet/jousi → suojat → lapio/kuokka
     const why=[u];if(!okSt)why.push('Tarvitset: '+STATION_NAME[r.st]+(built?'':' (rakenna ensin)'));
@@ -492,7 +492,7 @@ function suggestCrafts(st){const hasBow=inv.some(s=>s&&ITEMS[s.id].cat==='bow'),
 // Rakennusehdotukset: puuttuvat perusasiat (työpenkki, nuotio, sänky, suoja, arkku, sulatin, ahjo), varaa rakentaa, ei vielä rakennettu. Enintään 10.
 function suggestBuilds(hasBench){const out=[],has=t=>pieces.some(p=>p.t===t||PIECES[p.t].base===t),wallN=pieces.filter(p=>PIECES[p.t].snap==='wall'||isFloor(p)).length;
   const ore=invCount('malmi')+invCount('rautamalmi'),full=inv.filter(Boolean).length/inv.length;
-  for(const [t,d] of Object.entries(PIECES)){let sc=0;const why=[];const okMat=Object.entries(d.req).every(([id,n])=>invCount(id)>=n),okB=d.noBench||hasBench;
+  for(const [t,d] of Object.entries(PIECES)){let sc=0;const why=[];const okMat=hasReq(d.req),okB=d.noBench||hasBench;
     const base=bt(t),stone=!!d.stone;
     if(base==='tyopenkki'&&!has('tyopenkki')){sc+=10;why.push('Rakenna ensin');}
     if(base==='nuotio'&&!has('nuotio')&&!has('grilli')){sc+=6;why.push('Lämpöä ja ruoanlaittoa');}
@@ -509,7 +509,7 @@ let _srchInit=false;
 function initSearch(){if(_srchInit)return;_srchInit=true;
   const cs=$('#craftSearch'),bs=$('#buildSearch');if(cs){cs.addEventListener('input',()=>renderInv());cs.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#craftList .rec:not(.na) .btn.pri');if(b)b.click();}});}   /* v1.65: Enter valmistaa ensimmäisen osuman (kuten DEV-haku) */if(bs)bs.addEventListener('input',()=>renderBuild());
   for(const el of [cs,bs])if(el)el.addEventListener('keydown',e=>{if(e.key==='Escape'){if(el.value){el.value='';el.dispatchEvent(new Event('input'));}else el.blur();e.stopPropagation();}});}
-const costChips=req=>Object.entries(req).map(([id,n])=>{const h=invCount(id);return `<span class="mat ${h>=n?'ok':'bad'}">${ITEMS[id].n} ${Math.min(h,999)}/${n}</span>`;}).join('');
+const costChips=req=>Object.entries(req).map(([id,n])=>{const h=invCount(id),f=devFree()&&h<n;return `<span class="mat ${h>=n||f?'ok':'bad'}">${ITEMS[id].n} ${f?'DEV':Math.min(h,999)}/${n}</span>`;}).join('');   /* v4.13 DEV-ilmaiset vihreänä */
 function renderBuild(){initSearch();const c=$('#buildCards');c.innerHTML='';const hasBench=!!nearPiece('tyopenkki',P.pos.x,P.pos.z,20);
   const tabs=$('#buildTabs');tabs.innerHTML='';const qs=searchQ('#buildSearch'),sug=!qs&&buildTab==='suos'?suggestBuilds(hasBench):null;
   for(const [id,nm] of [['suos','Ehdotukset'],...BUILD_CATS]){const b=document.createElement('button');b.className='tab'+(id===buildTab&&!qs?' on':'')+(id==='suos'?' sug':'');b.textContent=nm;b.onclick=()=>{buildTab=id;$('#buildSearch').value='';renderBuild();};tabs.appendChild(b);}

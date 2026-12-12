@@ -1074,3 +1074,16 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** `showHotName` laski vasemman reunan näytön koordinaateista (`slot.left / hudK`), mutta nimi on `#hud`in sisällä, joka puhelimella alkaa turva-alueen kohdalta (`html.mob #hud{left:calc(var(--sal)/…)}`) → siirtymä `--sal` (iPhone vaakana 47–59 px). Lisäksi puhelimella palkit ovat pikapaikkojen yllä (`html.mob #bars` 76 px), ja nimen kiinteä 80 px osui niihin.
 - **Ratkaisu:** vasen = (paikan keskikohta − `#hud`in vasen reuna) / `hudK`; puhelimella `bottom` palkkien yläpuolelle (`HN_GAP`). Nuoliteksti ja kalastuksen tila puhelimella ylemmäs (`html.mob #ammoT`/`#fishHud`).
 - **Muista:** elementin sijainti `getBoundingClientRect`-arvoista → vähennä aina sen `offsetParent`in reuna (puhelimen turva-alue, kierto). Testaa puhelimen turva-alue Playwrightissa: `<style>html.mob{--sal:47px!important}</style>` (`MOB` on `const` → `typeof MOB`, ei `window.MOB`).
+
+## 163. Punainen virheruutu iPhonella: "Failed to set the 'buffer' property on 'AudioBufferSourceNode'" (v4.13)
+- **Oire (käyttäjä 12.12.):** puhelin oli sammunut, peliin palatessa punainen virheruutu, jossa luki jotain "Buffer".
+- **Syy:** v4.07 `loopSrc(src,B,X)` asettaa `src.buffer` (saumaton silmukka `loopBake`), mutta `tgPlay` ja `mSnd` olivat jo asettaneet `src.buffer=B`. Web Audio sallii puskurin asettamisen vain kerran → InvalidStateError. Silmukkaäänet (sää, tuli, olentojen silmukat) käynnistyvät uudelleen, kun äänet palaavat heräämisen jälkeen.
+- **Ratkaisu:** silmukassa puskuri vain `loopSrc`:ssa (`if(!o.loop)src.buffer=B`), ja `loopSrc` käyttää jo asetettua puskuria eikä aseta sitä uudelleen.
+- **Muista:** `AudioBufferSourceNode.buffer` = yksi asetus per lähde. Uusi silmukka: luo lähde ja kutsu suoraan `loopSrc` (älä aseta `buffer`ia ensin). Tarkistusrivi v4.13 kokeilee molemmat järjestykset.
+
+## 164. DEV › Ilmaiset materiaalit ei toiminut esineiden parannuksessa (v4.13)
+- **Oire (käyttäjä 12.12.):** esineitä ei voinut parantaa työpöydällä DEV-tilassa, vaikka ilmaiset materiaalit olivat päällä.
+- **Syy:** parannus (ui.js `renderInv`, Päivitä nyt) kulutti aineet suoraan `invRemove`-silmukalla (ei `payReq`), hinta (`costChips`) ja valmistuslistan aineet näyttivät punaista, ehdotukset laskivat aineet `invCount`illa, ja `upgradeInfo` vaati reseptin työpisteen (metalliesineillä ahjo) myös DEV:ssä. Lisäksi `recipeKnown` piilotti ohjeet, joiden aineita ei ollut vielä nähty.
+- **Ratkaisu:** `payReq(up.req)`; DEV-ilmaisilla mikä tahansa työpiste parannukseen; `costChips`, reseptirivit, koristelu ja ehdotukset `hasReq`/`devFree`; `recipeKnown` = kaikki DEV-ilmaisilla.
+- **Muista:** aineiden tarkistus aina `hasReq`, kulutus aina `payReq`, näyttö (punainen/vihreä) `invCount(id)>=n||devFree()`. Haku: `grep -n "invRemove\|invCount(id)" js/*.js`.
+

@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.13 – virheruudun korjaus ja DEV-parannukset
+- Korjattu iPhonen punainen virheruutu ("buffer"), joka tuli silmukkaäänen alkaessa (esim. puhelimen heräämisen jälkeen).
+- DEV › Ilmaiset materiaalit: esineiden parannus (★) ei kuluta aineita, hinta näkyy vihreänä "DEV", ja parannukseen käy mikä tahansa työpiste (työpenkki, ahjo, kalastajan pöytä). Kaikki valmistusohjeet näkyvät.
+- Ilman DEV:iä ennallaan: parannus vaatii esineen oman työpisteen (työpenkki tai ahjo) ja aineet, ilmoitus "Parannus vaatii lähelle: …".
+
 ## v4.12 – pääosuman tärinä
 - Puhelin (Android): nuolen pääosuma tärähtää omalla terävällä kaksoisnykäyksellä; tavallinen osuma pysyy lyhyenä nykäyksenä.
 
