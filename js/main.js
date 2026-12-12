@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.22';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.23';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -193,7 +193,7 @@ function musicTick(){const M=window.__mus;if(!M||!M.set)return;const now=perform
   if(c==='tauko'&&state!=='paused')M.set(null);}
 function startPlay(){if(window.__mus)window.__mus.stop();if(typeof menuClear==='function')menuClear();if(typeof mbgShow==='function'&&MBG.cv)mbgShow(false);setTimeout(()=>{if(typeof applyHudMode==='function')applyHudMode();},50);{const f=$('#menuFade');if(f)f.style.opacity=0;}fig.g.visible=true;started=true;{const h=$('#pcHint');if(h&&!h.hidden){h.classList.add('fade');setTimeout(()=>h.hidden=true,1600);}}state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();invDirty=true;}
 function pauseGame(){if(state!=='play'||openPanel||P.dead||ENDG.lock)return;try{ptSave();}catch(e){}if(typeof tipDismiss==='function')tipDismiss();QUIT.saved=false;state='paused';pausedAt=performance.now();$('#menu').hidden=false;$('#settings').hidden=true;setMenuView('main');if(typeof logoRandom==='function')logoRandom();/* v1.48: uusi logoteema joka valikkokäynnillä */$('#hud').hidden=true;refreshMenu();mouseL=mouseR=false;P.drawing=false;}
-addEventListener('beforeunload',e=>{if(started&&!flags.won&&!reloading){e.preventDefault();e.returnValue='';}});
+addEventListener('beforeunload',e=>{if(started&&!flags.won&&!reloading&&!QUIT.closing){   /* v4.23 Poistu-napin sulku: tallennettu jo, ei kyselyä (muuten selain estää/kysyy window.close():ssa) */ e.preventDefault();e.returnValue='';}});
 // Maailma rakennetaan skriptien latautuessa, joten kartan vaihto = sivun uudelleenlataus.
 let reloading=false;
 function switchMap(id,pending,data,seed){try{localStorage.setItem('hiidenmaa_map',String(id));if(seed!==undefined)localStorage.setItem('hiidenmaa_seed',String(seed|0));   /* v2.69 seed */sessionStorage.setItem('hiidenmaa_pending',pending);if(data)sessionStorage.setItem('hiidenmaa_data',data);}catch(e){return false;}
@@ -531,13 +531,33 @@ window.__game={renderer,keys,G,WH,get ghost(){return{sel:buildSel,ok:ghostOk,pos
 
 /* v3.00 käyttäjä: Poistu pelistä (päävalikon alin nappi; v3.02 pidetään pohjassa 1 s, ks. QUIT_HOLD alla – ei enää kysymysikkunaa). Selain sallii window.close():n vain skriptin avaamille ikkunoille – muuten peli
    pysäytetään (äänet hiljaisiksi) ja näytetään lopetusruutu "voit sulkea välilehden" + Avaa peli uudelleen. */
-const QUIT={saved:false};
+const QUIT={saved:false,closing:false};
 /* v3.08 käyttäjä: X-ruksista poistuttaessa peli tallennetaan AINA juuri ennen sulkemista samoin kuin Tallenna nyt (myös kuolleena); tulos näkyy sulkuruudussa */
-function quitGame(){let sv=null;try{ptSave();}catch(e){}if(started){try{sv=!!saveGame(true);if(sv)QUIT.saved=true;}catch(e){sv=false;}}try{if(window.__mus)window.__mus.stop();}catch(e){}try{if(window.__AC)window.__AC.suspend();}catch(e){}state='paused';
+/* v4.23 käyttäjä: Poistu sulkee selainikkunan/-välilehden, kun selain sallii, mutta vasta kun tallennus on tehty (saveGame on synkroninen: localStorage).
+   window.close() toimii, kun välilehdellä ei ole aiempaa selaushistoriaa (peli avattu omaan välilehteen) tai asennetussa sovelluksessa; muuten
+   näytetään sulkuruutu ja alustan mukainen ohje (QUIT_HOW). QUIT.closing ohittaa beforeunload-kyselyn (KORJAUKSET 170). */
+const QUIT_CLOSE_WAIT=300;   // ms: jos sivu on yhä auki tämän jälkeen, selain kielsi sulkemisen
+function quitStandalone(){try{return !!(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches);}catch(e){return false;}}
+function quitHow(){const mob=typeof MOB!=='undefined'&&MOB.on;if(quitStandalone())return 'Sulje sovellus pyyhkäisemällä se pois sovellusvaihtajasta.';
+  if(mob)return 'Sulje välilehti selaimen välilehtivalikosta.';return 'Sulje välilehti: '+(/Mac|iP(hone|ad)/.test(navigator.platform||'')?'⌘ + W':'Ctrl + W')+'.';}
+function quitGame(){let sv=null;try{ptSave();}catch(e){}if(started){try{sv=!!saveGame(true);if(sv)QUIT.saved=true;}catch(e){sv=false;}}try{saveSet();}catch(e){}
+  try{if(window.__mus)window.__mus.stop();}catch(e){}try{if(window.__AC)window.__AC.suspend();}catch(e){}state='paused';QUIT.closing=sv!==false;
   try{window.close();}catch(e){}
-  setTimeout(()=>{if(document.getElementById('quitScr'))return;const d=document.createElement('div');d.id='quitScr';
-    d.innerHTML='<div class="qBox"><div class="qRunes" aria-hidden="true">ᚺᛁᛁᛞᛖᚾᛗᚨᚨ</div><h2>Peli on suljettu</h2>'+(sv===true?'<p class="qSaved">Peli tallennettiin ennen sulkemista ✓</p>':sv===false?'<p class="qSaved bad">Tallennus epäonnistui!</p>':'')+'<p>Voit nyt sulkea selaimen välilehden.</p><button class="btn pri" id="bReopen">Avaa peli uudelleen</button></div>';
-    document.body.appendChild(d);document.getElementById('bReopen').onclick=()=>location.reload();},250);}
+  setTimeout(()=>{if(document.getElementById('quitScr'))return;   // yhä auki → selain ei sallinut sulkemista
+    try{if(document.exitPointerLock)document.exitPointerLock();}catch(e){}try{const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}
+    const d=document.createElement('div');d.id='quitScr';const sa=quitStandalone();
+    d.innerHTML='<div class="qBox"><div class="qRunes" aria-hidden="true">ᚺᛁᛁᛞᛖᚾᛗᚨᚨ</div><h2>Peli on suljettu</h2>'+(sv===true?'<p class="qSaved">Peli tallennettiin ennen sulkemista ✓</p>':sv===false?'<p class="qSaved bad">Tallennus epäonnistui!</p>':'')+
+      '<p>Voit nyt sulkea '+(sa?'sovelluksen':'selaimen välilehden')+'.<br><span class="qHow">'+quitHow()+'</span></p>'+
+      (sa?'':'<p class="qNote">Selain ei anna sivun sulkea itseään, jos välilehdellä on aiempaa selaushistoriaa. Avaa peli omaan uuteen välilehteen, niin Poistu sulkee sen jatkossa itse.</p>')+
+      '<button class="btn pri" id="bReopen">Avaa peli uudelleen</button></div>';
+    document.body.appendChild(d);document.getElementById('bReopen').onclick=()=>{reloading=true;location.reload();};},QUIT_CLOSE_WAIT);}
+/* v4.23 käyttäjä: tallennus myös, kun peli suljetaan muuten (selaimen ruksi, Ctrl+W, sovelluksen pyyhkäisy pois) tai se jää taustalle (puhelimessa
+   taustalle jäänyt välilehti voidaan tappaa ilman pagehidea). Ei uudelleenlatauksessa (reloading: polku tallentaa itse), ei Poistu-napin jälkeen,
+   ei kuolleena (kuten Poistu-napin painallus), ei poistettuun maailmaan (tallennusavain puuttuu) – KORJAUKSET 170. Väli vähintään UNLOAD_SAVE_GAP s. */
+const UNLOAD_SAVE_GAP=5;let unloadSaveT=-1e9;
+function unloadSave(){if(!started||reloading||QUIT.closing||P.dead)return false;const n=performance.now();if(n-unloadSaveT<UNLOAD_SAVE_GAP*1000)return false;
+  let has=false;try{has=curSlot>=0&&localStorage.getItem(slotKey(curSlot))!==null;}catch(e){}if(!has)return false;   /* poistettu maailma (deleteSlot): slotMeta() palauttaisi rivin, joten katsotaan itse tallennus */unloadSaveT=n;let ok=false;try{ok=!!saveGame(true);if(ok)saveT=0;}catch(e){}return ok;}
+addEventListener('pagehide',unloadSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)unloadSave();});
 /* v3.02 käyttäjä: ei varmistusikkunaa – nappia pidetään pohjassa QUIT_HOLD (1 s); painalluksen alussa peli tallentuu heti (jos käynnissä),
    napin taustalla etenee sivuttainen palkki (--qp), irrottaminen ennen aikaa peruu. */
 const QUIT_HOLD=1;

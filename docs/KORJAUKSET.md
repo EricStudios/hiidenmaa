@@ -1120,3 +1120,8 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Muista:** jos olento kuolee ajastimella tai skriptillä, aja terveys samaan tahtiin alas. Palkki näyttää `m.hp`:n, ei kuolinajastinta.
 - **Samassa erässä:** tarkistusrivi v1.38 etsii `frame`-funktiosta merkkijonoa `try{renderer.render` – mittauskoodi lisätään `try`n eteen, ei sen sisään ennen `renderer.render`ia.
 
+## 170. Poistu-nappi ei sulkenut selainikkunaa / tallennus jäi ottamatta muuten suljettaessa (v4.23)
+- **Oire:** Poistu pelistä sulki joskus selainikkunan, yleensä ei; selaimen ruksilla tai puhelimessa pyyhkäisemällä suljettaessa viimeisin tallennus saattoi olla 2 min vanha.
+- **Syy:** `beforeunload` (main.js) peruu sulkemisen (`preventDefault`), myös `window.close()`-kutsussa → selain kysyy tai ei sulje. Lisäksi `window.close()` on sallittu vain välilehdelle, jolla ei ole aiempaa selaushistoriaa (tai skriptin avaamalle). Muuten suljettaessa tallennettiin vain pelattu aika (`ptSave`).
+- **Ratkaisu:** `quitGame` tallentaa ensin (synkroninen) ja asettaa `QUIT.closing` → beforeunload ohittaa; jos sivu on auki 300 ms jälkeen, sulkuruutu + ohje. `unloadSave` pagehidessa ja piiloon mentäessä.
+- **Muista:** `unloadSave` EI saa tallentaa uudelleenlatauksessa (`reloading` – esim. uusi maailma vaihtaa `curSlot`in ennen latausta → vanha maailma uuteen paikkaan) eikä poistettuun maailmaan. Poistettu tunnistetaan tallennusavaimesta, ei `slotMeta()`sta (se rakentaa rivin uudelleen olemassa olevasta tallennuksesta). Uusi `location.reload()`-polku pelin aikana → aseta `reloading=true`, jos tallennus ennen latausta olisi väärä.
