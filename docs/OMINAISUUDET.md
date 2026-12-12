@@ -900,6 +900,46 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.11 – loiskahdus ja musiikkilistan teksti
+- Heiton loiskahdus (koho tai viehe osuu veteen) 20 % kovempi.
+- Musiikkilistan otsikko: "Hiidenmaan viralliset musiikit" (ennen "virallinen alkuperäismusiikki").
+
+## v4.10 – pikapaikan nimi
+- Pikapaikan valinnan nimi näkyy valitun paikan kohdalla myös puhelimella, jossa on lovi (turva-alue). Puhelimella nimi on terveys-, kestävyys- ja kylläisyyspalkkien yläpuolella, nuoliteksti ja kalastuksen tila sen yläpuolella.
+
+## v4.09 – kaukaiset äänet ja joystickin juoksu
+- Kaukaa kuuluvat äänet (esim. puun kaatuminen, kiven hajoaminen, rakentaminen, loiskahdus) tummenevat etäisyyden mukaan (yli 8 m, täysin 60 m:ssä) ja kaikuvat ulkona. Isot iskut (puun tömähdys, karhun ja pomojen iskut ja kaatuminen) kaikuvat yli 14 m:n päästä metsästä/rinteestä (viive 0,2–0,5 s). Luolastossa oma kaiku kuten ennen.
+- Puhelin: juoksu alkaa vasta, kun joystickin pohja on siirtynyt sormen perässä 1/6 joystickin halkaisijasta (noin 18 px). Pelkkä reunaan vienti tai reunalla heiluttelu = kävely.
+- Pomotaisteluiden musiikki (kaikki pomot) toistuu saumattomasti; voittotunnus, ennätyskala ja lopputekstit soivat kerran.
+
+## v4.08 – musiikkilistan hiljennys, saumaton pomomusiikki, pomojen karjunnat
+- Musiikkilistasta kuunneltaessa pelin ja valikon taustakuvien äänet häipyvät pois heti, kun painat Toista (0,5 s), samoin muu musiikki. Ne palaavat 2 s:n häivytyksellä, kun listaa ei ole käytetty 3 s (kappale loppui tai pysäytit sen).
+- Musiikkilistan yläpuolella (v4.11 teksti): "Hiidenmaan viralliset musiikit – Säveltänyt ja tuottanut EricStudios · esittää EricStudiosin Sinfoniaorkesteri". Lopputeksteissä Musiikkituotanto: EricStudiosin Sinfoniaorkesteri.
+- Pomotaistelun musiikki toistuu saumattomasti: ennen kappaleen outroa se liukuu 2,2 s:ssa takaisin kohtaan intron jälkeen samassa tahdissa (ei taukoa, ei hiljaista introa uudelleen).
+- Pomot karjuvat herätessään, vaihetta vaihtaessaan, kutsuessaan apuja, viimeisessä raivossa ja Kalmanvartijan kivisateessa. Pomojen äänet ovat 10 % hiljempaa musiikin soidessa. Olentojen äänet loppuvat pehmeästi.
+- Puhelin: pomon maahanisku (herätys, vaiheen vaihto, raivo, uuden kierroksen herätys) tärähtää lyhyesti.
+- Asetukset › Äänet ja musiikki: säätimen arvo, kuvaus ja esimerkit näkyvät allekkain (v4.07:n esimerkit eivät aiemmin näkyneet).
+
+## v4.07 – saumattomat silmukat ja muuta
+- Kaikki toistuvat äänet (tuuli, myrsky, sade, ukkonen, ulottuvuuksien tunnelmat, aallot, nuotion palaminen …) jatkuvat saumattomasti: sauma liukuu 0,3–4 s ristihäivytyksellä, ei naksahdusta eikä tason hyppäystä. Sää voimistuu ja hiipuu 5 s, puiden humina 7–8 s.
+- Suolla kävelyn askeleet hiipuvat pehmeästi (eivät katkea kesken).
+- Puhelin: joystick reunaan asti = kävely. Juoksu alkaa, kun vedät sormen selvästi renkaan yli (joystick lähtee liikkumaan sormen perässä; v4.09: pohja siirtyy 1/6 halkaisijasta), ja loppuu, kun palaat kohti keskustaa.
+- Asetukset › Äänet ja musiikki: jokaisen säätimen alla esimerkkejä äänistä (esim. hengitys, karhun karjaisu).
+- Aloitusjakson ohitusteksti himmeämpi ja pienempi; puhelimella "Napauta ohittaaksesi".
+
+## v4.06 – iPhonen kotinäyttö
+- Kotinäytöltä avattuna peli täyttää aina koko näytön (ei palkkia alareunaan), myös pystylukituksella.
+- Liikeanturin lupa ("Motion and Orientation") kysytään vain kerran; sitä tarvitaan vain, jotta näkymä kääntyy toisin päin, kun puhelimen kääntää ympäri pystylukituksella. Peruttua ei kysytä uudelleen. Asetukset › Ohjaus › **Liikeanturi (180° kääntö)**.
+- iPhonessa ei tärinää (selain ei salli sitä verkkosivuille).
+
+## v4.05 – puhelimen tärinä
+- Napit eivät tärise. Puhelin (Android) tärähtää kevyesti, kun lyönti tai nuoli osuu olentoon, kun hakkaat puuta, louhit kiveä tai purat rakennusta; hieman isommin (silti lyhyesti) kun puu kaatuu maahan lähellä, salama jyrähtää tai pomo iskee maahan. Kauempana tärähdys on heikompi tai sitä ei ole.
+- Tärinä vain pelin aikana (ei valikoissa, tauolla tai kuolleena). Asetukset › Äänet ja musiikki › Tärinä: **Tärinä pelissä** ja **Tärinä osumista** (vahinko). iPhonessa ei tärinää.
+
+## v4.04 – äänisäätimet
+- Asetukset › Äänet ja musiikki: uusi **Pelaajan suun äänet** (kipu, hengästys, huokaukset, hytinä, pahoinvointi, ihmettely, kiroilu). **Pelaaja** = askeleet, vesi, lyönnit, rakentaminen, reppu, kalastus, sydän ja vatsa. **Eläimet ja olennot** = kaikki eläimet, hirviöt, pomot ja valas (ei pelaajaa).
+- Hengästys 20 % hiljaisempi.
+
 ## v4.03 – iPhonen vaaka-avaus
 - Peli mittaa näytön uudelleen latauksen ja käännön jälkeen ja säännöllisesti, joten vaakaan avattu iPhone ei jätä harmaata palkkia alas. 3D-kuva venyy puhelimella aina koko näytölle.
 - Kotinäytöltä avattuna: jos näyttö ei silti täyty, ohje "Käännä puhelin hetkeksi pystyyn ja takaisin vaakaan" (Jatka silti ohittaa).
@@ -1012,7 +1052,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 ## v3.49 – mobiiliversio (js/mobile.js)
 - **Päälle:** automaattisesti puhelimella/tabletilla (`mobDetect`: kosketus + karkea osoitin + puhelin-UA, iPad tai lyhyt sivu ≤ 820 px), käsin Asetukset › Ohjaus › Mobiiliversio
   (Automaattinen / Päällä / Pois). Tietokoneella ulkoasu ja ohjaus täsmälleen ennallaan.
-- **Liikkuminen:** vasemman puolen kosketus luo joystickin kosketuskohtaan (säde 54 px); yli 92 % taivutus = juoksu. Liike on analoginen (vino suunta toimii), nopeudet ja fysiikka samat kuin näppäimillä.
+- **Liikkuminen:** vasemman puolen kosketus luo joystickin kosketuskohtaan (säde 54 px); v4.07: juoksu vasta, kun sormi on 12 px renkaan ulkopuolella (pohja seuraa), täysi taivutus = kävely. Liike on analoginen (vino suunta toimii), nopeudet ja fysiikka samat kuin näppäimillä.
 - **Kamera:** oikean puolen veto mistä tahansa (ei napista) kääntää; kaksi sormea = zoom (korvaa hiiren rullan).
 - **Napautus pelinäkymään** (alle 0,35 s, alle 12 px liike): kääntyy napautettuun kohteeseen ja käyttää sitä (arkku, ovi, poiminta, työpiste) tai lyö/rakentaa kuten hiiren vasen. Asetus "Napautus kohteeseen".
 - **Päätoiminnot oikealla alhaalla:** Lyö (iso, symboli ja nimi aseen mukaan), Hyppy, Käytä, Toinen (Torju kilvellä, Valitse vasaralla, Syö kalalla, Polku lapiolla), Juoksu ja Kyykky (päälle/pois, hehkuu päällä).
@@ -1030,7 +1070,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 ## v3.47 – musiikin jatko, Hautakummun suu, kalastus
 - Taukovalikko ei vaihda pelin musiikkia: kappale pysähtyy ja jatkuu tauon jälkeen samasta kohdasta (tai hiljaisuus jatkuu jäljellä olevan ajan).
 - Pomotaistelun musiikki alkaa, kun pomo on noussut, ja menee muun musiikin edelle heti. Voiton jälkeen 20 s hiljaisuutta, sitten keskeytynyt kappale jatkuu kohdastaan.
-- Taistelumusiikki toistuu taistelun ajan: sama kappale alkaa uudelleen 0,6 s kuluttua.
+- Taistelumusiikki toistuu taistelun ajan: sama kappale jatkuu saumattomasti (v4.08: mitattu silmukka, 2,2 s ristihäivytys intron jälkeiseen kohtaan; ennen 0,6 s tauko ja alku).
 - Pomokappaleet (v3.48): Kalmanvartija → **Kalmanvartijan legenda** (alle puolessa terveydessä Vartijan viimeinen taistelu, kuoltua Vartijan voitto);
   ulottuvuuspomot Jäätär, Kalmaherra ja Aarnihirviö → **Syvyyksien valtiaat**. Kappaleet eivät mene ristiin.
 - Hiljainen kammo soi vain Routaluolassa ja harvoin.

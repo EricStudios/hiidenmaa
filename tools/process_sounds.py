@@ -66,7 +66,10 @@ ATTACK_EV = {'ovi_avaus', 'ovi_kiinni'}   # v2.87 käyttäjä: alku tarkasti isk
 _pv0 = lambda ev: f'{PV_T}xf1' if ev in LOOP_XF else f'{PV_T}md1' if ev in MID_EV else f'{PV_T}at2' if ev in ATTACK_EV else f'{PV_T}pk2' if ev in PEAK_EV else f'{PV_T}nc1' if ev in NOCUT_EV else f'{PV_T}c1' if ev in CHUNK_EV else f'{PV_T}w1' if ev in WHOLE_LOOP else f'{PV_T}t3' if ev in TIGHT_EV else f'{PV_T}n2' if ev in NOISE_EV else f'{PV_T}s1' if ev in SPLIT_EV else PV_T
 # v2.72 nopeat kertaäänet: alkuun jää 3 ms hiljaisuutta (ennen 20 ms) → kaikki kertaäänet käsitellään kerran uudelleen (q1); silmukat ja musiikki ennallaan
 QUICK_SKIP = lambda ev: ev in MUSIC_EV or ev in LOOP_EV or ev in ACT_EV or ev in AMB_LOOPS or ev in ('sydan', 'hengastys')
-pv_of = lambda ev: _pv0(ev) if QUICK_SKIP(ev) else f'{_pv0(ev)}q5'   # q2 tarkka kestomittaus, q4 askeleet −48 dB (−38 dB siirsi pitkän suonauhoituksen pätkiä), q5 alun pehmennys 3 ms   # tiukan trimmauksen ja kohinakorjauksen äänet käsitellään kerran uudelleen
+# v4.07 käyttäjä: suoaskeleet katkesivat kesken äänen (pituusraja 0,5 s + 50 ms häivytys → loppu −5 dB) → oma profiili T_PROF['askel_suo'] (pidempi + 0,3 s häivytys) ja uusi käsittely (sf1)
+SOFT_EV = {'askel_suo'}
+_pv1 = lambda ev: _pv0(ev) if QUICK_SKIP(ev) else f'{_pv0(ev)}q5'
+pv_of = lambda ev: f'{_pv1(ev)}sf1' if ev in SOFT_EV else _pv1(ev)   # muiden pv ennallaan (myös int-arvo 9)   # q2 tarkka kestomittaus, q4 askeleet −48 dB (−38 dB siirsi pitkän suonauhoituksen pätkiä), q5 alun pehmennys 3 ms   # tiukan trimmauksen ja kohinakorjauksen äänet käsitellään kerran uudelleen
 PV_T = 9   # v2.30 poiminta lyhyemmäksi; v2.29 puun kaatumisnarina täyspitkäksi (peli katkaisee maahan osuessa); toimintoäänten käsittelyversio: v2.22 huippunormalisointi + saumattomat silmukat; v2.23 askeltila, pätkät, paras kohta, toimintosilmukat; v2.27 pusikkoaskel lyhyemmäksi
 PV = 4                                                # (v2.72: ääntelyt jätettiin ennalleen – uusi huippunormalisointi jätti hiljaisen raa'an kohinan alkuun, esim. hiisi_hurt_2 +0,5 s) käsittelyn versio: vaihtuessa kaikki äänet käsitellään uudestaan
 
@@ -719,7 +722,7 @@ TG_GROUPS = [   # (id, nimi, emoji, jäsenet, tapahtumat, iso)
 ]
 TG_BY = {g[0]: g for g in TG_GROUPS}
 # käsittelyprofiili: (yläraja s: tavallinen, iso; häivytys s; tavoite-LUFS). Isoille (iso=True) +2 dB.
-T_PROF = {'askel': (.5, .8, .05, -27), 'kahlaus': (1.2, 1.5, .15, -25), 'uinti': (1.5, 1.8, .2, -25), 'oksa': (.5, .5, .05, -23),
+T_PROF = {'askel': (.5, .8, .05, -27), 'askel_suo': (.85, 1.0, .3, -27), 'kahlaus': (1.2, 1.5, .15, -25), 'uinti': (1.5, 1.8, .2, -25), 'oksa': (.5, .5, .05, -23),
           'kaatuminen': (1.5, 2.5, .25, -19), 'tormays': (.8, 1.0, .1, -19), 'huitaisu': (.7, 1.0, .1, -21), 'osuma': (.8, 1.0, .1, -17),
           'nousu': (1.5, 2.0, .2, -25), 'kalina': (1.0, 1.0, .15, -27), 'ravistus': (1.5, 1.5, .2, -23), 'nuuhkiminen': (1.5, 1.5, .2, -27),
           'syominen': (2.5, 2.5, .3, -25), 'juominen': (2.5, 2.5, .3, -26), 'lentoonlahto': (2.0, 2.0, .3, -19), 'palaminen': (3.0, 3.0, .15, -24), 'kahina': (1.2, 1.2, .15, -25),

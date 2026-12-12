@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.03';
+:root{--css-v:'4.11';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -689,7 +689,7 @@ button:focus,select:focus{outline:none}
 @keyframes spSmIn{from{opacity:0;transform:translate(var(--dx),var(--dy)) scale(calc(var(--s)*1.8))}to{opacity:1;transform:translate(var(--x),var(--y)) scale(var(--s))}}
 /* v1.66: ohitusteksti vain palaavalle kävijälle, pienenä ja huomaamattomana; ensikäynnillä piilossa */
 #splash.first .spSkip{display:none}
-#splash .spSkip{font-size:10.5px;color:#3e382f;letter-spacing:.04em;right:16px;bottom:12px}
+#splash .spSkip{font-size:9.5px;color:#3e382f;opacity:.6;letter-spacing:.04em;right:16px;bottom:12px}   /* v4.07 käyttäjä: himmeämpi ja pienempi */
 /* v1.67: riimusiirtymä (2,9 s). Peittävä tausta (ei edellisen ruudun läpikuultoa). Kehä piirtyy (stroke-dashoffset, yksi ympyrä), 24 riimua
    syttyy kierroksena, keskellä 9 riimua tavaa H-I-I-D-E-N-M-A-A (0,15 s välein), sitten ne sulautuvat päällekkäin sinetiksi, joka leimahtaa:
    kipinät, kaksi paineaaltoa ja valkoinen välähdys → latausnäyttö. Muuten vain opacity/transform. */
@@ -1499,3 +1499,13 @@ html.mobB #game canvas,html.mobB #raysC{width:100%!important;height:100%!importa
 #fitHint b{font:600 17px 'Cinzel',serif;color:#f2ead8}#fitHint span{font-size:13px;line-height:1.4;color:#c9bca0}
 #fitHint button{margin-top:6px;padding:8px 18px;border-radius:6px;border:1px solid #8c7448;background:#2a2016;color:#e8dcc0;font:600 13px var(--font-b)}
 @keyframes fhRot{0%,20%{transform:rotate(90deg)}45%,70%{transform:rotate(0deg)}95%,100%{transform:rotate(90deg)}}
+/* v4.06 iPhonen kotinäyttö: iOS antaa liian pienen näkymän → sivu kiinnitetään näytön kokoon (boot.js fixDims, KORJAUKSET 158); käännetyssä tilassa html.rot body käyttää samoja muuttujia */
+html.fitFix:not(.rot) body{position:fixed;left:0;top:0;margin:0;width:var(--rW);height:var(--rH);transform:translate(0,0)}
+html.fitFix{background:#000}
+.setRow .note .eg{display:block;margin-top:2px;opacity:.72;font-style:italic}   /* v4.07 ääniasetusten esimerkit */
+.setRow .note .volV{display:block;font-weight:600;color:#efe2c4}.setRow .note .volN{display:block}   /* v4.08 äänisäätimen arvo, kuvaus ja esimerkit allekkain */
+/* v4.08 musiikkilistan virallinen maininta (EricStudiosin Sinfoniaorkesteri) */
+#settings .jbOff{margin:4px 0 8px;font:400 17px var(--font-ch);color:#e8c98a;letter-spacing:.05em;text-align:center}
+#settings .jbOff small{display:block;margin-top:3px;font:italic 400 13px var(--font-b);color:#bfae8c;letter-spacing:.02em}
+html.mob #ammoT{bottom:calc(126px + var(--sab,env(safe-area-inset-bottom,0px)))}   /* v4.10 KORJAUKSET 162: puhelimella esinenimi (#hotName) on palkkien yllä → nuoliteksti sen yläpuolelle, ei päällekkäin */
+html.mob #fishHud{bottom:calc(132px + var(--sab,env(safe-area-inset-bottom,0px)))}   /* v4.10 sama: kalastuksen tila esinenimen yläpuolelle */

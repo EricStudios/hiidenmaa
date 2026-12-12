@@ -19,7 +19,11 @@ const MOB={on:false,det:false,ui:null,rot:null,close:null,joy:null,knob:null,jx:
 /* v3.50 joystick: tarttumisalue vasen 30 % leveydestä (ylin neljännes jää kameralle), pohja seuraa sormea vain vähän, palaa lepopaikkaan 2 s jälkeen */
 const MOB_TURN_T=[.14,.22];   // v3.51 napautuskääntymisen kesto s: perus + kulman mukaan (täysi = 0,36 s)
 const MOB_JOY_ZONE=.30,MOB_JOY_TOP=.25,MOB_JOY_FOLLOW=.1,MOB_JOY_HOME_T=2000;
-const MOB_JOY_R=54,MOB_RUN_K=.92,MOB_LOOK_K=.0052,MOB_TAP_T=.35,MOB_TAP_PX=12,MOB_PINCH_K=.022,MOB_LONG_T=520;
+/* v4.07 käyttäjä: "auto juokseminen kävelyjoystickillä on huono … joystick päähän venytys ei aloita juoksemista vaan jos joystickiä liikuttaa niin paljon että se lähtee
+   näytöllä liikkumaan hieman, sitten juoksu". Juoksu alkaa vasta, kun pohja on siirtynyt MOB_RUN_EX × halkaisija (v4.09 1/6, ennen 12 px sormen ylitys; pohja seuraa
+   sormea renkaan ulkopuolella); pelkkä nuppi reunassa = kävely. Loppuu, kun nuppi palaa alle MOB_RUN_OFF × säde tai sormi nostetaan (MOB.jrun). Ei kertymää: reunalla heiluttelu ei käynnistä juoksua. */
+const MOB_RUN_EX=1/6,MOB_RUN_OFF=.7;   /* v4.09 käyttäjä: juoksu vasta, kun joystickin POHJA on siirtynyt 1/6 joystickin halkaisijasta (2 × MOB_JOY_R) – ennen 12 px sormen ylitys */
+const MOB_JOY_R=54,MOB_LOOK_K=.0052,MOB_TAP_T=.35,MOB_TAP_PX=12,MOB_PINCH_K=.022,MOB_LONG_T=520;
 function mobDetect(){try{const ua=navigator.userAgent||'',touch=(navigator.maxTouchPoints||0)>0||'ontouchstart' in window,coarse=matchMedia('(pointer:coarse)').matches,
   phoneUA=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile/i.test(ua),ipad=/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1,
   small=Math.min(screen.width||9999,screen.height||9999)<=820;
@@ -57,7 +61,7 @@ function mobApply(){const on=mobWant(),R=document.documentElement;
 /* liikkeet ja pidettävät toiminnot (settings.js kd) */
 function mobKd(a){if(!MOB.on)return false;const j=Math.hypot(MOB.jx,MOB.jy);
   switch(a){case 'fwd':return MOB.jy<-.38;case 'back':return MOB.jy>.38;case 'left':return MOB.jx<-.38;case 'right':return MOB.jx>.38;
-    case 'run':return MOB.run&&j>.2||j>=MOB_RUN_K;case 'jump':return MOB.jump;case 'crouch':return MOB.crouch;}return false;}
+    case 'run':return (MOB.run||MOB.jrun)&&j>.2;case 'jump':return MOB.jump;case 'crouch':return MOB.crouch;}return false;}
 /* yksittäinen näppäin: sama käsittely kuin näppäimistöllä (input.js) */
 /* v3.57 pikakalastus (DEV) puhelimella: sama kuin tietokoneella U (input.js), toimii vain kun Ä › Kalastus › Pikakalastus käytössä */
 function mobFishFast(){if(!DEV||!DEVF.fishFastOK||openPanel)return;DEVF.fishFast=DEVF.fishFast?0:1;saveDevF();msg(`DEV: pikakalastus ${DEVF.fishFast?'PÄÄLLÄ (tärppi ~3 s)':'pois'}.`,'loot');}
@@ -65,7 +69,20 @@ function mobKey(code,shift){const o={code,key:'',bubbles:true,cancelable:true,sh
 function mobAudio(){try{if(typeof audio==='function')audio();if(typeof actx!=='undefined'&&actx&&actx.state!=='running')actx.resume();}catch(e){}}
 /* v3.50 tärinä: vain navigator.vibrate (Android). v3.51: iPhonen kytkinhaptiikka poistettu (ei toiminut käyttäjän iPhonessa, käyttäjä: "en tarvi") → iPhonella ei tärinää eikä tärinäasetuksia. */
 function mobVibe(ms,n){try{if(navigator.vibrate)navigator.vibrate(n>1?[ms,60,ms]:ms);}catch(e){}}
-function mobBuzz(ms){if(SET.mobVib===false)return;mobVibe(ms||8,1);}   // pieni tärähdys napin painalluksesta
+function mobBuzz(){}   // v4.05 (käyttäjä 12.12.): napit eivät enää tärise – tärinä vain pelin tapahtumista (rumble)
+/* v4.05 pelin tapahtumien tärinä (asetus vibGame, sivu Äänet ja musiikki): vain puhelimella pelin aikana. Kevyet = lyönnin/nuolen osuma, hakkuu, louhinta, purku;
+   isommat (silti lyhyet) = kaatuva puu, salama, pomon maahanisku. k = voimakkuus 0…1 (etäisyys), alle RUMBLE_MIN ei tärise. */
+const RUMBLE={hit:[16],work:[11],tree:[30,40,18],thunder:[38,50,22],slam:[44,40,26]};   // v4.08 käyttäjä "lisää tärinää kun pomot lyö maahan": maahanisku hieman vahvempi
+const RUMBLE_LIGHT=new Set(['hit','work']),RUMBLE_GAP=80,RUMBLE_BIG_GAP=260,RUMBLE_MIN=.15;
+function rumbleOk(){return typeof MOB!=='undefined'&&MOB.on&&!!navigator.vibrate&&SET.vibGame!==false&&state==='play'&&!P.dead;}
+function rumble(kind,k){try{if(!rumbleOk())return false;const pat=RUMBLE[kind];if(!pat)return false;k=k==null?1:clamp(k,0,1);if(k<RUMBLE_MIN)return false;
+  const n=performance.now(),lt=RUMBLE_LIGHT.has(kind);if(n-(MOB.rbT||0)<(lt?RUMBLE_GAP:0)||(!lt&&n-(MOB.rbBigT||0)<RUMBLE_BIG_GAP))return false;
+  if(lt&&n<(MOB.rbBusy||0))return false;   // kevyt ei katkaise käynnissä olevaa isompaa kuviota
+  const kk=.55+.45*k,out=pat.map((v,i)=>i%2?v:Math.max(8,Math.round(v*kk)));
+  if(!lt&&k<.45){out.length=1;}   // kaukainen = yksi lyhyt tömähdys
+  MOB.rbT=n;if(!lt){MOB.rbBigT=n;MOB.rbBusy=n+out.reduce((a,b)=>a+b,0);}MOB.rbLast=kind+':'+out.join(',');navigator.vibrate(out.length>1?out:out[0]);return true;}catch(e){return false;}}
+/* etäisyydestä voimakkuus: 1 lähellä (≤ r0), 0 kauempana kuin r1 */
+function rumbleK(x,z,r0,r1){const d=Math.hypot(x-P.pos.x,z-P.pos.z);return d<=r0?1:d>=r1?0:1-(d-r0)/(r1-r0);}
 /* osumatärinä (asetus mobHitVib): terveyden pudotus kerätään lyhyeltä ajalta (myrkky, palaminen ym. eivät tärise jatkuvasti), iso osuma = kaksi tärähdystä */
 function mobHitTick(){if(!MOB.on||SET.mobHitVib===false||state!=='play'||P.dead){MOB.hp0=P.hp;MOB.hAcc=0;return;}const n=performance.now();
   if(MOB.hp0!=null&&P.hp<MOB.hp0){if(n-(MOB.hAccT||0)>700)MOB.hAcc=0;MOB.hAcc=(MOB.hAcc||0)+(MOB.hp0-P.hp);MOB.hAccT=n;}
@@ -236,7 +253,7 @@ function mobTouchStart(e){if(!MOB.on)return;e.preventDefault();mobAudio();mobFs(
       if(A.down)A.down();if(A.long)MOB.T[t.identifier].lt=setTimeout(()=>{const T=MOB.T[t.identifier];if(T&&T.id===id){T.lg=true;mobBuzz(25);A.long();}},MOB_LONG_T);continue;}
     if(state!=='play')continue;
     const ur=MOB.ui.getBoundingClientRect(),lx=t.clientX-ur.left,ly=t.clientY-ur.top;   // #mobUI on turva-alueiden sisällä → paikat sen omissa koordinaateissa
-    if(lx<ur.width*MOB_JOY_ZONE&&ly>ur.height*MOB_JOY_TOP&&MOB.T.joy==null){MOB.T[t.identifier]={k:'j',x0:t.clientX,y0:t.clientY,rl:ur.left,rt:ur.top};MOB.T.joy=t.identifier;
+    if(lx<ur.width*MOB_JOY_ZONE&&ly>ur.height*MOB_JOY_TOP&&MOB.T.joy==null){MOB.T[t.identifier]={k:'j',x0:t.clientX,y0:t.clientY,bx:t.clientX,by:t.clientY,rl:ur.left,rt:ur.top};MOB.T.joy=t.identifier;
       MOB.joy.classList.remove('home');MOB.joy.style.left=lx+'px';MOB.joy.style.top=ly+'px';MOB.joy.classList.add('on');mobJoySet(0,0);}
     else{MOB.T[t.identifier]={k:'l',x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,t0:mobEvT(e),mv:0};mobPinchStart();}}}
 /* v3.57 käyttäjä: "napit ylhäällä vaikea painaa". Sormen kosketus on alue, ei piste: ehdokkaiksi kaikki näkyvät napit, joiden reuna on sormen säteellä
@@ -253,7 +270,8 @@ function mobLookTouches(){const L=[];for(const id in MOB.T){const T=MOB.T[id];if
 function mobPinchStart(){const L=mobLookTouches();MOB.pinch=L.length>=2?{d:Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y)}:null;if(MOB.pinch)for(const T of L)T.mv=99;}   // nipistys ei ole napautus
 function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
   for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;
-    if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){T.x0+=dx*(1-R/d)*MOB_JOY_FOLLOW;T.y0+=dy*(1-R/d)*MOB_JOY_FOLLOW;dx*=R/d;dy*=R/d;}   // pohja seuraa sormea vain vähän (v3.50)
+    if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){const fx=dx*(1-R/d)*MOB_JOY_FOLLOW,fy=dy*(1-R/d)*MOB_JOY_FOLLOW;T.x0+=fx;T.y0+=fy;if(Math.hypot(T.x0-T.bx,T.y0-T.by)>=MOB_RUN_EX*2*R)MOB.jrun=true;dx*=R/d;dy*=R/d;}   // pohja seuraa sormea vain vähän (v3.50); v4.07 pohjan siirtymä → juoksu
+      else if(d<R*MOB_RUN_OFF){MOB.jrun=false;T.bx=T.x0;T.by=T.y0;}   // v4.09 uusi juoksu vaatii taas pohjan siirron tästä kohdasta
       MOB.joy.style.left=(T.x0-T.rl)+'px';MOB.joy.style.top=(T.y0-T.rt)+'px';mobJoySet(dx/R,dy/R);}
     else if(T.k==='l'){const dx=t.clientX-T.x,dy=t.clientY-T.y;T.x=t.clientX;T.y=t.clientY;T.mv=Math.max(T.mv,Math.hypot(t.clientX-T.x0,t.clientY-T.y0));
       if(!MOB.pinch&&T.mv>MOB_TAP_PX*.5)mobLook(dx,dy);}
@@ -261,7 +279,7 @@ function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.iden
   if(MOB.pinch){const L=mobLookTouches();if(L.length>=2){const d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y);if(state==='play'&&!P.subm)camDist=clamp(camDist-(d-MOB.pinch.d)*MOB_PINCH_K,2.2,10);MOB.pinch.d=d;}}}
 function mobTouchEnd(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
   for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;delete MOB.T[t.identifier];
-    if(T.k==='j'){MOB.T.joy=null;MOB.joyRel=performance.now();MOB.joy.classList.remove('on');mobJoySet(0,0);}
+    if(T.k==='j'){MOB.T.joy=null;MOB.jrun=false;MOB.joyRel=performance.now();MOB.joy.classList.remove('on');mobJoySet(0,0);}
     else if(T.k==='l'){if(e.type==='touchend'&&!MOB.pinch&&T.mv<MOB_TAP_PX&&mobEvT(e)-T.t0<MOB_TAP_T*1000)mobTapAct(t.clientX,t.clientY);}
     else if(T.k==='b'){const A=MOB_BY[T.id][4];T.el.classList.remove('on');clearTimeout(T.lt);if(A.up)A.up();if(A.tap&&!T.lg&&e.type==='touchend')A.tap();}}
   if(mobLookTouches().length<2)MOB.pinch=null;}

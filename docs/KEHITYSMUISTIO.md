@@ -3,7 +3,62 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.03, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.11, 12.12.2026)
+
+- **Versio 4.11 – loiskahdus +20 %, musiikkilistan teksti** (käyttäjä 12.12.).
+  1. fishphys.js `FP_SPLASH_V` 1 → 1,2: heiton loiskahdus (`fpSplash`, koho ja viehe) 20 % kovempi. Muut loiskahdukset (kalan vapautus, väsytys) ennallaan.
+  2. settings.js `.jbOff`: "Hiidenmaan viralliset musiikit" (käyttäjä: monikko, ei "alkuperäis-"). Alarivi (EricStudiosin Sinfoniaorkesteri) ja lopputekstit ennallaan.
+  3. Käyttäjä kysyi: korkeiden tasojen tavarat (hienot kalusteet 35–80, Sankarin laatta 85, panssarin koristelu 90/100/110: panssari repussa → valitse → "Koristele", työpenkki/ahjo 8 m sisällä + aineet; nappi näkyy tasolta 80). DEV: Ä › Jumalvoimat › Korkein taso (`DEVF.lvl` → `lvlInfo` = `LVL_MAX`) + Ilmaiset materiaalit (`DEVF.free`); työpiste tarvitaan silti, panssarin saa Å-valikosta.
+
+- **Versio 4.10 – pikapaikan nimi oikeaan kohtaan puhelimella** (käyttäjä 12.12., kuva iPhonelta: "Hiidenvapa" pikapaikan 7 oikealla puolella palkkien päällä; KORJAUKSET 162).
+  1. ui.js `showHotName`: vaakasijainti suhteessa `#hud`in reunaan (`offsetParent` rect) – puhelimella `#hud` alkaa turva-alueen `--sal` kohdalta (lovi), joten nimi siirtyi oikealle sen verran (iPhone 47–59 px). Puhelimella (`MOB.on`) nimi nostetaan palkkien (`#bars`, pikapaikkojen yllä) yläpuolelle `HN_GAP` 6 px.
+  2. Samantyyppiset: puhelimella nuoliteksti `html.mob #ammoT` (126 px) ja kalastuksen tila `html.mob #fishHud` (132 px) nimen yläpuolelle – ennen ne olisivat menneet päällekkäin nimen kanssa. Tietokoneen näkymä ennallaan (mitattu).
+  3. Testi: iPhone-näkymä 932×430, turva-alue 47 px → nimi tasan pikapaikan kohdalla (ero 0 px, ennen 47 px), palkkien yllä; tarkistusrivi 'v4.10 …' siirtää `#hud`ia 40 px.
+
+- **Versio 4.09 – kaukaiset äänet ja joystickin juoksuraja** (käyttäjä 12.12.).
+  1. **Tapahtumamusiikit = laukaisimen pakottamat kappaleet** (käyttäjä: "esim bossfight"): kaikki pomotaistelut (Kalmanvartija ja ulottuvuuspomot) käyttävät kontekstia 'boss' → saumaton silmukka v4.08 (`MU_LOOP`). `vboss` (vartija_puolivali) ei ole manifestissa. Voittotunnus, ennätyskala, välisoitto ja lopputekstit soivat kerran (ei silmukkaa) – tarkoituksella.
+  2. **Kaukaiset äänet** (audio.js `FAR_SND`/`farK`/`farLpf`/`farEcho`): pelaajan maailmaan sijoitetut äänet (`plSnd` + `o.pos`: puun narina ja tömähdys, kiven/tukin hajoaminen, ovet, rakentaminen, loiskahdukset) saivat ennen vain 3D-vaimennuksen. Nyt yli `R0` 8 m: alipäästö `farLpf` (16 kHz → 700 Hz, täysi 60 m:ssä) ja ulkona kaikulähetys .06 + 1,2 × k. Isot iskut (`o.big`: puun tömähdys; `TG_BIG`-olentojen iskut/kaatumiset tgPlay:ssä) saavat yli `ECHO_D0` 14 m:ssä metsän/rinteen kaiun `farEcho` (viive .18–.5 s, palaute .28–.4, alipäästö 1800 → 900 Hz, märkä enintään .55; ei luolastossa). Olennot ja toimintoäänet olivat jo suodatettuja (v2.12) – ennallaan. Alle 8 m ei muutosta.
+  3. **Joystickin juoksu:** juoksu vasta, kun joystickin POHJA on siirtynyt `MOB_RUN_EX` = 1/6 halkaisijasta (2 × `MOB_JOY_R` 54 → 18 px; ennen sormi 12 px renkaan yli). Viite `T.bx/by` nollautuu, kun juoksu loppuu (nuppi alle `MOB_RUN_OFF`). Testi (CDP-kosketus): juoksu alkoi pohjan siirryttyä 18,3 px; reunalla heiluttelu (8 px yli) ei käynnistä.
+  4. Testattu: kaiku syntyy kaukana (40 m) eikä lähellä (3 m), karhun kaatuminen 45 m:ssä; tarkistusrivi 'v4.09 …' + v2.31- ja v4.07-rivit päivitetty; KAIKKI OK.
+
+- **Versio 4.08 – musiikkilistan hiljennys, saumaton pomosilmukka, pomojen karjunnat ja tärinä, orkesteri** (käyttäjä 12.12.; KORJAUKSET 160–161).
+  1. **Musiikkilistan hiljennys:** kaikki muu kuin musiikki kulkee väylän `window.__acSfx(ac)` kautta (boot.js; `__acSfx` → `__acOut`): `__bootSnd`, audio.js `sndBus` (`SBUS.m`) ja valikon äänet `MSND.gain`. Musiikki (`muStart`) liitetään suoraan `__acOut`:iin. `jbDuckTick` (150 ms): kun `MU.jb` on asetettu (kappale soi tai odottaa), väylä häipyy 0:aan `JBD.OUT` .5 s:ssa; kun listaa ei ole käytetty `JBD.BACK` 3 s, palaa `JBD.IN` 2 s:ssa. Muu musiikki häipyy jo ennestään (`MUJ.OUT` 1 → .7 s). **Uusi ei-musiikkiääni → `__acSfx(a)`, ei `__acOut`.**
+  2. **Saumaton pomosilmukka** (boot.js `MU_LOOP`/`LOOP`/`muLoopTick`/`muLoopMk`/`muLoopOf`): ennen kappale soi loppuun (3 s häivytys), 0,6 s tauko ja alusta hiljainen intro. Nyt mitatut kohdat (biitti + sointu + äänenväri, menetelmä KORJAUKSET 160): legenda e 181,592 → s 29,071 (g 1,15), valtiaat e 98,78 → s 33,948 (g 1,3). `LOOP.PREP` 7 s ennen e:tä toinen soitin mykkänä kohdasta s − (e − t), tahdistus `playbackRate` ±6 % (`RK`, `OK` 12 ms, `SNAP` .3 s), ristihäivytys `LOOP.XF` 2,2 s, tasoero `g` palaa 1:een `GT` 9 s. Manifestin hash `h` tarkistetaan (vaihtunut tiedosto → e = kesto − `TAIL` 4,2, s = 0). Varatapa (tavallinen elementti / kelaus ei onnistu): heti kohdasta s, `BOSS_GAP`/`VB_GAP` .02. Tapahtumakappaleet (voitto, ennätys, välisoitto, lopputekstit) soivat kerran – ei silmukkaa. Testi Range-palvelimella: tahdistusero 0,5–9 ms.
+  3. **Pomojen karjunnat:** monessa kohdassa oli vain hiljainen `sfx('roar')` → audio.js `bossRoar(m,o)` (`creSnd` 'aggro', pri 3,5): Kalmanvartijan herätys, 2. vaihe, kivisade; ulottuvuuspomon vaihe, kutsu, viimeinen raivo. Kaikki 4 pomoa testattu (Aarnihirviön tiedostot `VARAANI`). Olentoäänen loppu häivytetään `CRE_TAIL` .12 s (chase_1 loppui äkisti).
+  4. **Pomoäänet 10 % hiljempaa musiikin aikana:** `creSnd` × `BOSS_MUS_K` .9, kun `musOn()` (`__mus.state.playing`).
+  5. **Tärinä maahaniskuista:** `rumble('slam',…)` Kalmanvartijan herätys, ulottuvuuspomon vaihe ja raivo, uuden kierroksen herätys (cycle.js); `RUMBLE.slam` [44,40,26].
+  6. **Orkesteri:** musiikkilistan yläpuolelle `.jbOff` "Hiidenmaan virallinen alkuperäismusiikki – Säveltänyt ja tuottanut EricStudios · esittää EricStudiosin Sinfoniaorkesteri"; lopputeksteissä Musiikkituotanto = EricStudiosin Sinfoniaorkesteri (sama rivimäärä, korkeus mitattu ennen/jälkeen 23027 px = sama).
+  7. **Korjaus (KORJAUKSET 161):** v4.07:n ääniesimerkit ja säätimien kuvaukset eivät näkyneet – `vr` antoi ne 4. parametrina `row`:lle (ottaa 3). Nyt arvo, kuvaus ja esimerkit allekkain (`.volV`/`.volN`/`.eg`). Musiikkisäätimen kuvaus "kaikki pelin musiikki". Lisäksi tarkistusrivit v4.05–v4.07 eivät kaatuneet virhetekstiin (`===true` puuttui) – korjattu.
+  8. Testattu: silmukka Range-palvelimella (molemmat kappaleet), hiljennys ja paluu (0 → 3 s → nousu), pomojen karjunnat, lopputekstien korkeus, kuvakaappaukset asetuksista; tarkistusrivi 'v4.08 …', KAIKKI OK.
+
+- **Versio 4.07 – saumattomat silmukat, suoaskeleet, joystickin juoksu, ääniesimerkit, ohitusteksti** (käyttäjä 12.12.; KORJAUKSET 159).
+  1. **Silmukat (kaikki):** audio.js `loopBake(B,X)`/`loopSrc` – sauma ristihäivytetään puretusta äänestä tasateholla (loppu X s → alku), silmukka = koko puskuri (ei MP3-reunoja). `LOOP_X_AMB` 3 s (sää, tunnelmat, ranta, valikon taustat, intron tuuli; enintään 20 % kestosta, puskuri korvataan `CRE.buf`:ssa), `LOOP_X_TG` .3 s (olentojen silmukat: palaminen, nuuhkiminen …). Pelaajan silmukat (`PL_WHOLE`) ennallaan. Mitattu saumahyppy ennen/jälkeen: ukkonen_1 19 → 2, hautakumpu 21 → 3, lumi 12 → 1, intron tuuli 14 → 2, palaminen 10 → 0,3.
+  2. **Pitkät suoratoistosilmukat** (vedenalla, linnunlaulu, leirin tausta): `sndStream` kaksi soitinta vuorotellen, ristihäivytys `STREAM_XF` 4 s ennen loppua (`XF_IN`/`XF_OUT`); jos toinen ei käynnisty (iPhone), vanha jatkaa omalla silmukallaan.
+  3. **Isommat häivytykset:** sääsilmukat `AMB_WX_FADE` 5 s (ennen 2,5), puiden humina `HUM_FIN` 7 / `HUM_FOUT` 8 / `HUM_STOP` 5 s (ennen 5/6/3).
+  4. **Suoaskeleet** (pelaaja + olennot): työkalu `T_PROF['askel_suo']` (.85 s, häivytys .3 s), `SOFT_EV` → pv `9q5sf1`; loppu −38…−42 dB (ennen −5 dB = katkesi kesken).
+  5. **Joystickin juoksu:** täysi taivutus = kävely; juoksu vasta, kun sormi on `MOB_RUN_EX` 12 px renkaan ulkopuolella (pohja lähtee liikkeelle), loppuu nupin palatessa alle `MOB_RUN_OFF` .7 tai sormen noustessa (`MOB.jrun`). Juoksunappi ennallaan.
+  6. **Ääniasetusten esimerkit:** `vr(…,eg)` → `<span class="eg">esim. …</span>` jokaisen säätimen kuvauksen perään (oikeat äänet manifestista).
+  7. **Ohitusteksti:** aloitusjakson "Ohita" 9,5 px + opacity .6; puhelimella "Napauta ohittaaksesi" (myös intron ohitus).
+  8. Testattu: sauma-analyysi (ffmpeg + selain), suoratoiston vaihto (30 s tiedosto), joystick-kosketukset (CDP), tarkistusrivi 'v4.07 …' (+ v3.49- ja v3.65-rivit päivitetty).
+
+- **Versio 4.06 – iPhonen kotinäyttö ja liikeanturin lupa** (käyttäjä 12.12., kuva: "Would Like to Access Motion and Orientation – mikä tää on"; kuvassa myös palkki alhaalla ja kääntöohje pystylukituksella; KORJAUKSET 158).
+  1. **Koko näyttö kotinäytöllä:** boot.js `fixDims` – iPhonen kotinäyttötilassa näkymä vähintään näytön koko, `html.fitFix` (style.css). Kääntöohje `#fitHint` jää käytännössä varalle.
+  2. **Liikeanturin lupa kerran:** `MOTION_LS` ('ok'/'no'), peruttu → ei kysytä uudelleen. Asetus Ohjaus › **Liikeanturi (180° kääntö)** (`SET.mobMotion`, vain iPhone; päälle → lupa kysytään heti).
+  3. **iPhonen tärinä:** Safari ei salli verkkosivun tärisyttää puhelinta (`navigator.vibrate` puuttuu). v3.51:n kytkinhaptiikkakokeilu ei toiminut, ja se toimisi vain napautuksesta – ei pelin tapahtumista. Siksi tärinä vain Androidilla; Ääni-sivun tärinärivit näkyvät vain siellä.
+  4. Testattu iPhone-emuloinnilla (kotinäyttö pysty/vaaka lyhyt, oikea koko, selain, lupa peruttu/uudelleenlataus). Tarkistusrivi 'v4.06 iPhonen kotinäyttö…'.
+
+- **Versio 4.05 – puhelimen tärinä pelin tapahtumista** (käyttäjä 12.12.: "ottaa napeista pois tärähdyksen … kun lyö … osuu johonkin tai hakkaa tai purkaa kevyt tärinä … isompi kun puu kaatuu tai salama ääni (vain pelissä) ja jos boss lyö maahan. Mutta pieniä tärähdyksiä nekin … voi ottaa tärinän pois ääniasetuksista").
+  1. **Napit eivät enää tärise:** `mobBuzz` tyhjä (kutsut jäävät), asetus `mobVib` poistettu.
+  2. **`rumble(laji,k)`** (mobile.js): vain `MOB.on` + `navigator.vibrate` (Android) + `SET.vibGame` + pelin aikana, ei kuolleena. Kuviot `RUMBLE` (ms): hit 16, work 11, tree [30,40,18], thunder [38,50,22], slam [34,42,20]; voimakkuus k skaalaa tärähdyksiä 55…100 %, k < .45 isoista vain yksi lyhyt, k < `RUMBLE_MIN` .15 ei mitään. Kevyiden väli `RUMBLE_GAP` 80 ms, isojen `RUMBLE_BIG_GAP` 260 ms, kevyt ei katkaise käynnissä olevaa isoa. Etäisyys `rumbleK(x,z,r0,r1)`.
+  3. **Koukut:** lyönnin osuma olentoon (kerran lyönnissä, `doMeleeHit`), pelaajan nuoli osuu (`updateProjs`, k .8), hakkuu, louhinta, Kalmanpesä, leirin halkopino, purku (`removeLooked`) = kevyet; kaatuva puu iskeytyy maahan (`fallTree`, etäisyys puun keskikohtaan, ei luolassa), salaman ääni (`ambTick`, `AMB.thV` → k .2…1, ei luolassa), pomon maahaniskut (vartijan piikkilinja ja murskaus, ulottuvuuspomon tulilinja/murskaus/nova, pomon herätyksen paineaalto; k `rumbleK` 6…30 m).
+  4. **Asetukset:** Äänet ja musiikki › Tärinä (vain puhelimella, jossa tärinä toimii): Tärinä pelissä (`vibGame`) + Tärinä osumista (`mobHitVib`, siirretty Ohjaus-sivulta).
+  5. Testattu (Android-emulointi, vibrate-tallennin): napit 0, kuviot oikein, väli, asetus pois, tauko, tietokone ei tärise. Tarkistusrivi 'v4.05 tärinä pelin tapahtumista…'.
+
+- **Versio 4.04 – äänisäätimet** (käyttäjä 12.12.: "Pelaajan hengästymisääni −20 % … ääniasetuksiin mittari pelaajan suun äänille … ja eläinten äänille oma mittari (eläimet ja oliot kaikki, ei pelaaja)").
+  1. **Hengästys −20 %:** `HENG_V` .64 → .512 (audio.js).
+  2. **Pelaajan suun äänet** -säädin (`SET.voiceVol`, `VOL_KEY.voice`, `VOL_BASE.voice` .8 = sama taso kuin ennen): `plMouth` = ryhmät kipu, moka, f_ihmettely + keho: hengästys, haukkoo henkeä, hytinä, mahakipu, pahoinvointi, kylla, lammin, levannyt. Sydän ja vatsan kurina jäävät Pelaaja-säätimelle. Oma gain-solmu `PLV.gainV`; `plVolApply` päivittää soivat silmukat heti (säädin, applyGfx).
+  3. **Eläimet ja olennot** (entinen Olennot, `creVol`): kaikki olentojen äänet, askeleet ja toiminnot olivat jo tällä säätimellä; nyt myös valas (`mSnd cat:'cre'`, taso ennallaan `WHALE_CRE_K` .7, vedenalainen väylä säilyy). Linnut, sirkat ja puiden humina ovat taustaääniä.
+  4. Testattu selaimessa (oikeat äänet): jako, gain-solmut, 50 % / 0 % suun säädin ei vaikuta muihin, asetussivun rivit. Tarkistusrivi 'v4.04 suun äänten säädin…'.
 
 - **Versio 4.03 – iPhonen vaaka-avauksen harmaa palkki** (käyttäjä 12.12.: "Jos iPhonella avaa valmiiksi vaaka-asennossa, se sovittaa väärin … alhaalla harmaa palkki … pitää avata pystyssä ja kääntää vaakaan … voisiko olla tunnistus … tai palkki 'käännä puhelinta'"; KORJAUKSET 157).
   1. **Vahti** (boot.js `ROT.fit`, `fitCheck`/`fitBurst`): koko luetaan uudelleen 60 ms…4 s latauksen, käännön, pageshow:n, palaamisen ja visualViewportin muutoksen jälkeen sekä 700 ms välein (`FIT_POLL`); muutos → `ROT.apply()` + resize (iOS ei aina lähetä resize-tapahtumaa).
@@ -745,6 +800,30 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ## Versioloki
 
+### v4.11 (käyttäjä 12.12.: loiskahdus, musiikkilistan teksti)
+- fishphys.js `FP_SPLASH_V` 1,2; settings.js `.jbOff` teksti; tarkistusrivi.
+
+### v4.10 (käyttäjä 12.12.: pikapaikan nimi väärässä kohdassa puhelimella)
+- ui.js `showHotName` (#hud-suhteellinen, `HN_GAP`, palkkien väistö puhelimella); style.css `html.mob #ammoT`, `html.mob #fishHud`; KORJAUKSET 162; tarkistusrivi.
+
+### v4.09 (käyttäjä 12.12.: kaukaiset äänet, joystickin juoksuraja, tapahtumamusiikin tarkennus)
+- audio.js `FAR_SND`/`farK`/`farLpf`/`farEcho`, `plSnd` etäisyyssuodatus + kaikulähetys + `o.big`-kaiku, `tgPlay` kaiku `TG_BIG`; state.js puun tömähdys `big:1`; mobile.js `MOB_RUN_EX` 1/6 halkaisijasta (`T.bx/by`); tarkistusrivi + v2.31/v4.07-rivit.
+
+### v4.08 (käyttäjä 12.12.: musiikkilistan hiljennys, pomosilmukka, karjunnat, tärinä, orkesteri)
+- boot.js `__acSfx`, `JBD`/`jbDuckSet`/`jbDuckTick`, `MUJ.OUT` .7, `LOOP`/`MU_LOOP`/`muLoopOf`/`muLoopMk`/`muLoopTick`/`muLoopKill`, `BOSS_GAP`/`VB_GAP` .02, `__mus.LOOP/LP/loopTick`, `jb.D/duckTick`; audio.js `__acSfx`-väylä, `BOSS_MUS_K`/`CRE_TAIL`/`musOn`/`bossRoar`; ai.js + dungeons.js karjunnat ja tärinä; cycle.js tärinä; mobile.js `RUMBLE.slam`; settings.js `.jbOff`, äänisäätimien kuvaus näkyviin; ending.js orkesteri; style.css `.jbOff`, `.volV`/`.volN`; KORJAUKSET 160–161; tarkistusrivi + v4.05–v4.07-rivien `===true`.
+
+### v4.07 (käyttäjä 12.12.: silmukat, suoaskeleet, joystick, ääniesimerkit, ohitus)
+- audio.js `loopBake`/`loopSrc`/`LOOP_X_*`, `sndStream` ristihäivytys (`STREAM_XF`), `AMB_WX_FADE`, `HUM_*`; process_sounds.py `askel_suo`-profiili + `SOFT_EV` (21 suoaskelta uudelleen); mobile.js `MOB_RUN_EX`/`MOB.jrun`; settings.js ääniesimerkit; boot.js/main.js mobiilin ohitusteksti; KORJAUKSET 159.
+
+### v4.06 (käyttäjä 12.12.: iPhonen kotinäyttö, liikeanturin lupa)
+- boot.js `fixDims`/`pwaNow`/`ROT.fix`/`rWraw`/`rHraw`, `MOTION_LS`/`ROT.motionAsk`/`motionOff`, `onOri` + `SET.mobMotion`; style.css `html.fitFix`; settings.js `mobMotion` (SET_DEF, ctl, rivi, tgl kysyy luvan); KORJAUKSET 158; tarkistusrivi.
+
+### v4.05 (käyttäjä 12.12.: tärinä)
+- mobile.js `mobBuzz` tyhjä, `rumble`/`rumbleOk`/`rumbleK`/`RUMBLE*`; koukut actions.js, state.js, building.js, audio.js, ai.js, dungeons.js, effects.js; settings.js `vibGame` + tärinärivit Ääni-sivulle, `mobVib` pois; tarkistusrivi + v3.50-rivi päivitetty.
+
+### v4.04 (käyttäjä 12.12.: äänisäätimet)
+- audio.js `HENG_V` .512, `plMouth`/`PL_MOUTH_G`/`PL_MOUTH_KEHO`, `PLV.gainV`, `plVolApply`, `VOL_*.voice`, valas `cat:'cre'` + `WHALE_CRE_K`; settings.js `voiceVol` (SET_DEF, SET_PAGES.snd, rivi, sidonta), Olennot → Eläimet ja olennot; tarkistusrivi.
+
 ### v4.03 (käyttäjä 12.12.: iPhonen vaaka-avaus)
 - boot.js vahti `ROT.fit` (`fitKey`/`fitCheck`/`fitBurst`/`fitBad`/`fitHint`, `FIT_*`), style.css 100 % kangas + `#fitHint`; KORJAUKSET 157; tarkistusrivi.
 
@@ -928,7 +1007,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   Varmistus: jos se ei vielä alkanut, käynnistyksen latausnäytössä riimukivien puolivälissä (`index.html` `__ldSet` → `ldMu`, kerran `window.__ldMuDone`;
   ei aloitusjakson aikana `__splashOn`, ei myöhemmissä latauksissa `dataset.later`, ei kun käynnistys jatkuu suoraan peliin `sessionStorage.hiidenmaa_pending`).
 - **Mykistys = kaikki äänet** (käyttäjä: "mykistysnappi pitäisi ottaa kaikki äänet 0 %, mutta esim. 2D-taustan meteli jää"): boot.js pääsolmu `window.__acOut(ac)` (GainNode → destination),
-  `__acMaster()` (0, kun `SET.volMaster` 0 tai `SET.sound` pois; kutsutaan `__mus.apply`:sta). Kaikki `a.destination`-liitokset (boot.js, audio.js `mbgOut`/`mSnd`/`sndBus`) → `__acOut`. KORJAUKSET 136.
+  `__acMaster()` (0, kun `SET.volMaster` 0 tai `SET.sound` pois; kutsutaan `__mus.apply`:sta). Kaikki `a.destination`-liitokset (boot.js, audio.js `mbgOut`/`mSnd`/`sndBus`) → `__acOut`. KORJAUKSET 136. v4.08: ei-musiikkiäänet välissä `__acSfx` (musiikkilistan hiljennys), musiikki suoraan `__acOut`:iin.
 - **Pitkä intro:** teema alkaa 1 s ennen HIIDENMAA-logoa (spStudio-vaiheen lopussa) ja soi latausnäytön läpi valikkoon; `muMenu` ei katkaise sitä, päävalikon kappale teeman jälkeen.
 - `muMenu` vain kerran (`MU.menuDone`): latauksen lopun kutsu ei vaihda/aloita uudelleen jo soivaa kappaletta.
 - **Puhelin pystyssä (kierto) – HUD tuplaantui** (käyttäjä: "kun puhelimen laittaa pystyyn, peli pysyy oikein vaakasuunnassa, mutta HUD-koko sovittuu uudelleen"): `browserZoom()` = outerWidth / innerWidth,
@@ -1192,7 +1271,7 @@ Testattu emuloidulla puhelimella kosketustapahtumin (CDP), turva-alueet 59/59/21
   `WIN_SIL` 20 s hiljaista ja sitten jatko; ennätyksen jälkeen 3 s. Tapahtuma menee aina edelle: vanha häivytys `EV_OUT` 1,0 s, uusi alkaa 0,5 s:n kohdalla.
   Pomomusiikki alkaa vasta herätyksen jälkeen (`musicCtx`: `BB.m.state!=='rise'`).
   Voiton jälkeen ilman tallennettua kappaletta: 20 s + normaali hiljaisuus (`muSil`), ei uutta kappaletta heti; hiljainen kammo estetty 3 min voitosta (`MU.winAt`, käyttäjä: ei kammoa aina voiton jälkeen).
-  Taistelumusiikki looppaa: kappaleen loputtua SAMA kappale alusta (`muAfter` → `MU.force=key`, `BOSS_GAP`/`VB_GAP` 0,6 s) – ennen arvonta vältti viimeksi soitettua ja vaihtoi toiseen pomokappaleeseen.
+  Taistelumusiikki looppaa: SAMA kappale (ennen arvonta vaihtoi toiseen pomokappaleeseen). v4.08: saumaton silmukka mitatuilla kohdilla `MU_LOOP` (ristihäivytys 2,2 s, `muLoopTick`); varatapa heti kohdasta s (`BOSS_GAP`/`VB_GAP` .02). Uusi pomokappale → mittaa e/s (KORJAUKSET 160) ja lisää `MU_LOOP`:iin hashin kanssa.
 - **Hiljainen kammo** (`kammo_rauha`) vain Routaluolassa painolla 0,5 (harvinainen); poistettu Hautakummusta, muista ulottuvuuksista, Aarnimetsästä, Kalmanummelta ja Upposuolta.
 - **Ei AFK-animaatioita** kalastaessa (`FS.st!=='idle'`) eikä vapa kädessä (player.js afk-tunnistus; estää myös AFK-lähitarkastelun).
 - **Onki ei palaa kaukaa:** `fpRetrStart` – nosto kaarena vain `FP_ARC_R` 4,5 m sisältä vavan kärjestä; kauempaa heilautus `FP_SWING` 1,5 m lähemmäs pintaa pitkin (`FS.swing`, 0,45 s),

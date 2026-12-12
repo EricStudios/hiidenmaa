@@ -516,7 +516,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       d=d&&deathCauseOf(true).k==='drown';P.voidDeath=true;d=d&&deathCauseOf(false).k==='void';}finally{[P.voidDeath,P.ashDeath,P.lastFire,P.deathCause,P.fallT,P.lastMob,P.hunger]=sv;}
     return a&&b&&c&&d||`virhe ${a}${b}${c}${d}`;});
   t('v2.73 äänet ja merkit: sliderin napsu −40 %, askeleet −30 %, hengästys −20 %, äänimerkki häipyy 2 s, Extra-asetusten pallo suhteessa esiasetukseen',()=>{
-    const a=MSND.tickV===.168&&PL_STEP_V===.56&&TG_STEP_K===.7&&HENG_V===.64&&/TG_STEP_K/.test(tgStep.toString());
+    const a=MSND.tickV===.168&&PL_STEP_V===.56&&TG_STEP_K===.7&&HENG_V===.512&&/* v4.04 −20 % *//TG_STEP_K/.test(tgStep.toString());
     const sv=JSON.stringify(SET);let b;try{SET.torchSharp=true;applyPreset(0);SET.torchSharp=true;const lo=pfLvlRel('torchSharp');applyPreset(7);SET.torchSharp=true;const hi=pfLvlRel('torchSharp');SET.shUltra='sharp';const sh=pfLvl('shUltra');
       b=lo===3&&hi===1&&sh===3&&/tasolla/.test(pfDot('torchSharp'))||`lo ${lo} hi ${hi} sh ${sh}`;}finally{Object.assign(SET,JSON.parse(sv));applyGfx();}
     return a&&b===true||`virhe ${a} ${b}`;});
@@ -739,6 +739,53 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.11 heiton loiskahdus +20 %, musiikkilistan teksti',(()=>{if(Math.abs(FP_SPLASH_V-1.2)>1e-9||!/FP_SPLASH_V/.test(fpSplash.toString()))return 'FP_SPLASH_V';if(!/Hiidenmaan viralliset musiikit/.test(jbHTML.toString()))return 'jbOff-teksti';return true;})()===true);
+    ck('v4.10 pikapaikan nimi pikapaikan kohdalla (myös siirretyssä #hudissa) ja puhelimella palkkien yllä',(()=>{const h=$('#hud'),e=$('#hotName'),sv=inv[0],ol=h.style.left;
+      try{if(!inv[0])inv[0]={id:'kivi',n:1};h.style.left='40px';showHotName(0);const r=e.getBoundingClientRect(),q=document.querySelectorAll('#hotbar .slot')[0].getBoundingClientRect();
+        if(Math.abs((r.left+r.width/2)-(q.left+q.width/2))>2)return 'nimi siirtynyt '+Math.round((r.left+r.width/2)-(q.left+q.width/2))+' px';}finally{inv[0]=sv;h.style.left=ol;e.className='';}
+      if(!/MOB\.on&&pr/.test(showHotName.toString())||!(HN_GAP>=3))return 'puhelimen palkkien väistö';
+      const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules];}catch(x){return [];}});if(!css.some(q=>q.selectorText==='html.mob #ammoT')||!css.some(q=>q.selectorText==='html.mob #fishHud'))return 'nuoliteksti/kalastuksen tila puhelimella';
+      return true;})()===true);
+    ck('v4.09 kaukaiset äänet (suodatus, kaiku) ja joystickin juoksu 1/6 halkaisijasta',(()=>{if(typeof farK!=='function'||typeof farLpf!=='function'||typeof farEcho!=='function')return 'far-apurit puuttuvat';
+      if(farK(FAR_SND.R0)!==0||farK(FAR_SND.R)!==1||!(farLpf(0)>15000&&farLpf(1)<1000))return 'farK/farLpf';
+      if(!/farLpf\(fk\)/.test(plSnd.toString())||!/farEcho\(/.test(plSnd.toString())||!/farEcho\(/.test(tgPlay.toString()))return 'plSnd/tgPlay ilman etäisyysefektiä';
+      if(!/puu_tomahdys'[^)]*big:1/.test(fallTree.toString()))return 'puun tömähdys ilman kaikua';
+      if(Math.abs(MOB_RUN_EX-1/6)>1e-9||!/T\.bx/.test(mobTouchMove.toString())||!/MOB_RUN_EX\*2\*R/.test(mobTouchMove.toString()))return 'joystickin juoksuraja';
+      return true;})()===true);
+    ck('v4.08 musiikkilistan hiljennys, saumaton pomosilmukka, pomojen karjunnat, orkesteri',(()=>{const M=window.__mus;if(typeof window.__acSfx!=='function'||!M||!M.jb||!M.jb.D||typeof M.jb.duckTick!=='function')return 'hiljennysväylä puuttuu';
+      const ax=new XMLHttpRequest();ax.open('GET','js/audio.js',false);ax.send();if((ax.responseText.match(/\(window\.__acSfx\|\|window\.__acOut\)\(a\)/g)||[]).length<3)return 'audio.js ei käytä __acSfx-väylää';
+      const D=M.jb.D,MU=M._mu,on=D.on,t0=D.t,jb=MU.jb;if(D.BACK!==3||D.OUT>1)return 'JBD-ajat';try{MU.jb={key:'x'};M.jb.duckTick();if(!D.on)return 'ei hiljennä';MU.jb=null;D.t=Date.now()-1000;M.jb.duckTick();if(!D.on)return 'palasi liian aikaisin';D.t=Date.now()-3100;M.jb.duckTick();if(D.on)return 'ei palaa 3 s jälkeen';}
+      finally{MU.jb=jb;D.on=on;D.t=t0;}
+      const man=M._bs.man;if(man){for(const k in M.LP){const L=M.LP[k],m=man[k];if(!m)return 'silmukkakappale puuttuu '+k;if(L.h!==m.h)return 'silmukan hash vanhentunut '+k;if(!(L.s>=0&&L.e>L.s+30&&(!m.dur||L.e<m.dur)))return 'silmukan kohdat '+k;}}
+      if(!(M.LOOP.XF>=1.5&&M.LOOP.PREP>M.LOOP.XF)||M.C.BOSS_GAP>.1||typeof M.loopTick!=='function')return 'silmukan asetukset';
+      if(typeof bossRoar!=='function'||typeof musOn!=='function'||!(BOSS_MUS_K<1&&BOSS_MUS_K>=.85)||!(CRE_TAIL>0)||!/BOSS_MUS_K/.test(creSnd.toString()))return 'pomon äänitaso musiikin aikana';
+      const bs=bossAI.toString()+realmBossAI.toString();if((bs.match(/bossRoar\(/g)||[]).length<4)return 'pomon karjunnat (bossRoar)';if(!/rumble\('slam'/.test(bs))return 'maahaniskun tärinä';
+      if(!JSON.stringify(CREDITS).includes('EricStudiosin Sinfoniaorkesteri'))return 'orkesteri lopputeksteissä';
+      if(jbUnlocked()&&!/jbOff[^]*Sinfoniaorkesteri/.test(jbHTML()))return 'orkesteri musiikkilistassa';
+      return true;})()===true);
+    ck('v4.07 saumattomat silmukat, suoaskeleet, joystickin juoksu, ääniesimerkit, ohitusteksti',(()=>{if(typeof loopBake!=='function'||typeof loopSrc!=='function'||LOOP_X_AMB<2||AMB_WX_FADE<4||ambFade('saa/tuuli')!==AMB_WX_FADE||HUM_FIN<7)return 'silmukka-apurit/häivytykset';
+      const sr=44100,B=actx?actx.createBuffer(1,sr*10,sr):null;if(B){const d=B.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.sin(i*.013)*(.3+.2*Math.sin(i/9000))+(i>d.length-4000?.6:0);const L=loopBake(B,2),z=L.getChannelData(0);
+        if(Math.abs(z[z.length-1]-z[0])>.05||L.duration>9.01||L.duration<7.9||!L._lbSelf||loopBake(L,2)!==L)return 'loopBake sauma '+Math.abs(z[z.length-1]-z[0]);}
+      const sx=new XMLHttpRequest();sx.open('GET','js/audio.js',false);sx.send();if(!/el\.loop=!!o\.loop/.test(sx.responseText)||!/setValueCurveAtTime\(XF_IN/.test(sx.responseText))return 'suoratoiston ristihäivytys puuttuu';
+      for(const k of ['ambStart','mbgLoopK','tgPlay','mSnd'])if(typeof window[k]==='function'&&!/loopSrc\(/.test(window[k].toString()))return 'loopSrc puuttuu: '+k;
+      const tx=new XMLHttpRequest();tx.open('GET','tools/process_sounds.py',false);tx.send();if(!/'askel_suo': \(\.85, 1\.0, \.3,/.test(tx.responseText)||!/SOFT_EV = \{'askel_suo'\}/.test(tx.responseText))return 'suoaskelprofiili';
+      const sm=CRE.man&&CRE.man['p/askeleet/askel_suo_1'];if(sm&&!(sm.dur>.7&&sm.pv==='9q5sf1'))return 'suoaskel käsittelemättä';
+      if(typeof MOB_RUN_EX!=='number'||!(MOB_RUN_EX>=1/6-1e-9&&MOB_RUN_EX<.5))return 'MOB_RUN_EX';{const jx=MOB.jx,jy=MOB.jy,jr=MOB.jrun,on=MOB.on,rn=MOB.run;try{MOB.on=true;MOB.run=false;MOB.jx=0;MOB.jy=-1;MOB.jrun=false;if(mobKd('run'))return 'reuna juoksee';MOB.jrun=true;if(!mobKd('run'))return 'jrun ei juokse';}finally{MOB.jx=jx;MOB.jy=jy;MOB.jrun=jr;MOB.on=on;MOB.run=rn;}}
+      const st=setTab;openSettings('snd');const n=document.querySelectorAll('#settings .note .eg').length;$('#settings').hidden=true;setTab=st;if(n<9)return 'ääniesimerkit '+n;
+      const bx=new XMLHttpRequest();bx.open('GET','js/boot.js',false);bx.send();if(!/Napauta ohittaaksesi/.test(bx.responseText))return 'mobiilin ohitusteksti';
+      return true;})()===true);
+    ck('v4.06 iPhonen kotinäyttö koko näyttöön + liikeanturin lupa kerran',(()=>{const src=[...document.scripts].map(s=>s.src).find(s=>/boot\.js/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'js/boot.js',false);x.send();const t=x.responseText;
+      for(const r of [/function fixDims\(w,h\)/,/Math\.max\(w,L\)/,/classList\.toggle\('fitFix',FIX\.on\)/,/MOTION_LS='hiidenmaa_motion'/,/m==='no'\|\|motionOff\(\)/,/SET\.mobMotion===false\)\)return/])if(!r.test(t))return 'boot.js: '+r;
+      if(SET_DEF.mobMotion!==true||!SET_PAGES.ctl.includes('mobMotion'))return 'asetus mobMotion';const css=[...document.styleSheets].some(s=>{try{return [...s.cssRules].some(q=>/fitFix/.test(q.selectorText||''));}catch(e){return false;}});if(!css)return 'css fitFix';
+      return !document.documentElement.classList.contains('fitFix')||'fitFix tietokoneella';})()===true);
+    ck('v4.05 tärinä pelin tapahtumista, ei napeista',(()=>{if(typeof rumble!=='function'||typeof rumbleK!=='function'||!RUMBLE.hit||!RUMBLE.work||!RUMBLE.tree||!RUMBLE.thunder||!RUMBLE.slam)return 'rumble puuttuu';
+      if(SET_DEF.vibGame!==true||!SET_PAGES.snd.includes('vibGame')||!SET_PAGES.snd.includes('mobHitVib')||SET_PAGES.ctl.includes('mobHitVib')||SET_PAGES.ctl.includes('mobVib')||'mobVib' in SET_DEF)return 'tärinäasetukset väärällä sivulla';
+      if(Math.max(...RUMBLE.hit,...RUMBLE.work)>20||RUMBLE.tree.concat(RUMBLE.thunder,RUMBLE.slam).some((v,i)=>v>60))return 'tärinät liian pitkiä';
+      const src=[doMeleeHit,removeLooked,updateProjs,ambTick,bossAI,realmBossAI,bossRisePose].map(f=>f.toString()).join('');const src2=src+fallTree.toString();for(const k of ["rumble('tree'","rumble('hit')","rumble('work')","rumble('thunder'","rumble('slam'"])if(!src2.includes(k))return 'koukku puuttuu '+k;
+      const nv=Navigator.prototype.vibrate,mo=MOB.on,st=state;let v=0;try{Navigator.prototype.vibrate=()=>{v++;return true;};mobBuzz(30);if(v)return 'nappi tärisee';MOB.on=false;if(rumble('hit'))return 'tärisee tietokoneella';
+        MOB.on=true;state='play';MOB.rbT=0;MOB.rbBigT=0;MOB.rbBusy=0;const dd=P.dead;P.dead=false;SET.vibGame=false;const off=rumble('hit');SET.vibGame=true;const on=rumble('hit');P.dead=dd;if(off||!on||v!==1)return 'asetus ei toimi '+off+on+v;}finally{Navigator.prototype.vibrate=nv;MOB.on=mo;state=st;}
+      return rumbleK(P.pos.x+40,P.pos.z,6,30)===0&&rumbleK(P.pos.x+2,P.pos.z,6,30)===1||'rumbleK';})()===true);
+    ck('v4.04 suun äänten säädin, hengästys −20 %, valas olentoihin',(()=>{if(SET_DEF.voiceVol!==1||!SET_PAGES.snd.includes('voiceVol')||VOL_KEY.voice!=='voiceVol'||VOL_BASE.voice!==.8)return 'voiceVol puuttuu';if(typeof plMouth!=='function'||!plMouth('kipu','kipu')||!plMouth('keho','hengastys')||plMouth('keho','sydan')||plMouth('askeleet','askel_ruoho')||!plMouth('moka','kirous'))return 'suun äänten jako väärin';if(Math.abs(HENG_V-.512)>1e-9)return 'hengästys ei −20 %';const t=plSnd.toString();if(!/volK\(mo\?'voice':'pl'\)/.test(t)||!/PLV\[GK\]/.test(t))return 'plSnd ei käytä suun säädintä';if(!/cat:'cre'/.test(whaleTick.toString()))return 'valas ei olentojen säätimellä';if(typeof plVolApply!=='function')return 'plVolApply puuttuu';return true;})()===true);
     ck('v4.03 iPhonen vaaka-avauksen sovitus',(()=>{const src=[...document.scripts].map(s=>s.src).find(s=>/boot\.js/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'js/boot.js',false);x.send();const t=x.responseText;for(const r of [/function fitCheck\(\)/,/setInterval\(fitCheck,FIT_POLL\)/,/addEventListener\('orientationchange',fitBurst\)/,/function fitBad\(\)\{if\(!MB\.ios\|\|!fitPwa\(\)\)return false/,/Käännä puhelin hetkeksi pystyyn ja takaisin vaakaan/])if(!r.test(t))return 'boot.js: '+r;const y=new XMLHttpRequest();y.open('GET',([...document.querySelectorAll('link[rel=stylesheet]')].map(s=>s.href).find(s=>/style\.css/.test(s)))||'css/style.css',false);y.send();if(!/html\.mobB #game canvas,html\.mobB #raysC\{width:100%!important;height:100%!important\}/.test(y.responseText))return 'kangas ei 100 %';if(window.__rot.fit||document.getElementById('fitHint'))return 'tietokoneella vahti päällä';return true;})()===true);
     ck('v4.02 mobiilin kuvaustila',(()=>{if(typeof mobPhotoSet!=='function'||typeof mobPhotoZone!=='function'||!MOB_BY.photo||MOB_BY.photo[3]!=='x'||!MOB_ICO.camera)return 'kuvaustilan nappi puuttuu';if(!/MOB\.photo\)return/.test(mobTapAct.toString()))return 'napautus lyö kuvaustilassa';if(!/mobPhotoZone\(t\.clientX,t\.clientY\)\)\{mobPhotoSet\(false\)/.test(mobTouchStart.toString())||!/MOB\.photo\?null:mobBtnAt/.test(mobTouchStart.toString()))return 'yläreunan palautus puuttuu';if(!/MOB\.photo&&\(!play\|\|openPanel\)\)mobPhotoSet\(false\)/.test(mobTick.toString()))return 'ei pääty tauolla';const src=[...document.querySelectorAll('link[rel=stylesheet]')].map(s=>s.href).find(s=>/style\.css/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'css/style.css',false);x.send();if(!/html\.mob\.mobPhoto #hud,html\.mob\.mobPhoto #hud \*/.test(x.responseText))return 'piilotus-css puuttuu';if(MOB.on||document.documentElement.classList.contains('mobPhoto'))return 'tietokoneella kuvaustila päällä';return true;})()===true);
     ck('v4.01 aloituslogo pienempi kaikilla + mobiilin studiot ja tekijänoikeus',(()=>{const src=[...document.querySelectorAll('link[rel=stylesheet]')].map(s=>s.href).find(s=>/style\.css/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'css/style.css',false);x.send();const t=x.responseText;if(!/#splash #spLogo\{width:min\(760px,calc\(var\(--vw,1vw\)\*36\),calc\(var\(--vh,1vh\)\*78\)\)/.test(t))return 'logon koko muuttunut (36 % leveydestä)';if(/html\.mobB? #splash #spLogo\{width/.test(t))return 'mobiililla oma logon koko (pitää olla sama)';if(!/html\.mobB #splash \.spStudioN\{font-size:clamp\(20px,min\(calc\(var\(--vh,1vh\)\*8\.5\),calc\(var\(--vw,1vw\)\*4\)\),74px\)\}/.test(t)||!/html\.mobB #splash \.spCopy\{font-size:clamp\(6\.5px,min\(calc\(var\(--vh,1vh\)\*2\.1\),calc\(var\(--vw,1vw\)\*1\)\),13px\)\}/.test(t))return 'mobiilin studiot/tekijänoikeus eivät pienennettyjä';return true;})()===true);
@@ -1619,7 +1666,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     pick(0);rup(6,true);const b=SPL.on;splitClose();selSlot=-1;selHalf=false;
     locked=pv;vcSync();closePanels();for(const [e,d] of hid)e.style.display=d;return s1&&s2&&a&&b||`virhe lähde ${s1} ${s2} puolitus ${a} slider ${b}`;});
   t('v2.31 poimintaääni: hieman kimeämpi (×1,1), sävel ±20 %, tumma alipäästö 2,4 kHz',()=>{let lo=9,hi=0;for(let i=0;i<400;i++){const q=PL_PICK();lo=Math.min(lo,q.p);hi=Math.max(hi,q.p);}
-    const q=PL_PICK(),a=q.lp===2400&&q.v===.55&&lo<.92&&lo>=.88-1e-9&&hi>1.28&&hi<=1.32+1e-9,b=/o\.lp\)\{const lf=a\.createBiquadFilter\(\);lf\.type='lowpass'/.test(plSnd.toString());
+    const q=PL_PICK(),a=q.lp===2400&&q.v===.55&&lo<.92&&lo>=.88-1e-9&&hi>1.28&&hi<=1.32+1e-9,b=/o\.lp(\|\|fk>0)?\)\{const lf=a\.createBiquadFilter\(\);lf\.type='lowpass'/.test(plSnd.toString())&&/o\.lp\|\|22000/.test(plSnd.toString());   /* v4.09: sama suodin myös etäisyydelle */
     return a&&b||`virhe ${a} ${b} sävel ${lo.toFixed(3)}…${hi.toFixed(3)}`;});
   t('v2.30 Shift ratkaistaan vapautus-/klikkaushetkellä (oikea raahaus myös Shift pohjassa), jumiin jäänyt näppäintila ei estä puolitusta, Siirrä ei sulje reppua, poiminta lyhyempi ja hiljaisempi',()=>{
     const a=/e\.shiftKey&&e\.button===0/.test(slotUX.toString())&&/shiftKey:e&&e\.isTrusted\?!!e\.shiftKey/.test(vcInit.toString());
@@ -1993,7 +2040,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('työpöytä pois',!MOB.on&&!document.documentElement.classList.contains('mob')&&SET_DEF.mobile==='auto'&&SET_PAGES.ctl.includes('mobile'));
     ck('kd ilman mobiilia',!kd('fwd'));const sv=SET.mobile;
     try{SET.mobile='on';applyGfx();mobTick();ck('päälle',MOB.on&&document.documentElement.classList.contains('mob')&&!!document.getElementById('mobUI')&&!!document.getElementById('mb_atk'));
-      MOB.jx=0;MOB.jy=-1;ck('joystick',kd('fwd')&&kd('run')&&!kd('back'));MOB.jy=0;ck('joystick vapaa',!kd('fwd'));
+      MOB.jx=0;MOB.jy=-1;ck('joystick',kd('fwd')&&!kd('run')&&!kd('back'));   // v4.07: täysi taivutus = kävely (juoksu vasta, kun pohja lähtee liikkeelle)MOB.jy=0;ck('joystick vapaa',!kd('fwd'));
       ck('kuvake',mobKeyAct(keyLabel(BIND.interact))[0]==='hand'&&mobKeyAct(keyLabel(BIND.inv))[0]==='pack'&&MOB_BTNS.every(b=>MOB_ICO[b[1]]||/^[A-ZÄÖÅ]$/.test(b[1]))&&/<svg/.test(mobSvg('pack')));   /* v3.49 omat yksiväriset symbolit, ei emojeja */
       const d=document.createElement('div');d.innerHTML='Lue se (E). Lyö puuta (hiiren vasen) <kbd>'+keyLabel(BIND.map)+'</kbd> tai paina Enter';mobFix(d);
       ck('teksti',/\(Käytä\)/.test(d.textContent)&&/lyöntinappi/.test(d.textContent)&&!/Enter/.test(d.textContent)&&!!d.querySelector('kbd svg.mbS'));
@@ -2004,7 +2051,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v3.50 mobiili: puolitus pitkällä painalluksella, joystick 30 % + kotipaikka, iPhone-/kotinäyttösovitus, aloitusnappi, osumatärinä – tietokoneella ei muutoksia',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('funktiot',typeof mobSlotLong==='function'&&typeof mobArea==='function'&&typeof mobFull==='function'&&typeof mobVibe==='function'&&typeof mobHitTick==='function'&&typeof mobIosWant==='function');
     ck('vakiot',MOB_JOY_ZONE===.30&&MOB_JOY_HOME_T===2000&&MOB_JOY_FOLLOW<.2);
-    ck('asetukset',SET_DEF.mobIos==='auto'&&SET_DEF.mobHitVib===true&&SET_PAGES.ctl.includes('mobIos')&&SET_PAGES.ctl.includes('mobHitVib'));
+    ck('asetukset',SET_DEF.mobIos==='auto'&&SET_DEF.mobHitVib===true&&SET_PAGES.ctl.includes('mobIos')&&SET_PAGES.snd.includes('mobHitVib'));   // v4.05 tärinät Ääni-sivulle
     const R=document.documentElement;ck('työpöytä luokat',!['mob','mobB','iosB','mobIos','mobPwa','mobFull'].some(c=>R.classList.contains(c))&&!document.getElementById('mobGate')&&!document.querySelector('link[rel=manifest]'));
     {let v=0;const nv=navigator.vibrate;try{navigator.vibrate=()=>{v++;return true;};MOB.hp0=P.hp;const h=P.hp;P.hp-=20;mobHitTick();P.hp=h;mobHitTick();}finally{navigator.vibrate=nv;}ck('ei tärinää tietokoneella',v===0);}
     const sv=SET.mobile,si=SET.mobIos;
@@ -2178,7 +2225,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const r=new XMLHttpRequest();r.open('GET','js/boot.js?x='+Date.now(),false);r.send();const b=r.responseText;
     if(!/MU\.pool\.length\?MU\.pool\.shift\(\)/.test(b))e.push('muStart ei käytä kierrätettyä soitinta');if(!/el\.__s=h\.s/.test(b))e.push('MediaElementSource ei säily');
     if(!/function muRecycle/.test(b)||(b.match(/muRecycle\(h\)/g)||[]).length<2)e.push('muRecycle');if(!/addEventListener\('touchend',muRetry,true\)/.test(b))e.push('muRetry');
-    if(!/retry\(\)/.test(sndStream.toString()))e.push('sndStream ei yritä uudelleen');
+    if(!/retry\(/.test(sndStream.toString()))e.push('sndStream ei yritä uudelleen');
     return e.length?'virhe '+e.join(','):true;});
   t('v3.64 voittokappale käynnistyy aina Kalmanvartijan kaatuessa (myös ilman pomopalkkia), pomon saalis ei hukkaannu loppujakson aikana, kiinalainen nimi eri kuin kutsumanimi',()=>{const e=[];
     if(!/MUS_FB\.vd=\{t:playTime/.test(endBegin.toString()))e.push('endBegin ei käynnistä voittokappaletta');

@@ -171,7 +171,7 @@ function bossRisePose(m,dt,gy,H){const f=m.f,t=m.t,r=Math.max(.9,m.def.r);
   if(k>.05&&k<.99&&Math.random()<dt*10)burst(m.pos.x+(Math.random()-.5)*r,gy+Math.random()*H*k*.9,m.pos.z+(Math.random()-.5)*r,0x4a3e30,3,1.5);   // vartalosta varisee multaa
   if(t>=5.9&&!m.woke)bossWakeRoar(m);   // pää nousee → huomaa pelaajan
   bossEyes(m,t<5.8?0:1.3*sstep(5.8,6.05,t)*(1-sstep(6.4,7.8,t)));
-  if(t>=7.5&&!R.sw){R.sw=1;const col=bossCol(m);shockwave(m.pos.x,gy,m.pos.z,9,col);burst(m.pos.x,gy+.3,m.pos.z,col,22,7);smokePuff(m.pos.x,gy+.4,m.pos.z,2+r,.4);shake(.5);sfx('slam',.7,.8);}
+  if(t>=7.5&&!R.sw){R.sw=1;const col=bossCol(m);shockwave(m.pos.x,gy,m.pos.z,9,col);burst(m.pos.x,gy+.3,m.pos.z,col,22,7);smokePuff(m.pos.x,gy+.4,m.pos.z,2+r,.4);shake(.5);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));sfx('slam',.7,.8);}
   if(t>=BOSS_RISE){bossRiseFxEnd(m);bossEyes(m,0);return false;}
   return true;}
 // pomo huomaa pelaajan (pään noustessa): oma suuttumisääni (tai tehty karjaisu), viesti. Estää creTickiä soittamasta samaa uudestaan.
