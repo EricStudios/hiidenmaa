@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.02 – puhelimen kuvaustila
+- **Lisää › Kuvaustila** (vain puhelimella): kaikki napit ja HUD piiloon (myös tähtäin, viestit, pomopalkki, joystickin kuva). Kamera, nipistys ja joystick toimivat; napautus maailmaan ei tee mitään.
+- **Paluu:** kosketus yläreunan nappien kohdalla (24 px varalla), vaikka niitä ei näy – kosketus vain palauttaa näkymän eikä paina nappia. Päättyy itsestään tauolla, paneelin avautuessa, kuollessa ja pystyasennossa.
+- Alussa 2,6 s ohje "Kuvaustila · napauta yläreunaa palataksesi".
+
 ## v3.60 – mobiiliversio aina vaakaan, mykistysnappi
 - **Mobiiliversio on aina vaakanäkymässä.** Jos puhelinta pidetään pystyssä, peli piirretään silti vaakaan (sivuttain), täsmälleen samannäköisenä kuin vaakaan käännettynä.
   Pystynäkymää ei ole.

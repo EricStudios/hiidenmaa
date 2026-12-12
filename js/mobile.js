@@ -111,6 +111,7 @@ const MOB_ICO={
   bolt:'<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
   fly:'<path d="M12 4v14"/><path d="M6 12l6 6 6-6"/><path d="M6 6l6 6 6-6"/>',
   phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  camera:'<path d="M3.5 8.5h3.7l1.8-2.6h6l1.8 2.6h3.7v10.6h-17z"/><circle cx="12" cy="13.6" r="3.6"/>',   /* v4.01 kuvaustila */
 };
 function mobSvg(k){const d=MOB_ICO[k];return d?'<svg class="mbS" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>':String(k||'');}
 /* napit: [id, kuvake (MOB_ICO-avain tai kirjain), teksti, ryhmä, toiminto]. Ryhmät: a = päätoiminnot (oikea alakulma), m = yläpalkki (aina), x = ⋯-valikko, b = rakentaminen, d = DEV (⋯-valikossa) */
@@ -133,6 +134,7 @@ const MOB_BTNS=[
   ['insp','lens','Tutki','x',{tap:()=>mobKey(BIND.repair)}],
   ['drop','drop','Pudota','x',{tap:()=>mobKey(BIND.up),long:()=>mobKey(BIND.up,true)}],
   ['mini','ring','Minikartta','x',{tap:()=>mobKey(BIND.minizoom)}],
+  ['photo','camera','Kuvaustila','x',{tap:()=>mobPhotoSet(true)}],   // v4.01 käyttäjä: piilottaa napit ja HUDin; yläpalkin kohdan kosketus palauttaa (mobPhotoZone)
   ['brot','rot','Käännä','b',{tap:()=>mobKey(BIND.rot),long:()=>mobKey(BIND.rot,true)}],
   ['bsnap','grid','Kohdistus','b',{tap:()=>mobKey(BIND.snap)}],
   ['bvs','vert','Pysty','b',{tap:()=>mobKey(BIND.vsnap)}],
@@ -227,7 +229,9 @@ function mobMapTouch(){const c=$('#bigmap');if(!c)return;let A=null,lastTap=0;
    piirretään uudelleen), tapahtumat eivät enää kulje ylemmäs → kuuntelijat kiinnitetään suoraan alkukohteeseen (muuten nappi jäisi pohjaan). */
 function mobTgt(tg,mv,end){if(!tg||tg._mobL)return;tg._mobL=1;if(mv)tg.addEventListener('touchmove',mv,{passive:false});tg.addEventListener('touchend',end,{passive:false});tg.addEventListener('touchcancel',end,{passive:false});}
 function mobTouchStart(e){if(!MOB.on)return;e.preventDefault();mobAudio();mobFs();mobTgt(e.target,mobTouchMove,mobTouchEnd);
-  for(const t of e.changedTouches){const b=mobBtnAt(t.clientX,t.clientY,t);
+  for(const t of e.changedTouches){
+    if(MOB.photo&&mobPhotoZone(t.clientX,t.clientY)){mobPhotoSet(false);MOB.T[t.identifier]={k:'x'};continue;}   // v4.01 kuvaustilan poistuminen: kosketus vain palauttaa näkymän (ei nappia)
+    const b=MOB.photo?null:mobBtnAt(t.clientX,t.clientY,t);
     if(b){const id=b.dataset.b,B=MOB_BY[id];if(!B)continue;const A=B[4];MOB.T[t.identifier]={k:'b',id,el:b,x:t.clientX,y:t.clientY,lg:false};b.classList.add('on');mobBuzz();
       if(A.down)A.down();if(A.long)MOB.T[t.identifier].lt=setTimeout(()=>{const T=MOB.T[t.identifier];if(T&&T.id===id){T.lg=true;mobBuzz(25);A.long();}},MOB_LONG_T);continue;}
     if(state!=='play')continue;
@@ -261,12 +265,24 @@ function mobTouchEnd(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.ident
     else if(T.k==='l'){if(e.type==='touchend'&&!MOB.pinch&&T.mv<MOB_TAP_PX&&mobEvT(e)-T.t0<MOB_TAP_T*1000)mobTapAct(t.clientX,t.clientY);}
     else if(T.k==='b'){const A=MOB_BY[T.id][4];T.el.classList.remove('on');clearTimeout(T.lt);if(A.up)A.up();if(A.tap&&!T.lg&&e.type==='touchend')A.tap();}}
   if(mobLookTouches().length<2)MOB.pinch=null;}
+/* v4.01 käyttäjä: KUVAUSTILA (Lisää › Kuvaustila) – kaikki napit ja HUD piiloon (css html.mob.mobPhoto), kamera, nipistys ja joystick toimivat yhä,
+   napautus maailmaan ei lyö eikä käytä. Kosketus yläpalkin nappien kohdalla (MOB_PHOTO_R px:n varalla, vaikka mitään ei näy) palauttaa näkymän. */
+const MOB_PHOTO_R=24,MOB_PHOTO_TIP_T=2600;
+function mobPhotoZone(x,y){const t=$('#mobTop');if(!t)return false;const r=t.getBoundingClientRect();if(r.width<2)return false;
+  return x>=r.left-MOB_PHOTO_R&&x<=r.right+MOB_PHOTO_R&&y<=r.bottom+MOB_PHOTO_R;}
+function mobPhotoSet(on){on=!!on&&MOB.on&&state==='play'&&!P.dead;if(!!MOB.photo===on)return;MOB.photo=on;
+  if(on){for(const id in MOB.T){const T=MOB.T[id];if(T&&T.k==='b'){const A=MOB_BY[T.id][4];T.el.classList.remove('on');clearTimeout(T.lt);if(A.up)A.up();MOB.T[id]={k:'x'};}}   // painettu nappi vapautetaan
+    MOB.jump=false;}
+  document.documentElement.classList.toggle('mobPhoto',on);
+  let tip=$('#mobPhotoTip');if(!tip){tip=document.createElement('div');tip.id='mobPhotoTip';tip.textContent='Kuvaustila · napauta yläreunaa palataksesi';document.body.appendChild(tip);}
+  clearTimeout(MOB.photoT);tip.classList.toggle('on',on);if(on)MOB.photoT=setTimeout(()=>tip.classList.remove('on'),MOB_PHOTO_TIP_T);
+  mobBuzz();}
 function mobJoySet(x,y){MOB.jx=x;MOB.jy=y;if(MOB.knob)MOB.knob.style.transform=`translate(${x*MOB_JOY_R}px,${y*MOB_JOY_R}px)`;}
 function mobLook(dx,dy){if(state!=='play')return;if(Math.abs(dx)>160||Math.abs(dy)>160)return;
   if(typeof HG!=='undefined'&&HG.on){fpUnhookMove(dx*1.6);return;}   // koukun irrotuksen minipeli
   const k=MOB_LOOK_K*(+SET.sens||1);camYaw-=dx*k;camPitch=clamp(camPitch+dy*k*(invertY?-1:1),-.6,1.25);}
 /* napautus maailmaan: käänny kohti kosketuskohtaa ja käytä edessä olevaa (kuten E) tai tee päätoiminto (kuten hiiren vasen: lyö, kaada, rakenna) */
-function mobTapAct(x,y){if(state!=='play'||P.dead||openPanel||SET.mobTap===false)return;
+function mobTapAct(x,y){if(state!=='play'||P.dead||openPanel||SET.mobTap===false||MOB.photo)return;
   const f=(innerHeight/2)/Math.tan(camera.fov*Math.PI/360),ay=Math.atan((x-innerWidth/2)/f),ap=Math.atan((y-innerHeight/2)/f);
   /* v3.51 pehmeä kääntyminen kohteeseen (ei hyppäystä): lisäykset ruutu ruudulta → sormen veto samaan aikaan toimii yhä. Kesto kulman mukaan MOB_TURN_T. */
   const dy=(Math.abs(ay)<.75&&Math.abs(ap)<.6)?-ay:0,dp=dy?ap*.8:0,T=MOB_TURN_T[0]+Math.min(1,Math.hypot(dy,dp))*MOB_TURN_T[1],t0=performance.now(),tk=MOB.turnTk=(MOB.turnTk||0)+1;let e0=0;
@@ -287,7 +303,7 @@ function mobFs(){if(MOB.ios||document.fullscreenElement||document.webkitFullscre
   try{const d=document.documentElement,r=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen?d.webkitRequestFullscreen():null;
     const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(e){}};if(r&&r.then)r.then(lock).catch(()=>{});else lock();}catch(e){}}
 /* joka ruutu (main.js frame): näkyvyys, pystyasento, lukitus */
-function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB.close.hidden=true;MOB.rot.hidden=true;}return;}
+function mobTick(){if(!MOB.on){if(MOB.photo)mobPhotoSet(false);if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB.close.hidden=true;MOB.rot.hidden=true;}return;}
   if(!MOB.ui)mobBuild();
   const inGame=typeof started!=='undefined'&&started&&(state==='play'||state==='ui'||state==='paused'||state==='dead');
   const portrait=mobVH()>innerWidth*1.05;
@@ -295,6 +311,7 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
   if(inGame&&portrait&&state==='play'&&!openPanel&&!P.dead){mobReleaseAll();pauseGame();}
   if(state==='play'||state==='ui')locked=true;
   const play=state==='play'&&!P.dead;
+  if(MOB.photo&&(!play||openPanel))mobPhotoSet(false);   // v4.01 kuvaustila päättyy, kun peli ei ole käynnissä (tauko, paneeli, kuolema, pystyasento)
   if(MOB.ui.hidden===play)MOB.ui.hidden=!play;if(!play&&Object.keys(MOB.T).length)mobReleaseAll();
   MOB.close.hidden=!(state==='ui'&&openPanel);if(!MOB.close.hidden){const dr=$('#mbp_drop');if(dr)dr.hidden=!(openPanel==='inv'||openPanel==='chest');}
   if(state==='ui'){const n=performance.now();if(n-(MOB.panT||0)>250){MOB.panT=n;mobPanelFit();if(openPanel==='fish'&&MOB.fbK!==innerWidth+'|'+innerHeight&&typeof fbFit==='function')fbFit();}}

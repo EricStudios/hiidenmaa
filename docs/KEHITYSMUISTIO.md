@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.01, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.02, 12.12.2026)
+
+- **Versio 4.02 – puhelimen kuvaustila** (käyttäjä 12.12.: "Lisää mobiilille peliin ylös Lisää-napista avattava: kuvaustila. Se piilottaa kaikki napit ja HUDin ja tulee näkyviin, kun yrittää painaa sieltä ylhäältä nappien kohdalta, vaikka ei näy mitään. Toggle, joka lähtee helposti pois … vain mobiililla").
+  1. **Lisää › Kuvaustila** (mobile.js `MOB_BTNS` 'photo', kuvake `MOB_ICO.camera`, `mobPhotoSet`): `html.mobPhoto` piilottaa `#hud`in (kaikki lapset), napit, joystickin kuvan, kyykkytähtäimen, kireyskaaren, opastuksen ja vihjeet (`visibility:hidden!important` – asettelu säilyy ja osumat estyvät). Ohje "Kuvaustila · napauta yläreunaa palataksesi" `#mobPhotoTip` häipyy 2,6 s (`MOB_PHOTO_TIP_T`).
+  2. **Poistuminen:** kosketus yläpalkin nappien alueella (`#mobTop`:n suorakulmio + `MOB_PHOTO_R` 24 px) palauttaa näkymän – kosketus EI paina alla olevaa nappia. Päättyy myös itsestään, kun peli ei ole käynnissä (tauko, paneeli, kuolema, pystyasento).
+  3. Kuvaustilassa kameran veto, nipistys ja joystick toimivat; napautus maailmaan ei lyö eikä käytä (`mobTapAct`), pikapalkki ja piilotetut napit eivät reagoi. Painettu nappi vapautetaan siirryttäessä. Tietokone ennallaan (vain `MOB.on`).
+  4. Testattu kosketustapahtumilla (iPhone 13 vaaka): päälle, vihje häviää, maailma/pikapalkki/lyöntinappi eivät reagoi, kameran veto toimii, Reppu-kohdan kosketus palauttaa avaamatta reppua, Reppu toimii heti sen jälkeen, napin vierestä palauttaa, kaukaa ei, tauko lopettaa. Tarkistusrivi 'v4.02 mobiilin kuvaustila'.
 
 - **Versio 4.01 – aloituslogo pienempi kuten käyttäjän kuvassa** (käyttäjä 12.12., iPhone-kuva: logo noin kolmannes näytön leveydestä, "jopa hienompi"; "Muuta hieman pienemmäksi kuten kuvassa").
   1. `#splash #spLogo` leveys `min(760px, 36 vw, 78 vh)` kaikilla laitteilla (ennen tietokone `min(820px, 88 vw)` = 31–62 %, puhelin v3.59 `min(820px, 76 vw, 196 vh)` ≈ 73 %). Mobiilin oma sääntö poistettu – sama koko kaikkialla.
@@ -732,6 +738,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.02 (käyttäjä 12.12.: puhelimen kuvaustila)
+- mobile.js nappi 'photo' (Lisää-rivi), `mobPhotoSet`/`mobPhotoZone`/`MOB_PHOTO_R`/`MOB_PHOTO_TIP_T`, mobTouchStart/mobTapAct/mobTick ehdot; style.css `html.mob.mobPhoto`, `#mobPhotoTip`; tarkistus 'v4.02 mobiilin kuvaustila'.
 
 ### v4.01 (käyttäjä 12.12.: aloituslogo pienempi)
 - style.css `#splash #spLogo` leveys `min(760px,36vw,78vh)` kaikille, `html.mobB`-sääntö poistettu; puhelimen studiosivu: `.spStudioN` min(8,5 vh, 4 vw), `.spAmp`, `.spCopy` min(2,1 vh, 1 vw); tarkistusrivi.

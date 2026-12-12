@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.01';
+:root{--css-v:'4.02';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1482,3 +1482,10 @@ html.mob #progP .lv>b,html.mob #progP .lv .num{white-space:nowrap}
 #jbList .jbRow .jbP svg{width:14px;height:14px}
 #jbList .jbN{font-weight:600}#jbList .jbT{color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 #jbList .jbB,#jbList .jbF{white-space:nowrap}
+
+/* v4.01 käyttäjä: puhelimen kuvaustila (mobile.js mobPhotoSet) – HUD ja napit piiloon; visibility pitää asettelun (yläpalkin paikka mobPhotoZone) ja estää osumat */
+html.mob.mobPhoto #hud,html.mob.mobPhoto #hud *,html.mob.mobPhoto #mobUI .mb,html.mob.mobPhoto #mobUI .mb *,html.mob.mobPhoto #mobJoy,html.mob.mobPhoto #mobJoy *,html.mob.mobPhoto #dropRet,html.mob.mobPhoto #dropRet *,
+html.mob.mobPhoto #fightArc,html.mob.mobPhoto #fightArc *,html.mob.mobPhoto #tut,html.mob.mobPhoto #tut *,html.mob.mobPhoto #tutTip,html.mob.mobPhoto #tutTip *,html.mob.mobPhoto #itemTip,html.mob.mobPhoto #pcHint,html.mob.mobPhoto #ghostIt{visibility:hidden!important}
+#mobPhotoTip{display:none}
+html.mob #mobPhotoTip{display:block;position:fixed;left:50%;top:calc(var(--sat,0px) + 10px);transform:translateX(-50%);z-index:60;pointer-events:none;padding:5px 12px;border-radius:6px;background:rgba(14,12,10,.6);border:1px solid rgba(200,170,110,.35);color:#e8dcc0;font:600 11px/1.3 var(--font-b);white-space:nowrap;opacity:0;transition:opacity .6s ease}
+html.mob #mobPhotoTip.on{opacity:1;transition:opacity .2s ease}
