@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.24 – Poistu sulkee oikeasti sovelluksena
+- Selain sulkee pelin välilehden itse vain, jos välilehdellä ei ole aiempaa historiaa (Uusi välilehti -sivukin lasketaan). Muuten näkyy sulkuruutu.
+- **Asenna sovellukseksi** (sulkuruudun nappi tietokoneella, tai Chromen ⋮-valikko › Asenna sivu sovelluksena): peli aukeaa omaan ikkunaansa, ja Poistu sulkee ikkunan heti tallennuksen jälkeen ilman kyselyä – kuten Ctrl + W.
+- Puhelimessa aloitusnäyttöön lisätty peli (Android) toimii samoin; iPhone ei salli sovelluksen sulkemista sivulta.
+
 ## v4.23 – Poistu sulkee ikkunan, tallennus suljettaessa
 - **Poistu pelistä** (pidä pohjassa 1 s) tallentaa pelin ja sulkee sitten selaimen välilehden/ikkunan, jos selain sallii: peli avattu omaan välilehteen (ei aiempaa selaushistoriaa) tai asennettuna sovelluksena. Selaimen "Poistu sivulta?" -kyselyä ei tule, kun tallennus onnistui.
 - Jos selain ei salli sulkemista, näkyy sulkuruutu: tallennuksen vahvistus, alustan ohje (Ctrl/⌘ + W, välilehtivalikko tai sovelluksen pyyhkäisy pois) ja selitys; koko näyttö ja hiiren lukitus vapautetaan.

@@ -739,6 +739,13 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    // v4.24 käyttäjä: oikea sulkeminen sovelluksena – tietokoneen manifest, asennusnappi sulkuruudussa, F11/K-koko näyttö ei ole "sovellus" (KORJAUKSET 171)
+    ck('v4.24 asennus sovellukseksi: manifest tietokoneella, asennusnappi/ohje sulkuruudussa',(()=>{
+      if(typeof quitInstallHtml!=='function'||!('__inst' in window))return 'quitInstallHtml/__inst';
+      const l=document.querySelector('link[rel=manifest]');if(location.protocol.startsWith('http')&&(!l||l.getAttribute('href')!==(MOB.on?'manifest.webmanifest':'manifest-pc.webmanifest')))return 'manifest '+(l&&l.getAttribute('href'));
+      const r=new XMLHttpRequest();r.open('GET','manifest-pc.webmanifest',false);r.send();let m=null;try{m=JSON.parse(r.responseText);}catch(e){}if(!m||m.display!=='standalone'||m.orientation||!m.icons||m.icons.length<2)return 'manifest-pc';
+      const i0=window.__inst;try{window.__inst={prompt(){}};if(!MOB.on&&!/id="bInstall"/.test(quitInstallHtml()))return 'nappi';window.__inst=null;if(/id="bInstall"/.test(quitInstallHtml()))return 'nappi ilman kehotetta';}finally{window.__inst=i0;}
+      if(!/display-mode: fullscreen/.test(quitStandalone.toString())||!/fullscreenElement/.test(quitStandalone.toString()))return 'F11-koko näyttö';return true;})()===true);
     // v4.23 käyttäjä: Poistu sulkee ikkunan tallennuksen jälkeen (ei beforeunload-kyselyä), tallennus myös muuten suljettaessa/taustalle (KORJAUKSET 170)
     ck('v4.23 Poistu sulkee ikkunan tallennuksen jälkeen, tallennus suljettaessa muuten tai taustalle',(()=>{
       if(typeof unloadSave!=='function'||typeof quitHow!=='function'||!('closing' in QUIT))return 'unloadSave/quitHow/QUIT.closing';
@@ -2139,7 +2146,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('funktiot',typeof mobSlotLong==='function'&&typeof mobArea==='function'&&typeof mobFull==='function'&&typeof mobVibe==='function'&&typeof mobHitTick==='function'&&typeof mobIosWant==='function');
     ck('vakiot',MOB_JOY_ZONE===.30&&MOB_JOY_HOME_T===2000&&MOB_JOY_FOLLOW<.2);
     ck('asetukset',SET_DEF.mobIos==='auto'&&SET_DEF.mobHitVib===true&&SET_PAGES.ctl.includes('mobIos')&&SET_PAGES.snd.includes('mobHitVib'));   // v4.05 tärinät Ääni-sivulle
-    const R=document.documentElement;ck('työpöytä luokat',!['mob','mobB','iosB','mobIos','mobPwa','mobFull'].some(c=>R.classList.contains(c))&&!document.getElementById('mobGate')&&!document.querySelector('link[rel=manifest]'));
+    const R=document.documentElement;ck('työpöytä luokat',!['mob','mobB','iosB','mobIos','mobPwa','mobFull'].some(c=>R.classList.contains(c))&&!document.getElementById('mobGate')&&!document.querySelector('link[rel=manifest][href="manifest.webmanifest"]'));   // v4.24: tietokoneella oma manifest-pc (asennus sovellukseksi), puhelimen manifest ei
     {let v=0;const nv=navigator.vibrate;try{navigator.vibrate=()=>{v++;return true;};MOB.hp0=P.hp;const h=P.hp;P.hp-=20;mobHitTick();P.hp=h;mobHitTick();}finally{navigator.vibrate=nv;}ck('ei tärinää tietokoneella',v===0);}
     const sv=SET.mobile,si=SET.mobIos;
     try{SET.mobile='on';SET.mobIos='on';applyGfx();const A=mobArea();ck('iPhone-korkeus',MOB.ios&&R.classList.contains('mobIos')&&A.Hr<=A.W*.47+1);

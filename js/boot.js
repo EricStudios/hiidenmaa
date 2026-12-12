@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.23';
+window.__BJV='4.24';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -17,7 +17,9 @@ window.__BJV='4.23';
       small=Math.min(screen.width||9999,screen.height||9999)<=820;det=touch&&coarse&&(phoneUA||ipad||small);}catch(e){}
     var m=st.mobile||'auto',on=m==='on'||(m==='auto'&&det),io=st.mobIos||'auto',ios=on&&(io==='on'||(io==='auto'&&/iPhone|iPod/.test(ua)));
     return {on:on,ios:ios};})();
-  if(MB.on&&/^https?:/.test(location.protocol))try{var mf=document.createElement('link');mf.rel='manifest';mf.href='manifest.webmanifest';document.head.appendChild(mf);}catch(e){}   // v3.50 kotinäyttö: koko näyttö + vaaka (Android)
+  if(/^https?:/.test(location.protocol))try{var mf=document.createElement('link');mf.rel='manifest';mf.href=MB.on?'manifest.webmanifest':'manifest-pc.webmanifest';document.head.appendChild(mf);}catch(e){}   /* v3.50 kotinäyttö: koko näyttö + vaaka (Android); v4.24 tietokone: oma manifest (ikkuna, ei suunnan lukitusta) → asennettavissa sovellukseksi, jolloin Poistu sulkee ikkunan */    // v3.50 kotinäyttö: koko näyttö + vaaka (Android)
+  /* v4.24 käyttäjä: sovellukseksi asennus (Chrome/Edge). Kehote talteen; tietokoneella oma nappi sulkuruudussa (main.js quitGame), puhelimessa selaimen oma ilmoitus ennallaan. */
+  window.__inst=null;try{addEventListener('beforeinstallprompt',function(e){if(!MB.on)e.preventDefault();window.__inst=e;});addEventListener('appinstalled',function(){window.__inst=null;});}catch(e){}
   window.__mobB=MB;if(MB.on)document.documentElement.classList.add('mobB');if(MB.ios)document.documentElement.classList.add('iosB');
   /* v3.60 käyttäjä 10.12.: PAKOTETTU VAAKA mobiiliversiossa. Pystyssä (tai iPhonen pystylukituksella) koko sivu piirretään 90° käännettynä, joten peli on aina vaaka-asennossa;
      180° käännös vaihtaa puolta (vaaka-asennossa selain itse, pystylukituksella liikeanturi). Sivu näkee "virtuaalisen" vaakanäkymän: innerWidth/innerHeight vaihtavat paikkaa,
