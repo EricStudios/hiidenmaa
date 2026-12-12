@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.03, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.04, 12.12.2026)
+
+- **Versio 4.04 – äänisäätimet** (käyttäjä 12.12.: "Pelaajan hengästymisääni −20 % … ääniasetuksiin mittari pelaajan suun äänille … ja eläinten äänille oma mittari (eläimet ja oliot kaikki, ei pelaaja)").
+  1. **Hengästys −20 %:** `HENG_V` .64 → .512 (audio.js).
+  2. **Pelaajan suun äänet** -säädin (`SET.voiceVol`, `VOL_KEY.voice`, `VOL_BASE.voice` .8 = sama taso kuin ennen): `plMouth` = ryhmät kipu, moka, f_ihmettely + keho: hengästys, haukkoo henkeä, hytinä, mahakipu, pahoinvointi, kylla, lammin, levannyt. Sydän ja vatsan kurina jäävät Pelaaja-säätimelle. Oma gain-solmu `PLV.gainV`; `plVolApply` päivittää soivat silmukat heti (säädin, applyGfx).
+  3. **Eläimet ja olennot** (entinen Olennot, `creVol`): kaikki olentojen äänet, askeleet ja toiminnot olivat jo tällä säätimellä; nyt myös valas (`mSnd cat:'cre'`, taso ennallaan `WHALE_CRE_K` .7, vedenalainen väylä säilyy). Linnut, sirkat ja puiden humina ovat taustaääniä.
+  4. Testattu selaimessa (oikeat äänet): jako, gain-solmut, 50 % / 0 % suun säädin ei vaikuta muihin, asetussivun rivit. Tarkistusrivi 'v4.04 suun äänten säädin…'.
 
 - **Versio 4.03 – iPhonen vaaka-avauksen harmaa palkki** (käyttäjä 12.12.: "Jos iPhonella avaa valmiiksi vaaka-asennossa, se sovittaa väärin … alhaalla harmaa palkki … pitää avata pystyssä ja kääntää vaakaan … voisiko olla tunnistus … tai palkki 'käännä puhelinta'"; KORJAUKSET 157).
   1. **Vahti** (boot.js `ROT.fit`, `fitCheck`/`fitBurst`): koko luetaan uudelleen 60 ms…4 s latauksen, käännön, pageshow:n, palaamisen ja visualViewportin muutoksen jälkeen sekä 700 ms välein (`FIT_POLL`); muutos → `ROT.apply()` + resize (iOS ei aina lähetä resize-tapahtumaa).
@@ -744,6 +750,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.04 (käyttäjä 12.12.: äänisäätimet)
+- audio.js `HENG_V` .512, `plMouth`/`PL_MOUTH_G`/`PL_MOUTH_KEHO`, `PLV.gainV`, `plVolApply`, `VOL_*.voice`, valas `cat:'cre'` + `WHALE_CRE_K`; settings.js `voiceVol` (SET_DEF, SET_PAGES.snd, rivi, sidonta), Olennot → Eläimet ja olennot; tarkistusrivi.
 
 ### v4.03 (käyttäjä 12.12.: iPhonen vaaka-avaus)
 - boot.js vahti `ROT.fit` (`fitKey`/`fitCheck`/`fitBurst`/`fitBad`/`fitHint`, `FIT_*`), style.css 100 % kangas + `#fitHint`; KORJAUKSET 157; tarkistusrivi.
