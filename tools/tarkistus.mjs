@@ -739,8 +739,26 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.22 rullavalinta: vasen syö/juo/pukee, niitty/koivikko tummempi, lopputekstit +10 %, palaminen näkyy palkissa, mobiilin rakennusesikatselu, valopylväät, osoitin ja HUD',(()=>{
+      if(typeof wheelClick!=='function'||typeof wheelHand!=='function')return 'wheelClick';const so=SET.wheelHotbar,hs=hotSel,s0=inv[0],s1=inv[1],s2=inv[2],ph=P.hunger;
+      SET.wheelHotbar=true;inv[0]={id:'marjat',n:3};inv[1]={id:'nahkavaatteet',n:1};inv[2]={id:'kirves',n:1};P.hunger=40;let r='';
+      hotSel=0;const a=wheelClick();if(!a||!(inv[0]?inv[0].n<3:true)||!(P.hunger>40))r='syönti '+a;
+      hotSel=1;const b=wheelClick();if(!r&&(!b||!inv[1].eq))r='pukeminen';const b2=wheelClick();if(!r&&(!b2||inv[1].eq))r='riisuminen';
+      hotSel=2;if(!r&&wheelClick())r='ase ei saa syödä klikkausta';SET.wheelHotbar=false;hotSel=0;inv[0]={id:'marjat',n:3};if(!r&&wheelClick())r='asetus pois';
+      inv[0]=s0;inv[1]=s1;inv[2]=s2;hotSel=hs;SET.wheelHotbar=so;P.hunger=ph;invDirty=true;updateGear();if(r)return r;
+      const m=spawnMob('kalmo',P.pos.x+30,P.pos.z+30);if(m){m.sunBurn=1;m.sunT=0;m.sunHp0=m.hp;const h0=m.hp;sunBurnAI(m,1);const h1=m.hp;try{stopBurn(m);}catch(e){}const mi=mobs.indexOf(m);if(mi>=0)mobs.splice(mi,1);scene.remove(m.f.g);if(!(h1<h0*.85&&h1>0))return 'palaminen '+h0+'→'+h1;}
+      if(typeof binfoEatClick!=='function'||!(BI_TOUCH_T>0)||!document.getElementById('bMobTip'))return 'mobiilin esikatselu';
+      if(!(FR_EL===42&&FR_HI[0]>0&&FR_POP>0&&FR_NO.sea&&frBioK('meadow')>0&&frBioK('sea')===0))return 'valopylväät arvot';if(!/intersectsSphere/.test(String(fraysTick)))return 'katsesuunta';
+      {const so=SET.forestRays,sg=FR.grove,st=FR.scanT,sv=FR.vis;SET.forestRays=true;camera.updateMatrixWorld(true);const fw=new THREE.Vector3();camera.getWorldDirection(fw);fw.y=0;fw.normalize();
+        const mk=k=>({x:camera.position.x+fw.x*k,z:camera.position.z+fw.z*k,y:P.pos.y,b:'forest',T:[],dm:6});const sd=new THREE.Vector3(.5,.7,.3);
+        FR.scanT=99;FR.grove=mk(-70);FR.vis=1;fraysTick(1/30,sd);const vB=FR.vis;FR.grove=mk(70);FR.vis=0;fraysTick(1/30,sd);const vF=FR.vis;FR.grove=mk(12);FR.vis=0;fraysTick(1/30,sd);const vN=FR.vis;
+        FR.grove=sg;FR.scanT=st;FR.vis=sv;SET.forestRays=so;fraysTick(0,sd);if(!(vB===0&&vF>0&&vF<.5&&vN===1))return 'näkyvyys takana/kaukana/lähellä '+[vB,vF,vN];}
+      if(typeof vcDraw!=='function'||!(UI3D_COST_K>0)||typeof htmlIf!=='function')return 'osoitin/HUD';
+      if(!(MEADOW_COL[1]<.6&&KOIVU_COL[1]<.58&&GRASS_DEF[0][3]<0x9ccf52&&GRASS_DEF[1][3]<0x8cc04a))return 'niityn/koivikon väri';
+      {const css=[...document.styleSheets].flatMap(sh=>{try{return [...sh.cssRules];}catch(e){return [];}}).map(r=>r.cssText).join('\n');if(!/\.enN \{[^}]*15\.4px/.test(css)||!/\.enRoll \{[^}]*572px/.test(css))return 'lopputekstit +10 %';}if(!/htmlIf\(\$\('#clock'\)/.test(String(updateHUD)))return 'kello';
+      return true;})()===true);
     ck('v4.21 valopylväät puuston tiheimpiin kohtiin kaikissa metsäbiomeissa, Aarnimetsässä läpikuultavat',(()=>{const M=frMap();if(M.size<FR_MIN_G)return 'lehtoja '+M.size;const bs=new Set();
-      for(const [,c] of M){if(!FR_BIO[c.b])return 'biomi '+c.b;if(!(c.d>=FR_MIN_T))return 'tiheys '+c.d;bs.add(c.b);}if(bs.size<2)return 'vain yksi biomi '+[...bs];
+      for(const [,c] of M){if(!FR_BIO[c.b]&&!c.any)return 'biomi '+c.b;if(FR_NO[c.b])return 'kielletty biomi '+c.b;if(!(c.d>=FR_MIN_T))return 'tiheys '+c.d;bs.add(c.b);}if(bs.size<2)return 'vain yksi biomi '+[...bs];
       if(typeof frDens!=='function')return 'frDens';return true;})()===true);
     ck('v4.20 metsän valopylväät (koivulehto, aurinko 45° ± 20°, tyyni, High+ ja asetus)',(()=>{if(typeof fraysTick!=='function'||typeof FR!=='object')return 'fraysTick';
       if(!/fraysTick\(dt,sd\)/.test(String(updateEnvironment)))return 'updateEnvironment-kutsu';if(SET_DEF.forestRays!==false)return 'oletus';
@@ -748,7 +766,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       for(const t of ['koivu','kuusi','manty','aarnipuu'])if(!FR_TREE[t]||FR_TREE[t].length!==FR_B)return 'FR_TREE '+t;if(!(FR_BIO.aarni<1&&FR_BIO.forest===1&&FR_BIO.koivu===1&&FR_BIO.kangas===1))return 'FR_BIO';if(!/uFog/.test(FR.mesh?FR.mesh.material.vertexShader:'uFog'))return 'sumu';if(frMap().size<FR_MIN_G)return 'lehtoja '+frMap().size;
       const so=SET.forestRays,wc=weather.cur;SET.forestRays=true;fraysTick(0,new THREE.Vector3(1,1,0));const ka=FR.U&&frCond;
       const el=e=>{FR.U.uSun.value.set(Math.cos(e*Math.PI/180),Math.sin(e*Math.PI/180),0);return frCond();};const dn=FR.day,dN=FR.dayN;FR.dayN=typeof dayN==='number'?dayN:0;FR.day=true;weather.cur='selkea';
-      const w=windState(),ws=w.spd;w.spd=1;const c45=el(45),c24=el(24),c66=el(66),c35=el(35);weather.cur='sade';const cR=el(45);w.spd=8;weather.cur='selkea';const cW=el(45);
+      const w=windState(),ws=w.spd;w.spd=1;const c45=el(42),c24=el(18),c66=el(66),c35=el(32);weather.cur='sade';const cR=el(45);w.spd=8;weather.cur='selkea';const cW=el(45);
       w.spd=ws;weather.cur=wc;FR.day=dn;FR.dayN=dN;SET.forestRays=so;fraysTick(0,new THREE.Vector3(0,1,0));
       if(!ka)return 'FR.U';if(!(c24===0&&c66===0&&cR===0&&cW===0))return 'ehdot '+[c24,c66,cR,cW];if(typeof deckRnd==='number'&&deckRnd<.01&&!(c45>c35&&c35>0))return 'kulma '+c45+'/'+c35;
       if(FR.mesh&&FR.mesh.castShadow)return 'varjo';return true;})()===true);

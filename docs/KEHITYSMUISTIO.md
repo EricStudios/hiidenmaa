@@ -3,7 +3,18 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.21, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.22, 12.12.2026)
+
+- **Versio 4.22 – rullavalinnan klikkaus, palaminen palkissa, mobiilin rakennusesikatselu, valopylväät, sulavampi osoitin** (käyttäjä 12.12.).
+  1. **Rullavalinta** (`SET.wheelHotbar`, input.js `wheelHand`/`wheelClick`): rulla varustaa vain käsiesineet (ase, työkalu, kilpi, soihtu, kala; ennen myös panssarin). Vasen klikkaus valitun pikapaikan muulla esineellä = käyttö: ruoka syödään, juoma juodaan, ammus valitaan, käytettävä esine käytetään (`useSlot`), panssari puetaan / riisutaan (`toggleEquip`). Käsiesineellä ja tyhjällä paikalla tavallinen lyönti. Ei rakennustilassa eikä paneelin auki ollessa. Asetuksen kuvaus päivitetty.
+  2. **Auringossa palava olento** (kalmo, ylimys …): terveys hupenee palkissa tasaisesti `SUN_BURN_T` (5,2 s) aikana nollaan (`m.sunHp0`, `hurtT` → palkki näkyy). Ennen palkki pysyi täynnä ja olento kuoli yhtäkkiä (KORJAUKSET 169). Tavallinen palaminen (`updateBurn`) vähensi jo terveyttä.
+  3. **Mobiili: rakennusosan esikatselu** (buildinfo.js): kortin painallus pohjassa 0,35 s (`BI_TOUCH_T`) → tietoikkuna 3D-kuvineen painetun kortin vastakkaiselle puolelle paneelin sisään (`binfoMobPlace`), kortti korostuu (`.biHold`); irrotus ei valitse osaa (`binfoEatClick`, touchend preventDefault), ikkuna häipyy 1,5 s jälkeen (`BI_TOUCH_KEEP`), uusi kosketus sulkee heti. Lyhyt napautus valitsee kuten ennen. Ohje `#bMobTip` vain puhelimella ("Pidä sormea kortilla: esikatselu ja tiedot."), ikkunan alarivi puhelimella "Pidä sormea kortilla – tiedot".
+  4. **Valopylväät** (forestrays.js): aurinko 42° ± 22° (`FR_EL`/`FR_EL_W`) = noin klo 6.50–10 ja 14–17.10, kirkkaimmillaan noin 7.45 ja 16.15, keskipäivällä (75°) ei säteitä. Sää: selkeä tai puolipilvinen pilvien vähetessä (`FR_WX`, `clr`), tuuli häviää vasta 4,8 m/s (`FR_WIND` – selkeän sään tuuli 1–4 m/s sallitaan). 50 % päivistä (`FR_DAY_P`). Lehdot: tiheät metsät aina + 30 % muista ruuduista, joissa puita (`FR_ANY_P`, myös niitty/suo/tunturi/vuoret/ranta, läpinäkyvyys `FR_BIO_ANY` .8; ei meri/nummi/huippu/rakka `FR_NO`). Vain maan tasolla (`FR_HI` 14–30 m lehdon maanpinnan yläpuolella häviää). **Katseen suunta:** lehto näkökartion ulkopuolella → ei piirretä (`FR.vis` 0); näkyviin palatessa yli 25 m päässä (`FR_POP`) häivytys esiin `FR_VIS_IN`, lähellä heti. Kaukohäivytys 45–80 m, aktivointi 100 m (`FR_NEAR`).
+  5. **Osoitin sulavammaksi:** `vcDraw` kirjoittaa sijainnin kerran ruudunpäivityksessä (ennen joka hiiritapahtumassa, jopa 1000/s); paneelin takana 3D-kuvan väli kasvaa osoitinta liikutettaessa piirron hinnan mukaan (`ui3dCost` × `UI3D_COST_K` 6, enintään `UI3D_GAP_MAX` 250 ms; kevyellä koneella ennallaan 15/s).
+  6. **Optimointi:** HUD-tekstit (#status, #clock, #prompt) ja olentojen palkit kirjoitetaan DOMiin vain muuttuessaan (`htmlIf`/`styIf` ui.js) – ennen 10/s uusi innerHTML ja joka ruutu tyylit → turhaa asettelua (myös mobiilin MutationObserver `mobFix` ajoi turhaan).
+  7. **Niitty ja koivikko ~13 % tummemmat ja vihreämmät** (käyttäjä: vaaleimmat vihreät alueet tummemmiksi, 2 vaihetta, sitten sävy vihreämmäksi samalla kirkkaudella): maa `MEADOW_COL` [.33,.53,.20] (2. vaihe .37/.52/.21, 1. .40/.56/.225, alkup. .43/.6/.24) ja `KOIVU_COL` [.31,.515,.21] (2. .35/.505/.22, 1. .375/.54/.235, alkup. .4/.58/.25) render.js `terrCol`; heinätupsut `GRASS_DEF` niitty 0x305c1d→0x7ab444 (alkup. 0x3d6a22→0x9ccf52), koivikko 0x2d5820→0x6ea83e (alkup. 0x3a6624→0x8cc04a). Mitattu kuvasta (Ultra + kaikki Extra): niitty (154,208,79) → (133,181,69) → vihreämpi (119,184,66), koivikko (87,127,55) → (77,113,50) → (70,114,48).
+  8. **Lopputekstit +10 %**: kaikkien `#endS`-tekstien `font-size` ×1,1 (px- ja vh-arvot, myös clamp-rajat), palsta `.enRoll` 520 → 572 px / 36 → 39,6 vw (rivitys ennallaan).
+  Tarkistusrivit v4.22 (+ v4.20/v4.21 päivitetty); full157 MAPS=0,3 virheetön.
 
 - **Versio 4.21 – valopylväät puuston tiheimpiin kohtiin** (käyttäjä 12.12.: "paikkoihin jossa puita luonnostaan tiheästi, myös Aarnimetsään mutta tosi läpinäkyvinä").
   1. **Lehdot tiheyden mukaan kaikissa metsäbiomeissa** (`FR_BIO`: koivulehto, korpimetsä, jäkäläkangas, Aarnimetsä): `frMap` arvioi joka 80 m ruudusta 8 pistettä (`FR_TRY`), tiheys `frDens` = puut 14 m säteellä (`FR_DR`, aarnipuu ×4 `FR_TW`); lehto, jos ruudun tihein kohta ≥ 1,35 × saman biomin pisteiden keskiarvo (`FR_DENSE`). Ei enää satunnaista ruutuvalintaa (`FR_CELL_P` pois). Kartat 0–5: 9–21 lehtoa, laskenta kerran 3–22 ms.
@@ -860,6 +871,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.22 (käyttäjä 12.12.: rullaklikkaus, palaminen palkissa, mobiilin esikatselu, valopylväät, osoitin)
+- render.js `MEADOW_COL`/`KOIVU_COL`, resources.js `GRASS_DEF` (niitty, koivikko); style.css `#endS` fonttikoot ×1,1 + `.enRoll` leveys;
+- input.js `wheelHand`/`wheelClick`/`vcDraw`; ai.js `SUN_BURN_T`, `m.sunHp0`; buildinfo.js `BI_TOUCH_T`/`BI_TOUCH_KEEP`/`binfoMobPlace`/`binfoEatClick`; index.html `#bMobTip`; css `.biHold`; forestrays.js `FR_EL` 42/`FR_EL_W` 22, `FR_WIND` [4.8,3.8], `FR_WX`, `FR_ANY_P`/`FR_BIO_ANY`/`FR_NO`/`frBioK`, `FR_HI`, `FR_POP`/`FR_VIS_IN`/`FR.vis`, `FR_NEAR` 100; main.js `ui3dCost`/`UI3D_COST_K`/`UI3D_GAP_MAX`; ui.js `htmlIf`/`styIf`; KORJAUKSET 169; tarkistusrivi v4.22.
+- Ideajono: sama katsesuunnan häivytys muille kaukaisille yksityiskohdille (vaatii materiaalikohtaisen läpinäkyvyyden – tutkittava suorituskyky ensin).
 
 ### v4.21 (käyttäjä 12.12.: valopylväät tiheimpiin kohtiin, myös Aarnimetsä)
 - forestrays.js `frDens`, `frMap` (tiheys), `FR_BIO`/`FR_TW`/`FR_DR`/`FR_DENSE`, `FR_TREE` manty + aarnipuu, `uFog`, `G.dm`/`G.b`; tarkistusrivi v4.21.

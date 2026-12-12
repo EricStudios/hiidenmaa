@@ -124,15 +124,17 @@ const GRASS_BIOMES=['meadow','koivu','forest','suo','kangas','aarni','moor','tun
 const TSOFT=new Uint8Array(HN*HN),TBLEND_HARD=new Set(['mountain','rakka','peak','sea']);
 const terrSoft=(b,h,sl)=>TBLEND_HARD.has(b)||h>33||sl>.75?0:1;
 // v2.63 maaston väri pisteessä (sama kaava kärjille ja tiheämmälle väritykselle TFINE)
+/* v4.22 käyttäjä: niityn ja koivikon (kartan vaaleimmat vihreät) maa noin 13 % tummempi (kaksi pyyntöä); heinänkärjet samoin (GRASS_DEF resources.js) */
+const MEADOW_COL=[.33,.53,.20],KOIVU_COL=[.31,.515,.21];   // 3. vihreämpi sävy, sama kirkkaus (2.: .37/.52/.21 ja .35/.505/.22; 1.: .40/.56/.225 ja .375/.54/.235)
 function terrCol(x,z,h,slope,b){b=b||biomeAt(x,z,h);let c;
     const n=(vnoise(x*.35,z*.35)-.5)*.1+(vnoise(x*.05,z*.05)-.5)*.08;
     if(b==='sea')c=[.42,.38,.28];
     else if(b==='beach')c=[.78,.7,.5];
-    else if(b==='meadow')c=[.43+n,.6+n,.24];
+    else if(b==='meadow')c=[MEADOW_COL[0]+n,MEADOW_COL[1]+n,MEADOW_COL[2]];   // v4.22 käyttäjä: vaaleimmat vihreät hieman tummemmiksi (ennen .43/.6/.24)
     else if(b==='forest')c=[.25+n,.42+n,.17];
     else if(b==='aarni')c=[.15+n*.6,.25+n*.6,.12];
     else if(b==='moor')c=[.36+n,.32+n,.3+n*.5];
-    else if(b==='koivu')c=[.4+n,.58+n,.25];                                            // v0.82 uudet biomit
+    else if(b==='koivu')c=[KOIVU_COL[0]+n,KOIVU_COL[1]+n,KOIVU_COL[2]];   // v4.22 (ennen .4/.58/.25)                                            // v0.82 uudet biomit
     else if(b==='suo'){const w=vnoise(x*.22+5,z*.22-3);c=w>.6?[.17+n*.5,.2+n*.5,.13]:[.29+n,.33+n,.16];}  // mättäät + märät painanteet
     else if(b==='kangas')c=[.5+n,.53+n,.41+n*.5];                                        // vaalea jäkälä
     else if(b==='tunturi')c=[.44+n,.42+n,.27+n*.5];                                     // ruskehtava varvikko

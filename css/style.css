@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.21';
+:root{--css-v:'4.22';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1424,28 +1424,28 @@ html.mob #mapP .legend{font-size:13.8px;margin-top:5px}
 #endS .enPh::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6))}
 #endS .enFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #endS .enVig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 72% at 50% 50%,transparent 35%,rgba(0,0,0,.8) 100%)}
-#endS .enRoll{position:absolute;left:50%;top:0;width:min(520px,calc(var(--vw,1vw)*36));text-align:center;will-change:transform;text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9);line-height:1.5}   /* v3.61 käyttäjä: pieni keskitetty teksti, isot välit */
+#endS .enRoll{position:absolute;left:50%;top:0;width:min(572px,calc(var(--vw,1vw)*39.6));text-align:center;will-change:transform;text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9);line-height:1.5}   /* v3.61 käyttäjä: pieni keskitetty teksti, isot välit */
 #endS .enLogoS{display:block;width:min(240px,calc(var(--vw,1vw)*20));height:auto;margin:0 auto;filter:grayscale(1) drop-shadow(0 4px 10px rgba(0,0,0,.9))}
-#endS .enPre{margin-top:10px;font-family:var(--font-ch);font-weight:600;font-size:min(11px,calc(var(--vh,1vh)*2.2));letter-spacing:.24em;text-transform:uppercase;color:#9a9a9a}
+#endS .enPre{margin-top:10px;font-family:var(--font-ch);font-weight:600;font-size:min(12.1px,calc(var(--vh,1vh)*2.42));letter-spacing:.24em;text-transform:uppercase;color:#9a9a9a}
 #endS .enSec{margin-top:min(270px,calc(var(--vh,1vh)*42))}   /* v3.62 käyttäjä: osastojen välit roolivälien mukaan (n. 12 riviä) */
-#endS .enH{font-family:var(--font-ch);font-size:clamp(13px,calc(var(--vh,1vh)*3.1),16px);font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#f2f2f2;margin-bottom:min(48px,calc(var(--vh,1vh)*7.5))}
+#endS .enH{font-family:var(--font-ch);font-size:clamp(14.3px,calc(var(--vh,1vh)*3.41),17.6px);font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#f2f2f2;margin-bottom:min(48px,calc(var(--vh,1vh)*7.5))}
 #endS .enG{margin-top:min(84px,calc(var(--vh,1vh)*13))}   /* v3.62–v3.63 käyttäjä: ryhmien väliin n. 4 riviä */
 #endS .enH+.enG{margin-top:0}
 #endS .enR{margin-top:min(17px,calc(var(--vh,1vh)*2.7))}   /* v3.63 saman ryhmän tehtävät vierekkäin (n. 1 rivi) */
 #endS .enR:not(:has(.enRole)){margin-top:min(8px,calc(var(--vh,1vh)*1.3))}   /* nimilistan jatko (Testaajat) */
 #endS .enG>.enR:first-child{margin-top:0}
-#endS .enRole{font-family:var(--font-ch);font-weight:600;font-size:clamp(9px,calc(var(--vh,1vh)*2.1),10.5px);letter-spacing:.16em;text-transform:uppercase;color:#8e8e8e;margin-bottom:3px}
+#endS .enRole{font-family:var(--font-ch);font-weight:600;font-size:clamp(9.9px,calc(var(--vh,1vh)*2.31),11.55px);letter-spacing:.16em;text-transform:uppercase;color:#8e8e8e;margin-bottom:3px}
 #endS bdi{unicode-bidi:isolate}
-#endS .enN{font-size:clamp(11.5px,calc(var(--vh,1vh)*2.7),14px);font-weight:500;letter-spacing:.02em;color:#e2e2e2}
-#endS .enN.big{font-family:var(--font-ch);font-size:clamp(13px,calc(var(--vh,1vh)*3.1),16px);font-weight:800;letter-spacing:.08em;color:#fff}
+#endS .enN{font-size:clamp(12.65px,calc(var(--vh,1vh)*2.97),15.4px);font-weight:500;letter-spacing:.02em;color:#e2e2e2}
+#endS .enN.big{font-family:var(--font-ch);font-size:clamp(14.3px,calc(var(--vh,1vh)*3.41),17.6px);font-weight:800;letter-spacing:.08em;color:#fff}
 #endS .enPy{font-size:.86em;color:#9a9a9a}
-#endS .enSm{margin-top:min(26px,calc(var(--vh,1vh)*4));font-size:min(11px,calc(var(--vh,1vh)*2.2));color:#8c8c8c;font-style:italic}
-#endS .enCopy{margin-top:min(64px,calc(var(--vh,1vh)*9));font-family:var(--font-ch);font-size:min(11px,calc(var(--vh,1vh)*2.2));color:#8a8a8a;letter-spacing:.1em}   /* v3.69 kiitosten alla, pysähtyy ruutuun */
-#endS .enCopyS{margin-top:min(9px,calc(var(--vh,1vh)*1.4));font-family:var(--font-cr);font-size:min(10.5px,calc(var(--vh,1vh)*2.05));letter-spacing:.02em;line-height:1.45;color:#767676}
-#endS .enIntro{margin:min(90px,calc(var(--vh,1vh)*14)) auto 0;max-width:94%;font-size:clamp(11.5px,calc(var(--vh,1vh)*2.7),14px);font-style:italic;line-height:1.75;color:#cfcfcf}   /* v3.69 alkukappale */
+#endS .enSm{margin-top:min(26px,calc(var(--vh,1vh)*4));font-size:min(12.1px,calc(var(--vh,1vh)*2.42));color:#8c8c8c;font-style:italic}
+#endS .enCopy{margin-top:min(64px,calc(var(--vh,1vh)*9));font-family:var(--font-ch);font-size:min(12.1px,calc(var(--vh,1vh)*2.42));color:#8a8a8a;letter-spacing:.1em}   /* v3.69 kiitosten alla, pysähtyy ruutuun */
+#endS .enCopyS{margin-top:min(9px,calc(var(--vh,1vh)*1.4));font-family:var(--font-cr);font-size:min(11.55px,calc(var(--vh,1vh)*2.255));letter-spacing:.02em;line-height:1.45;color:#767676}
+#endS .enIntro{margin:min(90px,calc(var(--vh,1vh)*14)) auto 0;max-width:94%;font-size:clamp(12.65px,calc(var(--vh,1vh)*2.97),15.4px);font-style:italic;line-height:1.75;color:#cfcfcf}   /* v3.69 alkukappale */
 #endS .enAb{font-size:.92em;letter-spacing:.06em;text-transform:none;color:#6f6f6f}   /* v3.69 tehtävän lyhenne */
-#endS .enFin .enH{font-size:min(16px,calc(var(--vh,1vh)*3.1));color:#d0d0d0}
-#endS .enN.fin{font-family:var(--font-d);font-size:min(34px,calc(var(--vh,1vh)*6.5));color:#fff;line-height:1.25;text-shadow:0 0 24px rgba(255,255,255,.4),0 3px 14px #000}
+#endS .enFin .enH{font-size:min(17.6px,calc(var(--vh,1vh)*3.41));color:#d0d0d0}
+#endS .enN.fin{font-family:var(--font-d);font-size:min(37.4px,calc(var(--vh,1vh)*7.15));color:#fff;line-height:1.25;text-shadow:0 0 24px rgba(255,255,255,.4),0 3px 14px #000}
 #endS .enLogo{position:absolute;left:50%;top:50%;width:min(820px,calc(var(--vw,1vw)*80));height:auto;opacity:0;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,140,50,.12));will-change:opacity,transform;backface-visibility:hidden}
 /* v3.70 Kalmanvartijan kuolema: maailma sokaistuu valkoiseksi ja palautuu 15 s:ssa (ending.js END_WH) – HUDin yllä, lopputekstien alla, ei estä hiirtä */
 #endWhite{position:fixed;inset:0;z-index:9300;background:#fffdf6;opacity:0;pointer-events:none}
@@ -1510,3 +1510,8 @@ html.fitFix{background:#000}
 #settings .jbOff small{display:block;margin-top:3px;font:italic 400 13px var(--font-b);color:#bfae8c;letter-spacing:.02em}
 html.mob #ammoT{bottom:calc(126px + var(--sab,env(safe-area-inset-bottom,0px)))}   /* v4.10 KORJAUKSET 162: puhelimella esinenimi (#hotName) on palkkien yllä → nuoliteksti sen yläpuolelle, ei päällekkäin */
 html.mob #fishHud{bottom:calc(132px + var(--sab,env(safe-area-inset-bottom,0px)))}   /* v4.10 sama: kalastuksen tila esinenimen yläpuolelle */
+
+/* v4.22 mobiili: rakennuskortin painallus pohjassa näyttää tietoikkunan (buildinfo.js) – ohje vain puhelimella */
+#bMobTip{display:none} html.mob #bMobTip{display:block;margin:0 0 8px;font-size:12px;color:#e8c27a}
+html.mob #buildCards .card.biHold{outline:2px solid #e8a44a;outline-offset:-2px}
+/* v4.22 käyttäjä: lopputekstien kaikki tekstit +10 % (font-size-arvot ×1,1 yllä, palsta 520 → 572 px / 36 → 39,6 vw) */

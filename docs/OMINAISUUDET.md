@@ -900,6 +900,15 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.22 – rullaklikkaus, palaminen palkissa, mobiilin esikatselu, valopylväät
+- **Hiiren rulla vaihtaa pikapaikkaa** -asetuksella vasen klikkaus käyttää valitun pikapaikan esineen: ruoka syödään, juoma juodaan, nuolet valitaan, panssari puetaan tai riisutaan. Aseella, työkalulla ja tyhjällä paikalla klikkaus lyö kuten ennen. Rulla ottaa käteen vain käsiesineet (ei enää panssaria ohi rullatessa).
+- Auringossa palavan olennon terveyspalkki hupenee nyt tasaisesti nollaan noin 5 sekunnissa (ennen palkki pysyi täynnä ja olento kuoli yhtäkkiä).
+- Puhelimella: pidä sormea rakennusvalikon kortilla, niin osan 3D-esikatselu ja tiedot avautuvat kortin viereen. Irrotus ei valitse osaa, ja ikkuna häipyy hetken päästä. Lyhyt napautus valitsee osan kuten ennen. Valikossa on tästä lyhyt ohje (vain puhelimella).
+- Metsän valopylväät näkyvät aamupäivällä noin klo 7–10 ja iltapäivällä noin klo 14–17 (kirkkaimmillaan noin klo 8 ja 16), eivät keskipäivällä. Ne syntyvät noin puolena päivistä kirkkaalla säällä, tavallisesti tiheisiin metsiin mutta joskus muuallekin, missä on puita. Säteet näkyvät vain maan tasolta, eikä niitä piirretä, kun selkä on niitä kohti. Kauempana olevat häivytetään esiin, kun ne tulevat näkyviin.
+- Niityn ja koivikon maa ja heinä ovat tummemman (noin 13 %) ja puhtaamman vihreitä (vähemmän kellertäviä): kartan vaaleimmat vihreät alueet eivät enää näytä niin kirkkailta.
+- Lopputekstien kaikki tekstit ovat 10 % suurempia.
+- Repun ja muiden valikkojen osoitin liikkuu sulavammin raskaalla koneella. Valikkojen tekstit ja olentojen palkit päivittyvät vain muuttuessaan, mikä vähentää kuormaa.
+
 ## v4.21 – valopylväät tiheimpiin metsiin
 - Metsän valopylväät syntyvät nyt kohtiin, joissa puita kasvaa luonnostaan tiheimmin: koivulehdoissa, korpimetsissä, jäkäläkankaiden männiköissä ja Aarnimetsässä. Kartalla on noin 9–21 tällaista kohtaa.
 - Myös männyt ja aarnipuut valaistuvat: männyissä valo tulee latvuksen reunoilta, aarnipuissa oksakerrosten väleistä leveämpinä säteinä.
