@@ -739,7 +739,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
-    // v4.24 käyttäjä: oikea sulkeminen sovelluksena – tietokoneen manifest, asennusnappi sulkuruudussa, F11/K-koko näyttö ei ole "sovellus" (KORJAUKSET 171)
+    // v4.24 käyttäjä: oikea sulkeminen sovelluksena – tietokoneen manifest, asennusnappi sulkuruudussa, F11-koko näyttö ei ole "sovellus" (KORJAUKSET 171)
     ck('v4.24 asennus sovellukseksi: manifest tietokoneella, asennusnappi/ohje sulkuruudussa',(()=>{
       if(typeof quitInstallHtml!=='function'||!('__inst' in window))return 'quitInstallHtml/__inst';
       const l=document.querySelector('link[rel=manifest]');if(location.protocol.startsWith('http')&&(!l||l.getAttribute('href')!==(MOB.on?'manifest.webmanifest':'manifest-pc.webmanifest')))return 'manifest '+(l&&l.getAttribute('href'));
