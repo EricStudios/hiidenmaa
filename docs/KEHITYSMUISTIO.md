@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.11, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.12, 12.12.2026)
+
+- **Versio 4.12 – nuolen pääosuman tärinä** (käyttäjä 12.12.): mobile.js `RUMBLE.head` [20,45,26] (terävä kaksoisnykäys, iso-luokka: ei katkea kevyistä); state.js `updateProjs` pääosuma `hit=2` → `rumble('head',1)`, tavallinen osuma ennallaan `rumble('hit',.8)`. Android; iPhonen Safari ei tue tärinää (`navigator.vibrate` puuttuu).
 
 - **Versio 4.11 – loiskahdus +20 %, musiikkilistan teksti** (käyttäjä 12.12.).
   1. fishphys.js `FP_SPLASH_V` 1 → 1,2: heiton loiskahdus (`fpSplash`, koho ja viehe) 20 % kovempi. Muut loiskahdukset (kalan vapautus, väsytys) ennallaan.
@@ -799,6 +801,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.12 (käyttäjä 12.12.: pääosuman tärinä)
+- mobile.js `RUMBLE.head`; state.js pääosuma `hit=2`; tarkistusrivi.
 
 ### v4.11 (käyttäjä 12.12.: loiskahdus, musiikkilistan teksti)
 - fishphys.js `FP_SPLASH_V` 1,2; settings.js `.jbOff` teksti; tarkistusrivi.
