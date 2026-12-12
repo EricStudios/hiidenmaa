@@ -125,7 +125,7 @@ const TSOFT=new Uint8Array(HN*HN),TBLEND_HARD=new Set(['mountain','rakka','peak'
 const terrSoft=(b,h,sl)=>TBLEND_HARD.has(b)||h>33||sl>.75?0:1;
 // v2.63 maaston väri pisteessä (sama kaava kärjille ja tiheämmälle väritykselle TFINE)
 /* v4.22 käyttäjä: niityn ja koivikon (kartan vaaleimmat vihreät) maa noin 13 % tummempi (kaksi pyyntöä); heinänkärjet samoin (GRASS_DEF resources.js) */
-const MEADOW_COL=[.37,.52,.21],KOIVU_COL=[.35,.505,.22];   // 2. tummennus (1.: .40/.56/.225 ja .375/.54/.235)
+const MEADOW_COL=[.33,.53,.20],KOIVU_COL=[.31,.515,.21];   // 3. vihreämpi sävy, sama kirkkaus (2.: .37/.52/.21 ja .35/.505/.22; 1.: .40/.56/.225 ja .375/.54/.235)
 function terrCol(x,z,h,slope,b){b=b||biomeAt(x,z,h);let c;
     const n=(vnoise(x*.35,z*.35)-.5)*.1+(vnoise(x*.05,z*.05)-.5)*.08;
     if(b==='sea')c=[.42,.38,.28];

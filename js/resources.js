@@ -464,7 +464,7 @@ function nightId(){return dayN-(dayT<.5?1:0);}
 // lista rakennetaan uudelleen, kun pelaaja on liikkunut 6 m. Asetus SET.grass: 0 pois, 1 normaali (32 m, väli 1,15 m), 2 täysi (44 m, 0,72 m).
 // Heilunta: sama tuuli kuin puilla (SWAY.uWind/uWDir/uLean): kallistus tuulen suuntaan (korren korkeuden neliönä) + edestakainen heilunta.
 //                     tiheys pituus  väri (tyvi → kärki); v4.22 niitty ja koivikko ~13 % tummemmat (ennen 0x3d6a22/0x9ccf52, 0x3a6624/0x8cc04a)
-const GRASS_DEF=[[1,1,0x355c1d,0x86b347],[.9,.95,0x325820,0x7aa740],[.5,.8,0x2c4e1e,0x6e9a3a],[.75,1.35,0x40502a,0x9aa060],[.35,.55,0x5a6a3a,0xb8c08a],
+const GRASS_DEF=[[1,1,0x305c1d,0x7ab444],[.9,.95,0x2d5820,0x6ea83e],[.5,.8,0x2c4e1e,0x6e9a3a],[.75,1.35,0x40502a,0x9aa060],[.35,.55,0x5a6a3a,0xb8c08a],
   [.2,.9,0x1f3a1c,0x4f7a34],[.3,.75,0x4a4436,0x8a7f60],[.55,.55,0x5a5a30,0xa09a58],[.08,.5,0x5a5a3a,0x9a9a70],[.15,.6,0x50583a,0x8a9060],[.1,.8,0x8a8a5a,0xd0c890]];
 let grassC={x:1e9,z:1e9},grassIM=null;const GRASS_FADE_W=8;
 const GRASS_MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.5,depthWrite:false});   // v1.02 läpikuultava, kevyt
