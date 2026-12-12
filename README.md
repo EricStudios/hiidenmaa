@@ -22,10 +22,10 @@ Kaada puut, rakenna suoja ennen pimeää, tao ensimmäinen aseesi ja ota saari t
 Mitä kauemmas uskallat, sitä vanhempia salaisuuksia maa paljastaa.
 
 <p align="center">
-  <img src="docs/kuvat/hakkuu.jpg" width="49%" alt="Puunhakkuuta aamuauringossa">
-  <img src="docs/kuvat/rakennus.jpg" width="49%" alt="Oma mökki nousee illan valossa">
-  <img src="docs/kuvat/taistelu.jpg" width="49%" alt="Sudet hyökkäävät hämärässä">
-  <img src="docs/kuvat/ilta.jpg" width="49%" alt="Nuotio tähtitaivaan alla">
+  <img src="docs/kuvat/iltasateet.jpg" width="49%" alt="Ilta-aurinko siivilöityy koivikon läpi">
+  <img src="docs/kuvat/mokki.jpg" width="49%" alt="Oma hirsimökki järven rannalla">
+  <img src="docs/kuvat/taistelu.jpg" width="49%" alt="Susi hyökkää, miekka ja kilpi valmiina">
+  <img src="docs/kuvat/nuotio.jpg" width="49%" alt="Nuotio yöllisessä metsässä">
 </p>
 
 ## Mitä saarella odottaa
@@ -41,15 +41,15 @@ Mitä kauemmas uskallat, sitä vanhempia salaisuuksia maa paljastaa.
 - **Joka kerta eri saari** – kuusi karttaa ja arvottu maailma. Pelaa omaan tahtiisi: kuusi tallennuspaikkaa ja automaattinen tallennus.
 
 <p align="center">
-  <img src="docs/kuvat/vista.jpg" width="100%" alt="Ilta-aurinko tunturin yllä">
+  <img src="docs/kuvat/saari.jpg" width="100%" alt="Hiidenmaan saari pilvien takaa">
 </p>
 
 ## Näin pääset pelaamaan
 
 1. Avaa **[ericstudios.github.io/hiidenmaa](https://ericstudios.github.io/hiidenmaa/)** – ei latauksia eikä rekisteröitymistä.
 2. Valitse **Aloita seikkailu**. Peli tallentuu automaattisesti selaimeen.
-3. Haluatko pelin omaan ikkunaansa? Chromessa ja Edgessä: **⋮-valikko › Asenna sivu sovelluksena**.
-   Puhelimessa: **Lisää aloitusnäyttöön**.
+3. Haluatko pelin omaan ikkunaansa? Chromessa ja Edgessä peli asentuu sovellukseksi selaimen valikosta
+   tai pelin **Poistu**-ruudusta. Puhelimessa valitse selaimen valikosta **Lisää aloitusnäyttöön**.
 
 **Suositus:** ajantasainen Chrome, Edge, Firefox tai Safari. Grafiikka säätyy automaattisesti laitteen mukaan,
 ja asetuksista löytyy tasot kevyestä Ultraan.

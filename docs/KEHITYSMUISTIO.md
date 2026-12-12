@@ -5,6 +5,8 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v4.24, 12.12.2026)
 
+- **Repon etusivu = pelistudion julkaisusivu** (käyttäjä 12.12., ei versionnostoa): `README.md` (pääkuva + Pelaa nyt -nappi pelin linkkinä, pitch, ominaisuudet, kuvat, aloitus, ohjaus, ©). Kuvat `docs/kuvat/` (Ultra + Extra, ei pomoja/ulottuvuuksia = ei juonipaljastuksia). **Ei mainintoja muista peleistä.** Repon About (kuvaus, kotisivu, aiheet) vaihdetaan GitHubin asetuksista käsin – pilvisession välityspalvelin estää asetusten kirjoituksen. Kuvien kuvausskriptit ovat session tilapäisiä (kamera ohitetaan `renderer.render`- ja `drawRays`-kääreellä, UI piiloon).
+
 - **Versio 4.24 – Poistu sulkee oikeasti: peli sovellukseksi** (käyttäjä 12.12.: "ei se ees sulkenu mitään … eikö voi tehä niin että oikeasti sulkeutuu, esim tab chromessa menee kiinni sama kun Ctrl W ilman varmistusta").
   1. **Selaimen raja:** Chrome sulkee `window.close()`lla vain välilehden, jonka historiassa on yksi sivu tai jonka skripti avasi. Uusi välilehti -sivu lasketaan historiaksi, joten tavallisesti avattu peli ei voi sulkea välilehteään (Ctrl+W on selaimen komento, sivulle ei ole vastaavaa). Peli ei itse lisää historiaa (tarkistettu: ei pushState/hash/iframe).
   2. **Ratkaisu – asennus sovellukseksi** (oma ikkuna, ei historiaa → Poistu sulkee ikkunan heti tallennuksen jälkeen, ei kyselyä): tietokoneelle oma `manifest-pc.webmanifest` (display standalone, ei suunnan lukitusta; boot.js lisää sen https:llä, puhelimelle ennallaan `manifest.webmanifest`). Chromen asennettavuus tarkistettu (`Page.getInstallabilityErrors` tyhjä, palvelutyöntekijää ei tarvita).
