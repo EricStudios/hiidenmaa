@@ -900,6 +900,13 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.07 – saumattomat silmukat ja muuta
+- Kaikki toistuvat äänet (tuuli, myrsky, sade, ukkonen, ulottuvuuksien tunnelmat, aallot, nuotion palaminen …) jatkuvat saumattomasti: sauma liukuu 0,3–4 s ristihäivytyksellä, ei naksahdusta eikä tason hyppäystä. Sää voimistuu ja hiipuu 5 s, puiden humina 7–8 s.
+- Suolla kävelyn askeleet hiipuvat pehmeästi (eivät katkea kesken).
+- Puhelin: joystick reunaan asti = kävely. Juoksu alkaa, kun vedät sormen selvästi renkaan yli (joystick lähtee liikkumaan sormen perässä), ja loppuu, kun palaat kohti keskustaa.
+- Asetukset › Äänet ja musiikki: jokaisen säätimen alla esimerkkejä äänistä (esim. hengitys, karhun karjaisu).
+- Aloitusjakson ohitusteksti himmeämpi ja pienempi; puhelimella "Napauta ohittaaksesi".
+
 ## v4.06 – iPhonen kotinäyttö
 - Kotinäytöltä avattuna peli täyttää aina koko näytön (ei palkkia alareunaan), myös pystylukituksella.
 - Liikeanturin lupa ("Motion and Orientation") kysytään vain kerran; sitä tarvitaan vain, jotta näkymä kääntyy toisin päin, kun puhelimen kääntää ympäri pystylukituksella. Peruttua ei kysytä uudelleen. Asetukset › Ohjaus › **Liikeanturi (180° kääntö)**.
@@ -1025,7 +1032,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 ## v3.49 – mobiiliversio (js/mobile.js)
 - **Päälle:** automaattisesti puhelimella/tabletilla (`mobDetect`: kosketus + karkea osoitin + puhelin-UA, iPad tai lyhyt sivu ≤ 820 px), käsin Asetukset › Ohjaus › Mobiiliversio
   (Automaattinen / Päällä / Pois). Tietokoneella ulkoasu ja ohjaus täsmälleen ennallaan.
-- **Liikkuminen:** vasemman puolen kosketus luo joystickin kosketuskohtaan (säde 54 px); yli 92 % taivutus = juoksu. Liike on analoginen (vino suunta toimii), nopeudet ja fysiikka samat kuin näppäimillä.
+- **Liikkuminen:** vasemman puolen kosketus luo joystickin kosketuskohtaan (säde 54 px); v4.07: juoksu vasta, kun sormi on 12 px renkaan ulkopuolella (pohja seuraa), täysi taivutus = kävely. Liike on analoginen (vino suunta toimii), nopeudet ja fysiikka samat kuin näppäimillä.
 - **Kamera:** oikean puolen veto mistä tahansa (ei napista) kääntää; kaksi sormea = zoom (korvaa hiiren rullan).
 - **Napautus pelinäkymään** (alle 0,35 s, alle 12 px liike): kääntyy napautettuun kohteeseen ja käyttää sitä (arkku, ovi, poiminta, työpiste) tai lyö/rakentaa kuten hiiren vasen. Asetus "Napautus kohteeseen".
 - **Päätoiminnot oikealla alhaalla:** Lyö (iso, symboli ja nimi aseen mukaan), Hyppy, Käytä, Toinen (Torju kilvellä, Valitse vasaralla, Syö kalalla, Polku lapiolla), Juoksu ja Kyykky (päälle/pois, hehkuu päällä).

@@ -3,7 +3,17 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.06, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.07, 12.12.2026)
+
+- **Versio 4.07 – saumattomat silmukat, suoaskeleet, joystickin juoksu, ääniesimerkit, ohitusteksti** (käyttäjä 12.12.; KORJAUKSET 159).
+  1. **Silmukat (kaikki):** audio.js `loopBake(B,X)`/`loopSrc` – sauma ristihäivytetään puretusta äänestä tasateholla (loppu X s → alku), silmukka = koko puskuri (ei MP3-reunoja). `LOOP_X_AMB` 3 s (sää, tunnelmat, ranta, valikon taustat, intron tuuli; enintään 20 % kestosta, puskuri korvataan `CRE.buf`:ssa), `LOOP_X_TG` .3 s (olentojen silmukat: palaminen, nuuhkiminen …). Pelaajan silmukat (`PL_WHOLE`) ennallaan. Mitattu saumahyppy ennen/jälkeen: ukkonen_1 19 → 2, hautakumpu 21 → 3, lumi 12 → 1, intron tuuli 14 → 2, palaminen 10 → 0,3.
+  2. **Pitkät suoratoistosilmukat** (vedenalla, linnunlaulu, leirin tausta): `sndStream` kaksi soitinta vuorotellen, ristihäivytys `STREAM_XF` 4 s ennen loppua (`XF_IN`/`XF_OUT`); jos toinen ei käynnisty (iPhone), vanha jatkaa omalla silmukallaan.
+  3. **Isommat häivytykset:** sääsilmukat `AMB_WX_FADE` 5 s (ennen 2,5), puiden humina `HUM_FIN` 7 / `HUM_FOUT` 8 / `HUM_STOP` 5 s (ennen 5/6/3).
+  4. **Suoaskeleet** (pelaaja + olennot): työkalu `T_PROF['askel_suo']` (.85 s, häivytys .3 s), `SOFT_EV` → pv `9q5sf1`; loppu −38…−42 dB (ennen −5 dB = katkesi kesken).
+  5. **Joystickin juoksu:** täysi taivutus = kävely; juoksu vasta, kun sormi on `MOB_RUN_EX` 12 px renkaan ulkopuolella (pohja lähtee liikkeelle), loppuu nupin palatessa alle `MOB_RUN_OFF` .7 tai sormen noustessa (`MOB.jrun`). Juoksunappi ennallaan.
+  6. **Ääniasetusten esimerkit:** `vr(…,eg)` → `<span class="eg">esim. …</span>` jokaisen säätimen kuvauksen perään (oikeat äänet manifestista).
+  7. **Ohitusteksti:** aloitusjakson "Ohita" 9,5 px + opacity .6; puhelimella "Napauta ohittaaksesi" (myös intron ohitus).
+  8. Testattu: sauma-analyysi (ffmpeg + selain), suoratoiston vaihto (30 s tiedosto), joystick-kosketukset (CDP), tarkistusrivi 'v4.07 …' (+ v3.49- ja v3.65-rivit päivitetty).
 
 - **Versio 4.06 – iPhonen kotinäyttö ja liikeanturin lupa** (käyttäjä 12.12., kuva: "Would Like to Access Motion and Orientation – mikä tää on"; kuvassa myös palkki alhaalla ja kääntöohje pystylukituksella; KORJAUKSET 158).
   1. **Koko näyttö kotinäytöllä:** boot.js `fixDims` – iPhonen kotinäyttötilassa näkymä vähintään näytön koko, `html.fitFix` (style.css). Kääntöohje `#fitHint` jää käytännössä varalle.
@@ -763,6 +773,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.07 (käyttäjä 12.12.: silmukat, suoaskeleet, joystick, ääniesimerkit, ohitus)
+- audio.js `loopBake`/`loopSrc`/`LOOP_X_*`, `sndStream` ristihäivytys (`STREAM_XF`), `AMB_WX_FADE`, `HUM_*`; process_sounds.py `askel_suo`-profiili + `SOFT_EV` (21 suoaskelta uudelleen); mobile.js `MOB_RUN_EX`/`MOB.jrun`; settings.js ääniesimerkit; boot.js/main.js mobiilin ohitusteksti; KORJAUKSET 159.
 
 ### v4.06 (käyttäjä 12.12.: iPhonen kotinäyttö, liikeanturin lupa)
 - boot.js `fixDims`/`pwaNow`/`ROT.fix`/`rWraw`/`rHraw`, `MOTION_LS`/`ROT.motionAsk`/`motionOff`, `onOri` + `SET.mobMotion`; style.css `html.fitFix`; settings.js `mobMotion` (SET_DEF, ctl, rivi, tgl kysyy luvan); KORJAUKSET 158; tarkistusrivi.

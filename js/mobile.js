@@ -19,7 +19,11 @@ const MOB={on:false,det:false,ui:null,rot:null,close:null,joy:null,knob:null,jx:
 /* v3.50 joystick: tarttumisalue vasen 30 % leveydestä (ylin neljännes jää kameralle), pohja seuraa sormea vain vähän, palaa lepopaikkaan 2 s jälkeen */
 const MOB_TURN_T=[.14,.22];   // v3.51 napautuskääntymisen kesto s: perus + kulman mukaan (täysi = 0,36 s)
 const MOB_JOY_ZONE=.30,MOB_JOY_TOP=.25,MOB_JOY_FOLLOW=.1,MOB_JOY_HOME_T=2000;
-const MOB_JOY_R=54,MOB_RUN_K=.92,MOB_LOOK_K=.0052,MOB_TAP_T=.35,MOB_TAP_PX=12,MOB_PINCH_K=.022,MOB_LONG_T=520;
+/* v4.07 käyttäjä: "auto juokseminen kävelyjoystickillä on huono … joystick päähän venytys ei aloita juoksemista vaan jos joystickiä liikuttaa niin paljon että se lähtee
+   näytöllä liikkumaan hieman, sitten juoksu". Juoksu alkaa vasta, kun sormi on vähintään MOB_RUN_EX px renkaan ulkopuolella (pohja lähtee silloin näkyvästi
+   sormen perään); pelkkä nuppi reunassa = kävely. Loppuu, kun nuppi palaa alle MOB_RUN_OFF × säde tai sormi nostetaan (MOB.jrun). Ei kertymää: reunalla heiluttelu ei käynnistä juoksua. */
+const MOB_RUN_EX=12,MOB_RUN_OFF=.7;
+const MOB_JOY_R=54,MOB_LOOK_K=.0052,MOB_TAP_T=.35,MOB_TAP_PX=12,MOB_PINCH_K=.022,MOB_LONG_T=520;
 function mobDetect(){try{const ua=navigator.userAgent||'',touch=(navigator.maxTouchPoints||0)>0||'ontouchstart' in window,coarse=matchMedia('(pointer:coarse)').matches,
   phoneUA=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile/i.test(ua),ipad=/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1,
   small=Math.min(screen.width||9999,screen.height||9999)<=820;
@@ -57,7 +61,7 @@ function mobApply(){const on=mobWant(),R=document.documentElement;
 /* liikkeet ja pidettävät toiminnot (settings.js kd) */
 function mobKd(a){if(!MOB.on)return false;const j=Math.hypot(MOB.jx,MOB.jy);
   switch(a){case 'fwd':return MOB.jy<-.38;case 'back':return MOB.jy>.38;case 'left':return MOB.jx<-.38;case 'right':return MOB.jx>.38;
-    case 'run':return MOB.run&&j>.2||j>=MOB_RUN_K;case 'jump':return MOB.jump;case 'crouch':return MOB.crouch;}return false;}
+    case 'run':return (MOB.run||MOB.jrun)&&j>.2;case 'jump':return MOB.jump;case 'crouch':return MOB.crouch;}return false;}
 /* yksittäinen näppäin: sama käsittely kuin näppäimistöllä (input.js) */
 /* v3.57 pikakalastus (DEV) puhelimella: sama kuin tietokoneella U (input.js), toimii vain kun Ä › Kalastus › Pikakalastus käytössä */
 function mobFishFast(){if(!DEV||!DEVF.fishFastOK||openPanel)return;DEVF.fishFast=DEVF.fishFast?0:1;saveDevF();msg(`DEV: pikakalastus ${DEVF.fishFast?'PÄÄLLÄ (tärppi ~3 s)':'pois'}.`,'loot');}
@@ -266,7 +270,8 @@ function mobLookTouches(){const L=[];for(const id in MOB.T){const T=MOB.T[id];if
 function mobPinchStart(){const L=mobLookTouches();MOB.pinch=L.length>=2?{d:Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y)}:null;if(MOB.pinch)for(const T of L)T.mv=99;}   // nipistys ei ole napautus
 function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
   for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;
-    if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){T.x0+=dx*(1-R/d)*MOB_JOY_FOLLOW;T.y0+=dy*(1-R/d)*MOB_JOY_FOLLOW;dx*=R/d;dy*=R/d;}   // pohja seuraa sormea vain vähän (v3.50)
+    if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){const fx=dx*(1-R/d)*MOB_JOY_FOLLOW,fy=dy*(1-R/d)*MOB_JOY_FOLLOW;T.x0+=fx;T.y0+=fy;if(d-R>=MOB_RUN_EX)MOB.jrun=true;dx*=R/d;dy*=R/d;}   // pohja seuraa sormea vain vähän (v3.50); v4.07 pohjan siirtymä → juoksu
+      else if(d<R*MOB_RUN_OFF)MOB.jrun=false;
       MOB.joy.style.left=(T.x0-T.rl)+'px';MOB.joy.style.top=(T.y0-T.rt)+'px';mobJoySet(dx/R,dy/R);}
     else if(T.k==='l'){const dx=t.clientX-T.x,dy=t.clientY-T.y;T.x=t.clientX;T.y=t.clientY;T.mv=Math.max(T.mv,Math.hypot(t.clientX-T.x0,t.clientY-T.y0));
       if(!MOB.pinch&&T.mv>MOB_TAP_PX*.5)mobLook(dx,dy);}
@@ -274,7 +279,7 @@ function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.iden
   if(MOB.pinch){const L=mobLookTouches();if(L.length>=2){const d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y);if(state==='play'&&!P.subm)camDist=clamp(camDist-(d-MOB.pinch.d)*MOB_PINCH_K,2.2,10);MOB.pinch.d=d;}}}
 function mobTouchEnd(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
   for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;delete MOB.T[t.identifier];
-    if(T.k==='j'){MOB.T.joy=null;MOB.joyRel=performance.now();MOB.joy.classList.remove('on');mobJoySet(0,0);}
+    if(T.k==='j'){MOB.T.joy=null;MOB.jrun=false;MOB.joyRel=performance.now();MOB.joy.classList.remove('on');mobJoySet(0,0);}
     else if(T.k==='l'){if(e.type==='touchend'&&!MOB.pinch&&T.mv<MOB_TAP_PX&&mobEvT(e)-T.t0<MOB_TAP_T*1000)mobTapAct(t.clientX,t.clientY);}
     else if(T.k==='b'){const A=MOB_BY[T.id][4];T.el.classList.remove('on');clearTimeout(T.lt);if(A.up)A.up();if(A.tap&&!T.lg&&e.type==='touchend')A.tap();}}
   if(mobLookTouches().length<2)MOB.pinch=null;}

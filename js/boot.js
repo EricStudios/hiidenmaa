@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.06';
+window.__BJV='4.07';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -339,6 +339,7 @@ window.__BJV='4.06';
   if(MB.on)addEventListener('touchend',function(){var ac=BS.ac;if(!ac||!BS.unlocked)return;if(ac.state!=='running')ac.resume().then(muTry).catch(function(){});else muTry();},{capture:true,passive:true});
   window.__boot0={sndLocked:sndLocked,BS:BS,SND_DELAY:SND_DELAY,SND_HINT_MIN:SND_HINT_MIN};
   var S=document.getElementById('splash');
+  if(MB.on&&S){var spk=S.querySelector('.spSkip');if(spk)spk.textContent='Napauta ohittaaksesi';}   // v4.07 käyttäjä: puhelimella oikea ohje (ei näppäintä)
   /* v3.58 käyttäjä: aloitusnäytön ohje puhelimen ja selaimen mukaan (ennen vain iPhone). Ei näytetä, jos peli on jo avattu aloitusnäytöltä. */
   function homeStand(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;}catch(e){return false;}}
   function homeTip(ua,sa,tp,ios){if(sa)return '';var P='Paras kokemus: lisää Hiidenmaa aloitusnäytölle (',E='), niin peli aukeaa koko näytölle',H;

@@ -283,7 +283,7 @@ function tgPlay(m,ev,g,o,lay,own){let L0=tgRes(g,ev),bp=1;if(!L0&&TG_BORROW[g]){
   const key=L0[0].replace(/_\d+$/,'');let pick=L;if(L.length>1&&TGV.last[key])pick=L.filter(x=>x!==TGV.last[key]);const name=pick[Math.random()*pick.length|0];TGV.last[key]=name;
   const B=CRE.buf[name],rate=(o.p||1)*bp*(1+(Math.random()*2-1)*.06),q=o.pos||m.pos,md=Math.sqrt(dist2(q.x,q.z,P.pos.x,P.pos.z)),k0=tgDistK(md),big=TG_BIG.has(own||g);
   if(!CRE.gain){CRE.gain=a.createGain();CRE.gain.connect(sndBus(a));}CRE.gain.gain.value=vol;
-  const src=a.createBufferSource();src.buffer=B;src.playbackRate.value=rate;if(o.loop){src.loop=true;const lp=tgLoopPts(B);src.loopStart=lp[0];src.loopEnd=lp[1];}
+  const src=a.createBufferSource();src.buffer=B;src.playbackRate.value=rate;if(o.loop)loopSrc(src,B,LOOP_X_TG);   /* v4.07 saumaton silmukka */
   const gn=a.createGain();gn.gain.value=o.v??1;const df=a.createBiquadFilter();df.type='lowpass';df.Q.value=.5;df.frequency.value=creLpf(k0);const dg=a.createGain();dg.gain.value=1-TG_DG*k0;
   const pn=a.createPanner();pn.panningModel='equalpower';pn.distanceModel='inverse';pn.refDistance=(big?5:step?1.6:2.4)*TG_RK;pn.maxDistance=120*TG_RK;pn.rolloffFactor=step?1.8:1.45;
   src.connect(gn);gn.connect(df);df.connect(dg);dg.connect(pn);pn.connect(CRE.gain);crePos(pn,q.x,(q.y??m.pos.y)+.3,q.z);
@@ -295,6 +295,18 @@ function tgPlay(m,ev,g,o,lay,own){let L0=tgRes(g,ev),bp=1;if(!L0&&TG_BORROW[g]){
 // v2.22: silmukan sauma – mp3-pakkaus lisää alkuun ja loppuun täytehiljaisuutta; silmukka soi vain äänen kohdalta (ei hiljaista raoa)
 function tgLoopPts(B){if(B._lp)return B._lp;const d=B.getChannelData(0),n=d.length,th=1e-4;let a=0,b=n-1;while(a<Math.min(n,8192)&&Math.abs(d[a])<th)a++;while(b>n-8192&&b>a&&Math.abs(d[b])<th)b--;
   return B._lp=[a/B.sampleRate,(b+1)/B.sampleRate];}
+/* v4.07 käyttäjä: "tuulisella ja myrskyisellä säällä jokin ääni tökkää … looppaa mutta ei ole saumaton … katso kaikki loopattavan äänen saumattomuus".
+   Syy: työkalun sauma vain 0,25 s (tuulen puuska eri vaiheessa alussa ja lopussa → taso/sävy hyppää) + MP3:n reunat koodataan erikseen → naksahdus saumassa (mitattu: ukkonen_1,
+   tunnelmat, vedenalla, intron tuuli). Korjaus pelissä: silmukan sauma ristihäivytetään puretusta äänestä (loopBake): loppu X s liukuu tasatehoisesti alkuun, puskuri lyhenee X:llä
+   ja silmukka = koko puskuri (ei MP3-reunoja). X: tunnelmat/sää LOOP_X_AMB (≤ 20 % kestosta), olentojen silmukat LOOP_X_TG. Pelaajan silmukat (PL_WHOLE) ovat jo saumattomia. KORJAUKSET 159. */
+const LOOP_X_AMB=3,LOOP_X_TG=.3,LOOP_X_MAXK=.2;
+function loopBake(B,X){if(!B)return null;if(B._lbSelf)return B;const ck='_lb'+X;if(B[ck]!==undefined)return B[ck];const sr=B.sampleRate,lp=tgLoopPts(B),a=Math.round(lp[0]*sr),b=Math.min(B.length,Math.round(lp[1]*sr)),N=b-a,x=Math.min(Math.round(X*sr),Math.floor(N*LOOP_X_MAXK));
+  if(x<64||!actx){B[ck]=null;return null;}let o;try{o=actx.createBuffer(B.numberOfChannels,N-x,sr);}catch(e){B[ck]=null;return null;}
+  for(let c=0;c<B.numberOfChannels;c++){const d=B.getChannelData(c),z=o.getChannelData(c);z.set(d.subarray(a+x,b));const k0=N-2*x;
+    for(let j=0;j<x;j++){const t=(j+.5)/x*Math.PI/2;z[k0+j]=d[a+x+k0+j]*Math.cos(t)+d[a+j]*Math.sin(t);}}   // loppu → alku tasatehoisesti; z[viim] ≈ d[a+x-1], z[0] = d[a+x]
+  o._lbSelf=true;o._lp=[0,o.duration];B[ck]=o;return o;}
+/* silmukka lähteeseen: leivottu puskuri (koko puskuri silmukkana) tai vanha tapa (hiljaiset reunat pois); name + inPlace → CRE.buf korvataan (ei kahta kopiota muistissa) */
+function loopSrc(src,B,X,name){const L=loopBake(B,X);if(L&&name&&CRE.buf[name]===B)CRE.buf[name]=L;const U=L||B;src.buffer=U;src.loop=true;const lp=tgLoopPts(U);src.loopStart=lp[0];src.loopEnd=lp[1];return lp;}
 function tgStop(v){if(Array.isArray(v)){for(const x of v)tgStop(x);return;}if(!v||!v.src)return;try{v.g.gain.setTargetAtTime(0,actx.currentTime,.08);v.src.stop(actx.currentTime+.35);}catch(e){}v.loop=false;}
 // alusta olennon jalkojen alla (askeleet)
 function tgSurface(m,g){if(m.dun)return m.realm==='portal1'?'jaa':m.realm==='portal3'?'ruoho':'kivi';
@@ -395,7 +407,7 @@ function mbgList(key){if(!CRE.man)return null;if(CRE.idxOf!==CRE.man)creIndex();
 function mbgVoiceK(key,o){creInit();if(!CRE.ok)return false;const L=mbgList(key);if(!L)return true;const B=L.filter(x=>!sndLong(x));for(const x of B)if(!CRE.buf[x])creBuf(x);return mbgVoiceL(B,o);}
 function mbgLoopK(key,v){creInit();if(!CRE.ok)return null;const a=actx;if(!a||a.state!=='running'||!soundOn)return null;const L=mbgList(key);if(!L)return {none:1};
   const B=L.filter(x=>!sndLong(x));for(const x of B)if(!CRE.buf[x])creBuf(x);const ok=B.filter(x=>CRE.buf[x]);if(!ok.length)return null;
-  const name=ok[Math.random()*ok.length|0],src=a.createBufferSource();src.buffer=CRE.buf[name];src.loop=true;const lp=tgLoopPts(src.buffer);src.loopStart=lp[0];src.loopEnd=lp[1];
+  const name=ok[Math.random()*ok.length|0],src=a.createBufferSource();const lp=loopSrc(src,CRE.buf[name],LOOP_X_AMB,name);   /* v4.07 */
   const gn=a.createGain(),t=a.currentTime;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(volK('amb')*v,t+MBG_FADE_IN);src.connect(gn);gn.connect(mbgOut(a));src.start(0,Math.random()*Math.max(0,lp[1]-lp[0]-.1));return {src,g:gn,name};}
 function mbgVoiceL(L0,o){o=o||{};if(!L0)return false;const L=L0.filter(n=>CRE.buf[n]);if(!L.length)return false;
   const a=actx;if(!a||a.state!=='running'||!soundOn)return false;const vol=volK('amb')*(o.v??1);if(!(vol>0))return false;
@@ -408,7 +420,7 @@ function mbgVoiceL(L0,o){o=o||{};if(!L0)return false;const L=L0.filter(n=>CRE.bu
   src.onended=()=>setTimeout(()=>{for(const n of ns)try{n.disconnect();}catch(e){}},2500);src.start(t,off,len+.05);return true;}
 function mbgLong(g,ev,v){creInit();if(!CRE.ok)return null;const L=mRes(g,ev,'m');const a=actx;if(!L||!a||a.state!=='running'||!soundOn)return null;const name=L[Math.random()*L.length|0],d=CRE.man[name].dur||0,vol=volK('amb')*v;
   let h=null;if(sndLong(name))h=sndStream(a,name,mbgOut(a),{loop:true,off:Math.random()*Math.max(0,d-40)});
-  else{mLoad();if(!CRE.buf[name])return null;const src=a.createBufferSource();src.buffer=CRE.buf[name];src.loop=true;const gn=a.createGain();gn.gain.value=0;src.connect(gn);gn.connect(mbgOut(a));src.start(0,Math.random()*Math.max(0,d-1));h={src,g:gn,name};}
+  else{mLoad();if(!CRE.buf[name])return null;const src=a.createBufferSource();loopSrc(src,CRE.buf[name],LOOP_X_AMB,name);const gn=a.createGain();gn.gain.value=0;src.connect(gn);gn.connect(mbgOut(a));src.start(0,Math.random()*Math.max(0,src.buffer.duration-1));   /* v4.07 */h={src,g:gn,name};}
   if(h){const t=a.currentTime;h.g.gain.setValueAtTime(0,t);h.g.gain.linearRampToValueAtTime(vol,t+MBG_FADE_IN);}return h;}
 /* v3.17 käyttäjä: valikon pitkä taustaääni (Öinen leiri, 136 s suoratoisto) alkaa heti kuvan vaihduttua: sama <audio> pidetään tallessa (MBG_KEEP) ja
    ladataan valmiiksi hiljaisena jo ennen kuvaa (mbgLongWarm) → ei uutta latausta eikä MediaElementSourcea joka kerta. Pois → häivytys ja tauko (mbgLongPause). */
@@ -432,7 +444,7 @@ function mSnd(g,ev,o){o=o||{};creInit();if(!CRE.ok)return false;mLoad();const L0
   if(!MSND.gain){MSND.gain=a.createGain();MSND.gain.connect(window.__acOut?window.__acOut(a):a.destination);}MSND.gain.gain.value=1;   /* v2.53: taso äänikohtaisesti (kategoria o.cat) */
   const src=a.createBufferSource();src.buffer=CRE.buf[name];src.playbackRate.value=(o.p||1)*(1+(Math.random()*2-1)*(o.pj??.03));
   const gn=a.createGain(),v0=(o.v??1)*vol*(SND_FILE_V[name]||1),h={src,g:gn,done:false,cat:o.cat||'ui',v:o.v??1};src.connect(gn);gn.connect((o.cat==='notif'||o.cat==='amb'||o.cat==='cre')&&!o.menu?sndBus(a):MSND.gain);   /* v2.83 o.menu: valikon/alkulennon taustaäänet eivät mykisty valikossa */   /* v2.67 pelin äänet vedenalaisen väylän kautta */src.onended=()=>{h.done=true;try{gn.disconnect();}catch(e){}};
-  if(o.loop){src.loop=true;const lp=tgLoopPts(src.buffer);src.loopStart=lp[0];src.loopEnd=lp[1];gn.gain.setValueAtTime(0,a.currentTime);gn.gain.linearRampToValueAtTime(v0,a.currentTime+.15);}   /* 0,15 s vain naksahduksen esto, ei fade in */
+  if(o.loop){loopSrc(src,src.buffer,o.cat==='amb'?LOOP_X_AMB:LOOP_X_TG,name);gn.gain.setValueAtTime(0,a.currentTime);gn.gain.linearRampToValueAtTime(v0,a.currentTime+.15);}   /* 0,15 s vain naksahduksen esto, ei fade in */
   else gn.gain.value=v0;src.start();return h;}   // v2.52: palauttaa kahvan (mStop)
 // v2.52 äänen pysäytys häivyttäen (f s): silmukat (tuuli, linnut) ja kesken jäävät kertaäänet (intro ohitetaan)
 function mStop(h,f){if(!h||h.done||!actx)return;const t=actx.currentTime,g=h.g.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+f);h.src.stop(t+f+.05);}catch(e){}h.done=true;}
@@ -584,6 +596,7 @@ function plBody(dt){const S=PLV.st,hq=P.dead||(P.underT||0)>0||!!P.subm,fq=P.dea
    satunnaiset/: kertaääni AMB_RND_MIN–AMB_RND_MAX s välein samoissa paikoissa (satunnainen_<paikka>, puuttuessa satunnainen_yhteinen).
    Pelin ulkopuolella (valikko, tauko, kuolema) silmukat häivytetään pois. Puuttuva ääni = hiljaisuus. */
 const AMB={L:{},rndT:15,gain:null,ld:0,thT:-1,thV:1,place:null,hold:0,duck:1,nat:{}};
+const AMB_WX_FADE=5;   // v4.07 käyttäjä "isommat fadet": sääsilmukat (tuuli, myrsky, sade …) voimistuvat ja hiipuvat 5 s (ennen 2,5 s – tuuli "päättyi sekunnissa")
 const AMB_FADE=2.5,AMB_RND_MIN=10,AMB_RND_MAX=40,AMB_RND_V=.8;
 /* v2.81 (käyttäjä: muut äänet eivät kuulu sään alta) SÄÄÄÄNET −60 % (WEATHER_K .4): sade, tihku, myrsky, tuuli, lumi, sumu, ukkonen, salama.
    Tunnelma, luonto ja vedenalainen ennallaan. Lisäksi koko taustaäänitaso −20 % (v2.79, VOL_BASE.amb). */
@@ -610,12 +623,26 @@ const nRnd=r=>r[0]+Math.random()*(r[1]-r[0]);
 const SND_LONG=60;
 const sndLong=n=>{const e=CRE.man&&CRE.man[n];return !!(e&&(e.dur||0)>SND_LONG);};
 const SND_RT_EV=['touchend','mousedown','keydown'];
-function sndStream(a,name,dest,o){o=o||{};const e=CRE.man[name];if(!e)return null;const el=new Audio();el.preload='auto';el.loop=!!o.loop;el.src=`sounds/${e.f}?h=${e.h}`;
-  let s;try{s=a.createMediaElementSource(el);}catch(er){return null;}const gn=a.createGain();gn.gain.value=0;s.connect(gn);gn.connect(dest);
-  let dead=false;   // v3.65 iPhone estää soiton ilman kosketusta → yritetään uudelleen seuraavasta kosketuksesta / napsautuksesta / näppäimestä (KORJAUKSET 134)
-  const retry=()=>{const rt=()=>{for(const v of SND_RT_EV)removeEventListener(v,rt,true);if(!dead&&el.paused&&el.getAttribute('src'))try{const q=el.play();if(q&&q.catch)q.catch(()=>{});}catch(er){}};for(const v of SND_RT_EV)addEventListener(v,rt,true);};
-  const go=()=>{try{if(o.off>0)el.currentTime=o.off;}catch(er){}const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{if(!dead)retry();});};if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
-  return {src:{stop:w=>{dead=true;setTimeout(()=>{try{el.pause();el.removeAttribute('src');el.load();}catch(er){}try{s.disconnect();}catch(er){}},Math.max(0,((w||0)-a.currentTime)*1000));}},g:gn,el,name,stream:1};}
+/* v4.07 pitkä silmukka suoratoistona: selaimen oma el.loop pitää saumassa tauon/naksahduksen → kaksi soitinta vuorotellen, ristihäivytys STREAM_XF s ennen loppua
+   (tasateho, setValueCurveAtTime). Jos toinen soitin ei käynnisty (iPhone ilman kosketusta), ensimmäinen jatkaa omalla el.loop-silmukallaan. KORJAUKSET 159. */
+const STREAM_XF=4,STREAM_PRE=10,XF_N=64,XF_IN=new Float32Array(XF_N),XF_OUT=new Float32Array(XF_N);for(let i=0;i<XF_N;i++){const t=i/(XF_N-1)*Math.PI/2;XF_IN[i]=Math.sin(t);XF_OUT[i]=Math.cos(t);}
+function sndStream(a,name,dest,o){o=o||{};const e=CRE.man[name];if(!e)return null;const url=`sounds/${e.f}?h=${e.h}`;
+  const gn=a.createGain();gn.gain.value=0;gn.connect(dest);let dead=false;
+  const mk=()=>{const el=new Audio();el.preload='auto';el.loop=!!o.loop;el.src=url;let s;try{s=a.createMediaElementSource(el);}catch(er){return null;}const g2=a.createGain();g2.gain.value=1;s.connect(g2);g2.connect(gn);return {el,s,g2};};
+  const P0=mk();if(!P0){try{gn.disconnect();}catch(er){}return null;}const pl=[P0];let cur=P0,fading=false;
+  // v3.65 iPhone estää soiton ilman kosketusta → yritetään uudelleen seuraavasta kosketuksesta / napsautuksesta / näppäimestä (KORJAUKSET 134)
+  const retry=el=>{const rt=()=>{for(const v of SND_RT_EV)removeEventListener(v,rt,true);if(!dead&&el.paused&&el.getAttribute('src'))try{const q=el.play();if(q&&q.catch)q.catch(()=>{});}catch(er){}};for(const v of SND_RT_EV)addEventListener(v,rt,true);};
+  const go=()=>{try{if(o.off>0)P0.el.currentTime=o.off;}catch(er){}const pr=P0.el.play();if(pr&&pr.catch)pr.catch(()=>{if(!dead)retry(P0.el);});};if(P0.el.readyState>=1)go();else P0.el.addEventListener('loadedmetadata',go,{once:true});
+  const tick=()=>{if(dead||!o.loop||fading)return;const el=cur.el,D=el.duration;if(!(D>STREAM_XF*3)||el.paused)return;const left=D-el.currentTime;
+    let nx=pl.find(q=>q!==cur);if(left<STREAM_PRE&&!nx){nx=mk();if(nx)pl.push(nx);}   // seuraava soitin latautumaan ajoissa
+    if(left>STREAM_XF+.3||!nx)return;fading=true;const old=cur;try{nx.el.currentTime=0;}catch(er){}
+    const pr=nx.el.play(),start=()=>{if(dead){try{nx.el.pause();}catch(er){}return;}const t=a.currentTime,xf=Math.max(.5,Math.min(STREAM_XF,left-.1));
+      try{nx.g2.gain.cancelScheduledValues(t);nx.g2.gain.setValueCurveAtTime(XF_IN,t,xf);old.g2.gain.cancelScheduledValues(t);old.g2.gain.setValueCurveAtTime(XF_OUT,t,xf);}catch(er){nx.g2.gain.value=1;old.g2.gain.value=0;}
+      cur=nx;setTimeout(()=>{try{old.el.pause();old.el.currentTime=0;}catch(er){}try{old.g2.gain.cancelScheduledValues(a.currentTime);old.g2.gain.value=1;}catch(er){}fading=false;},xf*1000+150);};
+    if(pr&&pr.then)pr.then(start,()=>{fading=false;});else start();};   // ei käynnisty → vanha jatkaa omalla silmukallaan
+  const iv=o.loop?setInterval(tick,200):0;
+  return {src:{stop:w=>{dead=true;if(iv)clearInterval(iv);setTimeout(()=>{for(const q of pl){try{q.el.pause();q.el.removeAttribute('src');q.el.load();}catch(er){}try{q.s.disconnect();q.g2.disconnect();}catch(er){}}try{gn.disconnect();}catch(er){}},Math.max(0,((w||0)-a.currentTime)*1000));}},
+    g:gn,get el(){return cur.el;},name,stream:1};}
 function ambLoad(){if(AMB.ld||!CRE.ok)return;AMB.ld=1;for(const n in CRE.man)if(n.startsWith('a/')&&!sndLong(n))creBuf(n);}
 function ambPlace(){return P.realm?AMB_REALM[P.realm]||'hautakumpu':'hautakumpu';}
 // luonnon jakso: ehto täyttyy → tauon jälkeen soi NAT_LEN s; palauttaa tavoitetason 0–1 (nousu/lasku hoidetaan häivytysajalla AMB.L[k].fd)
@@ -645,7 +672,7 @@ function ambTargets(dt){const t={};if(typeof state==='undefined'||(state!=='play
    /* v2.99 lokit: tyynellä (tuuli < 4 m/s) päivällä rannan lähellä välillä jaksoina (natEp), hiljaa */
    {const ok=sh>.25&&!isNight()&&WIND.spd<4&&!W.storm&&CAM_UW<=0;const v=natEp('lok',ok,dt);if(v>0||AMB.L['ranta/lokit'])t['ranta/lokit']=v*sh*LOKKI_V*(1-.6*(indoorK||0));}}
   t['tunnelma/tunnelma_vedenalla']=CAM_UW>0?AMB_V.vedenalla:0;return t;}
-function ambFade(k){if(k==='ranta/lokit'){const N=AMB.nat.lok;return N?N.fd:8;}if(k==='tunnelma/tunnelma_vedenalla')return AMB_UW_FADE;if(k==='luonto/linnunlaulu')return BIRD_FADE;if(k==='luonto/linnunlaulu_lisa'){const N=AMB.nat.lin2;return N?N.fd:8;}if(k.startsWith('luonto/')||k.startsWith('biomit/')){const N=AMB.nat[k.startsWith('biomit/')?k:{'luonto/linnunlaulu':'lin','luonto/heinasirkat':'hei','luonto/puiden_humina':'hum'}[k]];return N?N.fd:8;}return AMB_FADE;}
+function ambFade(k){if(k.startsWith('saa/'))return AMB_WX_FADE;if(k==='ranta/lokit'){const N=AMB.nat.lok;return N?N.fd:8;}if(k==='tunnelma/tunnelma_vedenalla')return AMB_UW_FADE;if(k==='luonto/linnunlaulu')return BIRD_FADE;if(k==='luonto/linnunlaulu_lisa'){const N=AMB.nat.lin2;return N?N.fd:8;}if(k.startsWith('luonto/')||k.startsWith('biomit/')){const N=AMB.nat[k.startsWith('biomit/')?k:{'luonto/linnunlaulu':'lin','luonto/heinasirkat':'hei','luonto/puiden_humina':'hum'}[k]];return N?N.fd:8;}return AMB_FADE;}
 // v2.86 avaimen versiosuodatus: linnunlaulu = pitkä päivän ääni (_0), linnunlaulu_lisa = muut versiot (jos _0 puuttuu, kaikki käyvät molempiin)
 /* v2.99 4. kenttä = etuliite: lokit lainaavat uuden maailman intron lintuäänen (m/uusi_maailma/linnut) */
 const AMB_ALIAS={'ranta/lokit':['uusi_maailma','linnut',null,'m'],'luonto/linnunlaulu':['luonto','linnunlaulu',n=>/_0$/.test(n)],'luonto/linnunlaulu_lisa':['luonto','linnunlaulu',n=>!/_0$/.test(n)]};
@@ -654,7 +681,7 @@ function ambStart(key){const al=AMB_ALIAS[key],[g,ev]=al?al:key.split('/'),pre=a
   {const lg=L0.filter(sndLong);if(lg.length&&(lg.length===L0.length||Math.random()<lg.length/L0.length)){const nm=lg[Math.random()*lg.length|0],d=CRE.man[nm].dur||0;
     return sndStream(actx,nm,AMB.gain,{loop:true,off:Math.random()*Math.max(0,d-BIRD_DAY)});}}
   const L=L0.filter(n=>CRE.buf[n]&&!sndLong(n));if(!L.length){ambLoad();if(pre==='m')mLoad();return null;}
-  const a=actx,name=L[Math.random()*L.length|0],src=a.createBufferSource(),gn=a.createGain();src.buffer=CRE.buf[name];src.loop=true;const lp=tgLoopPts(src.buffer);src.loopStart=lp[0];src.loopEnd=lp[1];
+  const a=actx,name=L[Math.random()*L.length|0],src=a.createBufferSource(),gn=a.createGain();const lp=loopSrc(src,CRE.buf[name],LOOP_X_AMB,name);   /* v4.07 saumaton silmukka */
   if(!AMB.gain){AMB.gain=a.createGain();AMB.gain.connect(sndBus(a));}gn.gain.value=0;src.connect(gn);gn.connect(AMB.gain);src.start(0,Math.random()*Math.max(0,lp[1]-lp[0]-.1));return {src,g:gn,name};}
 /* v2.86 RANTA: rannan raja 0,5 s välein – 12 suuntaa × 4 etäisyyttä. Pelaaja maalla: lähin vesi; vedessä: lähin maa. 1 = alle 5 m, 0 = SHORE_R. */
 const SHORE_R=28;
@@ -677,14 +704,14 @@ function cricketTick(dt,ok){const a=actx;const tg=natEp('hei',!!ok,dt)?1:0;CRK.l
    sisään- ja ulosliu'ulla (HUM_FIN / HUM_FOUT), välissä 3–15 s tauko. Ehdon loputtua soiva hiipuu 3 s:ssa. */
 const HUM={h:null,gap:2};
 function humTick(dt,ok){const a=actx,H=HUM;
-  if(!ok){if(H.h){const g=H.h.g.gain,t=a.currentTime;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+3);H.h.src.stop(t+3.1);}catch(e){}H.h=null;}H.gap=Math.min(H.gap,4);return;}
+  if(!ok){if(H.h){const g=H.h.g.gain,t=a.currentTime;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+HUM_STOP);H.h.src.stop(t+HUM_STOP+.1);}catch(e){}H.h=null;}H.gap=Math.min(H.gap,4);return;}
   if(H.h){if(H.h.end<a.currentTime)H.h=null;return;}H.gap-=dt;if(H.gap>0)return;
   const L0=mRes('luonto','puiden_humina','a');if(!L0)return;const L=L0.filter(n=>CRE.buf[n]);if(!L.length){ambLoad();H.gap=2;return;}
   if(!AMB.gain){AMB.gain=a.createGain();AMB.gain.connect(sndBus(a));}
   const B=CRE.buf[L[Math.random()*L.length|0]],src=a.createBufferSource(),g=a.createGain(),t=a.currentTime,d=B.duration,v=AMB_V.luonto*(AMB.nv??1)*(AMB.k??1)*HUM_V*volK('amb');src.buffer=B;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(HUM_FIN,d/3));g.gain.setValueAtTime(v,t+Math.max(d/3,d-HUM_FOUT));g.gain.linearRampToValueAtTime(0,t+d);
   src.connect(g);g.connect(AMB.gain);src.onended=()=>{try{g.disconnect();}catch(e){}};src.start();H.h={src,g,end:t+d};H.gap=3+Math.random()*12;}
-const BIRD_DAY=420,BIRD_FADE=10,BIRD_EXTRA_V=.55,CRICKET_V=.7,HUM_V=.6,HUM_FIN=5,HUM_FOUT=6;
+const BIRD_DAY=420,BIRD_FADE=10,BIRD_EXTRA_V=.55,CRICKET_V=.7,HUM_V=.6,HUM_FIN=7,HUM_FOUT=8,HUM_STOP=5;   // v4.07 isommat häivytykset (ennen 5 / 6 / 3 s)
 function ambStop(h,f){if(!h)return;const a=actx;if(f&&a){try{h.g.gain.cancelScheduledValues(a.currentTime);h.g.gain.setTargetAtTime(0,a.currentTime,f/3);h.src.stop(a.currentTime+f+.05);}catch(e){}setTimeout(()=>{try{h.g.disconnect();}catch(e){}},f*1000+120);return;}
   try{h.src.stop();}catch(e){}try{h.g.disconnect();}catch(e){}}
 // salaman isku: salama-kertaääni d s myöhemmin (lähelle iskevä 0,05–0,3 s ja täysillä, kaukainen 0,5–3 s ja hiljempaa)
