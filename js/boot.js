@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.02';
+window.__BJV='4.03';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -57,6 +57,33 @@ window.__BJV='4.02';
       if(now-gT>350){gW=0;ROT.pref=w;try{localStorage.setItem('hiidenmaa_rotpref',String(w));}catch(er){}if(ROT.apply())dispatchEvent(new Event('resize'));}}
     addEventListener('deviceorientation',onOri);ROT.onOri=onOri;
     // iPhone: anturin lupa kysytään kerran, kun näkymä on käännetty ja käyttäjä koskettaa (vaatii eleen)
+    /* v4.02 käyttäjä: iPhone vaaka-asennossa avattuna jättää välillä HARMAAN PALKIN ALAS, kunnes puhelinta kääntää. Syy: iOS antaa latauksessa vanhan
+       näkymän koon (innerWidth/innerHeight) eikä aina lähetä resize-tapahtumaa, kun oikea koko asettuu (WebKit-viat) → 3D-kangas jää lyhyeksi.
+       1) VAHTI: koko luetaan uudelleen latauksen jälkeen ja kääntäessä/palatessa (FIT_BURST) ja muuten FIT_POLL ms välein; muuttuessa ROT.apply + resize.
+       2) css html.mobB #game canvas = aina 100 % (vanha koko ei jätä aukkoa). 3) iPhonen kotinäytöllä (ei selainpalkkeja) näkymän on oltava koko näyttö:
+       jos se jää lyhyemmäksi (FIT_TOL px) yli FIT_SETTLE ms, ohje #fitHint "käännä puhelin pystyyn ja takaisin" (Jatka silti = ei enää tällä kerralla). */
+    var FIT_BURST=[60,200,450,900,1600,2600,4000],FIT_POLL=700,FIT_TOL=8,FIT_SETTLE=1500,FIT={k:'',ch:0,t0:performance.now(),el:null,skip:false,on:false};ROT.fit=FIT;
+    function fitKey(){var v=window.visualViewport;return rW()+'x'+rH()+'|'+(v?Math.round(v.width)+'x'+Math.round(v.height):'')+'|'+de.clientWidth+'x'+de.clientHeight;}
+    function fitPwa(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;}catch(e){return false;}}
+    function fitBad(){if(!MB.ios||!fitPwa())return false;var S=Math.min(screen.width||0,screen.height||0),L=Math.max(screen.width||0,screen.height||0),W=rW(),H=rH();if(!S||!L)return false;
+      return W>H?(H<S-FIT_TOL||W<L-FIT_TOL):(W<S-FIT_TOL||H<L-FIT_TOL);}
+    function fitHint(on){if(on===FIT.on)return;FIT.on=on;var el=FIT.el;
+      if(!el&&on){el=FIT.el=document.createElement('div');el.id='fitHint';
+        el.innerHTML='<div class="fhBox"><svg class="fhIco" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/><path d="M20.5 8.5a9 9 0 0 1 0 7"/><path d="M3.5 15.5a9 9 0 0 1 0-7"/></svg>'+
+          '<b>Näyttö ei täyttynyt kokonaan</b><span>Käännä puhelin hetkeksi pystyyn ja takaisin vaakaan.</span><button type="button">Jatka silti</button></div>';
+        var stop=function(e){e.stopPropagation();};['touchstart','touchend','mousedown','click','pointerdown'].forEach(function(t){el.addEventListener(t,stop);});
+        el.querySelector('button').addEventListener('click',function(e){e.stopPropagation();FIT.skip=true;fitHint(false);});
+        document.body.appendChild(el);}
+      if(el)el.classList.toggle('on',on);
+      if(on)try{if(typeof state!=='undefined'&&state==='play'&&typeof pauseGame==='function')pauseGame();}catch(e){}}
+    function fitCheck(){var k=fitKey(),n=performance.now();if(k!==FIT.k){var first=!FIT.k;FIT.k=k;FIT.ch=n;if(ROT.apply()||!first)dispatchEvent(new Event('resize'));}
+      if(window.scrollX||window.scrollY)try{scrollTo(0,0);}catch(e){}   // iOS voi vierittää sivua vaakaan käännettäessä
+      fitHint(!FIT.skip&&fitBad()&&n-FIT.ch>FIT_SETTLE&&n-FIT.t0>FIT_SETTLE);}
+    function fitBurst(){FIT.t0=performance.now();FIT_BURST.forEach(function(ms){setTimeout(fitCheck,ms);});}
+    ROT.fitCheck=fitCheck;fitCheck();fitBurst();setInterval(fitCheck,FIT_POLL);
+    addEventListener('orientationchange',fitBurst);addEventListener('pageshow',fitBurst);addEventListener('load',fitBurst);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)fitBurst();});
+    if(window.visualViewport)visualViewport.addEventListener('resize',function(){setTimeout(fitCheck,30);});
     var asked=false;addEventListener('touchend',function(){if(asked||!ROT.a)return;var D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function'){asked=true;return;}asked=true;
       try{D.requestPermission().catch(function(){});}catch(e){}},{capture:true,passive:true});
   })();

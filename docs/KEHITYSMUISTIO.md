@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.02, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.03, 12.12.2026)
+
+- **Versio 4.03 – iPhonen vaaka-avauksen harmaa palkki** (käyttäjä 12.12.: "Jos iPhonella avaa valmiiksi vaaka-asennossa, se sovittaa väärin … alhaalla harmaa palkki … pitää avata pystyssä ja kääntää vaakaan … voisiko olla tunnistus … tai palkki 'käännä puhelinta'"; KORJAUKSET 157).
+  1. **Vahti** (boot.js `ROT.fit`, `fitCheck`/`fitBurst`): koko luetaan uudelleen 60 ms…4 s latauksen, käännön, pageshow:n, palaamisen ja visualViewportin muutoksen jälkeen sekä 700 ms välein (`FIT_POLL`); muutos → `ROT.apply()` + resize (iOS ei aina lähetä resize-tapahtumaa).
+  2. **Kangas aina koko näkymä:** css `html.mobB #game canvas,#raysC{width/height:100%!important}` – vanha koko ei jätä aukkoa edes hetkeksi.
+  3. **Tunnistus kotinäytöllä** (iPhone, `navigator.standalone`): näkymän pitää olla koko näytön kokoinen (`screen`, toleranssi `FIT_TOL` 8 px). Jos se jää lyhyemmäksi yli 1,5 s (`FIT_SETTLE`) → `#fitHint` "Näyttö ei täyttynyt kokonaan – Käännä puhelin hetkeksi pystyyn ja takaisin vaakaan" + Jatka silti (ei enää samalla kerralla); pelissä peli pysähtyy. Safarissa ei tunnistusta (palkkien korkeus vaihtelee) – siellä vahti + 100 % kangas.
+  4. Testattu simuloimalla iOS-vika (aidot resize-tapahtumat estetty, näkymä muuttuu): vaaka ja kierretty pysty korjautuvat, ohje tulee ja poistuu, Jatka silti toimii, ei ohjetta oikean kokoisena / Safarissa / Androidilla / tietokoneella. Tarkistusrivi 'v4.03 iPhonen vaaka-avauksen sovitus'.
 
 - **Versio 4.02 – puhelimen kuvaustila** (käyttäjä 12.12.: "Lisää mobiilille peliin ylös Lisää-napista avattava: kuvaustila. Se piilottaa kaikki napit ja HUDin ja tulee näkyviin, kun yrittää painaa sieltä ylhäältä nappien kohdalta, vaikka ei näy mitään. Toggle, joka lähtee helposti pois … vain mobiililla").
   1. **Lisää › Kuvaustila** (mobile.js `MOB_BTNS` 'photo', kuvake `MOB_ICO.camera`, `mobPhotoSet`): `html.mobPhoto` piilottaa `#hud`in (kaikki lapset), napit, joystickin kuvan, kyykkytähtäimen, kireyskaaren, opastuksen ja vihjeet (`visibility:hidden!important` – asettelu säilyy ja osumat estyvät). Ohje "Kuvaustila · napauta yläreunaa palataksesi" `#mobPhotoTip` häipyy 2,6 s (`MOB_PHOTO_TIP_T`).
@@ -738,6 +744,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.03 (käyttäjä 12.12.: iPhonen vaaka-avaus)
+- boot.js vahti `ROT.fit` (`fitKey`/`fitCheck`/`fitBurst`/`fitBad`/`fitHint`, `FIT_*`), style.css 100 % kangas + `#fitHint`; KORJAUKSET 157; tarkistusrivi.
 
 ### v4.02 (käyttäjä 12.12.: puhelimen kuvaustila)
 - mobile.js nappi 'photo' (Lisää-rivi), `mobPhotoSet`/`mobPhotoZone`/`MOB_PHOTO_R`/`MOB_PHOTO_TIP_T`, mobTouchStart/mobTapAct/mobTick ehdot; style.css `html.mob.mobPhoto`, `#mobPhotoTip`; tarkistus 'v4.02 mobiilin kuvaustila'.

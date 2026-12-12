@@ -900,6 +900,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.03 – iPhonen vaaka-avaus
+- Peli mittaa näytön uudelleen latauksen ja käännön jälkeen ja säännöllisesti, joten vaakaan avattu iPhone ei jätä harmaata palkkia alas. 3D-kuva venyy puhelimella aina koko näytölle.
+- Kotinäytöltä avattuna: jos näyttö ei silti täyty, ohje "Käännä puhelin hetkeksi pystyyn ja takaisin vaakaan" (Jatka silti ohittaa).
+
 ## v4.02 – puhelimen kuvaustila
 - **Lisää › Kuvaustila** (vain puhelimella): kaikki napit ja HUD piiloon (myös tähtäin, viestit, pomopalkki, joystickin kuva). Kamera, nipistys ja joystick toimivat; napautus maailmaan ei tee mitään.
 - **Paluu:** kosketus yläreunan nappien kohdalla (24 px varalla), vaikka niitä ei näy – kosketus vain palauttaa näkymän eikä paina nappia. Päättyy itsestään tauolla, paneelin avautuessa, kuollessa ja pystyasennossa.

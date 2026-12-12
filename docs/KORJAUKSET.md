@@ -1038,3 +1038,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** musiikin kelaustestit Range-tukea antavalla palvelimella (esim. pieni SimpleHTTPRequestHandler, joka vastaa 206 + Content-Range). Älä "korjaa" peliä tämän takia.
 - **Muista:** musiikkilistan kuunneltu kappale (`h.jb`) ei ole pelin musiikkia: `muSave` palauttaa kuuntelua edeltäneen tilan (`MU.jbSv`), ja `muJbDrop` nollaa odottavan kuunneltavan (`MU.jbNext`/`MU.force`), ettei se ala tavallisena kappaleena.
 
+## 157. iPhone vaakaan avattuna: harmaa palkki alhaalla, kunnes puhelinta kääntää (v4.03)
+- **Oire (käyttäjä 12.12.):** iPhonella valmiiksi vaaka-asennossa avattu peli jättää välillä harmaan palkin alareunaan; pystyssä avattuna ja vaakaan käännettynä oikein.
+- **Syy:** iOS antaa latauksessa vanhan näkymän koon (innerWidth/innerHeight) ja oikea koko asettuu myöhemmin ilman resize-tapahtumaa (WebKit-viat; iOS 26 myös kotinäytön safe-area-aukko). `renderer.setSize(innerWidth,innerHeight)` kirjoittaa kankaalle kiinteät px-mitat → kangas jää lyhyeksi ja alle näkyy sivun tausta. Kääntö = resize = korjaantuu.
+- **Ratkaisu:** boot.js vahti `ROT.fit` (`fitCheck`/`fitBurst`, `FIT_BURST`, `FIT_POLL` 700 ms): koko (inner, visualViewport, clientWidth/Height) luetaan uudelleen latauksen, käännön, pageshow:n ja palaamisen jälkeen; muutos → `ROT.apply()` + resize. css `html.mobB #game canvas,#raysC` aina 100 %. iPhonen kotinäytöllä (ei palkkeja) näkymän pitää olla koko näyttö (`screen`): jos lyhyempi yli 1,5 s → `#fitHint` "Käännä puhelin hetkeksi pystyyn ja takaisin vaakaan" + Jatka silti.
+- **Muista:** älä luota yhteen resize-tapahtumaan puhelimella. Testi: estä aidot resize-tapahtumat (capture + stopImmediatePropagation, `isTrusted`) ja muuta näkymää `setViewportSize`:llä; Playwright vaihtaa myös `screen`-koon → lukitse `screen.width/height` testissä.
+
