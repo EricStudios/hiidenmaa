@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.24, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.25, 12.12.2026)
+
+- **Versio 4.25 – metsän valopylväät näkyviin** (käyttäjä 12.12.: "en ole nähnyt vielä yhtäkään … selkeämpiä ja voimakkaampia ja useampia … dev-lennossa myös … render distance 30 m"; "heti monta, erilaisia, sama kulma"; "näkyy selvemmin, jos olet itse pimeässä, kuten tiheässä metsässä tai Aarnimetsässä").
+  1. **Miksi ei näkynyt (KORJAUKSET 172):** asetus pois oletuksena (vain High, High+, Ultra), yksi lehto jopa 100 m päässä, vain puolet päivistä, kapea aurinkoikkuna, himmeä (`FR_A` .28) ja hidas syttyminen.
+  2. **Uusi malli:** säteet pelaajan ympärillä olevista puista `FR_RANGE` 30 m säteellä (häivytys viimeiset `FR_EDGE` 8 m, varjostimen `uR`), enintään `FR_N` 40 puuta × 3 sädettä, katseen suuntaiset ensin (`frScan`). Metsäbiomeissa (`FR_BIO`, Aarnimetsä nyt täysi 1) aina, muualla puiden luona osassa 80 m ruuduista (`frAreaK`). Syttyy noin sekunnissa (`FR_IN` 1,2 / `FR_SLOT` 2,5), voimakkuus `FR_A` .6, pituus/leveys/kirkkaus vaihtelevat puittain, suunta kaikilla sama (auringosta). 80 % kirkkaista päivistä (`FR_DAY_P`), aurinko 42° ± 28°, kohtalainen tuuli sallitaan.
+  3. **Pimeys:** puita 12 m säteellä (`FR_DK_N` 3…16, aarnipuu = 2) + Aarnimetsä (`FR_DK_AARNI`) → `FR.dark`, voimakkuus × (1 + 1,1 × pimeys). Tiheikössä ja Aarnimetsässä säteet kirkkaimmat.
+  4. **DEV-lento** (`P.flying`): ei korkeusrajaa, haku ja piirtomatka kasvavat lentokorkeuden verran (`FR.fly`, enintään 150 m).
+  5. **Esiasetukset:** valopylväät päällä Mediumista ylöspäin + oletus; kertasiirto `SET._v` 11 (vanha Medium/Medium+ saa ne, Custom ennallaan). **Esiasetusten tarkistus** (käyttäjä: "selvitä että grafiikkapresetit toimii"): 8 tasoa, samat avaimet, kaikki erilaisia, oletus = Medium, valinta tunnistuu, valikko näyttää arvot, automaattisäätö ei muuta niitä, arvot nousevat tasolta toiselle, siirrot vanhoista tallennuksista, ei virheitä piirrossa – kaikki kunnossa, ei bugeja. Tarkistusrivi v4.25.
 
 - **Repon etusivu = pelistudion julkaisusivu** (käyttäjä 12.12., ei versionnostoa): `README.md` (pääkuva + Pelaa nyt -nappi pelin linkkinä, lyhyt tarina, kuvat, pelaa-ohje, ©). **Vain lyhyt pintapuolinen esittely – ei ominaisuuslistoja, lukumääriä (kartat, kalat …) eikä ohjausta** (käyttäjä: "ei saa paljastaa"). Palaute: suomenkieliset Issues-lomakkeet `.github/ISSUE_TEMPLATE/` (ongelma, toive; tyhjä issue pois) + Discussions-linkki (kytketään päälle käsin: Settings › General › Features › Discussions). Äänien (Pixabay) ja avointen osien maininnat `docs/KIITOKSET.md` – ei etusivulle (käyttäjä). Kuvat `docs/kuvat/` (Ultra + Extra, ei pomoja/ulottuvuuksia = ei juonipaljastuksia). **Ei mainintoja muista peleistä.** Repon About (kuvaus, kotisivu, aiheet) vaihdetaan GitHubin asetuksista käsin – pilvisession välityspalvelin estää asetusten kirjoituksen. Kuvien kuvausskriptit ovat session tilapäisiä (kamera ohitetaan `renderer.render`- ja `drawRays`-kääreellä, UI piiloon).
 
@@ -882,6 +889,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.25 (käyttäjä 12.12.: valopylväät näkyviin, pimeässä kirkkaammat, esiasetusten tarkistus)
+- forestrays.js uusittu (`frScan`, `frAreaK`, `uR`, `FR.fly`, `FR.dark`; poistettu `frMap`/`frDens`/`FR_POP`/näkökeilan esto); settings.js `forestRays` Medium→ + `SET._v` 11; tarkistusrivit v4.20/v4.21/v4.22 päivitetty, uudet v4.25 (valopylväät, esiasetukset); KORJAUKSET 172.
+- Arvot: `FR_RANGE` 30, `FR_EDGE` 8, `FR_N` 40, `FR_A` .6, `FR_IN` 1,2, `FR_SLOT` 2,5, `FR_DAY_P` .8, `FR_EL` 42 ± 28, `FR_WIND` 7/5,5, `FR_DK` 1,1.
+- Ideajono: valopylväät myös pilvien raoista (paikallinen aukko pilvimatossa), jos käyttäjä haluaa.
 
 ### v4.24 (käyttäjä 12.12.: Poistu sulkee oikeasti – asennus sovellukseksi)
 - `manifest-pc.webmanifest` (uusi), boot.js manifest myös tietokoneelle + `window.__inst` (`beforeinstallprompt`/`appinstalled`); main.js `quitInstallHtml`, `#bInstall`, `quitStandalone` (F11-korjaus), `quitHow` (sovellusikkuna); tarkistusrivi v4.24; KORJAUKSET 171.

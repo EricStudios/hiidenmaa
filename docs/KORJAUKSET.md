@@ -1131,3 +1131,10 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** Chrome sallii `window.close()`n vain skriptin avaamalle tai yhden historiamerkinnän välilehdelle (konsolissa "Scripts may close only the windows that were opened by them"). Uusi välilehti -sivu, kirjanmerkki samassa välilehdessä tms. = historiaa. Ei kierrettävissä sivulta (`window.open('','_self')`-kikka ei toimi).
 - **Ratkaisu:** asennettava sovellus (oma ikkuna, historia 1): tietokoneen `manifest-pc.webmanifest` + asennusnappi sulkuruudussa (`beforeinstallprompt`).
 - **Muista:** `matchMedia('(display-mode: fullscreen)')` täsmää myös selaimen koko näyttöön (F11 / Fullscreen API) – ei todista asennettua sovellusta. Testaa asennettavuus CDP:llä `Page.getInstallabilityErrors` pysyvällä profiililla (`launchPersistentContext`; tavallinen konteksti antaa `in-incognito`).
+
+## 172. Metsän valopylväitä ei näe koskaan (v4.25)
+- **Oire:** käyttäjä ei ollut nähnyt yhtään valopylvästä (v4.20–v4.22).
+- **Syy:** asetus pois oletuksena ja Medium/Medium+-esiasetuksissa; säteet vain yhdessä lehdossa jopa 100 m päässä (katseen suunnassa); vain puolet päivistä, kapea aurinkokulma, tuuli esti; himmeä (`FR_A` .28) ja hidas syttyminen (s).
+- **Ratkaisu:** säteet pelaajan ympärillä 30 m (`FR_RANGE`, `frScan`), 40 puuta heti, voimakkaampi, laajempi aurinkoikkuna, 80 % päivistä, pimeässä kirkkaampi (`FR.dark`); esiasetukset Mediumista + kertasiirto `SET._v` 11.
+- **Muista:** harvinainen tunnelmaefekti pitää silti näkyä pelaajalle – testaa oletusasetuksilla ja tavallisessa paikassa (ei vain DEV-siirrolla lehtoon). Uusi esiasetusavain → kertasiirto `SET._v`-ehdolla, muuten vanha esiasetus muuttuu Customiksi.
+
