@@ -65,12 +65,12 @@ function updateMobBars(){let k=0;camera.getWorldDirection(_cd);
     if(!show)continue;
     _tmpV.set(m.pos.x,m.pos.y+m.barH+.45,m.pos.z).project(camera);if(_tmpV.z>1||Math.abs(_tmpV.x)>1.1||Math.abs(_tmpV.y)>1.1)continue;
     const b=mobBars[k++],cap=HP_ROW*HP_ROWS,n=Math.min(HP_ROWS,Math.ceil(Math.min(m.maxHp,cap)/HP_ROW)),hp=Math.max(0,m.hp),rows=b.firstChild.children;
-    b.hidden=false;b.style.left=((_tmpV.x+1)/2*innerWidth)+'px';b.style.top=((1-_tmpV.y)/2*innerHeight)+'px';
-    for(let j=0;j<HP_ROWS;j++){const r=rows[HP_ROWS-1-j];if(j>=n){r.style.display='none';continue;}r.style.display='';   // j = rivi alhaalta
+    if(b.hidden)b.hidden=false;styIf(b,'left',Math.round((_tmpV.x+1)/2*innerWidth)+'px');styIf(b,'top',Math.round((1-_tmpV.y)/2*innerHeight)+'px');   /* v4.22 kirjoitus vain muuttuessa */
+    for(let j=0;j<HP_ROWS;j++){const r=rows[HP_ROWS-1-j];if(j>=n){styIf(r,'display','none');continue;}styIf(r,'display','');   // j = rivi alhaalta
       const c=Math.min(HP_ROW,Math.min(m.maxHp,cap)-j*HP_ROW),c2=Math.min(HP_ROW,Math.max(0,m.maxHp-cap-j*HP_ROW));
-      r.children[0].style.width=clamp((hp-j*HP_ROW)/c*100,0,100)+'%';r.children[1].style.width=c2>0?clamp((hp-cap-j*HP_ROW)/HP_ROW*100,0,100)+'%':'0%';}
-    b.children[1].textContent=`${m.def.n} ${Math.ceil(m.hp)}/${m.maxHp}`;b.children[2].textContent='☠'.repeat(sk);}
-  for(;k<mobBars.length;k++)mobBars[k].hidden=true;}
+      styIf(r.children[0],'width',+clamp((hp-j*HP_ROW)/c*100,0,100).toFixed(2)+'%');styIf(r.children[1],'width',c2>0?+clamp((hp-cap-j*HP_ROW)/HP_ROW*100,0,100).toFixed(2)+'%':'0%');}
+    {const tx=`${m.def.n} ${Math.ceil(m.hp)}/${m.maxHp}`,sx='☠'.repeat(sk);if(b.children[1].textContent!==tx)b.children[1].textContent=tx;if(b.children[2].textContent!==sx)b.children[2].textContent=sx;}}
+  for(;k<mobBars.length;k++)if(!mobBars[k].hidden)mobBars[k].hidden=true;}
 /* v2.46: ruudun palkki (soihdun polttoaine, kilven kunto) – sama arvo HTML:ään ja paikallaan päivitykseen (invBarsTick) */
 function slotBar(s){if(!s)return null;const d=ITEMS[s.id];if(d.cat==='shield'&&(s.shHit||s.shBrk!=null))return{off:s.shBrk!=null,w:s.shBrk!=null?Math.min(100,(playTime-s.shBrk)/SHIELD_FIX*100):100-(s.shHit||0)/(SHIELD_HITS[s.id]||15)*100};
   if(d.tk==='line'&&s.lu>0)return{off:false,w:100-s.lu/TK_LINE_USES*100};   // v3.33 siimakerän kulumismittari
@@ -102,11 +102,15 @@ function showHotName(i){const e=$('#hotName'),s=inv[i],sl=document.querySelector
   const r=sl.getBoundingClientRect();e.textContent=ITEMS[s.id].n+((s.q||1)>1?' ★'.repeat(s.q-1):'')+(isFishSlot(s)&&flTop(s)?' '+fishKg(flTop(s).kg)+' kg':'');   /* v3.27 kalan paino (päällimmäinen) */{const k=hudK(),op=e.offsetParent,pr=op?op.getBoundingClientRect():null;e.style.left=((r.left+r.width/2-(pr?pr.left:0))/k)+'px';   /* v4.10 KORJAUKSET 162: suhteessa #hudiin (puhelimen turva-alue siirsi nimeä oikealle --sal verran) */
     e.style.bottom='';if(typeof MOB!=='undefined'&&MOB.on&&pr){let bt=1e9;for(const b of document.querySelectorAll('#bars .bar')){const q=b.getBoundingClientRect();if(q.width>0&&q.height>0)bt=Math.min(bt,q.top);}   // puhelimella palkit ovat pikapaikkojen yllä → nimi niiden yläpuolelle
       if(bt<1e9)e.style.bottom=((pr.bottom-bt)/k+HN_GAP)+'px';}}void e.offsetWidth;   /* v2.63 HUD-skaala */e.className='on r_'+itemRarity(s);e.onanimationend=()=>e.classList.remove('on');}   // v3.25: ei toistu valikosta palatessa
+/* v4.22 optimointi: HUD-tekstit kirjoitetaan DOMiin vain muuttuessaan (ennen 10 kertaa sekunnissa uusi innerHTML → turha asettelu ja
+   piirto, myös virtuaaliosoittimen elementFromPoint pakotti asettelun). Sama tulos ruudulla. */
+function htmlIf(el,h){if(el&&el._h!==h){el._h=h;el.innerHTML=h;}}
+function styIf(el,k,v){if(el&&el.style[k]!==v)el.style[k]=v;}
 function updateHUD(dt){
   if(hotSel!==hnSel){if(hnSel>=0)showHotName(hotSel);hnSel=hotSel;}
   if(heldId!==ammoHeld){ammoHeld=heldId;if(heldId&&ITEMS[heldId].cat==='bow')showAmmo(2.5);}
   hudT-=dt;updateMsgs(dt);updateFloaters(dt);updateMobBars();
-  $('#hurt').style.opacity=Math.min(1,P.hurtFlash*1.5+(P.hp<maxHp()*.25&&!P.dead?.35:0));
+  styIf($('#hurt'),'opacity',String(+Math.min(1,P.hurtFlash*1.5+(P.hp<maxHp()*.25&&!P.dead?.35:0)).toFixed(3)));
   // prompt
   // v1.23 (kohta 17): tähtäysympyrä = nuolen hajonta: iso alussa, pienenee vedettäessä, keltainen → punainen, täysi veto = pieni + piste
   updDropRet(dt);
@@ -137,12 +141,12 @@ function updateHUD(dt){
    const il=$('#invLvl');if(il&&openPanel==='inv'){const t=`<i class="lvlT">${lvlTitle(li.L)}</i><b>Taso ${li.L}</b>`;if(il._h!==t){il._h=t;il.innerHTML=t;}}}
   const wt=invWeight();const we=$('#weight');we.textContent=`Paino ${wt.toFixed(0)}/${MAXW}`;we.classList.toggle('over',wt>MAXW);
   const t=lookTarget,pr=$('#prompt');
-  if(t&&!P.dead&&hintL3()){const l=t.kind==='it'?t.it.label():t.label;pr.innerHTML=`<kbd>E</kbd>${l}`;}else pr.innerHTML='';   // v3.08 porras 3: ei E-kehotteita
+  if(t&&!P.dead&&hintL3()){const l=t.kind==='it'?t.it.label():t.label;htmlIf(pr,`<kbd>E</kbd>${l}`);}else htmlIf(pr,'');   // v3.08 porras 3: ei E-kehotteita
   // status chips
-  const fxs=effects();$('#status').innerHTML=fxs.map(e=>`<div class="chip ${e.kind}" title="${e.desc}"><b></b>${e.name}${e.t?' '+fmtT(e.t):''}</div>`).join('');
+  const fxs=effects();htmlIf($('#status'),fxs.map(e=>`<div class="chip ${e.kind}" title="${e.desc}"><b></b>${e.name}${e.t?' '+fmtT(e.t):''}</div>`).join(''));
   if(openPanel==='inv'&&performance.now()-fxAt>400){fxAt=performance.now();renderEffects(fxs);}
   // clock
-  const hh=Math.floor(dayT*24),mm=Math.floor((dayT*24-hh)*60/10)*10;$('#clock').innerHTML=`Päivä ${dayN} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} <span>· ${P.inDun?(P.realm?REALMS[P.realm].n:'Hautakumpu'):WEATHERS[weather.cur].n}${!P.inDun&&P.zone&&BIOMES[P.zone]?' · '+BIOMES[P.zone].n:''}</span>`;
+  const hh=Math.floor(dayT*24),mm=Math.floor((dayT*24-hh)*60/10)*10;htmlIf($('#clock'),`Päivä ${dayN} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} <span>· ${P.inDun?(P.realm?REALMS[P.realm].n:'Hautakumpu'):WEATHERS[weather.cur].n}${!P.inDun&&P.zone&&BIOMES[P.zone]?' · '+BIOMES[P.zone].n:''}</span>`);
   if(invBarDirty&&!invDirty){invBarDirty=false;invBarsTick();}   // v2.46
   if(invDirty&&!(openPanel&&uiBtnHeld())){invDirty=false;invBarDirty=false;updateBack();$('#hotbar').innerHTML=inv.slice(0,8).map((s,i)=>slotHTML(s,i+1).replace('class="slot','class="slot'+(i===hotSel?' hsel':''))).join('');if(openPanel==='inv')renderInv();if(openPanel==='chest')renderChest();if(openPanel==='build')renderBuild();}
   drawMinimap();
@@ -520,7 +524,7 @@ function renderBuild(){initSearch();const c=$('#buildCards');c.innerHTML='';cons
     const okMat=hasReq(d.req);const okB=d.noBench||hasBench,okL=!d.lvl||playerLevel()>=d.lvl;   // v3.02 tasovaatimus
     const b=document.createElement('button');b.className='card'+(okMat&&okB&&okL?'':' na');b.dataset.piece=t;b.innerHTML=`<div class="nm">${d.n}</div>${why?`<div class="why">${why}</div>`:''}<div class="rq">${costChips(d.req)}</div>${okB?'':'<div class="rq"><span class="mat bad">tarvitsee työpenkin</span></div>'}${okL?'':`<div class="rq"><span class="mat bad">taso ${d.lvl}</span></div>`}`;
     // Oikealla napilla avattu valikko ei saa valita korttia heti (hiiri on vielä alhaalla).
-    b.onclick=()=>{if(performance.now()-panelOpenedAt<400)return;setBuildSel(t);closePanels();};binfoBind(b,t);c.appendChild(b);}}   // v3.02 tietoikkuna (buildinfo.js)
+    b.onclick=()=>{if(performance.now()-panelOpenedAt<400||(typeof binfoEatClick==='function'&&binfoEatClick()))return;setBuildSel(t);closePanels();};binfoBind(b,t);c.appendChild(b);}}   // v3.02 tietoikkuna (buildinfo.js)
 // Päivityspainike: näyttää hinnan (punainen = puuttuu) ja tekee päivityksen napsautuksesta.
 // Päivityksen esikatselu: muuttuvat ominaisuudet (nykyinen → uusi), hinta ja "Päivitä nyt" -painikkeen paikka (.upPrev).
 let upPrev=null;

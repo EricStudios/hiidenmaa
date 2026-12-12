@@ -393,17 +393,19 @@ function vartijaFight(){return !!(boss&&!boss.dead&&boss.type==='vartija');}
 function moorFightBlock(type,x,z){const L=LOC.circle;return MOOR_UNDEAD.has(type)&&vartijaFight()&&dist2(x,z,L.x,L.z)<(15+60)**2;}
 function sunExposed(m){if(lightK<.55||wDark>.35||wRain>.25)return false;const b=biomeHere(m.pos.x,m.pos.z);if(SUN_SHADE[b]||b==='sea')return false;
   return roofTopAt(m.pos.x,m.pos.z)<m.pos.y+1;}
+const SUN_BURN_T=5.2;   // v4.22 auringossa palavan olennon kesto (s)
 function sunBurnAI(m,dt){const d=m.def;
   if(!m.sunBurn){if(m.boss||m.guard||d.ai==='boss'||d.ai==='rboss'||!(SUN_BURN.has(m.type)||d.stalk))return false;
     m.sunChk=(m.sunChk||Math.random()*.5)-dt;if(m.sunChk>0)return false;m.sunChk=.5;if(MOOR_UNDEAD.has(m.type)&&biomeHere(m.pos.x,m.pos.z)==='moor')return false;if(!sunExposed(m))return false;
-    m.sunBurn=1;m.sunT=0;m.wind=0;m.act=null;igniteMob(m);m.burnT=99;sfx('roar',1.3,.6);burst(m.pos.x,m.pos.y+1,m.pos.z,0xff9a3a,14,4);}
+    m.sunBurn=1;m.sunT=0;m.sunHp0=Math.max(1,m.hp);m.wind=0;m.act=null;igniteMob(m);m.burnT=99;sfx('roar',1.3,.6);burst(m.pos.x,m.pos.y+1,m.pos.z,0xff9a3a,14,4);}
   m.sunT+=dt;m.burnT=Math.max(m.burnT,1);const t=m.sunT;
+  m.hp=Math.min(m.hp,m.sunHp0*Math.max(.001,1-t/SUN_BURN_T));m.hurtT=m.lastHit=playTime;   // v4.22 palaminen näkyy palkissa: terveys hupenee tasaisesti kuolemaan asti (ennen palkki pysyi täynnä)
   if(t<3){m.panT=(m.panT||0)-dt;if(m.panT<=0){m.panT=.35+Math.random()*.25;m.panA=Math.random()*TAU;}moveMob(m,Math.sin(m.panA),Math.cos(m.panA),(d.run||4)*1.3,dt);}
   else{const k=clamp(1-(t-3)/2.2,0,1);m.panT=(m.panT||0)-dt;if(m.panT<=0){m.panT=.6;m.panA+=(Math.random()-.5)*2;}moveMob(m,Math.sin(m.panA),Math.cos(m.panA),(d.run||4)*.6*k,dt);
     m.f.g.rotation.z=Math.sin(playTime*7)*.12*(1-k);}
   if(canIgnitePlayer()&&dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<1&&Math.abs(P.pos.y-m.pos.y)<1.5){P.burnT=4;P.igniteCd=playTime+3;if(playTime-(P.igMsgT||-99)>12){P.igMsgT=playTime;msg('Palava olento sytytti sinut!','warn');}}
   animMob(m,dt);
-  if(t>=5.2){m.f.g.rotation.z=0;m.sunKill=1;m.hp=0;stopBurn(m);m.burnT=1;killMob(m);m.burnT=0;}
+  if(t>=SUN_BURN_T){m.f.g.rotation.z=0;m.sunKill=1;m.hp=0;stopBurn(m);m.burnT=1;killMob(m);m.burnT=0;}
   return true;}
 // v3.27 suunta vesirajalta kuivalle maalle: 16 suuntaa, 3 m päässä maata (ja 1,5 m), lähinnä nykyisen vastasuuntaa
 function shoreDir(m){const back=m.yaw+Math.PI;let best=back,bs=-1e9;for(let i=0;i<16;i++){const a=back+i/16*TAU,sx=Math.sin(a),sz=Math.cos(a);

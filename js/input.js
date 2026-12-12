@@ -67,12 +67,19 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 // v2.30: ikkuna menettää kohdistuksen (Alt+Tab ym.) → nostotapahtuma jää tulematta; nollataan, ettei esim. Shift jää pohjaan (juoksu, siirtoslider)
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in keys)keys[k]=false;});
 let dragLook=null;
+// v4.22 rullavalinta (SET.wheelHotbar): käsiesine (ase, työkalu, kilpi, soihtu, kala) = rullalla käteen; muu esine käytetään vasemmalla:
+// ruoka syödään, juoma juodaan, ammus valitaan, käytettävä esine käytetään, panssari puetaan / riisutaan. Muuten klikkaus = tavallinen lyönti.
+function wheelHand(s){const c=ITEMS[s.id].cat;if(!c)return false;const g=equipGroup(c);return g==='weapon'||g==='offhand';}
+function wheelClick(){if(!SET.wheelHotbar||P.dead||P.stagger>0||buildSel||openPanel)return false;const s=inv[hotSel];if(!s)return false;const d=ITEMS[s.id];
+  if(wheelHand(s))return false;if(d.cat==='armor'){toggleEquip(s);msg(s.eq?`Puettu: ${d.n}`:`Riisuttu: ${d.n}`);return true;}
+  if(d.food||d.potion||d.use||AMMO.includes(s.id)){useSlot(hotSel);return true;}return false;}
 canvas.addEventListener('mousedown',e=>{if(!inReady())return;if(ldBusy()&&state!=='menu')return;   // v3.20
   audio();if(actx&&actx.state!=='running')actx.resume();
   if(state!=='play')return;if(typeof MOB!=='undefined'&&MOB.on)return;   // v3.49 mobiilissa napit (mobile.js)
   /* v2.80: lukituksen pyyntö ei enää niele painallusta jousella ja lähiaseilla (ennen ensimmäinen painallus esim. kuoleman tai valikon jälkeen
      vain lukitsi hiiren, eikä jousi alkanut latautua). Vasara ja lapio/kuokka eivät toimi tällä painalluksella (ei vahinkorakentamista). */
   if(!locked&&!lockFailed){requestLock(true);const cw=curWeapon();if(e.button!==0||cw.cat==='hammer'||cw.cat==='shovel'||P.dead)return;}
+  if(e.button===0&&wheelClick())return;   // v4.22 rullavalinta: klikkaus käyttää valitun pikapaikan esineen
   if(e.button===0){mouseL=true;dragLook={x:e.clientX,y:e.clientY,moved:false};onPrimary();}
   if(e.button===2){mouseR=true;onSecondary();}
 });
@@ -89,7 +96,7 @@ addEventListener('mousemove',e=>{
 });
 // Rulla: zoom tai (asetus) pikapaikan vaihto – valittu pikapaikka varustetaan heti jos esine on varustettava
 canvas.addEventListener('wheel',e=>{if(!inReady()||state!=='play')return;
-  if(SET.wheelHotbar){hotSel=((hotSel+Math.sign(e.deltaY))%8+8)%8;invDirty=true;const s=inv[hotSel];if(s&&ITEMS[s.id].cat&&!s.eq)toggleEquip(s);}
+  if(SET.wheelHotbar){hotSel=((hotSel+Math.sign(e.deltaY))%8+8)%8;invDirty=true;const s=inv[hotSel];if(s&&wheelHand(s)&&!s.eq)toggleEquip(s);}   /* v4.22 rulla varustaa vain käsiesineet; panssari klikkauksella */
   else if(!P.subm)camDist=clamp(camDist+Math.sign(e.deltaY)*.6,2.2,10);},{passive:true});   // v2.18: veden alla zoomi lukittu lähimpään
 let lockFails=0;
 function lockFail(fromClick){if(!fromClick)return;lockFails++;if(lockFails>=2&&!lockFailed){lockFailed=true;msg('Hiiren lukitus ei ole käytössä: käännä kameraa vetämällä hiirellä.','warn');}}
@@ -121,7 +128,9 @@ function vcHover(t){if(t===VC.hov)return;const old=new Set();for(let a=VC.hov;a&
 // v1.54: osoitin siirtyy heti (vain transform, GPU), mutta raskas osa – elementFromPoint (pakottaa asettelun), hover-luokat ja
 // keinotekoinen mousemove – tehdään kerran ruudunpäivitystä kohti kertyneellä liikkeellä (ennen joka hiiritapahtumalla → viive).
 let vcPend=null;
-function vcMove(dx,dy,quiet){if(dx||dy)VC.mvT=performance.now();VC.x=clamp(VC.x+dx,0,innerWidth-1);VC.y=clamp(VC.y+dy,0,innerHeight-1);VC.el.style.transform=`translate3d(${VC.x}px,${VC.y}px,0)`;
+/* v4.22 osoittimen sijainti kirjoitetaan tyyliin kerran ruudunpäivityksessä (vcDraw; hiiri voi lähettää jopa 1000 tapahtumaa/s) */
+function vcDraw(){VC.dq=0;const x=VC.x,y=VC.y;if(x===VC.dx&&y===VC.dy)return;VC.dx=x;VC.dy=y;VC.el.style.transform=`translate3d(${x}px,${y}px,0)`;}
+function vcMove(dx,dy,quiet){if(dx||dy)VC.mvT=performance.now();VC.x=clamp(VC.x+dx,0,innerWidth-1);VC.y=clamp(VC.y+dy,0,innerHeight-1);if(quiet)vcDraw();else if(!VC.dq)VC.dq=requestAnimationFrame(vcDraw);
   if(quiet){vcHover(vcAt());return;}if(!vcPend){vcPend={dx:0,dy:0};requestAnimationFrame(vcFlush);}vcPend.dx+=dx;vcPend.dy+=dy;}
 function vcFlush(){const p=vcPend;vcPend=null;if(!p||!VC.on)return;const t=vcAt();vcHover(t);vcFire('mousemove',VC.down,{movementX:p.dx,movementY:p.dy,buttons:VC.down?VC.down.buttons:0},t);}
 // Oikeat tapahtumat pysäytetään ikkunan kaappausvaiheessa (ennen muita kuuntelijoita) ja korvataan osoittimen kohtaan lähetetyillä.

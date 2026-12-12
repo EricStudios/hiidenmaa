@@ -1112,3 +1112,11 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** jos `mSnd` palauttaa `false`, uusi yritys `WHALE_RETRY` (2 s) päästä; väli 18–45 s, `WHALE_P` .85.
 - **Samassa erässä:** `muStart`-riville lisätty `// v4.19 …` -kommentti oli rivin keskellä ja kommentoi pois perässä olleen `if(!ac||ac.state!=='running'||!BS.man)return false;` (KORJAUKSET 49). Korjattu `/* */`-kommentiksi. Tarkista uuden kommentin jälkeen aina, ettei samalla rivillä ole koodia.
 - **Muista:** `mSnd`/`creSnd` palauttaa `false`, jos ääni ei ole vielä ladattu – harvinaisen kertaäänen ajastin ei saa kulua tyhjään yritykseen.
+
+## 169. Auringossa palava olento kuoli täydellä terveyspalkilla (v4.22)
+- **Oire:** kalmo tai ylimys syttyi auringossa, palkki ei liikkunut, ja olento kuoli silti noin 5 s päästä.
+- **Syy:** `sunBurnAI` (ai.js) ohittaa tavallisen palamisvahingon (`updateBurn`: `if(!m.sunBurn)m.hp-=…`) ja tappaa ajastimella (`m.hp=0` 5,2 s:ssa). Terveys ei vähentynyt välillä.
+- **Ratkaisu:** `m.sunHp0` syttymishetkellä, joka ruutu `m.hp=min(m.hp, sunHp0 × (1 − t/SUN_BURN_T))` ja `hurtT`, jolloin palkki näkyy ja hupenee tasaisesti.
+- **Muista:** jos olento kuolee ajastimella tai skriptillä, aja terveys samaan tahtiin alas. Palkki näyttää `m.hp`:n, ei kuolinajastinta.
+- **Samassa erässä:** tarkistusrivi v1.38 etsii `frame`-funktiosta merkkijonoa `try{renderer.render` – mittauskoodi lisätään `try`n eteen, ei sen sisään ennen `renderer.render`ia.
+

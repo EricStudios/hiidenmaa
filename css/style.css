@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.21';
+:root{--css-v:'4.22';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1510,3 +1510,7 @@ html.fitFix{background:#000}
 #settings .jbOff small{display:block;margin-top:3px;font:italic 400 13px var(--font-b);color:#bfae8c;letter-spacing:.02em}
 html.mob #ammoT{bottom:calc(126px + var(--sab,env(safe-area-inset-bottom,0px)))}   /* v4.10 KORJAUKSET 162: puhelimella esinenimi (#hotName) on palkkien yllä → nuoliteksti sen yläpuolelle, ei päällekkäin */
 html.mob #fishHud{bottom:calc(132px + var(--sab,env(safe-area-inset-bottom,0px)))}   /* v4.10 sama: kalastuksen tila esinenimen yläpuolelle */
+
+/* v4.22 mobiili: rakennuskortin painallus pohjassa näyttää tietoikkunan (buildinfo.js) – ohje vain puhelimella */
+#bMobTip{display:none} html.mob #bMobTip{display:block;margin:0 0 8px;font-size:12px;color:#e8c27a}
+html.mob #buildCards .card.biHold{outline:2px solid #e8a44a;outline-offset:-2px}
