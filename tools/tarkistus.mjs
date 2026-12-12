@@ -739,6 +739,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.01 aloituslogo pienempi kaikilla',(()=>{const src=[...document.querySelectorAll('link[rel=stylesheet]')].map(s=>s.href).find(s=>/style\.css/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'css/style.css',false);x.send();const t=x.responseText;if(!/#splash #spLogo\{width:min\(760px,calc\(var\(--vw,1vw\)\*36\),calc\(var\(--vh,1vh\)\*78\)\)/.test(t))return 'logon koko muuttunut (36 % leveydestä)';if(/html\.mobB? #splash #spLogo\{width/.test(t))return 'mobiililla oma logon koko (pitää olla sama)';return true;})()===true);
     ck('v4.00 musiikkilista',(()=>{const M=window.__mus;if(!M||!M.jb||typeof jbHTML!=='function'||typeof jbUnlocked!=='function')return 'musiikkilista puuttuu';
       if(M.jb.C.SEEK!==20)return 'kelaus ei 20 s';const n=Object.keys(M._bs.man||{}).filter(k=>k.indexOf('mu/')===0).length;if(!n||M.jb.list().length!==n)return 'lista ei sisällä kaikkia kappaleita';
       if(M.jb.play('mu/eiole_0')!==false)return 'tuntematon kappale';
@@ -2239,7 +2240,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v3.59 aloitusjakso Safarissa: tekijänoikeusteksti ei mene nimien päälle (virtauksessa), mobiilissa svh-koot, logo pienempi, otsikko Mobiiliversio (v3.60 koot --vh)',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
     const css=g('css/style.css'),bj=g('js/boot.js'),ih=g('index.html'),e=[];
     if(!/#splash \.spStudio::before\{content:'';flex:1 1 0/.test(css)||!/#splash \.spStudio \.spCopy\{position:static;flex:1 1 0/.test(css))e.push('virtaus');
-    if(!/html\.mobB #splash \.spStudioN\{[^}]*calc\(var\(--vh,1vh\)\*11\)/.test(css)||!/html\.mobB #splash #spLogo\{[^}]*min\(820px,calc\(var\(--vw,1vw\)\*76\),calc\(var\(--vh,1vh\)\*196\)\)/.test(css))e.push('vh/logo');   // v3.60: svh → --vh (näkyvä korkeus)
+    if(!/html\.mobB #splash \.spStudioN\{[^}]*calc\(var\(--vh,1vh\)\*11\)/.test(css)||!/#splash #spLogo\{width:min\(760px,calc\(var\(--vw,1vw\)\*36\),calc\(var\(--vh,1vh\)\*78\)\)/.test(css))e.push('vh/logo');   // v3.60: svh → --vh (näkyvä korkeus); v4.01 logo sama kaikilla (36 % leveydestä)
     if(!/<b>Mobiiliversio<\/b>/.test(bj)||/Puhelinversio/.test(bj))e.push('otsikko');if(!/<div class="spCopy"><div>/.test(ih))e.push('html');
     return e.length?'virhe '+e.join(','):true;});
   t('v3.58 aloitusnäytön ohje puhelimen mukaan (iPhone Jaa, Android Chrome Asenna sovellus, Samsung Lisää sivu, kotinäytöltä avattuna ei ohjetta)',()=>{const h=window.__homeTip;if(typeof h!=='function')return 'homeTip puuttuu';
