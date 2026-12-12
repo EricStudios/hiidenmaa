@@ -355,7 +355,15 @@ function crushPlayer(n,a,src){const ck=treeCrushK(n);
   for(const m of mobs)if(m!==src&&!m.dead&&!m.dun&&treeHit(n,a,m.pos.x,m.pos.z,m.pos.y)){damageMob(m,ck*TREE_REF*(.8+Math.random()*.5),null,Math.sin(a),Math.cos(a),3);}
   if(P.dead||P.inDun||godOn())return;
   if(treeHit(n,a,P.pos.x,P.pos.z,P.pos.y)){const d=maxHp()*ck;P.hp-=d;P.hurtFlash=.8;shake(.6);sfx('hurt');floatText('-'+Math.round(d),P.pos.x,P.pos.y+2.2,P.pos.z,'#e0614f');if(P.hp<=0){P.deathCause='tree';playerDie();}else msg('Kaatuva puu osui! Väistä sivuun, kun puu kallistuu.','warn');}}   // v1.70: lyhyt vihje sivuilmoituksena, kuolema → kuolinruudun vihje   // v1.70: kuolinsyy → vihje kuolinruudussa
-function shockwave(x,y,z,r,color=0x8ffff0){const m=new THREE.Mesh(new THREE.RingGeometry(.8,1,32),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,y+.15,z);scene.add(m);fx.push({obj:m,t:0,update:(f)=>{const k=f.t/.5;m.scale.setScalar(.5+k*r);m.material.opacity=.8*(1-k);return k>=1;}});}
+/* v4.17 käyttäjä: pomojen tömistyksen (slam, nova) vahinkosäde −20 % (BOSS_STOMP_K) ja selkeä alue: slamZone piirtää täsmälleen vahinkosäteen
+   kokoisen täytetyn kiekon + reunarenkaan (rengas laajenee SZ_GROW s:ssa säteeseen ja jää paikalleen; häipyy SZ_LIFE s). Uusi alueisku → sama säde molempiin. */
+const BOSS_STOMP_K=.8,SLAM_R=7*BOSS_STOMP_K,NOVA_R=11*BOSS_STOMP_K,SZ_GROW=.18,SZ_LIFE=.75;let _szDisc=null,_szRing=null;
+function slamZone(x,y,z,R,color=0x8ffff0){if(!_szDisc){_szDisc=new THREE.CircleGeometry(1,48);_szRing=new THREE.RingGeometry(.9,1,64);}
+  const g=new THREE.Group(),md=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide}),mr=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}),
+    d=new THREE.Mesh(_szDisc,md),r=new THREE.Mesh(_szRing,mr);d.scale.setScalar(R);g.add(d,r);g.rotation.x=-Math.PI/2;g.position.set(x,y+.16,z);d.renderOrder=r.renderOrder=2;scene.add(g);
+  fx.push({obj:g,t:0,update:(f)=>{const t=f.t,gk=Math.min(1,t/SZ_GROW),k=Math.min(1,t/SZ_LIFE),e=1-(1-gk)*(1-gk);r.scale.setScalar(R*(.25+.75*e));
+    md.opacity=.32*(1-k)*(1-k);mr.opacity=.95*(1-k);if(k>=1){md.dispose();mr.dispose();return true;}return false;}});}
+function shockwave(x,y,z,r,color=0x8ffff0){const m=new THREE.Mesh(new THREE.RingGeometry(.8,1,32),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,y+.15,z);scene.add(m);fx.push({obj:m,t:0,update:(f)=>{const k=f.t/.5;m.scale.setScalar(.5+k*r);m.material.opacity=.8*(1-k);if(k>=1){m.geometry.dispose();m.material.dispose();}return k>=1;}});}   // v4.17 vapautus
 
 /* ---------------- PROJECTILES ---------------- */
 const projs=[];

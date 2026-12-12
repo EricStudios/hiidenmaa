@@ -900,6 +900,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.17 – pomotaistelun musiikki, usva ja tömistys
+- Ulottuvuuspomojen taistelumusiikki alkaa jo pomon noustessa, 3 sekuntia ennen kuin se on noussut kokonaan (nousu kestää 8 s).
+- Musiikkilistalta kuunneltu kappale loppuu häivyttäen, kun palaat peliin tai latausruutu aukeaa. Sen jälkeen pelin oma musiikki jatkuu.
+- Pomotaistelun alueella (ulottuvuuden pomohuone, Kalmankehä ja hereillä olevan vartijan lähellä) usvaa on 20 % vähemmän kaikilla esiasetuksilla ja muilla kuin Ultralla 30 % vähemmän. Myös ulottuvuuksien usvapilvet ohenevat.
+- Pomojen maahaniskujen (tömistys ja ulottuvuuspomojen nova) vahinkosäde on 20 % pienempi: tömistys 5,6 m, nova 8,8 m. Iskun kohdalle piirtyy selkeä alue (täytetty kiekko ja reunarengas), joka on täsmälleen vahingon kokoinen.
+
 ## v4.16 – kuoleman äänet
 - Kun pelaaja kuolee, soimassa olevat pelin äänet (olennot, tunnelma, sää, askeleet) ja musiikki häipyvät heti kaatumisen alussa. Musiikki häipyy 2,5 sekunnissa, pelin äänet noin 2 sekunnissa.
 - Pelaajan oma kuolinhuuto kuuluu loppuun asti. Kuolinruudun napit kuuluvat normaalisti.

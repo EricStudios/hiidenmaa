@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.16, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.17, 12.12.2026)
+
+- **Versio 4.17 – pomotaistelun musiikki, usva ja tömistys** (käyttäjä 12.12.).
+  1. **Ulottuvuuspomojen musiikki (syvyyksien valtiaat) alkaa herätyksen aikana**, `BOSS_MU_EARLY` 3 s ennen nousun loppua (`BOSS_RISE` 8 s): main.js `bossMusOn(m)` (`musicCtx`). Kalmanvartijalla musiikki alkoi jo ennestään nousun alussa (`musVartija`).
+  2. **Musiikkilistan kappale loppuu häivyttäen**, kun pelaaja jatkaa pelaamista (play/ui) tai latausruutu aukeaa: main.js `jbGameStop` (`musicTick`; kutsu enintään kerran `MUJ.OUT`+0,5 s välein – `muJbStop` nollaa paluuajastimen), index.html `__ldShow`. Paluu tavalliseen musiikkiin `muJbBack`.
+  3. **Pomoalueen usva** (environment.js `BFOG`, `bossFogArea`/`bossFogCut`/`bossFogMul`): pomohuone (`inBossRoom`) tai Kalmankehä `BFOG_R` 40 m / hereillä oleva vartija ≤ 60 m. Usvaa pois `BOSS_FOG_CUT` 20 % kaikilla esiasetuksilla ja `BOSS_FOG_XCUT` 10 % lisää muilla kuin Ultralla (`BFOG.ultra` applyGfx:ssa) → sumun etäisyydet × 1/(1−osuus) (1,25 / 1,43). Pehmeä siirtymä `BFOG_IN`. Ulottuvuuksien usvapilvet (dungeons.js `smkDraw`, `s.mist`) ohenevat samalla osuudella. Vain näkymä.
+  4. **Tömistys** (state.js): vahinkosäde −20 % `BOSS_STOMP_K` → `SLAM_R` 5,6 m (ennen 7), `NOVA_R` 8,8 m (ennen 11). Uusi tehoste `slamZone(x,y,z,R,väri)`: täytetty kiekko + reunarengas täsmälleen vahinkosäteellä (rengas laajenee `SZ_GROW` 0,18 s, häipyy `SZ_LIFE` 0,75 s, jaetut geometriat). Kalmanvartijan slam (ai.js, maan korkeudella) ja ulottuvuuspomojen slam/nova (dungeons.js). Samalla `shockwave` vapauttaa geometriansa ja materiaalinsa (vuoto).
+  Tarkistusrivi v4.17; vanha v3.47-rivi "pomo herätyksen jälkeen" päivitetty (`bossMusOn`).
 
 - **Versio 4.16 – kuoleman äänet** (käyttäjä 12.12.): kuollessa soimaan jääneet äänet ja musiikki häipyvät heti kaatumisen alussa (ennen vasta kuolinruudulla ~3 s päästä, musiikki jatkui kokonaan), eikä uusia ala ennen heräämistä. audio.js `deadHush()` estää uudet kertaäänet (`creSnd`, `tgPlay`, `plSnd`, `mSnd` amb/notif/cre; valikkonapit kuuluvat), `gameSndTick` häivyttää pelin äänet `DEAD_FADE_P` 0,7 (aikavakio) ja palauttaa herätessä `DEAD_BACK` 0,5. Pelaajan kuolinhuuto kuuluu loppuun (`plSnd` `o.over` → oma väylä ohi häivytyksen). main.js `musicTick`: musiikki häipyy `DEAD_MU_FADE` 2,5 s (myös musiikkilistan kappale), herätessä normaali valinta. Tarkistusrivi v4.16.
 
@@ -819,6 +826,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.17 (käyttäjä 12.12.: pomomusiikki, musiikkilista, pomoalueen usva, tömistys)
+- main.js `bossMusOn`/`BOSS_MU_EARLY`, `jbGameStop`; index.html `__ldShow`; environment.js `BFOG`/`bossFogMul`, settings.js `BFOG.ultra`, dungeons.js `smkDraw`; state.js `slamZone`/`SLAM_R`/`NOVA_R`, `shockwave`-vapautus; ai.js, dungeons.js iskut; tarkistusrivi.
 
 ### v4.16 (käyttäjä 12.12.: kuoleman äänet)
 - audio.js `deadHush`, `DEAD_FADE_P`/`DEAD_BACK`, `gameSndTick` reagoi `P.dead`:iin heti, kuolinhuuto `o.over`; main.js `musicTick` `DEAD_MU_FADE`; tarkistusrivi.

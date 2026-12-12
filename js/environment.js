@@ -42,6 +42,14 @@ let lightK=1,wCloud=.2,wDark=0,wFog=1,wRain=0,wSnow=0,wWind=0,flash=0,nextBolt=0
 const cAarni=new THREE.Color(0x26302a);
 /* v2.49 KALMANUMMEN USVA: nummelle astuessa usva sakenee ja maailma harmaantuu hitaasti (~8 s). Voimakkuus päivän numerosta: MOOR_P = 50 %
    päivistä täysi (1), muina 0,3–0,55. Harmaus = sumun/taivaan väri kohti cMoor + kankaan värikylläisyys (CSS saturate, vain muuttuessa). */
+/* v4.17 käyttäjä: pomotaistelun alueella usvaa vähemmän – kaikilla esiasetuksilla BOSS_FOG_CUT (20 %), muilla kuin Ultralla lisäksi BOSS_FOG_XCUT (10 %).
+   Usvan määrä ~ 1/etäisyys → sumun etäisyydet × 1/(1−osuus). Alue: ulottuvuuden pomohuone (inBossRoom) tai Kalmankehä BFOG_R m / hereillä oleva vartija.
+   Myös ulottuvuuksien usvapilvet (dungeons.js smkDraw) ohenevat samalla osuudella. BFOG.ultra lasketaan applyGfx:ssa (settings.js). Vain näkymä. */
+const BOSS_FOG_CUT=.2,BOSS_FOG_XCUT=.1,BFOG_R=40,BFOG_IN=1.2,BFOG={k:0,ultra:false};
+function bossFogArea(){if(P.dead)return false;if(P.inDun)return !!P.realm&&typeof inBossRoom==='function'&&typeof BUILT!=='undefined'&&inBossRoom(BUILT[P.realm],P.pos.x,P.pos.z);
+  const L=LOC.circle;if(L&&dist2(L.x,L.z,P.pos.x,P.pos.z)<BFOG_R*BFOG_R)return true;return typeof boss!=='undefined'&&!!boss&&!boss.dead&&boss.state!=='sleep'&&dist2(boss.pos.x,boss.pos.z,P.pos.x,P.pos.z)<60*60;}
+function bossFogCut(){return BFOG.k*(BOSS_FOG_CUT+(BFOG.ultra?0:BOSS_FOG_XCUT));}
+function bossFogMul(){return 1/(1-bossFogCut());}
 const MOOR_FAR=52,MOOR_SAT=.42,MOOR_GREY=.7,MOOR_IN=.2,cMoor=new THREE.Color(0x8b9094),_cMoor=new THREE.Color(),MOOR_P=.6,MOOR_LO=.55,MOOR_HEAL_FOG=.5;let moorFK=0,moorK=0,moorDayN=-1,moorDayV=1,moorSat=-1,MOOR_HEAL=0;
 function moorDay(){const n=typeof dayN==='number'?dayN:0;if(n!==moorDayN){moorDayN=n;const r=mulberry32(Math.imul(n+577,2654435761)^0x5bd1e995);r();moorDayV=r()<MOOR_P?1:MOOR_LO+.25*r();}return moorDayV;}   // v2.63: täysi usva 60 % päivistä, muina 55–80 % (ennen 50 % / 30–55 % – käyttäjän palaute: liian vähän usvaa)
 function moorSatSet(){const v=Math.round((1-MOOR_SAT*moorK)*(1-CURSE_SAT*(P.inDun?0:curseK))*50)/50;   /* v4.15 2 %:n portaat: kanvaasin suodin päivittyy puolet harvemmin (puhelimella raskas) */   /* v3.89 kirous himmentää koko saaren (cycle.js) */if(v!==moorSat){moorSat=v;renderer.domElement.style.filter=v<.995?`saturate(${v})`:'';}}
@@ -139,7 +147,8 @@ function updateEnvironment(dt){
   const light=sstep(-.4,.45,el);lightK=light;const sunK=sstep(-.12,.08,el),moonK=sstep(-.12,-.32,el);
   const sd=_tmpV.set(Math.sin(ang)*.9,el,.35).normalize();
   if(state==='intro'){if(!INTRO_SD)INTRO_SD=sd.clone();else sd.copy(INTRO_SD);}else INTRO_SD=null;   // v3.08 intro: auringon suunta lukittu (varjot eivät väreile)
-  if(P.inDun){moorK=moorFK=0;moorSatSet();const rf=P.realm?REALMS[P.realm].fog:0x050403;scene.background.setHex(rf);scene.fog.color.setHex(rf);scene.fog.near=3;scene.fog.far=28;hemi.intensity=.06+BOSS_GLOW*1.2;sun.intensity=0;shAmb.intensity=0;amb.intensity=.05+BOSS_GLOW*.5;stars.visible=false;sunDisc.visible=false;moon.visible=false;rain.visible=false;snow.visible=false;water.visible=false;return;}
+  BFOG.k=lerp(BFOG.k,bossFogArea()?1:0,kExp(BFOG_IN,dt));const bfk=bossFogMul();   // v4.17 pomoalueen usva ohuempi
+  if(P.inDun){moorK=moorFK=0;moorSatSet();const rf=P.realm?REALMS[P.realm].fog:0x050403;scene.background.setHex(rf);scene.fog.color.setHex(rf);scene.fog.near=3*bfk;scene.fog.far=28*bfk;hemi.intensity=.06+BOSS_GLOW*1.2;sun.intensity=0;shAmb.intensity=0;amb.intensity=.05+BOSS_GLOW*.5;stars.visible=false;sunDisc.visible=false;moon.visible=false;rain.visible=false;snow.visible=false;water.visible=false;return;}
   water.visible=true;stars.visible=true;
   // Aarnimetsässä tiheä sumu ja hämärä valo.
   {const bh=biomeHere(P.pos.x,P.pos.z);aarniK=lerp(aarniK,bh==='aarni'?1:0,kExp(.8,dt));moorK=lerp(moorK,bh==='moor'?moorDay()*(1-MOOR_HEAL):0,kExp(MOOR_IN,dt));if(MOOR_HEAL>0)moorK=Math.min(moorK,moorDay()*(1-MOOR_HEAL));moorSatSet();
@@ -151,7 +160,7 @@ function updateEnvironment(dt){
   scene.background.copy(cTmp);scene.fog.color.copy(cTmp);barrowCaveTick(light);
   // Usvainen ja hämärä maailma; Aarnimetsässä sumu on sakeaa.
   {const nr=lerp(6,40,wFog)*lerp(.4,1,light)*RDK,fr=lerp(45,165,wFog)*lerp(.5,1,light)*RDK;   /* v2.49 nummen usva: kohti 4 / 80 m (moorK) */
-   scene.fog.near=lerp(Math.min(nr,lerp(nr,3,moorFK)),3,aarniK);scene.fog.far=lerp(Math.min(fr,lerp(fr,MOOR_FAR,moorFK)),38,aarniK);}
+   scene.fog.near=lerp(Math.min(nr,lerp(nr,3,moorFK)),3,aarniK)*bfk;scene.fog.far=lerp(Math.min(fr,lerp(fr,MOOR_FAR,moorFK)),38,aarniK)*bfk;}
   const ph=moonPhase();
   if(sunK>0){cSun.setHex(0xfff1d6).lerp(cSunLow,1-sstep(.1,.6,el));sun.color.copy(cSun);sun.intensity=1.4*sunK*sstep(-.12,.45,el)*(1-wDark*.7)*(1-deckRnd*.35);sun.position.set(P.pos.x+sd.x*120,P.pos.y+sd.y*120,P.pos.z+sd.z*120);}
   else{sun.color.setHex(0x8aa2d8);sun.intensity=.2*moonK*ph*(1-wDark*.6);sun.position.set(P.pos.x-sd.x*120,P.pos.y+Math.abs(sd.y)*120+40,P.pos.z-sd.z*120);}

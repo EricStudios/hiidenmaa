@@ -114,7 +114,7 @@ function applyGfx(){if(typeof hintApply==='function')hintApply();   /* v3.08 */i
   if(typeof blendApply==='function')blendApply(+SET.biomeBlend||0);   // v2.65 biomien sekoitus
   if(+SET.terrFineX>8)SET.terrFineX='8';   // v2.65 16× poistettu (vanha tallennettu arvo → 8×)
   if(typeof TFINE!=='undefined')terrFineSet(+SET.terrFineX||(SET.terrFine?2:0));   // v2.63 tiheämpi maaston väritys (Extra 4/8/16 ohittaa esiasetuksen 2×)
-  {const pi=presetIdx();deckSoftSet(pi===7||(pi<0&&(+SET.renderDist||0)>=520));if(typeof fishLQSet==='function')fishLQSet(pi);}   // v3.29 kalastuksen kevyt ulkoasu Low–Medium+   // v2.49 pehmeä pilvimatto Ultralla
+  {const pi=presetIdx();deckSoftSet(pi===7||(pi<0&&(+SET.renderDist||0)>=520));if(typeof BFOG!=='undefined')BFOG.ultra=pi===7||(pi<0&&(+SET.renderDist||0)>=520);   /* v4.17 pomoalueen usva */if(typeof fishLQSet==='function')fishLQSet(pi);}   // v3.29 kalastuksen kevyt ulkoasu Low–Medium+   // v2.49 pehmeä pilvimatto Ultralla
   if(typeof grassDirty!=='undefined')grassDirty=true;   // v1.00 ruohon tiheys vaihtui
   for(const k of ['res','fx','dist'])if(!autoOn(k))AUTO[k]=0;if(!autoOn('q')&&typeof QUAL!=='undefined')QUAL.lvl=0;
   const zK=browserZoom(),dpr=(devicePixelRatio||1)/zK,pr=(SET.res==='native'?Math.min(dpr,2):Math.min(dpr,1.5)*(+SET.res||1))*AUTO_K.res[AUTO.res]*zK;   // v3.29 zoom ei muuta piirrettävien pikselien määrää

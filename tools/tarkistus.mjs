@@ -739,6 +739,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.17 pomomusiikki 3 s ennen nousun loppua, musiikkilista loppuu pelissä, pomoalueen usva −20/−30 %, tömistyksen säde −20 % = alueen koko',(()=>{if(typeof bossMusOn!=='function')return 'bossMusOn puuttuu';if(bossMusOn({state:'rise',t:BOSS_RISE-BOSS_MU_EARLY-.5})||!bossMusOn({state:'rise',t:BOSS_RISE-BOSS_MU_EARLY+.1}))return 'pomomusiikin ajoitus';
+      if(!/bossMusOn\(BB\.m\)/.test(musicCtx.toString()))return 'musicCtx ei käytä bossMusOn';if(!/jbGameStop\(M\)/.test(musicTick.toString()))return 'musiikkilista ei pysähdy pelissä';if(!/js\.wait\)\)J\.stop\(\)/.test(window.__ldShow.toString()))return 'latausruutu ei pysäytä musiikkilistaa';
+      const u0=BFOG.ultra,k0=BFOG.k;BFOG.k=1;BFOG.ultra=false;const a=bossFogCut();BFOG.ultra=true;const b=bossFogCut();BFOG.ultra=u0;BFOG.k=k0;if(Math.abs(a-.3)>1e-9||Math.abs(b-.2)>1e-9)return 'usvan osuus '+a+'/'+b;
+      if(Math.abs(SLAM_R-5.6)>1e-9||Math.abs(NOVA_R-8.8)>1e-9)return 'tömistyksen säde';const n=fx.length;slamZone(0,-500,0,SLAM_R);const z=fx[fx.length-1];z.t=1;z.update(z,0);const ok=Math.abs(z.obj.children[0].scale.x-SLAM_R)<1e-6&&Math.abs(z.obj.children[1].scale.x-SLAM_R)<1e-6;scene.remove(z.obj);fx.splice(fx.indexOf(z),1);if(!ok)return 'alueen koko ≠ säde';
+      if(!/SLAM_R\*SLAM_R/.test(realmBossAI.toString()))return 'ulottuvuuspomon isku ei käytä SLAM_R';return true;})()===true);
     ck('v4.16 kuollessa äänet ja musiikki häipyvät heti, ei uusia ennen heräämistä',(()=>{if(typeof deadHush!=='function')return 'deadHush puuttuu';const d0=P.dead,s0=state;P.dead=true;const h=deadHush(),c=creSnd({type:'susi',pos:P.pos},'idle'),m=mSnd('ilmoitus','tieto',{cat:'notif'});P.dead=d0;if(!h)return 'deadHush ei kuollessa';if(c||m)return 'uusi ääni kuollessa';if(deadHush())return 'deadHush elossa';
       if(!/state==='dead'\|\|deadHush\(\)/.test(gameSndTick.toString()))return 'gameSndTick ei reagoi P.deadiin';if(!/P\.dead&&[^;]*M\.set\(null,DEAD_MU_FADE\)/.test(musicTick.toString()))return 'musiikki ei häivy kuollessa';if(!/over:1/.test(plBody.toString()))return 'kuolinhuuto ei ohita häivytystä';return true;})()===true);
     ck('v4.15 pahuuden aalto ilman vihreää välähdystä, ruoho harmaantuu aallon mukana; Hautakummusta ulos portaalle',(()=>{const L=LOC.barrow,S=safeSpot(L.x+BARROW_EXIT_DX,L.z),p={x:S.x,z:S.z};collideXZ(p,.38,1.8,S.y);if(Math.hypot(p.x-S.x,p.z-S.z)>1e-3)return 'uloskäynti kiven sisällä';if(S.y-terrainH(S.x,S.z)<.3)return 'ei portaan päällä';
@@ -919,7 +924,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('jatko',C.WIN_SIL===20&&C.EV_OUT<=1&&/MU\.svP=muSave\(\)/.test(B)&&/MU\.svE=muSave\(\)/.test(B)&&/muResume\(P,MUC\.PAUSE_OUT/.test(B)&&/el\.currentTime=ft/.test(B));
     ck('ei kammoa voiton jälkeen',/winAt/.test(B)&&(()=>{const w=M._mu.winAt;M._mu.winAt=Date.now();const ok=!window.__musPool('d:routaluola').some(x=>/kammo_rauha/.test(x[0]));M._mu.winAt=w;return ok;})());
     ck('pomomusiikki looppaa samana',/MU\.force=key/.test(B)&&C.BOSS_GAP<1);
-    ck('pomo herätyksen jälkeen',/state!=='rise'/.test(musicCtx.toString()));
+    ck('pomo herätyksen jälkeen (v4.17: musiikki 3 s ennen nousun loppua)',/bossMusOn\(BB\.m\)/.test(musicCtx.toString())&&typeof bossMusOn==='function'&&!bossMusOn({state:'rise',t:0}));
     ck('kammo_rauha',Object.entries(MUS_DUN).every(([k,v])=>k==='routaluola'?v.kammo_rauha<1:!v.kammo_rauha)&&Object.values(MUS_BIO).every(v=>!v.kammo_rauha));
     ck('intro-tausta',typeof mbgFirstPick==='function'&&MBG_FIRST_SCENES.every(n=>MBG_SCENES.some(S=>S.n===n)));
     return e.length?'puuttuu: '+e.join(', '):true;});

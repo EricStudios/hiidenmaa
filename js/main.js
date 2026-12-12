@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.16';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.17';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -122,6 +122,9 @@ function musBiomeEnter(b){const M=window.__mus;if(M&&M.soon)M.soon(15+Math.rando
 const MUS_FB={m:null,vd:null,rec:null,alt:null};
 /* v3.70 käyttäjä: Kalmanvartijan musiikki alkaa jo, kun sirpaleet asetetaan alttarille (MUS_FB.alt, actions.js useAltar), ja soi herätyksen (rise) läpi */
 function musVartija(){if(P.dead)return false;if(MUS_FB.alt!=null&&playTime-MUS_FB.alt<4)return true;return typeof boss!=='undefined'&&!!boss&&!boss.dead&&boss.type==='vartija'&&(boss.state==='rise'||boss.state==='intro');}
+/* v4.17 käyttäjä: pomon taistelumusiikki (syvyyksien valtiaat) alkaa jo herätyksen aikana, BOSS_MU_EARLY s ennen kuin pomo on noussut (BOSS_RISE 8 s, effects.js). */
+const BOSS_MU_EARLY=3;
+function bossMusOn(m){const rs=m.state==='rise'||m.state==='intro';return !rs||(m.t||0)>=BOSS_RISE-BOSS_MU_EARLY;}
 function musicCtx(dt){const M=window.__mus,has=p=>!!(M&&M.has&&M.has(p));
   if(typeof BB!=='undefined'&&BB.m&&BB.m.type==='vartija')MUS_FB.m=BB.m;
   {const fb=MUS_FB.m;if(fb&&fb.dead){MUS_FB.m=null;if(!MUS_FB.vd&&has('mu/pomot/vartijan_voitto_'))MUS_FB.vd={t:playTime,seen:false};}else if(fb&&!mobs.includes(fb))MUS_FB.m=null;}
@@ -130,7 +133,7 @@ function musicCtx(dt){const M=window.__mus,has=p=>!!(M&&M.has&&M.has(p));
   if(MUS_FB.vd){const V=MUS_FB.vd,st=M.state;if(st.track&&st.track.indexOf('vartijan_voitto')>=0)V.seen=true;else if(V.seen&&!st.playing)V.done=true;
     if(!V.done&&playTime-V.t<600&&(V.seen||playTime-V.t<8))return 'vend';MUS_FB.vd=null;}
   if(musVartija())return 'boss';
-  if(typeof BB!=='undefined'&&BB.m&&!BB.m.dead&&!P.dead&&BB.m.state!=='rise')return BB.m.type==='vartija'&&BB.m.hp<=BB.m.maxHp*.5&&has('mu/pomot/vartija_puolivali_')?'vboss':'boss';
+  if(typeof BB!=='undefined'&&BB.m&&!BB.m.dead&&!P.dead&&bossMusOn(BB.m))return BB.m.type==='vartija'&&BB.m.hp<=BB.m.maxHp*.5&&has('mu/pomot/vartija_puolivali_')?'vboss':'boss';
   if(P.inDun)return 'd:'+(P.realm?MUS_REALM[P.realm]||'hautakumpu':'hautakumpu');return 'w:'+musicBiome(dt);}
 /* v3.43 SOITTOLISTAT (boot.js arpoo painotetusti, kun kappale alkaa; lisäversiot <nimi>_1 … jakavat painon).
    Maailma: biomin kappaleet + vuorokausi (toivo/aurinko vain päivällä), yöllä lämmin/suoja → yon_rauha, yöllä vihollisia jahdissa → yon_uhka,
@@ -174,11 +177,14 @@ function musFitTick(M,dt){const st=M.state;if(!st.ctx||st.ctx.charAt(0)!=='w'||!
   if(mx>0&&w<mx*.25){MUSX.misT=(MUSX.misT||0)+dt;if(MUSX.misT>=MUS_MISFIT_T){MUSX.misT=0;M.endSoon();}}else MUSX.misT=0;}
 let musT=performance.now();
 if(window.__mus&&window.__mus.gate)window.__mus.gate(c=>state==='paused'&&c!=='tauko'&&c!=='valikko');   // v3.46 taukovalikossa vain taukokappaleet alkavat
+/* v4.17 käyttäjä: musiikkilistan kappale loppuu häivyttäen, kun pelaaja jatkaa pelaamista (play/ui) – myös latausruudussa (index.html __ldShow). */
+let JBG_T=-1e9;   // viimeisin pysäytys (stop nollaa paluuajastimen – ei joka ruutu)
+function jbGameStop(M){const J=M&&M.jb;if(!J)return;const s=J.state,n=performance.now();if((s.on||s.wait)&&n-JBG_T>((J.C&&J.C.OUT)||1)*1000+500){JBG_T=n;J.stop();}}
 const DEAD_MU_FADE=2.5;   // v4.16 musiikin häivytys kuollessa (s)
 function musicTick(){const M=window.__mus;if(!M||!M.set)return;const now=performance.now(),dt=Math.min(.5,(now-musT)/1000);musT=now;const c=M.state.ctx;
   if(state==='paused'&&started){if(now-pausedAt>=PAUSE_MUSIC_T*1000&&c!=='tauko')M.set('tauko');return;}   // alle 15 s: maailman musiikki jatkuu
   if(started&&P.dead&&(state==='play'||state==='ui'||state==='dead')){if(c!==null)M.set(null,DEAD_MU_FADE);return;}   // v4.16 kuollessa musiikki häipyy, uusi vasta herättyä
-  if(started&&(state==='play'||state==='ui')){M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);if(M.endSoon)musFitTick(M,dt);return;}
+  if(started&&(state==='play'||state==='ui')){jbGameStop(M);M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);if(M.endSoon)musFitTick(M,dt);return;}
   if(c==='tauko'&&state!=='paused')M.set(null);}
 function startPlay(){if(window.__mus)window.__mus.stop();if(typeof menuClear==='function')menuClear();if(typeof mbgShow==='function'&&MBG.cv)mbgShow(false);setTimeout(()=>{if(typeof applyHudMode==='function')applyHudMode();},50);{const f=$('#menuFade');if(f)f.style.opacity=0;}fig.g.visible=true;started=true;{const h=$('#pcHint');if(h&&!h.hidden){h.classList.add('fade');setTimeout(()=>h.hidden=true,1600);}}state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();invDirty=true;}
 function pauseGame(){if(state!=='play'||openPanel||P.dead||ENDG.lock)return;try{ptSave();}catch(e){}if(typeof tipDismiss==='function')tipDismiss();QUIT.saved=false;state='paused';pausedAt=performance.now();$('#menu').hidden=false;$('#settings').hidden=true;setMenuView('main');if(typeof logoRandom==='function')logoRandom();/* v1.48: uusi logoteema joka valikkokäynnillä */$('#hud').hidden=true;refreshMenu();mouseL=mouseR=false;P.drawing=false;}
