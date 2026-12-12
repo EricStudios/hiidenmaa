@@ -258,7 +258,7 @@ function findInteract(){
   if(P.sit)return null;   // v3.94 käyttäjä: istuessa ei kehotetta (E/Käytä, liike tai hyppy nousee silti – interact)
   const ray=camRay();let best=null,bs=1e9;
   // v1.40 (lista 4, kohta 23): arkut, tynnyrit, kirstut ja säkit vain kun tähtäin osuu tai on 15° sisällä (look)
-  const consider=(x,y,z,obj,maxD=3.2,look)=>{const pd=dist2(x,z,P.pos.x,P.pos.z);if(pd>maxD*maxD)return;if(Math.abs(y-P.pos.y)>3)return;
+  const consider=(x,y,z,obj,maxD=3.2,look)=>{const pd=dist2(x,z,P.pos.x,P.pos.z);if(pd>maxD*maxD)return;if(Math.abs(y-P.pos.y)>3)return;if(!reachClear(P.pos.x,P.pos.y+(P.crouch?.9:1.4),P.pos.z,x,y,z,obj.p))return;   /* v4.14 ei käyttöä seinän läpi (KORJAUKSET 165) */
     _tmpV.set(x-ray.o.x,y-ray.o.y,z-ray.o.z);const t=_tmpV.dot(ray.d);if(t<0)return;const perp=_tmpV.lengthSq()-t*t;if(look&&Math.sqrt(Math.max(0,perp))>(look===2?t*SEAT_LOOK[0]+SEAT_LOOK[1]:t*.27+.35))return;const sc=perp+pd*.08;if(sc<bs&&perp<2.2){bs=sc;best=obj;}};
   for(const n of nodesNear(P.pos.x,P.pos.z,3.4,_nl))if(n.def.kind==='pick')consider(n.x,n.y+.3,n.z,{kind:'node',n,label:'Poimi '+n.def.label});
   for(const it of interactables)if(dist2(it.x,it.z,P.pos.x,P.pos.z)<it.r*it.r*1.6&&!(it.off&&it.off())){if(it.look===undefined){const l=String(typeof it.label==='function'?it.label():it.label||'');it.look=/arkku|tynnyri|kirstu|säkki/i.test(l);}consider(it.x,it.y,it.z,{kind:'it',it},it.r,it.look);}

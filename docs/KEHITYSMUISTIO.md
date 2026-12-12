@@ -3,7 +3,12 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.13, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.14, 12.12.2026)
+
+- **Versio 4.14 – esineet eivät mene seinien läpi** (käyttäjä 12.12.).
+  1. **Pudotetut esineet törmäävät** (state.js `dropMoveXZ`, collision.js `dropHit`/`DROP_R` 0,15 m): vaakaliike osaaskelin ≤ 8 cm, seinä/ovi/kaluste/puu/kivi pysäyttää ja esine kimpoaa 25 %; katto pysäyttää nousun. Alussa rakenteen sisällä syntyvä (louhinta, arkun saalis) saa törmäyksen vasta vapaana (`d.cw`). Seinän vieressä pudotettu lähtee pelaajan kohdalta (`playerDrop`), ei seinän toiselta puolelta.
+  2. **Poiminta ei seinän läpi**: automaattinen poiminta vaatii ulottuman (`reachClear` pelaajan rinnalta esineeseen).
+  3. **E-käyttö ei seinän läpi** (actions.js `findInteract` → `reachClear`): arkut, työpisteet, istuimet, poiminnat ym. Estää rakennettu osa (seinä, suljettu ovi, lasi, katto) tai linnakkeen muuri, ei kohteen oma osa (`ex`) eikä kohteen viimeiset 0,3 m (`REACH_END`). Lähitaistelu, olentojen iskut, nuolet ja kamera tarkistivat seinät jo ennestään (`losClear`, `arrowContact`).
 
 - **Versio 4.13 – iPhonen "Buffer"-virhe ja DEV-ilmaiset parannukset** (käyttäjä 12.12.).
   1. **Punainen virheruutu iPhonella ("Failed to set the 'buffer' property on 'AudioBufferSourceNode'")**: v4.07:n saumaton silmukka asetti äänilähteen puskurin kahdesti (`tgPlay` ja `mSnd` ensin `src.buffer=B`, sitten `loopSrc` uudelleen) → InvalidStateError. Näkyi kun silmukkaääni (sää, tuli, olennon silmukka) käynnistyi, esim. puhelimen heräämisen jälkeen äänten palatessa. Korjaus: silmukassa puskuri asetetaan vain `loopSrc`:ssa, ja `loopSrc` ei koskaan aseta jo asetettua puskuria (KORJAUKSET 163).
@@ -805,6 +810,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.14 (käyttäjä 12.12.: esineet seinien läpi)
+- collision.js `dropHit`/`reachClear`; state.js `dropMoveXZ`, `playerDrop` aloituspaikka, poiminnan ulottuma; actions.js `findInteract`; KORJAUKSET 165; tarkistusrivi.
 
 ### v4.13 (käyttäjä 12.12.: iPhonen Buffer-virhe, DEV-ilmaiset parannukset)
 - audio.js `tgPlay`/`mSnd`/`loopSrc` puskuri kerran; ui.js `upgradeInfo` (DEV: mikä tahansa työpiste), parannus `payReq`, `costChips`/reseptirivit/koristelu DEV vihreänä, `recipeKnown` DEV; KORJAUKSET 163–164; tarkistusrivi.

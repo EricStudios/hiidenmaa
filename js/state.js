@@ -229,7 +229,7 @@ function icoExtrude(id){if(_icoXGeo[id])return _icoXGeo[id];
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
   g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return _icoXGeo[id]=g;}
 function spawnDrop(id,n,x,y,z,q=1,silent,byPlayer){const me=dropMesh(id);me.position.set(x,y,z);scene.add(me);
-  const d={id,n,q,mesh:me,vx:(Math.random()-.5)*3,vy:3+Math.random()*2,vz:(Math.random()-.5)*3,t:0,rest:false,dim:curDim(),noPick:!!byPlayer};drops.push(d);
+  const d={id,n,q,mesh:me,vx:(Math.random()-.5)*3,vy:3+Math.random()*2,vz:(Math.random()-.5)*3,t:0,rest:false,dim:curDim(),noPick:!!byPlayer,cw:!dropHit(x,y,z)};drops.push(d);   /* v4.14 cw: törmäys päällä (alku rakenteen sisällä → päälle vasta vapaana) */
   if(isValuable(id))valGlow(d);return d;}
 function valGlow(d){const c=new THREE.Color(ITEMS[d.id].c||'#ffd36a');
   const h=new THREE.Mesh(new THREE.SphereGeometry(.42,12,8),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false}));d.mesh.add(h);d.halo=h;
@@ -251,8 +251,12 @@ function beaconTick(d,dt){const B=d.beacon,m=d.mesh;if(!B)return;B.g.position.se
   const p=.8+.2*Math.sin(d.t*3.4);B.core.material.opacity=.95*p;B.outer.material.opacity=.32*p;B.ring.material.opacity=.55*p;B.ring.scale.setScalar(.9+.25*Math.sin(d.t*2.2));
   if(Math.random()<dt*4&&typeof burst==='function')burst(m.position.x+(Math.random()-.5)*.3,m.position.y+Math.random()*1.5,m.position.z+(Math.random()-.5)*.3,B.c.getHex(),1,.8);}
 function removeDrop(d){scene.remove(d.mesh);if(d.beacon){scene.remove(d.beacon.g);d.beacon.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});d.beacon=null;}const i=drops.indexOf(d);if(i>=0)drops.splice(i,1);if(d.light){const j=lightSources.indexOf(d.light);if(j>=0)lightSources.splice(j,1);d.light=null;}}
+/* v4.14 esineen vaakaliike törmäyksin: osaaskeleet ≤ 8 cm, seinästä/puusta kimpoaa (25 %). Alussa rakenteen sisällä (louhinta, kuolema) → törmäys vasta vapaana. */
+function dropMoveXZ(d,dt){const m=d.mesh.position;if(!d.cw){m.x+=d.vx*dt;m.z+=d.vz*dt;if(!dropHit(m.x,m.y,m.z))d.cw=true;return;}
+  const n=Math.max(1,Math.ceil(Math.hypot(d.vx,d.vz)*dt/.08)),h=dt/n;
+  for(let i=0;i<n;i++){const nx=m.x+d.vx*h;if(dropHit(nx,m.y,m.z))d.vx*=-.25;else m.x=nx;const nz=m.z+d.vz*h;if(dropHit(m.x,m.y,nz))d.vz*=-.25;else m.z=nz;}}
 // v1.32 (lista 3, kohta 26): pelaajan pudottama esine lentää aina kameran suuntaan eteenpäin, noin kaksi kertaa entistä kauemmas (~2,5–3 m).
-function playerDrop(id,n,q,src){const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);if(id==='kalapakki'&&src&&typeof tkPakkiDrop==='function'&&tkPakkiDrop(src))return;   /* v3.14 pakki lasketaan maahan sisältöineen */spawnDrop(id,n,P.pos.x+fx*.6,P.pos.y+1.1,P.pos.z+fz*.6,q,false,true);
+function playerDrop(id,n,q,src){const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);if(id==='kalapakki'&&src&&typeof tkPakkiDrop==='function'&&tkPakkiDrop(src))return;   /* v3.14 pakki lasketaan maahan sisältöineen */let sx=P.pos.x+fx*.6,sy=P.pos.y+1.1,sz=P.pos.z+fz*.6;if(dropHit(sx,sy,sz)||!reachClear(P.pos.x,sy,P.pos.z,sx,sy,sz)||dropHit(P.pos.x+fx*.3,sy,P.pos.z+fz*.3)){sx=P.pos.x;sz=P.pos.z;if(dropHit(sx,sy,sz))sy=P.pos.y+.6;}   /* v4.14 seinän vieressä esine lähtee pelaajan kohdalta (ei seinän läpi) */spawnDrop(id,n,sx,sy,sz,q,false,true);
   const d=drops[drops.length-1];if(src&&src.rig&&n===1)d.ex={rig:src.rig};if(src&&src.orn&&n===1)d.ex=Object.assign(d.ex||{},{orn:src.orn});   /* v3.88 koristelu säilyy */if(isFishSlot(src))d.ex={fl:flTake(src,n)};   /* v3.27 kalat yksilöinä (päällimmäiset n; kutsuja vähentää n:n) */   /* v3.14 vavan osat säilyvät */const j=(Math.random()-.5)*.6;d.vx=fx*4.2-fz*j;d.vz=fz*4.2+fx*j;d.vy=3.4+Math.random()*.6;}
 // v1.17: ulottuvuus, jossa pelaaja on ('world', 'barrow' = Hautakumpu tai ulottuvuuden id). Maassa olevan esineen katoamisajastin käy vain samassa ulottuvuudessa.
 function curDim(){return P.inDun?(P.realm||'barrow'):'world';}
@@ -266,15 +270,15 @@ function updateDrops(dt){
     if(d.beacon)d.beacon.g.visible=(d.dim||'world')===dim;   // v1.93 majakkasäde vain samassa ulottuvuudessa
     if((d.dim||'world')!==dim)continue;d.t+=dt;
     if(!val){if(d.t>DROP_LIFE){removeDrop(d);continue;}m.visible=d.t<DROP_LIFE-15||((d.t*5)|0)%2===0;}
-    if(d.hold>0){d.hold-=dt;m.position.x+=d.vx*dt;m.position.z+=d.vz*dt;const fr=Math.max(0,1-dt*1.6);d.vx*=fr;d.vz*=fr;   // v1.90: pomon saalis leijuu ja putoaa sitten nätisti
+    if(d.hold>0){d.hold-=dt;dropMoveXZ(d,dt);const fr=Math.max(0,1-dt*1.6);d.vx*=fr;d.vz*=fr;   // v1.90: pomon saalis leijuu ja putoaa sitten nätisti
       m.position.y=(d.hy??m.position.y)+Math.sin(d.t*2.4+(d.ph||0))*.08;m.rotation.y+=dt*1.2;if(d.hold<=0){d.vy=.8;d.vx*=.3;d.vz*=.3;}}
-    else if(!d.rest){d.vy-=18*dt;m.position.x+=d.vx*dt;m.position.y+=d.vy*dt;m.position.z+=d.vz*dt;const g=dropGround(m.position.x,m.position.z,m.position.y)+(m.userData.ico?.38:m.userData.lift||.25);if(m.position.y<g){m.position.y=g;d.rest=true;d.baseY=g;}}
+    else if(!d.rest){d.vy-=18*dt;dropMoveXZ(d,dt);{const ny=m.position.y+d.vy*dt;if(d.vy>0&&d.cw&&dropHit(m.position.x,ny+.1,m.position.z))d.vy=0;else m.position.y=ny;}const g=dropGround(m.position.x,m.position.z,m.position.y)+(m.userData.ico?.38:m.userData.lift||.25);if(m.position.y<g){m.position.y=g;d.rest=true;d.baseY=g;}}
     else{m.position.y=d.baseY+.12+Math.sin(d.t*3)*.06;m.rotation.y+=dt*1.5;}
     if(d.beacon)beaconTick(d,dt);
     if(d.light){d.light.x=m.position.x;d.light.y=m.position.y+.4;d.light.z=m.position.z;d.light.i=.75+Math.sin(d.t*3.2)*.25;}
     if(d.halo){d.halo.material.opacity=.2+Math.sin(d.t*3.2)*.1;if(Math.random()<dt*5&&typeof emitEmber==='function')emitEmber(m.position.x+(Math.random()-.5)*.5,m.position.y+.1,m.position.z+(Math.random()-.5)*.5,'spark');}
     if(d.noPick&&m.position.distanceToSquared(_tmpV.set(P.pos.x,P.pos.y+.6,P.pos.z))>2.5*2.5)d.noPick=false;   // v1.31: itse pudotettu poimitaan vasta, kun on käyty kauempana
-    if(d.t>.5&&!(d.hold>0)&&!d.noPick&&!P.dead&&m.position.distanceToSquared(_tmpV.set(P.pos.x,P.pos.y+.6,P.pos.z))<2.2){const left=d.ex?invAddEx(d):invAdd(d.id,d.n,d.q);if(left<d.n){msg(`+${d.n-left} ${ITEMS[d.id].n}`,'loot');sfx('pickup');plSnd('kaytto','poiminta',PL_PICK());}else if(dropFullT<=0){dropFullT=4;msg('Reppu on täynnä – et voi poimia.','warn');}d.n=left;if(left<=0){removeDrop(d);continue;}}
+    if(d.t>.5&&!(d.hold>0)&&!d.noPick&&!P.dead&&m.position.distanceToSquared(_tmpV.set(P.pos.x,P.pos.y+.6,P.pos.z))<2.2&&reachClear(P.pos.x,P.pos.y+.9,P.pos.z,m.position.x,m.position.y,m.position.z)){   /* v4.14 ei poimintaa seinän läpi */const left=d.ex?invAddEx(d):invAdd(d.id,d.n,d.q);if(left<d.n){msg(`+${d.n-left} ${ITEMS[d.id].n}`,'loot');sfx('pickup');plSnd('kaytto','poiminta',PL_PICK());}else if(dropFullT<=0){dropFullT=4;msg('Reppu on täynnä – et voi poimia.','warn');}d.n=left;if(left<=0){removeDrop(d);continue;}}
     if(m.position.y<-20)removeDrop(d);
   }
 }

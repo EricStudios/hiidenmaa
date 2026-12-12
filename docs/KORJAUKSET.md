@@ -1087,3 +1087,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** `payReq(up.req)`; DEV-ilmaisilla mikä tahansa työpiste parannukseen; `costChips`, reseptirivit, koristelu ja ehdotukset `hasReq`/`devFree`; `recipeKnown` = kaikki DEV-ilmaisilla.
 - **Muista:** aineiden tarkistus aina `hasReq`, kulutus aina `payReq`, näyttö (punainen/vihreä) `invCount(id)>=n||devFree()`. Haku: `grep -n "invRemove\|invCount(id)" js/*.js`.
 
+## 165. Esineet menivät seinien läpi (v4.14)
+- **Oire (käyttäjä 12.12.):** pudotettu esine lensi seinän läpi; esineitä pystyi myös poimimaan ja arkkuja käyttämään seinän läpi.
+- **Syy:** `updateDrops` liikutti esinettä vain painovoimalla ja maan korkeudella (`dropGround`) – törmäysruudukkoa ei katsottu. `playerDrop` aloitti 0,6 m pelaajan edestä (seinän vieressä seinän sisällä/takana). Poiminta ja `findInteract` mittasivat vain etäisyyden.
+- **Ratkaisu:** collision.js `dropHit` (esineen säde) + state.js `dropMoveXZ` (osaaskeleet, kimpoaminen, `d.cw` = törmäys vasta kun alku on vapaa); `playerDrop` tarkistaa aloituspaikan; `reachClear` (rakennetut osat + linnakkeen muuri, ei kohteen omaa osaa) poimintaan ja E-käyttöön.
+- **Muista:** uusi liikkuva esine/kappale → `dropHit`/`collideXZ` mukaan; uusi käyttökohde rakennusosassa saa `ex` = osa (oma laatikko ei estä). Tarkistusrivi v4.14 rakentaa seinän ja kokeilee pudotuksen, poiminnan ja arkun.
+

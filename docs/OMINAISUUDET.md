@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.14 – esineet eivät mene seinien läpi
+- Pudotettu tai heitetty esine törmää seiniin, oviin, kalusteisiin, puihin ja kiviin ja kimpoaa niistä hieman (25 %). Katto pysäyttää nousun.
+- Seinää päin pudotettu esine jää seinän tälle puolelle.
+- Esinettä ei poimita seinän läpi, eikä arkkuja, työpisteitä tai muita kohteita voi käyttää (E) seinän, suljetun oven tai lasin läpi.
+
 ## v4.13 – virheruudun korjaus ja DEV-parannukset
 - Korjattu iPhonen punainen virheruutu ("buffer"), joka tuli silmukkaäänen alkaessa (esim. puhelimen heräämisen jälkeen).
 - DEV › Ilmaiset materiaalit: esineiden parannus (★) ei kuluta aineita, hinta näkyy vihreänä "DEV", ja parannukseen käy mikä tahansa työpiste (työpenkki, ahjo, kalastajan pöytä). Kaikki valmistusohjeet näkyvät.

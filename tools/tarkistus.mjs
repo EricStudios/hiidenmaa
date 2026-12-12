@@ -739,6 +739,18 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.14 esineet eivät mene seinän läpi (pudotus, poiminta, E-käyttö)',(()=>{const x0=P.pos.x+60,z0=P.pos.z+60,y0=terrainH(x0,z0),sp={x:P.pos.x,y:P.pos.y,z:P.pos.z},sy=camYaw,made=[],nd=drops.length;
+      const run=t=>{for(let i=0;i<t*30;i++)updateDrops(1/30);};try{
+      const W=addPiece('seina',x0,y0,z0,0);made.push(W);const zf=Math.max(...W.cols.map(c=>c.maxZ));P.pos.set(x0,terrainH(x0,z0+1),z0+1);camYaw=0;   /* kasvot −z: seinää päin */
+      playerDrop('puu',1,1);const d=drops[drops.length-1];run(3);if(d.mesh.position.z<zf)return 'pudotus meni seinän läpi z='+d.mesh.position.z.toFixed(2);
+      P.pos.set(x0,terrainH(x0,z0+.5),z0+.5);playerDrop('kivi',1,1);const d2=drops[drops.length-1];run(3);if(d2.mesh.position.z<zf)return 'seinän vierestä läpi';
+      for(const q of [d,d2])removeDrop(q);
+      const zb=Math.min(...W.cols.map(c=>c.minZ)),dd=spawnDrop('hiili',1,x0,y0+.3,zb-.45);run(1.5);P.pos.set(x0,terrainH(x0,zf+.55),zf+.55);const h0=invCount('hiili');run(.5);if(invCount('hiili')!==h0||!drops.includes(dd))return 'poimittiin seinän läpi';
+      const C=addPiece('arkku',x0,y0,zb-.6,0);made.push(C);if(reachClear(x0,P.pos.y+1.4,zf+.55,C.x,C.y+.7,C.z,C))return 'arkku seinän läpi';
+      if(!reachClear(x0,y0+1.4,zb-1.6,C.x,C.y+.7,C.z,C))return 'arkku samalta puolelta estetty';
+      removePiece(W);made.splice(made.indexOf(W),1);P.pos.set(x0,terrainH(x0,zb-.45),zb-.1);run(1);if(drops.includes(dd))return 'ilman seinää ei poimittu';
+      if(!/reachClear\(/.test(findInteract.toString()))return 'findInteract ilman reachClear';return true;}
+      finally{for(const q of made)if(pieces.includes(q))removePiece(q);while(drops.length>nd)removeDrop(drops[drops.length-1]);P.pos.set(sp.x,sp.y,sp.z);camYaw=sy;}})()===true);
     ck('v4.13 äänilähteen puskuri vain kerran (iOS Buffer-virhe) + DEV-ilmaiset parannukset',(()=>{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(OC){const a=new OC(1,4410,44100),B=a.createBuffer(1,44100,44100);try{const s1=a.createBufferSource();s1.buffer=B;loopSrc(s1,B,LOOP_X_TG);const s2=a.createBufferSource();loopSrc(s2,B,LOOP_X_TG);if(!s2.buffer||!s2.loop)return 'loopSrc ei aseta puskuria';}catch(e){return 'loopSrc heittää: '+e.message;}}
       if(/\(\);src\.buffer=B;src\.playbackRate\.value=rate;if\(o\.loop\)loopSrc/.test(tgPlay.toString()))return 'tgPlay asettaa puskurin kahdesti';if(/\(\);src\.buffer=CRE\.buf\[name\];src\.playbackRate/.test(mSnd.toString()))return 'mSnd asettaa puskurin kahdesti';
       if(!/payReq\(up\.req\)/.test(renderInv.toString())||/invRemove\(id,n\);s\.q=q\+1/.test(renderInv.toString()))return 'parannus ohittaa payReq:n';

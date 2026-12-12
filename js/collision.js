@@ -43,6 +43,17 @@ function ceilingAt(x,z,r,head){let m=Infinity;gridQuery(x,z,r,_cl);for(const c o
 // doors=true: ovet (myös suljetut) estävät, esim. iskuissa. Ilman sitä ovet eivät estä näköyhteyttä.
 function losClear(ax,ay,az,bx,by,bz,doors){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz);
   for(let t=.4;t<L-.4;t+=.3){const k=t/L;if(pointBlocked(ax+dx*k,ay+dy*k,az+dz*k,doors,false,true))return false;}return true;}   // v2.07: lasi ei estä näkemistä
+/* v4.14 PUDOTETUT ESINEET JA ULOTTUMA (käyttäjä 12.12.: esine ei saa mennä seinän läpi, KORJAUKSET 165).
+   dropHit = esineen (säde DROP_R) kohdalla on rakenne: laatikot (seinät, ovet, katot, kalusteet) ja ympyrät (puut, kivet). Avoin ovi on `off`.
+   reachClear = käden ulottuma A → B: rakennetun osan laatikko (ei kohteen omaa `ex`) tai linnakkeen muuri estää; lasi estää, kyykkykatto ei. */
+const DROP_R=.15,REACH_END=.3;
+function dropHit(x,y,z,r){r=r??DROP_R;gridQuery(x,z,r+.1,_cl);for(const c of _cl){if(c.t==='c'){if(y>c.minY-.05&&y<c.maxY+.05&&(x-c.x)**2+(z-c.z)**2<(c.r+r)**2)return true;continue;}
+    if(x>c.minX-r&&x<c.maxX+r&&z>c.minZ-r&&z<c.maxZ+r&&y>c.minY-.05&&y<c.maxY+.05)return true;}return false;}
+function reachClear(ax,ay,az,bx,by,bz,ex){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz);
+  for(let t=.25;t<L-REACH_END;t+=.12){const k=t/L,x=ax+dx*k,y=ay+dy*k,z=az+dz*k;gridQuery(x,z,.1,_cl);
+    for(const c of _cl){if(c.t==='c'){if(c.lw&&y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<c.r*c.r)return false;continue;}
+      const o=c.owner;if(c.crouchOk||!o||o===ex||!o.t||!PIECES[o.t])continue;if(x>c.minX&&x<c.maxX&&z>c.minZ&&z<c.maxZ&&y>c.minY&&y<c.maxY)return false;}}
+  return true;}
 /* v1.98: nuolen tarkka osuma – laatikot ilman 15 cm:n marginaalia (2 cm), ympyrät (puut, kivet, tukit) tarkalleen, suljetut ovet estävät (avoin ovi on `off`).
    Nuoli pysähtyy siihen pintaan, johon kärki osuu (ei seinän sisään eikä sen läpi; liike pilkotaan askeliin, ks. state.js arrowStep). */
 function arrowBlocked(x,y,z){gridQuery(x,z,.1,_cl);for(const c of _cl){if(c.t==='c'){if(y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<c.r*c.r)return true;continue;}
