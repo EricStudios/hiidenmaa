@@ -48,7 +48,7 @@ function cycStart(){const n=cycN()+1;flags.cyc=n;
   syncChests();planLoot(false);
   for(const k in dunKilled)delete dunKilled[k];
   delete flags.qi;questKey='';goalShown=-1;
-  circleStones.forEach(r=>r.material=new THREE.MeshBasicMaterial({color:0x2a3a39}));syncAltar();
+  {const sm=new THREE.MeshBasicMaterial({color:0x2a3a39});circleStones.forEach(r=>r.material=sm);}   /* v4.15 yksi materiaali kaikille */syncAltar();
   CYC_W.on=true;CYC_W.t=0;flags.moorHeal=0;
   msg(`Pahuus herää! ${n}. kierros – pomot ${cycPct(cycK())} % vahvempia.`,'warn');
   setTimeout(()=>msg('Portit sulkeutuivat ja Jääavain on taas kätketty.','warn'),2400);
@@ -60,9 +60,12 @@ const CYC_W={on:false,t:0,T:22,R:270};let curseK=0;
 const CURSE_SAT=.3;   // koko saaren värikylläisyys −30 % kirouksen aikana (renderer-kanvaasin saturate, environment.js moorSatSet)
 function cycGreyTick(dt){const W=CYC_W;
   if(W.on){W.t+=dt;const p=sstep(0,1,W.t/W.T),R=p*W.R;HEAL_U.uGreyR.value=R;MOOR_HEAL=1-p;cycFlowers(R);
-    if(W.t>=W.T){W.on=false;HEAL_U.uGreyR.value=-1e4;}}
+    if(W.t>=W.T){W.on=false;HEAL_U.uGreyR.value=1e4;}}   /* v4.15: aalto peittää koko saaren, kunnes ruoho on vaihdettu – ennen −1e4 → koko nummi välähti vihreänä ruudun ajan (KORJAUKSET 166) */
+  GRASS_CYC.uGW.value=W.on||(GRASS_CYC.uGW.value>0&&(grassDirty||GB.gen||END.healK>0))?1:0;   /* v4.15 ruoho harmaantuu aallon mukana (resources.js grassCompile), pois kun harmaa ruoho on rakennettu */
+  if(!W.on&&!GRASS_CYC.uGW.value&&HEAL_U.uGreyR.value>0&&!(END.healK>0))HEAL_U.uGreyR.value=-1e4;
   const tg=cycN()>0&&!flags.boss?1:0;curseK=lerp(curseK,tg,kExp(W.on?.25:.12,dt));if(Math.abs(curseK-tg)<.002)curseK=tg;}
-function cycFlowers(R){if(typeof FLOWER==='undefined'||!FLOWER.im)return;const M=new THREE.Matrix4();let ch=false;
-  for(let i=0;i<FLOWER.n;i++){if(FLOWER.d[i].r>=R||FLOWER.d[i].cut)continue;FLOWER.d[i].cut=1;M.makeScale(1e-4,1e-4,1e-4);FLOWER.im.setMatrixAt(i,M);FLOWER.st.setMatrixAt(i,M);ch=true;}
+const _cycM=new THREE.Matrix4().makeScale(1e-4,1e-4,1e-4);
+function cycFlowers(R){if(typeof FLOWER==='undefined'||!FLOWER.im)return;const M=_cycM;let ch=false;
+  for(let i=0;i<FLOWER.n;i++){if(FLOWER.d[i].r>=R||FLOWER.d[i].cut)continue;FLOWER.d[i].cut=1;FLOWER.im.setMatrixAt(i,M);FLOWER.st.setMatrixAt(i,M);ch=true;}
   if(ch){FLOWER.im.instanceMatrix.needsUpdate=FLOWER.st.instanceMatrix.needsUpdate=true;}}
 function cycFlowerReset(){if(typeof FLOWER!=='undefined'&&FLOWER.d){for(const f of FLOWER.d)delete f.cut;FLOWER.k=-1;}}

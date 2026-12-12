@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.14, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.15, 12.12.2026)
+
+- **Versio 4.15 – pahuuden aallon visuaaliset viat, Hautakummun uloskäynti** (käyttäjä 12.12.).
+  1. **Vihreä välähdys aallon lopussa** (cycle.js `cycGreyTick`): aallon päättyessä `uGreyR` = −1e4, mutta `uHeal` nollautui vasta seuraavassa ruudussa → koko nummi näkyi ruudun ajan parantuneena (vihreänä). Nyt aalto jää peittämään (`uGreyR` 1e4), kunnes harmaa ruoho on rakennettu; sitten −1e4.
+  2. **Vihreä ruoho harmaalla maalla**: ruohon värit on leivottu instansseihin (parantunut `GRASS_MOOR1`), ja ne vaihtuivat vasta aallon jälkeen koko ruohon uudelleenrakennuksella. Nyt ruohon varjostin (resources.js `grassCompile`, `GRASS_CYC.uGW`) harmaannuttaa nummen ruohon aaltorintaman mukana samalla maskilla kuin maan (`HEAL_U.tMoor`), ja harmaa ruoho rakennetaan taustalla budjetilla.
+  3. Pienet optimoinnit: kukkien piilotus ilman uutta matriisia joka ruutu, kiviympyrän kivet yhdellä materiaalilla, kanvaasin värikylläisyyssuodin 2 %:n portain (puolet harvemmat päivitykset, `moorSatSet`).
+  4. **Hautakummusta ulos kiviportaalle** (actions.js `exitDungeon`, `BARROW_EXIT_DX` 12,8 = keskimmäinen porras, 0,65 m maan yllä): ennen L.x+12,5 maan tasolla = kahden askelman sisällä. Yleinen `safeSpot` (kantava pinta `groundAt` + `collideXZ`-irrotus) myös ulottuvuuksista palatessa (`exitRealm`).
+  5. Tarkistettu: `tools/zfight.mjs` EXTRA=1 → ZFIGHT OK (ei päällekkäisiä pintoja rakennuksissa, olennoissa eikä paikoissa).
 
 - **Versio 4.14 – esineet eivät mene seinien läpi** (käyttäjä 12.12.).
   1. **Pudotetut esineet törmäävät** (state.js `dropMoveXZ`, collision.js `dropHit`/`DROP_R` 0,15 m): vaakaliike osaaskelin ≤ 8 cm, seinä/ovi/kaluste/puu/kivi pysäyttää ja esine kimpoaa 25 %; katto pysäyttää nousun. Alussa rakenteen sisällä syntyvä (louhinta, arkun saalis) saa törmäyksen vasta vapaana (`d.cw`). Seinän vieressä pudotettu lähtee pelaajan kohdalta (`playerDrop`), ei seinän toiselta puolelta.
@@ -810,6 +817,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.15 (käyttäjä 12.12.: pahuuden aalto, Hautakummun uloskäynti)
+- cycle.js `cycGreyTick` (ei välähdystä, `GRASS_CYC`), resources.js `grassCompile` aallon harmaus, environment.js `moorSatSet` 2 %; actions.js `safeSpot`/`BARROW_EXIT_DX`, dungeons.js `exitRealm`; KORJAUKSET 166; tarkistusrivi.
 
 ### v4.14 (käyttäjä 12.12.: esineet seinien läpi)
 - collision.js `dropHit`/`reachClear`; state.js `dropMoveXZ`, `playerDrop` aloituspaikka, poiminnan ulottuma; actions.js `findInteract`; KORJAUKSET 165; tarkistusrivi.

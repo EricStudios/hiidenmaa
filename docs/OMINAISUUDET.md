@@ -900,6 +900,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.15 – pahuuden aalto ja Hautakummun uloskäynti
+- Pahuuden herätessä harmaa aalto leviää alttarilta tasaisesti: nummen ruoho harmaantuu samaan tahtiin maan kanssa, eikä nummi enää välähdä vihreänä aallon lopussa.
+- Hautakummusta ulos tultaessa pelaaja seisoo keskimmäisellä kiviportaalla (ei kiven sisällä). Ulottuvuuksista palatessa paikka on aina kantavalla pinnalla ja irti kivistä.
+
 ## v4.14 – esineet eivät mene seinien läpi
 - Pudotettu tai heitetty esine törmää seiniin, oviin, kalusteisiin, puihin ja kiviin ja kimpoaa niistä hieman (25 %). Katto pysäyttää nousun.
 - Seinää päin pudotettu esine jää seinän tälle puolelle.

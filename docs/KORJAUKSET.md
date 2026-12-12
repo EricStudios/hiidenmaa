@@ -1093,3 +1093,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** collision.js `dropHit` (esineen säde) + state.js `dropMoveXZ` (osaaskeleet, kimpoaminen, `d.cw` = törmäys vasta kun alku on vapaa); `playerDrop` tarkistaa aloituspaikan; `reachClear` (rakennetut osat + linnakkeen muuri, ei kohteen omaa osaa) poimintaan ja E-käyttöön.
 - **Muista:** uusi liikkuva esine/kappale → `dropHit`/`collideXZ` mukaan; uusi käyttökohde rakennusosassa saa `ex` = osa (oma laatikko ei estä). Tarkistusrivi v4.14 rakentaa seinän ja kokeilee pudotuksen, poiminnan ja arkun.
 
+## 166. Pahuuden aalto: vihreä välähdys ja vihreä ruoho harmaalla maalla; Hautakummusta ulos kiven sisään (v4.15)
+- **Oire (käyttäjä 12.12.):** Kalmanuhreilla pahuutta herättäessä maa näytti välillä "lagimaisesti" vihreää harmaan läpi. Hautakummusta poistuessa pelaaja syntyi kiven sisään.
+- **Syy:** (1) `cycGreyTick` asetti aallon lopussa `uGreyR` = −1e4 samassa ruudussa, kun `healTick` piti vielä `uHeal` = 1 → koko nummi parantuneena yhden ruudun. (2) Ruohon värit ovat instanssiväreinä (`GRASS_DEF`), parantuneen nummen vihreä ruoho jäi harmaan maan päälle koko aallon ajaksi ja vaihtui kerralla lopussa. (3) `exitDungeon` asetti pelaajan `L.x+12,5` maan tasolle – kiviportaiden askelmat (`ex+1,2+i·1,1`, 1,4 m leveät) peittävät kohdan.
+- **Ratkaisu:** aalto peittää (`uGreyR` 1e4), kunnes harmaa ruoho on rakennettu; ruohon varjostin harmaannuttaa nummen ruohon aaltorintaman mukana (`GRASS_CYC.uGW`, sama `tMoor`-maski); `safeSpot` (groundAt + collideXZ) uloskäynneille, Hautakumpu keskimmäiselle portaalle `BARROW_EXIT_DX`.
+- **Muista:** kun kaksi tickiä säätää samaa varjostintilaa (`healTick` ja `cycGreyTick`), tarkista siirtymäruutu – välitila ei saa näkyä. Uusi teleportti/syntymispaikka → `safeSpot`. Tarkistusrivi v4.15.
+
