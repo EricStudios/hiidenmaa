@@ -739,6 +739,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.10 pikapaikan nimi pikapaikan kohdalla (myös siirretyssä #hudissa) ja puhelimella palkkien yllä',(()=>{const h=$('#hud'),e=$('#hotName'),sv=inv[0],ol=h.style.left;
+      try{if(!inv[0])inv[0]={id:'kivi',n:1};h.style.left='40px';showHotName(0);const r=e.getBoundingClientRect(),q=document.querySelectorAll('#hotbar .slot')[0].getBoundingClientRect();
+        if(Math.abs((r.left+r.width/2)-(q.left+q.width/2))>2)return 'nimi siirtynyt '+Math.round((r.left+r.width/2)-(q.left+q.width/2))+' px';}finally{inv[0]=sv;h.style.left=ol;e.className='';}
+      if(!/MOB\.on&&pr/.test(showHotName.toString())||!(HN_GAP>=3))return 'puhelimen palkkien väistö';
+      const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules];}catch(x){return [];}});if(!css.some(q=>q.selectorText==='html.mob #ammoT')||!css.some(q=>q.selectorText==='html.mob #fishHud'))return 'nuoliteksti/kalastuksen tila puhelimella';
+      return true;})()===true);
     ck('v4.09 kaukaiset äänet (suodatus, kaiku) ja joystickin juoksu 1/6 halkaisijasta',(()=>{if(typeof farK!=='function'||typeof farLpf!=='function'||typeof farEcho!=='function')return 'far-apurit puuttuvat';
       if(farK(FAR_SND.R0)!==0||farK(FAR_SND.R)!==1||!(farLpf(0)>15000&&farLpf(1)<1000))return 'farK/farLpf';
       if(!/farLpf\(fk\)/.test(plSnd.toString())||!/farEcho\(/.test(plSnd.toString())||!/farEcho\(/.test(tgPlay.toString()))return 'plSnd/tgPlay ilman etäisyysefektiä';

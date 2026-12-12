@@ -1068,3 +1068,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** settings.js `vr(l,k,n,eg)` kutsui `row(l,c,n)` neljällä parametrilla (arvo 3., kuvaus 4.) → kuvaus hävisi jo ennen v4.07:ää. Tarkistusrivit v4.05–v4.08 käyttivät `ck(n,v)`-ryhmää, joka hylkää vain epätoden arvon: virheteksti (merkkijono) on tosi → ei virhettä.
 - **Ratkaisu:** arvo + kuvaus + esimerkit samaan sarakkeeseen (`.volV`, `.volN`, `.eg`). Tarkistusrivit muotoon `ck('…',(()=>{…})()===true)`.
 - **Muista:** tarkista `row`-tyyppisten apureiden parametrimäärä; tarkistusrivi, joka palauttaa virhetekstin, tarvitsee `===true` (KORJAUKSET 48).
+
+## 162. Pikapaikan nimi väärässä kohdassa ja palkkien päällä puhelimella (v4.10)
+- **Oire (käyttäjä 12.12., kuva iPhonelta):** pikapaikkaa valittaessa esineen nimi ("Hiidenvapa") näkyi valitun paikan oikealla puolella ja kylläisyyspalkin päällä.
+- **Syy:** `showHotName` laski vasemman reunan näytön koordinaateista (`slot.left / hudK`), mutta nimi on `#hud`in sisällä, joka puhelimella alkaa turva-alueen kohdalta (`html.mob #hud{left:calc(var(--sal)/…)}`) → siirtymä `--sal` (iPhone vaakana 47–59 px). Lisäksi puhelimella palkit ovat pikapaikkojen yllä (`html.mob #bars` 76 px), ja nimen kiinteä 80 px osui niihin.
+- **Ratkaisu:** vasen = (paikan keskikohta − `#hud`in vasen reuna) / `hudK`; puhelimella `bottom` palkkien yläpuolelle (`HN_GAP`). Nuoliteksti ja kalastuksen tila puhelimella ylemmäs (`html.mob #ammoT`/`#fishHud`).
+- **Muista:** elementin sijainti `getBoundingClientRect`-arvoista → vähennä aina sen `offsetParent`in reuna (puhelimen turva-alue, kierto). Testaa puhelimen turva-alue Playwrightissa: `<style>html.mob{--sal:47px!important}</style>` (`MOB` on `const` → `typeof MOB`, ei `window.MOB`).

@@ -97,8 +97,11 @@ function showAmmo(dur,small){const e=$('#ammoT');if(!e)return;const am=typeof am
    = kulta, valmistustaso ≥ 6 = sininen, taso ≥ 3 tai laatu ≥ 2 = vihreä, muut vaaleat. Yksi elementti → vaihdettaessa vanha nimi pois heti. */
 let hnSel=-1;
 function itemRarity(s){const id=s.id,r=RECIPE_BY[id],lv=r&&r.lvl||0;return isValuable(id)?'leg':ITEMS[id].potion?'rare':ITEMS[id].rar?ITEMS[id].rar:lv>=6?'rare':(lv>=3||(s.q||1)>=2)?'unc':'com';}
+const HN_GAP=6;   // v4.10 px nimen ja palkkien väli (puhelin)
 function showHotName(i){const e=$('#hotName'),s=inv[i],sl=document.querySelectorAll('#hotbar .slot')[i];if(!e)return;e.className='';if(!s||!sl)return;
-  const r=sl.getBoundingClientRect();e.textContent=ITEMS[s.id].n+((s.q||1)>1?' ★'.repeat(s.q-1):'')+(isFishSlot(s)&&flTop(s)?' '+fishKg(flTop(s).kg)+' kg':'');   /* v3.27 kalan paino (päällimmäinen) */e.style.left=((r.left+r.width/2)/hudK())+'px';void e.offsetWidth;   /* v2.63 HUD-skaala */e.className='on r_'+itemRarity(s);e.onanimationend=()=>e.classList.remove('on');}   // v3.25: ei toistu valikosta palatessa
+  const r=sl.getBoundingClientRect();e.textContent=ITEMS[s.id].n+((s.q||1)>1?' ★'.repeat(s.q-1):'')+(isFishSlot(s)&&flTop(s)?' '+fishKg(flTop(s).kg)+' kg':'');   /* v3.27 kalan paino (päällimmäinen) */{const k=hudK(),op=e.offsetParent,pr=op?op.getBoundingClientRect():null;e.style.left=((r.left+r.width/2-(pr?pr.left:0))/k)+'px';   /* v4.10 KORJAUKSET 162: suhteessa #hudiin (puhelimen turva-alue siirsi nimeä oikealle --sal verran) */
+    e.style.bottom='';if(typeof MOB!=='undefined'&&MOB.on&&pr){let bt=1e9;for(const b of document.querySelectorAll('#bars .bar')){const q=b.getBoundingClientRect();if(q.width>0&&q.height>0)bt=Math.min(bt,q.top);}   // puhelimella palkit ovat pikapaikkojen yllä → nimi niiden yläpuolelle
+      if(bt<1e9)e.style.bottom=((pr.bottom-bt)/k+HN_GAP)+'px';}}void e.offsetWidth;   /* v2.63 HUD-skaala */e.className='on r_'+itemRarity(s);e.onanimationend=()=>e.classList.remove('on');}   // v3.25: ei toistu valikosta palatessa
 function updateHUD(dt){
   if(hotSel!==hnSel){if(hnSel>=0)showHotName(hotSel);hnSel=hotSel;}
   if(heldId!==ammoHeld){ammoHeld=heldId;if(heldId&&ITEMS[heldId].cat==='bow')showAmmo(2.5);}

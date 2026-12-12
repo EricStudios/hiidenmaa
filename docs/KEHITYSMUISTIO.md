@@ -3,7 +3,12 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.09, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.10, 12.12.2026)
+
+- **Versio 4.10 – pikapaikan nimi oikeaan kohtaan puhelimella** (käyttäjä 12.12., kuva iPhonelta: "Hiidenvapa" pikapaikan 7 oikealla puolella palkkien päällä; KORJAUKSET 162).
+  1. ui.js `showHotName`: vaakasijainti suhteessa `#hud`in reunaan (`offsetParent` rect) – puhelimella `#hud` alkaa turva-alueen `--sal` kohdalta (lovi), joten nimi siirtyi oikealle sen verran (iPhone 47–59 px). Puhelimella (`MOB.on`) nimi nostetaan palkkien (`#bars`, pikapaikkojen yllä) yläpuolelle `HN_GAP` 6 px.
+  2. Samantyyppiset: puhelimella nuoliteksti `html.mob #ammoT` (126 px) ja kalastuksen tila `html.mob #fishHud` (132 px) nimen yläpuolelle – ennen ne olisivat menneet päällekkäin nimen kanssa. Tietokoneen näkymä ennallaan (mitattu).
+  3. Testi: iPhone-näkymä 932×430, turva-alue 47 px → nimi tasan pikapaikan kohdalla (ero 0 px, ennen 47 px), palkkien yllä; tarkistusrivi 'v4.10 …' siirtää `#hud`ia 40 px.
 
 - **Versio 4.09 – kaukaiset äänet ja joystickin juoksuraja** (käyttäjä 12.12.).
   1. **Tapahtumamusiikit = laukaisimen pakottamat kappaleet** (käyttäjä: "esim bossfight"): kaikki pomotaistelut (Kalmanvartija ja ulottuvuuspomot) käyttävät kontekstia 'boss' → saumaton silmukka v4.08 (`MU_LOOP`). `vboss` (vartija_puolivali) ei ole manifestissa. Voittotunnus, ennätyskala, välisoitto ja lopputekstit soivat kerran (ei silmukkaa) – tarkoituksella.
@@ -789,6 +794,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.10 (käyttäjä 12.12.: pikapaikan nimi väärässä kohdassa puhelimella)
+- ui.js `showHotName` (#hud-suhteellinen, `HN_GAP`, palkkien väistö puhelimella); style.css `html.mob #ammoT`, `html.mob #fishHud`; KORJAUKSET 162; tarkistusrivi.
 
 ### v4.09 (käyttäjä 12.12.: kaukaiset äänet, joystickin juoksuraja, tapahtumamusiikin tarkennus)
 - audio.js `FAR_SND`/`farK`/`farLpf`/`farEcho`, `plSnd` etäisyyssuodatus + kaikulähetys + `o.big`-kaiku, `tgPlay` kaiku `TG_BIG`; state.js puun tömähdys `big:1`; mobile.js `MOB_RUN_EX` 1/6 halkaisijasta (`T.bx/by`); tarkistusrivi + v2.31/v4.07-rivit.

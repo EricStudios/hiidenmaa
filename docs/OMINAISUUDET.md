@@ -900,6 +900,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.10 – pikapaikan nimi
+- Pikapaikan valinnan nimi näkyy valitun paikan kohdalla myös puhelimella, jossa on lovi (turva-alue). Puhelimella nimi on terveys-, kestävyys- ja kylläisyyspalkkien yläpuolella, nuoliteksti ja kalastuksen tila sen yläpuolella.
+
 ## v4.09 – kaukaiset äänet ja joystickin juoksu
 - Kaukaa kuuluvat äänet (esim. puun kaatuminen, kiven hajoaminen, rakentaminen, loiskahdus) tummenevat etäisyyden mukaan (yli 8 m, täysin 60 m:ssä) ja kaikuvat ulkona. Isot iskut (puun tömähdys, karhun ja pomojen iskut ja kaatuminen) kaikuvat yli 14 m:n päästä metsästä/rinteestä (viive 0,2–0,5 s). Luolastossa oma kaiku kuten ennen.
 - Puhelin: juoksu alkaa vasta, kun joystickin pohja on siirtynyt sormen perässä 1/6 joystickin halkaisijasta (noin 18 px). Pelkkä reunaan vienti tai reunalla heiluttelu = kävely.
