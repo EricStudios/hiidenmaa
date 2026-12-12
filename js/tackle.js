@@ -363,8 +363,9 @@ function tkSnd(ev,o){return typeof plSnd==='function'?plSnd('kalastus',ev,o):fal
 const TK_WOW_V=.55,TK_WOW_LP=3200;
 const TK_LOOP_HOLD=.15,TK_CRANK_V=.45,TK_DRAG_V=.7,TK_NYK_GAP=.6,TK_NYK_MIN=1.1;
 const TKL={crank:-9,drag:-9,dk:0,ds:0,nyk:-9};
-function tkCrank(){TKL.crank=playTime;}
-function tkDrag(F){const k=clamp(F.slipK||0,0,1);if(playTime-TKL.drag>TK_NYK_GAP&&playTime-TKL.nyk>TK_NYK_MIN){TKL.nyk=playTime;tkSnd('jarru_nykii',{v:.45+.4*k,p:.9+.25*k});}
+function tkReelOn(){return !!(FS.rod&&FS.rod.reel);}   // v3.95 kelan äänet (veivaus, jarru) vain, kun vavassa on kela – onki ei kelaa
+function tkCrank(){if(tkReelOn())TKL.crank=playTime;}
+function tkDrag(F){if(!tkReelOn())return;const k=clamp(F.slipK||0,0,1);if(playTime-TKL.drag>TK_NYK_GAP&&playTime-TKL.nyk>TK_NYK_MIN){TKL.nyk=playTime;tkSnd('jarru_nykii',{v:.45+.4*k,p:.9+.25*k});}
   TKL.drag=playTime;TKL.ds=TKL.ds+(k-TKL.ds)*.2;TKL.dk=clamp(F.S||0,0,1);}
 function tkLoopTick(){if(typeof plLoop!=='function')return;const on=state==='play'&&!P.dead,sp=FS.rod&&FS.rod.reel&&FS.rod.reel.spd||1;
   plLoop('tkCrank','kalastus','veivaus',on&&playTime-TKL.crank<TK_LOOP_HOLD,TK_CRANK_V,clamp(.85+.15*sp,.8,1.25),.25);

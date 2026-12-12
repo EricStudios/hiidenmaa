@@ -218,6 +218,34 @@ function hintRowsBind(){for(const k in HINT_CONF){const el=$('#s_'+k);if(!el)con
     const go=v=>{SET[k]=v;saveSet();applyGfx();renderSettings();};
     if(el.classList.contains('tgl'))el.onclick=()=>{if(!SET[k]){go(true);return;}const [t,n,w]=HINT_CONF[k];keyDialog(t,[['Piilota',()=>go(false)],['Peruuta',null]],n,w?String(w):'');};
     else el.onchange=()=>{const v=el.type==='checkbox'?el.checked:el.value==='true';if(v){go(true);return;}renderSettings();const [t,n,w]=HINT_CONF[k];keyDialog(t,[['Piilota',()=>go(false)],['Peruuta',null]],n,w?String(w):'');};}}
+/* v4.00 MUSIIKKILISTA (käyttäjä 11.12.): Äänet ja musiikki -sivun alaosassa kaikki pelin kappaleet, kun peli on läpäisty (tai DEV). Toisto boot.js
+   __mus.jb (yksi kappale kerrallaan, samat häivytykset ja taso; loppuessa normaali toisto jatkuu). Läpäisy muistetaan kaikille maailmoille: JB_LS
+   (ending.js endAutoSave, ladattu voitettu maailma flags.won, tai vanhat tallennukset käydään kerran läpi). */
+const JB_LS='hiidenmaa_won',JB_CAT=[['valikko','Valikko'],['maailma','Maailma'],['ulottuvuudet','Ulottuvuudet'],['pomot','Pomot'],['tapahtumat','Tapahtumat']],JB_UI_DT=250;
+let jbScan=false,jbTm=0;
+function jbWon(){try{localStorage.setItem(JB_LS,'1');}catch(e){}}
+function jbIsWon(){let w=false;try{w=localStorage.getItem(JB_LS)==='1';}catch(e){}
+  if(!w&&typeof flags!=='undefined'&&flags&&flags.won&&typeof started!=='undefined'&&started){jbWon();w=true;}
+  if(!w&&!jbScan){jbScan=true;try{for(let i=0;i<SLOTS;i++){const r=localStorage.getItem(slotKey(i));if(r&&/"won":(1|true)[,}]/.test(r)){jbWon();w=true;break;}}}catch(e){}}
+  return w;}
+function jbUnlocked(){return jbIsWon()||!!DEV;}
+function jbTime(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+const JB_ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>'};
+function jbHTML(){const M=window.__mus;if(!M||!M.jb||!jbUnlocked())return '';const L=M.jb.list();
+  const rows=JB_CAT.map(([c,n])=>{const R=L.filter(x=>x.cat===c).sort((a,b)=>a.title.localeCompare(b.title,'fi'));if(!R.length)return '';
+    return `<div class="jbCat">${n}</div>`+R.map(x=>`<div class="jbRow" data-k="${esc(x.key)}"><button class="btn sm jbP" title="Toista">${JB_ICO.play}</button><b class="jbN">${esc(x.title)}</b><span class="jbT">${jbTime(x.dur)}</span><button class="btn sm jbB" disabled>−20 s</button><button class="btn sm jbF" disabled>+20 s</button></div>`).join('');}).join('');
+  return `<h4 class="setSub">Musiikit</h4><p class="note">Kuuntele mitä tahansa pelin kappaletta (yksi kerrallaan). Kun kappale loppuu tai pysäytät sen, musiikki jatkuu tavalliseen tapaan.${DEV&&!jbIsWon()?' <i>DEV: lista näkyy aina.</i>':''}${!SET.sound||!SET.musicOn||!(SET.musicVol>0)||!(SET.volMaster>0)?' <b>Musiikki on nyt mykistetty – laita se päälle yltä.</b>':''}</p><div id="jbList">${rows||'<div class="note">Musiikkia ei ole vielä ladattu.</div>'}</div>`;}
+function jbSync(){const el=$('#jbList'),M=window.__mus;if(!el||!M||!M.jb){clearInterval(jbTm);jbTm=0;return;}const st=M.jb.state;
+  for(const r of el.querySelectorAll('.jbRow')){const me=st.key===r.dataset.k,on=me&&st.on,dur=on&&st.dur?st.dur:(+r.dataset.d||0);r.classList.toggle('on',me);
+    const P=r.querySelector('.jbP'),ic=me?'stop':'play';if(P.dataset.i!==ic){P.dataset.i=ic;P.innerHTML=JB_ICO[ic];P.title=me?'Pysäytä':'Toista';}
+    r.querySelector('.jbB').disabled=r.querySelector('.jbF').disabled=!on;const tx=on?jbTime(st.t)+' / '+jbTime(dur):jbTime(dur);const T=r.querySelector('.jbT');if(T.textContent!==tx)T.textContent=tx;}
+  if(!st.key&&!st.wait&&jbTm&&!el.querySelector('.jbRow.on')){clearInterval(jbTm);jbTm=0;}}
+function jbRun(){if(!jbTm)jbTm=setInterval(jbSync,JB_UI_DT);jbSync();}
+function jbBind(){const el=$('#jbList');if(!el)return;const M=window.__mus;
+  for(const r of el.querySelectorAll('.jbRow')){const x=M.jb.list().find(y=>y.key===r.dataset.k);r.dataset.d=x?x.dur:0;
+    r.querySelector('.jbP').onclick=()=>{const st=M.jb.state;if(st.key===r.dataset.k)M.jb.stop();else M.jb.play(r.dataset.k);jbRun();};
+    r.querySelector('.jbB').onclick=()=>{M.jb.seek(-M.jb.C.SEEK);jbSync();};r.querySelector('.jbF').onclick=()=>{M.jb.seek(M.jb.C.SEEK);jbSync();};}
+  jbRun();}
 function resetPage(page){keyDialog('Palautetaanko tämän sivun asetukset oletuksiin?',[['Palauta',()=>{for(const k of SET_PAGES[page])SET[k]=SET_DEF[k];saveSet();applyGfx();renderSettings();}],['Peruuta',null]]);}
 const resetBtn=`<div class="row" style="margin-top:10px"><button class="btn" id="bPageReset">Palauta sivun oletusasetukset</button></div>`;
 // v1.35 (kohta 19): asetusprofiilit localStorage-avaimessa hiidenmaa_profiles = {nimi: {set, bind, at}}.
@@ -358,8 +386,9 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
         vr('Taustaäänet','ambVol','sää (sade, tuuli, myrsky …), ulottuvuuksien tunnelma, intron tuuli ja linnut, valikon taustakuvat')+vr('Ilmoitukset','notifVol','viestit sekä alueiden ja ulottuvuuksien löytöäänet')+vr('Napit (hover ja klikkaus)','btnVol','valikoiden ja paneelien nappien kohdistus- ja klikkausäänet (kerrotaan lisäksi Valikot ja intro -tasolla)')}</div>
       <h4 class="setSub">Ilmoitukset ja löydöt</h4><div class="setGrid">${setRow('Ilmoitusäänet','notifSnd',null,'ääni, kun ruudulle tulee viesti tai ilmoitus')+setRow('Toimintojen ilmoitukset','actMsg',null,'pois: keräykset, valmistukset, syömiset, polttoaineet ja XP-viestit piilotetaan – varoitukset, löydöt, tavoitteet, riimukivet ja kyltit näkyvät aina')+
         setRow('Alueiden löytöäänet','biomeSnd',null,'ääni, kun uusi alue (biomi) löytyy')+setRow('Ulottuvuuksien löytöäänet','realmSnd',null,'ääni, kun saavut ulottuvuuteen ensimmäistä kertaa')}</div>
-      <h4 class="setSub">Latausnäyttö</h4><div class="setGrid">${setRow('Latausnäytön ääni','ldSndM',[['all','Aina'],['later','Ei pelin käynnistyksessä'],['start','Vain pelin käynnistyksessä'],['off','Ei koskaan']],'riimujen leimahdusääni latausnäytön lopussa (v2.99 oletus: aina; pelin käynnistys = ensimmäinen latausnäyttö, muut = tallennuksen jatkaminen, uusi maailma, karttavaihto)')+setRow('Päävalikon taustakuvien äänet','menuBgSnd',null,'hiljaiset äänet valikon animoiduissa kuvissa (nuotio ja sirkat, ahjon alasin, myrsky)')}</div>`+resetBtn;   // v2.59
+      <h4 class="setSub">Latausnäyttö</h4><div class="setGrid">${setRow('Latausnäytön ääni','ldSndM',[['all','Aina'],['later','Ei pelin käynnistyksessä'],['start','Vain pelin käynnistyksessä'],['off','Ei koskaan']],'riimujen leimahdusääni latausnäytön lopussa (v2.99 oletus: aina; pelin käynnistys = ensimmäinen latausnäyttö, muut = tallennuksen jatkaminen, uusi maailma, karttavaihto)')+setRow('Päävalikon taustakuvien äänet','menuBgSnd',null,'hiljaiset äänet valikon animoiduissa kuvissa (nuotio ja sirkat, ahjon alasin, myrsky)')}</div>`+jbHTML()+resetBtn;   // v2.59
     bindSet(SET_PAGES.snd);$('#bPageReset').onclick=()=>resetPage('snd');
+    jbBind();   // v4.00 musiikkilista
     for(const k of ['volMaster','musicVol','creVol','plVol','uiVol','ambVol','notifVol','btnVol'])bindSld('sv_'+k,v=>{SET[k]=+v;$('#sv_'+k+'V').textContent=Math.round(SET[k]*100)+' %';if(window.__mus)window.__mus.apply();},()=>saveSet());
   }else if(setTab==='ctl'){
     /* v3.30 käyttäjä ("missä nimen päättäminen"): Seikkailija-osio sivun ylimpänä ja aina näkyvissä – myös päävalikossa (oletusnimi uusille maailmoille, pNameDef) */

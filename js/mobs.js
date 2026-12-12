@@ -151,7 +151,7 @@ let mobs=[], boss=null;
 function mobEyeY(m){return m.pos.y+(m.type==='vartija'?4:(m.def.eye||1.2));}
 const HIISI_KNIFE=.2;
 function spawnMob(type,x,z,opts={}){
-  const def=MOBDEF[type],f=def.fig();const y=opts.y??terrainH(x,z);
+  const def=MOBDEF[type],f=def.fig();const y=opts.y??terrainH(x,z);if(typeof zfightFix==='function')zfightFix(f.g,'m|'+type);   // v3.98 päällekkäiset pinnat (zfight.js; välimuisti tyypin ja osien määrän mukaan)
   f.g.position.set(x,y,z);scene.add(f.g);if(typeof creLoad==='function')creLoad(type);   // v1.84 olentojen äänet ladataan laiskasti
   const mats=[],cl=new Map();f.g.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial){let c=cl.get(m.material);if(!c){c=m.material.clone();cl.set(m.material,c);mats.push(c);}m.material=c;}});
   /* v2.91 puukkohiisi (20 % sammalhiisistä): isku +50 %, hieman nopeampi tahti, mutta ulottuu vain aivan lähelle (range 0,9);

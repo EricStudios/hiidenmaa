@@ -357,7 +357,7 @@ function buildPieceMesh(t,f=0){
     case 'kalanaulakko':{g.add(bx(.7,.42,.04,MAT.wood,0,0,.02));g.add(bx(.04,.04,.06,mat(0x3a3a3a,{metalness:.6}),0,.14,.06));const fm=new THREE.Group();fm.position.set(0,.02,.1);g.add(fm);g.userData.slots=[fm];g.userData.fishM=fm;nauPlaque(g,0,-.15);break;}   // v3.06 kalanaulakko (v3.27 laatta)
     case 'palkintotaulu':{g.add(bx(1.7,.5,.05,mat(0x5a3a22),0,0,.025));g.add(bx(1.78,.06,.07,MAT.wood,0,.27,.035),bx(1.78,.06,.07,MAT.wood,0,-.27,.035));const S=[];for(const x of [-.56,0,.56]){g.add(bx(.035,.035,.06,mat(0x3a3a3a,{metalness:.6}),x,.17,.06));const fm=new THREE.Group();fm.position.set(x,.04,.1);g.add(fm);S.push(fm);nauPlaque(g,x,-.18);}g.userData.slots=S;break;}   // v3.27 palkintotaulu
     case 'kohopenkki':{const st=MAT.stone,soil=mat(0x3a2a1a,{roughness:1}),ridge=mat(0x4a3622,{roughness:1});g.add(bx(BED_W-.3,.4,BED_W-.3,soil,0,.2,0));   // v3.07 kohopenkki: kivireunus, multakumpu, 4 lohkoa
-      for(let i=0;i<10;i++){const t=(i+.5)/10*BED_W-BED_W/2;for(const [x,z] of [[t,BED_W/2-.12],[t,-BED_W/2+.12],[BED_W/2-.12,t],[-BED_W/2+.12,t]])g.add(bx(.26,.44,.26,st,x,.22,z));}
+      for(let i=0;i<10;i++){const t=(i+.5)/10*BED_W-BED_W/2;for(const [x,z,c] of [[t,BED_W/2-.12],[t,-BED_W/2+.12],[BED_W/2-.12,t,1],[-BED_W/2+.12,t,1]]){if(c&&(i===0||i===9))continue;const h=.44-(i%2)*.012;g.add(bx(.26,h,.26,st,x,h/2,z));}}   /* v3.98 kulmakivet kerran, joka toinen 12 mm matalampi (ei samoja pintoja, KORJAUKSET 154) */
       g.add(bx(.08,.06,BED_W-.4,MAT.wood,0,.43,0),bx(BED_W-.4,.06,.08,MAT.wood,0,.43,0));for(const [x,z] of [[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]])g.add(bx(.9,.06,.9,ridge,x,.42,z));
       const cg=new THREE.Group();cg.position.y=.45;g.add(cg);g.userData.crop=cg;break;}
     case 'pelto':{const soil=mat(0x3a2a1a,{roughness:1}),ridge=mat(0x4a3622,{roughness:1});g.add(bx(FIELD_W,.1,FIELD_W,soil,0,.05,0));   // v3.06 pelto: multa, vaot ja laudoitus
@@ -495,6 +495,7 @@ function buildPieceMesh(t,f=0){
   g.traverse(m=>{if(m.isMesh){m.castShadow=m.castShadow!==false;m.receiveShadow=true;}});
   // Tulipaikan omat osat eivät varjosta omaa valoaan
   if(isFirePiece(t)||isTorch(t))g.traverse(m=>{if(m.isMesh)m.castShadow=false;});
+  if(typeof zfightFix==='function')zfightFix(g,'p|'+def.n+'|'+f);   // v3.98 päällekkäiset pinnat erilleen (zfight.js)
   return g;
 }
 let pieces=[]; const pieceRoots=[];

@@ -97,7 +97,7 @@ const _ispA=new THREE.Vector3(),_ispB=new THREE.Vector3(),_ispX=new THREE.Vector
 function inspectAnimsFor(type){return INSP_ANIMS.filter(a=>a.type===type||(type==='knife'&&a.type==='small'));}
 function _ipMix(a,b,w){if(!a)return b;return {p:_iv3(a.p,b.p,w),d:_iv3(a.d,b.d,w),s:_ie(a.s||0,b.s||0,w),g:_ie(a.g||0,b.g||0,w),fly:b.fly,spin:b.spin,L:b.L,lw:(b.lw||0)*w};}
 // F: vasara kädessä → korjaa (input.js); muuten tarkastelu. id = DEV-valinta, o.auto = uusi esine (ääni varmasti)
-function inspectStart(id,o={}){if(state!=='play'||P.dead||P.swim||P.atk||P.drawing||P.carve)return false;const w=equipped('weapon');if(w&&w.cat==='hammer'&&!o.afk)return false;   /* vasara: F korjaa, AFK-tarkastelu sallittu */if(heldId&&ITEMS[heldId].cat==='bow')return false;   // jousi on vasemmassa kädessä
+function inspectStart(id,o={}){if(state!=='play'||P.dead||P.swim||P.atk||P.drawing||P.carve)return false;if(curWeapon().cat==='hammer'&&!o.afk)return false;   /* v3.97 curWeapon (KORJAUKSET 153) */   /* vasara: F korjaa, AFK-tarkastelu sallittu */if(heldId&&ITEMS[heldId].cat==='bow')return false;   // jousi on vasemmassa kädessä
   if(INS.pose&&(INS.pose.fly||INS.pose.spin&&INS.pose.spin.w>.02))return false;   // puukko ilmassa: ei keskeytetä kesken heiton
   const type=INSP_TYPE(heldId);let a=id?INSP_ANIMS.find(x=>x.id===id):null;
   if(!a){const L=inspectAnimsFor(type).filter(x=>!x.rare&&(!P.insp||x.id!==P.insp.a.id)),r=Math.random();

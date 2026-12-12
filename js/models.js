@@ -249,7 +249,7 @@ function makePlayer(){
 // id: nahkavaatteet, karhuhaarniska, kuparipanssari, rautapanssari, hiidenpanssari (muu/ei mitään = pelkät vaatteet).
 /* v3.88 koristeltu panssari: 1 turkisreunus (kaulus + hihansuut), 2 riimukoristeet (olkahihna, riimulaatat, amuletti), 3 kultakoristeet (viitta, kultaolkalevyt, otsarengas).
    Tasot kertyvät (orn 3 = kaikki). Lisätään minkä tahansa panssarin päälle. */
-function buildArmor(f,id,orn){buildArmorBase(f,id);if(id&&orn)armorOrn(f,orn);}
+function buildArmor(f,id,orn){buildArmorBase(f,id);if(id&&orn)armorOrn(f,orn);if(id&&typeof zfightFix==='function'&&f.g){const A=new Set();for(const p of f.armorParts)p.traverse(o=>{if(o.isMesh)A.add(o);});if(A.size)zfightFix(f.g,null,{allow:A});}}   // v3.98 haarniskan päällekkäiset pinnat erilleen (vain haarniskan osat)
 function armorOrn(f,orn){const hip=.8,P=f.armorParts,M=(c,o)=>smat(c,Object.assign({flatShading:true},o||{}));
   const add=(par,me)=>{par.add(me);me.castShadow=true;P.push(me);return me;};
   const S=(par,r,m,x,y,z,sx=1,sy=1,sz=1,seg=8)=>{const me=new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.max(5,seg-2)),m);me.position.set(x,y,z);me.scale.set(sx,sy,sz);return add(par,me);};
@@ -394,6 +394,7 @@ function makeHeld(id){
       g.userData.bow={s1,s2,ar,tipY,tipZ};updateBowMesh(g,0);break;}
   }
   g.traverse(m=>{if(m.isMesh)m.castShadow=true;});if(g.userData.flame)for(const f of g.userData.flame)f.castShadow=false;
+  if(!g.userData.bow&&typeof zfightFix==='function')zfightFix(g,'h|'+id);   // v3.98 päällekkäiset pinnat erilleen (zfight.js)
   return g;
 }
 // v3.08 siemenmallit kämmenessä (kämmenen +z = sormien suunta): kävyt suomuineen, pihkakävyissä pihkapisarat, koivun norkko, hehkuva aarnisiemen, puolukan varpu, sienirihma, kauran tähkä

@@ -33,7 +33,7 @@ function makeChest(kind,w,h,d){const g=new THREE.Group(),M=kind==='stone'?_chS:_
   else{for(const x of [-w*.33,w*.33]){add(_chIron,.07,hb+.01,d+.02,x,hb/2,0);lid.add(bx(.07,lh+.01,d+.05,_chIron,x,lh/2,d/2));}
     for(const x of [-w*.33,w*.33])for(const y of [hb*.25,hb*.75])add(_chIron,.03,.03,.02,x,y,d/2+.012,false);}
   add(_chIron,.14,.16,.02,0,hb-.1,d/2+.011);add(_chIn,.035,.07,.01,0,hb-.12,d/2+.022,false);   // lukkolevy ja lukonreikä
-  g.userData.lid=lid;return g;}
+  g.userData.lid=lid;if(typeof zfightFix==='function')zfightFix(g,'c|'+kind+'|'+w+'|'+h+'|'+d);   /* v3.98 päällekkäiset pinnat (zfight.js) */return g;}
 function openLid(g,k=1){const l=g&&g.userData&&g.userData.lid;if(l)l.rotation.x=-1.95*k;}
 function buildRuin(L,seed){const r=mulberry32(seed),y=terrainH(L.x,L.z);
   for(let i=0;i<9;i++){const a=i/9*TAU,d=4.5+r()*.6,h=.6+r()*2.4;if(r()<.2)continue;stoneBox(2.2,h,.8,L.x+Math.cos(a)*d,y+h/2-.2,L.z+Math.sin(a)*d,-a+Math.PI/2);}

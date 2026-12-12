@@ -711,6 +711,50 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('v3.94 istuessa ei kehotetta',(()=>{const sv=P.sit;try{P.sit={t:1};const t=findInteract();if(t)return 'kehote '+t.label;}finally{P.sit=sv;}if(!/P\.sit\)\{sitStand/.test(interact.toString()))return 'E nousee';return true;})()===true);
     ck('v3.94 leirin hirsi ja tarkka katse',(()=>{if(!SEATS.leiripenkki||!CAMPS.length||!CAMPS.every(c=>!c.bench||c.bench.seat&&c.bench.seat.t==='leiripenkki'))return 'leirin penkki';
       if(!/kind==='seat'/.test(interact.toString())||!/look===2/.test(findInteract.toString())||!(SEAT_LOOK[0]<.27&&SEAT_LOOK[1]<.35))return 'tarkka katse';if(!/S\.p\.camp/.test(sitHold.toString()))return 'sitHold';return true;})()===true);
+    // v3.98 käyttäjä: päällekkäiset pinnat välkkyvät (juhlapöytä) – kaikki rakennusosat ja käsiesineet rakennetaan ja haetaan samantasoiset pinnat (js/zfight.js, KORJAUKSET 154)
+    ck('v3.98 ei päällekkäisiä pintoja',(()=>{if(typeof zfightScan!=='function'||typeof zfightFix!=='function')return 'zfight.js puuttuu';const bad=[];
+      for(const t of Object.keys(PIECES)){const r=zfightScan(buildPieceMesh(t,0));if(r.length)bad.push(t+'('+r.length+')');}
+      for(const id of Object.keys(ITEMS)){let m=null;try{m=makeHeld(id);}catch(e){}if(m&&m.isObject3D&&zfightScan(m).length)bad.push('käsi '+id);}
+      for(const t of ['metso','ylimys']){if(!MOBDEF[t])continue;const f=MOBDEF[t].fig();zfightFix(f.g,'m|'+t);if(zfightScan(f.g).length)bad.push('olento '+t);}
+      return bad.length?bad.slice(0,8).join(', '):true;})()===true);
+    ck('v3.99 mobiilin paneelit ja kalakirja mahtuvat',(()=>{if(typeof fbFit!=='function'||typeof fbFitIn!=='function')return 'fbFit puuttuu';if(!String(fishBookRender).includes('fbFit()'))return 'fishBookRender ei sovita';
+      if(!String(mobTick).includes('fbFit'))return 'kierto ei sovita kirjaa';const R=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules];}catch(e){return [];}});
+      if(!R.some(r=>r.selectorText==='html.mob .panel:not(#inv)'&&r.style.boxSizing==='border-box'))return 'html.mob .panel box-sizing puuttuu';
+      if(!R.some(r=>r.selectorText==='html.mob .fbBook .fbPg.R'&&r.style.display==='block'))return 'mobiilin aukeama puuttuu';
+      if(MOB.on)return true;const bk=document.querySelector('#fishP .fbBook');return !bk||!bk.style.height||'tietokoneen kirjalla mobiilikorkeus';})()===true);
+    // v3.97 käyttäjä: rakennusten korjaus kohdistuu tähtäimen osoittamaan osaan; F/Korjaa korjaa vasaralla (ennen equipped().cat → aina tarkastelu, KORJAUKSET 153)
+    ck('v3.97 korjaus tähtäimen kohteeseen',(()=>{if(/equipped\('weapon'\);if\(w&&w\.cat==='hammer'/.test(inspectStart.toString()))return 'inspectStart equipped().cat';
+      const sv=inv.slice();try{for(let i=0;i<inv.length;i++)inv[i]=null;invAdd('vasara',1);inv.find(x=>x&&x.id==='vasara').eq=true;if(curWeapon().cat!=='hammer')return 'vasara';
+        if(inspectStart()!==false)return 'vasara tarkastelee';if(typeof repairTick!=='function'||typeof repairHintHtml!=='function'||typeof REP!=='object')return 'REP';
+        const p={t:'seina',hp:10};if(!repairNeed(p)||repairNeed({t:'seina',hp:PIECES.seina.hp}))return 'repairNeed';const c=repairCost(p);if(!c.puu)return 'hinta';
+        if(!/mb_brep:bld\|\|rp/.test(mobTick.toString()))return 'mobiilin Korjaa-nappi';}finally{for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();}return true;})()===true);
+    // v3.99 käyttäjä: korjaus yhtä kallis kaikilla laitteilla – F ja puhelimen Korjaa-nappi samaa reittiä, ei alustaehtoja hinnassa
+    ck('v3.99 korjaus sama kaikilla alustoilla',(()=>{for(const f of [repairCost,repairNeed,repairLooked,lookedPiece])if(/MOB|mobile|isMob|touch/.test(f.toString()))return f.name+' riippuu alustasta';
+      const B=MOB_BTNS.find(x=>x[0]==='brep');if(!B||!/mobKey\(BIND\.repair\)/.test(String(B[4].tap)))return 'Korjaa-nappi ei ole F';
+      const sv=inv.slice(),ol=window.lookedPiece,st=state,lk=locked,bz=window.__ldBusy;const x=P.pos.x+170,z=P.pos.z+170,pc=addPiece('seina',x,terrainH(x,z),z,0);
+      try{for(let i=0;i<inv.length;i++)inv[i]=null;invAdd('vasara',1);inv.find(s=>s&&s.id==='vasara').eq=true;invAdd('puu',50);updateGear();window.lookedPiece=()=>pc;state='play';locked=true;window.__ldBusy=0;
+        const pay=[];for(const how of ['F','nappi']){pc.hp=PIECES.seina.hp*.2;const c=repairCost(pc),n0=invCount('puu');
+          if(how==='F')dispatchEvent(new KeyboardEvent('keydown',{code:BIND.repair,key:'f',bubbles:true}));else B[4].tap();
+          if(pc.hp<PIECES.seina.hp-.5)return how+' ei korjannut';pay.push((n0-invCount('puu'))+'/'+c.puu);}
+        return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
+      finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
+    // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.00 musiikkilista',(()=>{const M=window.__mus;if(!M||!M.jb||typeof jbHTML!=='function'||typeof jbUnlocked!=='function')return 'musiikkilista puuttuu';
+      if(M.jb.C.SEEK!==20)return 'kelaus ei 20 s';const n=Object.keys(M._bs.man||{}).filter(k=>k.indexOf('mu/')===0).length;if(!n||M.jb.list().length!==n)return 'lista ei sisällä kaikkia kappaleita';
+      if(M.jb.play('mu/eiole_0')!==false)return 'tuntematon kappale';
+      const src=[...document.scripts].map(s=>s.src).find(s=>/boot\.js/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'js/boot.js',false);x.send();const t=x.responseText;
+      for(const r of [/if\(h\.jb\)\{muJbBack\(\);return;\}muAfter/,/MU\.jbSv=MU\.jb\.sv/,/!MU\.jbNext&&MU\.gate/,/muJbCtx\(c,o,to,fo\)/,/h\.ending\|\|h\.jb\)return false/])if(!r.test(t))return 'boot.js: '+r;
+      if(!/jbIsWon\(\)\|\|!!DEV/.test(jbUnlocked.toString()))return 'DEV ei näytä listaa';
+      const ls=localStorage.getItem(JB_LS),js=jbScan,fw=flags.won,st0=started;try{started=true;localStorage.removeItem(JB_LS);jbScan=true;flags.won=0;if(jbIsWon())return 'näkyy ennen läpäisyä';if(!DEV&&jbHTML()!=='')return 'html ennen läpäisyä';
+        flags.won=1;if(!jbIsWon()||localStorage.getItem(JB_LS)!=='1')return 'voitettu maailma ei avaa';flags.won=0;if(!jbIsWon())return 'läpäisy ei muistu';if(!/id="jbList"/.test(jbHTML()))return 'lista ei näy';
+        localStorage.removeItem(JB_LS);localStorage.setItem(slotKey(5)+'_jbt','x');jbScan=false;}
+      finally{localStorage.removeItem(slotKey(5)+'_jbt');if(ls==null)localStorage.removeItem(JB_LS);else localStorage.setItem(JB_LS,ls);jbScan=js;flags.won=fw;started=st0;}
+      return /jbWon\(\)/.test(endAutoSave.toString())||'läpäisy ei tallennu';})()===true);
+    // v3.96 käyttäjä: puhelimella pomopalkki pienempi ja kiinni yläreunan napeissa (tietokoneella ennallaan)
+    ck('v3.96 mobiilin pomopalkki',(()=>{if(typeof MOB_BB_GAP!=='number'||MOB_BB_GAP>3)return 'rako';if(!/MOB_BB_GAP/.test(mobMsgPos.toString()))return 'mobMsgPos';let w=false,n=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules){if(r.selectorText==='html.mob #bossbar'&&/54\)/.test(r.cssText))w=true;if(r.selectorText==='html.mob #bossbar .name'&&/19px/.test(r.cssText))n=true;}}catch(e){}}if(!w||!n)return 'css html.mob #bossbar';return true;})()===true);
+    // v3.95 käyttäjä: ongella (ei kelaa) ei kelaus- eikä jarruääniä; virvelillä kyllä
+    ck('v3.95 onki ei kelaa ääniä',(()=>{if(typeof tkReelOn!=='function')return 'tkReelOn puuttuu';const sv=FS.rod,c0=TKL.crank,d0=TKL.drag;try{FS.rod={reel:null};TKL.crank=-99;tkCrank();if(TKL.crank!==-99)return 'onki veivaa';TKL.drag=-99;tkDrag({slipK:1});if(TKL.drag!==-99)return 'onki jarruttaa';
+      FS.rod={reel:{spd:1}};tkCrank();if(TKL.crank===-99)return 'virveli ei veivaa';}finally{FS.rod=sv;TKL.crank=c0;TKL.drag=d0;}if(/plSnd\('onkiminen','kelaus'/.test(fishHook.toString()))return 'isku soittaa kelauksen aina';return true;})()===true);
     // v3.91 käyttäjä (Samsung): kyykkytähtäimen viivasto väärässä kohdassa – #hud on zoomattu (--hudK) ja siirretty turva-alueen verran
     ck('v3.91 kyykkytähtäin näytön koordinaateissa',(()=>{if($('#dropRet').closest('#hud'))return 'v3.93 #dropRet #hudin sisällä (zoom)';if(!/viewBox="0 0 \$\{W\} \$\{H\}"/.test(updDropRet.toString()))return 'updDropRet';if(getComputedStyle($('#dropRet')).position!=='fixed')return 'position';
       let css=false;for(const sh of document.styleSheets){try{for(const r of sh.cssRules)if(r.selectorText==='html.mob #cross'&&/--sal/.test(r.cssText))css=true;}catch(e){}}if(!css)return 'css #cross';

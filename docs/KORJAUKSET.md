@@ -1013,3 +1013,28 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Riski (huomattu suunnitellessa):** kosketustapahtumat (`touchmove`/`touchend`) kohdistuvat elementtiin, jossa kosketus alkoi. Jos repun ruudut piirretään uudelleen (`renderInv`, innerHTML), alkuperäinen elementti irtoaa DOMista, eikä `document`-kuuntelija enää saa vetoa tai nostoa → haamu jää ruudulle.
 - **Ratkaisu:** `mobile.js` lisää `touchmove`/`touchend`/`touchcancel`-kuuntelijat suoraan kosketuksen kohteeseen (`e.target`, passive:false) ja poistaa ne lopussa; `uiBtnHeld()` palauttaa tosi, kun `MOB.sd.on`, joten paneeli ei piirry uudelleen kesken vedon. Pudotus yhteisellä `slotDragDrop`illa (sama kuin hiiri).
 - **Muista:** uusi puhelimen veto-ele paneelissa → kuuntelijat kohteeseen ja uudelleenpiirto tauolle vedon ajaksi.
+
+## 153. Vasaran F-korjaus ei korjannut, vaan tarkasteli vasaraa (v2.98–v3.96)
+- **Oire (käyttäjä 11.12.):** "rakennusten korjaus … ei varmaan mobiililla tiedä mitä haluaa korjata". Korjaus ei tehnyt mitään millään alustalla; puhelimella Korjaa-nappia ei edes näkynyt ilman valittua rakennusosaa.
+- **Syy:** `input.js` ja `inspect.js` tarkistivat `equipped('weapon').cat==='hammer'` – `equipped()` palauttaa repun paikan (`{id,n,eq…}`), jossa ei ole `cat`-kenttää, joten ehto oli aina epätosi → F kutsui `inspectStart()` (vasaran tarkastelu) eikä `repairLooked()`ia. Lisäksi mobiilin `mobB`-nappiryhmä näkyi vain `isBuilding()` (valittu osa).
+- **Ratkaisu (v3.97):** käsiesineen luokka aina `curWeapon().cat` (tai `ITEMS[s.id].cat`). Korjattava kohde näkyy: `REP`/`repairTick` (building.js) – tähtäimen kohdalla oleva vaurioitunut osa saa ääriviivan (kulta/punainen) ja #buildhint rivin `repairHintHtml`; mobiilissa Korjaa näkyy, kun kohde on, ja Pura, kun tähtäin osoittaa rakennusosaa.
+- **Muista:** `equipped()` = repun paikka, ei esineen määrittely – luokka/ominaisuudet `ITEMS[s.id]`:stä. Tarkistusrivi 'v3.97 korjaus tähtäimen kohteeseen'.
+
+## 154. Päällekkäiset pinnat välkkyvät (z-fighting) – juhlapöytä ym. (v3.98)
+- **Oire (käyttäjä 11.12.):** "objektit jakaa saman pinnan eli lagivasti näyttäytyy kumpikin pinta pelaajalle. Ainakin juhlapöytä". Juhlapöydän pellavaliina ja pohjamallin (ruokapöytä) punainen kaitaliina olivat täsmälleen samalla korkeudella (0,96 m²) → kumpikin vilkkui vuorotellen.
+- **Laajuus:** tools/zfight.mjs (RAW=1) löysi 33 rakennusosaa (mm. juhlapöytä, astiakaappi, ovet, ikkunat, kohopenkki, arkut, teltta, sänky, juhla- ja seinäkalusteet), 3 käsiesinettä, kaikki haarniskat koristeineen, metson pyrstön, ylimyksen viitan ja upponeen/maailman arkun.
+- **Ratkaisu:** `js/zfight.js`: `zfightScan` (kolmiot tason mukaan ryhmiteltyinä, eri meshien samantasoiset ja päällekkäiset alle `ZF_EPS` 1,5 mm, yli `ZF_AREA`) ja `zfightFix` – parin pienempi osa nostetaan tasolle (1 + alla olevien taso, enintään `ZF_LV_MAX`) ja paisutetaan `ZF_GROW`·taso vain päällekkäisen pinnan akselilla (litteä siirretään normaalin suuntaan). Tulos välimuistiin (`ZF_CACHE`, avain tyyppi + osien määrä). Kutsut: `buildPieceMesh`, `makeHeld`, `spawnMob`, `makeChest`, `sunkBuild`, `buildArmor` (vain haarniskan osat, `opt.allow` – ei koskaan kehoa). Kohopenkin kulmakivet olivat kahdesti ja kaikki samankorkuisia → kulmat kerran, joka toinen 12 mm matalampi.
+- **Muista:** uusi malli → aja `tools/zfight.mjs` (EXTRA=1 myös olennot ja paikat); älä tee koristetta täsmälleen toisen pinnan tasoon (vähintään 2 mm erotus tai jätä se zfightFixille). Tarkistusrivi 'v3.98 ei päällekkäisiä pintoja'.
+
+## 155. Puhelimen ikkunat näyttöä korkeampia, kalakirjan sivut leikkautuvat (v3.99)
+- **Oire (käyttäjä 11.12., iPhone vaaka):** kalakirjan "Paras saalis" -laatta ja toivelista leikkautuivat, ruksi sivun päällä. Mittaus: myös arkku, sulatusuuni ja Taso ja saavutukset 10–25 px näyttöä korkeampia (yläreuna −7 px).
+- **Syy:** `html.mob .panel` max-height laskettiin näytön korkeudesta, mutta paneeli on content-box → täyte (18 px × 2) ja reuna tulivat lisäksi. Kalakirjan `.fbBook` kiinteä korkeus `min(70vh,640px)` zoomattiin `--mobK`:lla pieneksi, ja `.fbPg`/`.fbIn` ovat overflow:hidden.
+- **Ratkaisu:** `html.mob .panel:not(#inv){box-sizing:border-box}`; fishbook.js `fbFit` asettaa kirjan korkeuden mitatusta vapaasta tilasta (näytön pikseleinä: koeasetus 100 px → kerroin, ei arvata zoomia) ja `fbFitIn` pienentää sivun sisältöä zoomilla (`FB_FIT_MIN`), loput vieritettävissä.
+- **Muista:** mobiilissa CSS-pikselit kerrotaan zoomilla (`--mobK`) – mittaa näytön pikseleinä `getBoundingClientRect`. Uusi kiinteäkorkuinen ikkuna → testaa pienellä puhelimella (iPhone SE vaaka 568×320). Tarkistusrivi 'v3.99 mobiilin paneelit ja kalakirja mahtuvat'.
+
+## 156. Musiikin kelaus palaa alkuun paikallisessa testissä (v4.00)
+- **Oire:** testissä `el.currentTime=…` (musiikkilistan ±20 s, keskeytyneen kappaleen jatko kohdastaan) hyppää alkuun.
+- **Syy:** Pythonin `http.server` ei tue HTTP Range -pyyntöjä → suoratoistettu `<audio>` ei ole kelattavissa. Pelissä (GitHub Pages, raw.githack) Range toimii.
+- **Ratkaisu:** musiikin kelaustestit Range-tukea antavalla palvelimella (esim. pieni SimpleHTTPRequestHandler, joka vastaa 206 + Content-Range). Älä "korjaa" peliä tämän takia.
+- **Muista:** musiikkilistan kuunneltu kappale (`h.jb`) ei ole pelin musiikkia: `muSave` palauttaa kuuntelua edeltäneen tilan (`MU.jbSv`), ja `muJbDrop` nollaa odottavan kuunneltavan (`MU.jbNext`/`MU.force`), ettei se ala tavallisena kappaleena.
+

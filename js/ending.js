@@ -111,7 +111,7 @@ function endPostTick(dt){const Q=END.post;if(!Q||state!=='play'||!$('#winS').hid
   if(!Q.q&&Q.t>=1.5){Q.q=true;ENDG.q.splice(0).forEach(([t,c],i)=>setTimeout(()=>msg(t,c),i*1200));}
   if(Q.t>=END_T.remind){END.post=null;if(drops.some(d=>d.endL))msg('Kalmanvartijan saaliit ovat yhä keräämättä Kalmankehällä.','loot');}}
 
-function endAutoSave(){flags.won=1;flags.endPend=1;if(END.healT>=0)flags.moorHeal=1;ENDG.noSave=0;try{saveGame(true);}catch(e){console.error(e);}ENDG.noSave=1;}
+function endAutoSave(){flags.won=1;if(typeof jbWon==='function')jbWon();   /* v4.00 musiikkilista avautuu kaikille maailmoille */flags.endPend=1;if(END.healT>=0)flags.moorHeal=1;ENDG.noSave=0;try{saveGame(true);}catch(e){console.error(e);}ENDG.noSave=1;}
 
 /* ---------------- KALMANUMMEN PARANTUMINEN ---------------- */
 const FLOWER={im:null,st:null,n:0,d:null,k:-1,cols:[0xffffff,0xfff07a,0xc58bff,0x6fa8ff,0xff8fb8,0xff6a55,0xffb347,0xf4f4c8]};

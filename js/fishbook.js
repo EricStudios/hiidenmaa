@@ -152,12 +152,25 @@ function fishBookOpen(){if(openPanel!=='fish')togglePanel('fish');else fishBookR
 function fishBookRender(){const el=document.getElementById('fishBody');if(!el)return;const P0=fbPages();FB.pages=P0;FB.page=clamp(FB.page-(FB.page%2),0,P0.length-2);const i=FB.page;
   el.innerHTML=`<div class="fbBook"><div class="fbPg L"><div class="fbIn">${P0[i]}</div><span class="fbNo">${i+1}</span></div><div class="fbPg R"><div class="fbIn">${P0[i+1]||''}</div><span class="fbNo">${i+2}</span></div><div class="fbSpine"></div></div>
     <div class="fbNav"><button class="btn" data-fb="-2"${i<=0?' disabled':''}>‹ Edellinen</button><span>${i+1}–${i+2} / ${P0.length}</span><button class="btn" data-fb="2"${i+2>=P0.length?' disabled':''}>Seuraava ›</button></div>`;
-  el.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>fbTurn(+b.dataset.fb));el.querySelectorAll('[data-go]').forEach(li=>li.onclick=()=>fbGo(+li.dataset.go));}
+  el.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>fbTurn(+b.dataset.fb));el.querySelectorAll('[data-go]').forEach(li=>li.onclick=()=>fbGo(+li.dataset.go));fbFit();}
+/* v3.99 mobiili: kirja täyttää vapaan korkeuden (näytön pikseleinä, zoom ja mobPanelFit-skaalaus mitataan) ja sivun sisältö pienenee mahtumaan;
+   jäljelle jäävän voi vierittää sormella. Tietokoneella ei mitään (tyhjennetään vain jäänteet). */
+const FB_FIT_MIN=.62,FB_FIT_PAD=16;   // pienin sisällön zoom · rako näytön reunoihin (px, sama kuin html.mob .panel max-height)
+function fbFitIn(e){e.style.zoom='';e.style.height='';let k=1;
+  for(let n=0;n<4&&e.scrollHeight>e.clientHeight+1;n++){const k2=Math.max(FB_FIT_MIN,k*e.clientHeight/e.scrollHeight*.99);if(k2>=k-.004)break;k=k2;e.style.zoom=k.toFixed(3);e.style.height=(100/k).toFixed(2)+'%';}
+  return k;}
+function fbFit(){const p=document.getElementById('fishP'),bk=p&&p.querySelector('.fbBook');if(!bk)return;
+  const mob=typeof MOB!=='undefined'&&MOB.on;
+  if(!mob||p.hidden||!p.offsetWidth){if(!mob){bk.style.height='';bk.style.minHeight='';for(const e of p.querySelectorAll('.fbIn'))if(e.style.zoom){e.style.zoom='';e.style.height='';}}return;}
+  const A=mobArea(),H=innerHeight-A.s.t-A.s.b-FB_FIT_PAD;bk.style.minHeight='0';bk.style.height='100px';
+  const f=bk.getBoundingClientRect().height/100||1,R=p.getBoundingClientRect().height,want=Math.max(120,(H-(R-100*f))/f);
+  bk.style.height=want.toFixed(0)+'px';for(const e of p.querySelectorAll('.fbIn'))fbFitIn(e);
+  MOB.fbK=innerWidth+'|'+innerHeight;}
 function fbGo(n){const t=(n-1)-((n-1)%2);if(t===FB.page)return;fbTurn(t-FB.page);}
 // sivun kääntö: kääntyvä lehti animoidaan (CSS), sitten uusi aukeama
 const FB_TURN_V=.7;
 function fbTurn(d){const P0=FB.pages||fbPages(),to=clamp(FB.page+d,0,P0.length-2);if(to===FB.page||FB.turn)return;const el=document.querySelector('#fishBody .fbBook');tkSnd('sivun_kaanto')||plSnd('valikot','kartta',{v:FB_TURN_V});   /* v3.22 käyttäjä: sivun käännössä kirjan avausääni −30 % */
-  if(!el){FB.page=to;fishBookRender();return;}const fw=d>0,lf=document.createElement('div');lf.className='fbLeaf '+(fw?'fw':'bw');lf.innerHTML=`<div class="fbIn">${(fw?P0[FB.page+1]:P0[FB.page])||''}</div>`;el.appendChild(lf);
+  if(!el){FB.page=to;fishBookRender();return;}const fw=d>0,lf=document.createElement('div');lf.className='fbLeaf '+(fw?'fw':'bw');lf.innerHTML=`<div class="fbIn">${(fw?P0[FB.page+1]:P0[FB.page])||''}</div>`;el.appendChild(lf);if(typeof MOB!=='undefined'&&MOB.on)fbFitIn(lf.firstChild);
   FB.turn=setTimeout(()=>{FB.turn=null;FB.page=to;fishBookRender();},380);}
 document.addEventListener('keydown',e=>{if(typeof openPanel==='undefined'||openPanel!=='fish')return;   /* v3.25: ui.js ladataan myöhemmin */if(e.code==='ArrowRight'||e.code==='KeyD'){fbTurn(2);e.preventDefault();}else if(e.code==='ArrowLeft'||e.code==='KeyA'){fbTurn(-2);e.preventDefault();}});
 /* ---------------- KIRJA KÄDESSÄ ---------------- */

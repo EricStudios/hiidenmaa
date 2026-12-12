@@ -3,8 +3,34 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v3.94, 11.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.00, 11.12.2026)
 
+- **Versio 4.00 – musiikkilista pelin läpäisyn jälkeen** (käyttäjä 11.12.: "Kun pelin on läpäissyt … asetuksiin musiikki-kategorian alle alas musiikit: lista kaikista pelin kappaleista ja niitä voi toistaa … play-nappi ja kelaaminen 20 s … yhtä saa kerralla kuunnella. Fadet ja samat musiikkifysiikat … kun päättyy, palaa normaaliin toistoon … DEV-tilassa näkyy jo").
+  1. **Asetukset › Äänet ja musiikki › Musiikit** (settings.js `jbHTML`/`jbBind`/`jbSync`, tyylit `#jbList`): kaikki `mu/`-kappaleet ryhmittäin (Valikko, Maailma, Ulottuvuudet, Pomot, Tapahtumat; `JB_CAT`), toisto/pysäytys (SVG-kuvakkeet `JB_ICO`, ei emojeja), −20 s / +20 s vain soivalle, aika "0:42 / 3:08".
+  2. **Näkyvyys:** `jbUnlocked` = läpäisty (`JB_LS` = localStorage `hiidenmaa_won`: ending.js `endAutoSave` → `jbWon`, ladattu voitettu maailma `flags.won`, vanhat tallennukset käydään kerran läpi `/"won":1/`) tai DEV.
+  3. **Toisto (boot.js `__mus.jb`: `muJbPlay`/`muJbStop`/`muJbSeek`/`muJbBack`/`muJbCtx`/`muJbDrop`, ajat `MUJ`):** sama soitin, taso ja häivytykset; edellinen häipyy 1 s (`MUJ.OUT`), uusi 0,4 s sisään. Ennen kuuntelua soinut tilanne tallennetaan (`MU.jb.sv`); kun kappale loppuu tai pysäytetään, keskeytynyt kappale jatkuu kohdastaan 2 s:n päästä (`MUJ.BACK`) tai kontekstin tavallinen hiljaisuus/arvonta (`muAfter`). Kontekstin vaihtuessa (tauko → peli, biomi) kappale soi loppuun; pomo/voitto/ennätys/lopputekstit/pysäytys keskeyttää ja pomon jälkeen jatkuu kuuntelua edeltänyt kappale (`MU.jbSv` → `muSave`). Soi myös ilman kontekstia (`'jb'`), ohittaa taukoportin ja odotuksen (`MU.jbNext`). `muEndSoon` ei katkaise kuunneltavaa.
+  4. Mitattu selaimessa oikealla musiikilla (Range-palvelin): vaihto, ±20 s, loppu → valikon/maailman kappale jatkuu kohdastaan, pysäytys, tauko → peli, pomo keskeyttää ja jatko pomon jälkeen, ei kontekstia, lukitus/avaus. Puhelin (iPhone 13, SE) ok.
+  5. Tarkistusrivi 'v4.00 musiikkilista'. MU_TITLE + `paavalikko` "Päävalikko".
+  6. **Testivinkki:** Pythonin `http.server` ei tue Range-pyyntöjä → `<audio>`-kelaus palaa alkuun testissä (GitHub Pages/raw.githack tukevat). Testiin Range-palvelin (KORJAUKSET 156).
+- **Versio 3.99 – puhelimen ikkunat ja kalakirja mahtuvat näytölle** (käyttäjä 11.12., iPhone-kuva: kalakirjan sivut leikkautuivat ja ruksi oli sivun päällä; "Sovita kalakirjakin mobiiliversioon paremmin. Katso kaikkien muidenkin inventorymenujen avautuminen oikein. Skaalaus").
+  1. **Vika (KORJAUKSET 155):** `html.mob .panel` max-height ei sisältänyt täytettä ja reunaa (content-box) → arkku, sulatusuuni ja Taso ja saavutukset olivat 10–25 px näyttöä korkeampia. Nyt `box-sizing:border-box` (vain html.mob).
+  2. **Kalakirja (fishbook.js `fbFit`/`fbFitIn`, `FB_FIT_MIN` .62, `FB_FIT_PAD` 16):** aina aukeama (2 sivua), kirjan korkeus täyttää vapaan tilan (mitataan näytön pikseleinä, zoom + mobPanelFit-skaala huomioitu), sivun sisältö pienenee zoomilla mahtumaan, loput vieritettävissä sormella (ei palkkia). Ruksi kehyksessä sivujen yläpuolella. Kierto/koko muuttuu → mobTick kutsuu fbFit (`MOB.fbK`).
+  3. Taso-ikkunan "Taso 1" ei rivity pienellä näytöllä.
+  4. Mitattu 10 ikkunaa × iPhone 13, 14 Pro Max, SE, Galaxy S9+ (vaaka) + kierretty iPhone 13: kaikki näytön sisällä, kalakirjan sivut eivät leikkaudu. Tietokone ennallaan (Taso-ikkuna on 1280×720:llä 5 px näyttöä korkeampi jo ennestään – ei muutettu, koska tietokoneen näkymä ei saa muuttua).
+  5. Tarkistusrivi 'v3.99 mobiilin paneelit ja kalakirja mahtuvat'.
+  6. **Korjauksen reiluus** (käyttäjä 11.12.: "korjaaminen vasaralla sama kaikilla … vain visuaalinen ero ja käyttöliittymä. Varmista että korjaaminen yhtä kallista kaikilla laitteilla"): F ja puhelimen Korjaa-nappi kulkevat samaa reittiä (`mobKey(BIND.repair)` → input.js → `repairLooked` → `repairCost`/`payReq`), ulottuma `camDist+7` ja zoom 2,2–10 m samat. Mitattu PC / iPhone / Galaxy / kierretty iPhone: seinä, kiviseinä, ovi, katto kunnoilla 90/50/10 % → näytetty hinta = maksettu hinta, identtinen kaikilla. Tarkistusrivi 'v3.99 korjaus sama kaikilla alustoilla' (ei alustaehtoja korjauskoodissa, F ja nappi maksavat saman).
+- **Versio 3.98 – päällekkäiset pinnat (z-fighting) pois** (käyttäjä 11.12.: "uusissa itemeissä on semmoisia että objektit jakaa saman pinnan … ainakin juhlapöytä … katso kaikki mahdolliset tällaisten virheiden välttäminen").
+  1. Uusi tiedosto `js/zfight.js` (ladataan render.js:n jälkeen): `zfightScan` + `zfightFix` (pienempi osa tasoittain `ZF_GROW` 4 mm vain päällekkäisen pinnan akselilla, välimuisti `ZF_CACHE`). Käytössä rakennusosissa, käsiesineissä, olennoissa, arkuissa, upponeessa arkussa ja haarniskoissa (vain haarniskan osat). KORJAUKSET 154.
+  2. Työkalu `tools/zfight.mjs` (RAW=1 ilman korjausta, EXTRA=1 olennot + maailman paikat, ONLY=…): ennen 46 kohdetta / 233 paria, nyt ZFIGHT OK. Ensimmäinen rakennus per tyyppi ≤ 21 ms (haku), sen jälkeen välimuistista.
+  3. Kohopenkin kivireunus: kulmakivet kerran, joka toinen 12 mm matalampi.
+  4. Tarkistusrivi 'v3.98 ei päällekkäisiä pintoja' (kaikki PIECES + käsiesineet + metso/ylimys).
+- **Versio 3.97 – rakennusten korjaus tähtäimen kohteeseen** (käyttäjä 11.12.: "rakennusten korjaus. Ei varmaan mobiililla tiedä mitä haluaa korjata. Tee niin että korjaa sen mihin kursori osoittaa. Katso että toimii kaikilla järjestelmillä").
+  1. **Vika (KORJAUKSET 153):** F/Korjaa ei korjannut millään alustalla v2.98:sta lähtien – `equipped('weapon').cat` on aina tyhjä → F tarkasteli vasaraa. Nyt `curWeapon().cat` (input.js, inspect.js).
+  2. **Kohde näkyy:** building.js `REP`/`repairTick` (main.js, 0,1 s välein `lookedPiece` = kameran keskisäde = tähtäin): vaurioitunut osa saa sykkivän ääriviivan (`REP_COL_OK` kulta = aineet riittävät, `REP_COL_NO` punainen), #buildhint rivi `repairHintHtml` (nimi, kunto %, hinta). Ehjä osa ei saa ääriviivaa.
+  3. **Puhelin:** Korjaa-nappi näkyy vasara kädessä aina, kun tähtäin osoittaa vaurioitunutta osaa, Pura kun se osoittaa rakennusosaa – myös ilman valittua rakennusta (kuten F/X tietokoneella); muut rakennusnapit vain rakentaessa.
+  4. Tyhjään osoitettaessa viesti "Osoita tähtäimellä korjattavaa rakennusta." Testattu PC, Galaxy, iPhone vaaka + kierretty pysty: tähtäin = säde, oikea seinä korjautuu, viereinen ei.
+- **Versio 3.96 – puhelimen pomopalkki pienempi** (käyttäjä 11.12.: "bossien hp bar näytön yläällä scala pienemmäksi ja aika lähellä ylänappeja … vain mobiiliversiolla"). style.css `html.mob #bossbar…` ~70 % (leveys min(460px, 54 vw), nimi 19px, palkki 12px, riimut 21px, vaihe 22px); mobile.js `MOB_BB_GAP` 1 px (oli 4) – palkki heti Reppu/Lisää/Valikko-nappien alla. Tietokone ennallaan. Tarkistusrivi 'v3.96 mobiilin pomopalkki'.
+- **Versio 3.95 – onki ei soita kelausääniä** (käyttäjä 11.12.: "ONGELLA EI TOISTETA KELAUS ÄÄNIÄ (virvelillä äänet hyvä) ongessa siis vain heitto ja koho veteen äänet ja siimapoikki"). Syy: kalan tarttuessa `fishHook` soitti aina `onkiminen/kelaus` (alias → `kalastus/veivaus`). Nyt `fishReelSnd` (fish.js) ja tackle.js `tkReelOn` – veivaus, jarrun luisto ja nykäys vain, kun vavassa on kela (`FS.rod.reel`); `tkCrank`/`tkDrag` eivät tee mitään ilman kelaa. Virvelin äänet ennallaan. Tarkistusrivi 'v3.95 onki ei kelaa ääniä'.
 - **Versio 3.94 – istuminen: leirin hirsi, ei nousukehotetta, tarkka katse** (käyttäjä 11.12., kuva iPhonelta: "hylätyn leirin hirren päälle pääsee istumaan … kun istuu ei ole opastetta miten mennään seisomaan, ei millään käyttöjärjestelmällä … istumiselle vinkki vain jos katsoo kohtisuoraan istumispaikkaa, pieni error sallittu"):
   1. **Hylätyn leirin istuinhirsi** istuttava: `SEATS.leiripenkki` (2 paikkaa ±0,4 m, ei selkänojaa), story.js `c.bench.seat` (näennäinen osa: `rot` = hirren kulma, oma istuinkorkeus `sh`, `camp:1` → `sitHold` ei vaadi `pieces`-listaa).
   2. **Istuessa ei kehotetta** (`findInteract` → null kaikilla alustoilla). Nousu kuten ennen: E / Käytä-nappi / liike / hyppy; puhelimella myös napautus ruutuun (`mobTapAct`).
@@ -700,6 +726,24 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.00 (käyttäjä 11.12.: musiikkilista)
+- boot.js `__mus.jb` (MUJ, muJb*), muStart/muSet/muSave/muEndSoon/muNow kuuntelun ehdot; settings.js musiikkilista + avaus `JB_LS`; ending.js `jbWon`; style.css `#jbList`; tarkistus 'v4.00 musiikkilista'. Selaintesti (oikea musiikki, Range-palvelin) + puhelinkuvat; tarkistus KAIKKI OK.
+
+### v3.99 (käyttäjä 11.12.: puhelimen kalakirja ja ikkunat)
+- style.css `html.mob .panel:not(#inv){box-sizing:border-box}` (KORJAUKSET 155), mobiilin kalakirjan tyylit (aukeama, ruksi kehyksessä, pienempi sivun täyte, `.fbIn` vieritys), `#progP .lv` nowrap; korjauksen reiluustesti (tarkistusrivi 'v3.99 korjaus sama kaikilla alustoilla'); fishbook.js `fbFit`/`fbFitIn` (fishBookRender + kääntyvä lehti), mobile.js mobTick `MOB.fbK`. Mittaus 5 puhelinta × 12 näkymää: ennen 3 ikkunaa yli näytön + kalakirja leikkautui, nyt kaikki OK. tarkistus KAIKKI OK.
+
+### v3.98 (käyttäjä 11.12.: päällekkäiset pinnat)
+- js/zfight.js (uusi, `__GJS` render.js:n jälkeen), kutsut pieces.js `buildPieceMesh`, models.js `makeHeld`/`buildArmor`, mobs.js `spawnMob`, landmarks.js `makeChest`, fish.js `sunkBuild`; kohopenkin kivet; tools/zfight.mjs. Juhlapöydän vertailukuva: liinat eivät enää läikity. tarkistus KAIKKI OK.
+
+### v3.97 (käyttäjä 11.12.: rakennusten korjaus)
+- input.js/inspect.js `curWeapon().cat` (KORJAUKSET 153); building.js `REP`, `repairCost`, `repairNeed`, `repairOutline`, `repairTick`, `repairHintHtml`; main.js kutsu; ui.js #buildhint-rivi; mobile.js `mb_brep`/`mb_brem` kohteen mukaan; css `.repH`. Tarkistusrivi 'v3.97 korjaus tähtäimen kohteeseen'.
+
+### v3.96 (käyttäjä 11.12.: puhelimen pomopalkki)
+- style.css `html.mob #bossbar` pienemmät mitat, mobile.js `MOB_BB_GAP`. Kuvat Galaxy/iPhone vaaka + kierretty pysty: palkki 260×42 px (oli 375×58) iPhone 13:lla, kiinni napeissa. tarkistus KAIKKI OK.
+
+### v3.95 (käyttäjä 11.12.: ongen äänet)
+- fish.js `fishReelSnd` (isku: kelaus vain kelalla), tackle.js `tkReelOn`, `tkCrank`/`tkDrag` vain kelalla. Selaintesti: onki → heitto, ei kelausta; virveli → kelaus + veivaussilmukka. tarkistus KAIKKI OK.
 
 ### v3.94 (käyttäjä 11.12.: istuminen)
 - player.js `SEATS.leiripenkki`, `sitStart(p,sp)`, `h:p.sh||S.h`, `sitHold` hyväksyy `S.p.camp`; story.js `c.bench.seat`; actions.js `findInteract` istuessa null, istuimet `kind:'seat'` + tarkka katse `look===2`/`SEAT_LOOK` [0,05, 0,14]; mobile.js napautus istuessa → nousu. Tarkistusrivit v3.94 (korvaa v3.90 "Nouse").

@@ -297,11 +297,14 @@ function mobTick(){if(!MOB.on){if(MOB.ui&&!MOB.ui.hidden){MOB.ui.hidden=true;MOB
   const play=state==='play'&&!P.dead;
   if(MOB.ui.hidden===play)MOB.ui.hidden=!play;if(!play&&Object.keys(MOB.T).length)mobReleaseAll();
   MOB.close.hidden=!(state==='ui'&&openPanel);if(!MOB.close.hidden){const dr=$('#mbp_drop');if(dr)dr.hidden=!(openPanel==='inv'||openPanel==='chest');}
-  if(state==='ui'){const n=performance.now();if(n-(MOB.panT||0)>250){MOB.panT=n;mobPanelFit();}}
+  if(state==='ui'){const n=performance.now();if(n-(MOB.panT||0)>250){MOB.panT=n;mobPanelFit();if(openPanel==='fish'&&MOB.fbK!==innerWidth+'|'+innerHeight&&typeof fbFit==='function')fbFit();}}
   if(!play)return;
   {const n=performance.now();if(n-(MOB.posT||0)>250){MOB.posT=n;mobMsgPos();mobHudPos();}}
   const w=equipped('weapon'),hammer=(curWeapon()||{}).cat==='hammer',bld=typeof isBuilding==='function'&&isBuilding();
-  const V={mobB:bld,mobX:MOB.more,mobD:!!DEV&&MOB.more,mb_build:hammer,mb_book:invCount('kalakirja')>0,mb_dDn:!!P.flying,mb_dFish:!!DEV&&!!DEVF.fishFastOK,mb_drop:!bld,mb_insp:!hammer};
+  /* v3.97 käyttäjä: vasara kädessä Korjaa näkyy, kun tähtäin osoittaa vaurioitunutta osaa, ja Pura, kun se osoittaa rakennusosaa – myös ilman valittua
+     rakennusta (kuten tietokoneen F/X). Muut rakennusnapit vain rakentaessa. */
+  const rp=hammer&&typeof REP!=='undefined'&&!!REP.p,rl=hammer&&typeof REP!=='undefined'&&!!REP.look;
+  const V={mobB:bld||rp||rl,mb_brot:bld,mb_bsnap:bld,mb_bvs:bld,mb_bup:bld,mb_bdn:bld,mb_brem:bld||rl,mb_brep:bld||rp,mobX:MOB.more,mobD:!!DEV&&MOB.more,mb_build:hammer,mb_book:invCount('kalakirja')>0,mb_dDn:!!P.flying,mb_dFish:!!DEV&&!!DEVF.fishFastOK,mb_drop:!bld,mb_insp:!hammer};
   for(const id in V)if(MOB.vis[id]!==V[id]){MOB.vis[id]=V[id];const el=document.getElementById(id);if(el)el.hidden=!V[id];
     if(id==='mobX'){$('#mb_more').classList.toggle('lit',MOB.more);try{localStorage.setItem('hiidenmaa_mobmore',MOB.more?'1':'0');}catch(e){}}}
   {const f=!!(DEV&&DEVF.fishFast);if(MOB.ffLit!==f){MOB.ffLit=f;const b=$('#mb_dFish');if(b)b.classList.toggle('lit',f);}}
@@ -337,9 +340,10 @@ function mobHudPos(){const g=$('#goal'),w=$('#weight'),l=$('#lvlbox'),st=$('#sta
   const y0=Math.max(g.offsetHeight?g.offsetTop+g.offsetHeight:6,hb)+6,y1=y0+(w.offsetHeight||20),y2=y1+(l.offsetHeight||20)+6,k=y0+'|'+y1+'|'+y2;
   if(MOB.hudP===k)return;MOB.hudP=k;w.style.top=y0+'px';l.style.top=y1+'px';if(st)st.style.top=y2+'px';}
 /* viestit yläreunan nappien alle (Lisää-rivi, DEV ja rakentaminen vaihtavat korkeutta); #msgs on skaalattu (zoom), joten px muunnetaan sen omaan mittakaavaan */
+const MOB_BB_GAP=1;   // v3.96 pomopalkin rako yläreunan nappeihin (px)
 function mobMsgPos(){const m=$('#msgs'),t=$('#mobTop');if(!m||!t)return;let b=t.getBoundingClientRect().bottom;
   /* v3.52 pomopalkki yläreunan nappien alle (muuten Reppu/Lisää/Valikko jäävät sen alle), viestit sen alle */
-  const bb=$('#bossbar');if(bb&&bb.offsetWidth>0){const q=bb.getBoundingClientRect(),zb=q.width/bb.offsetWidth||1,v=Math.round((b+4)/zb);if(bb._mobTop!==v){bb._mobTop=v;bb.style.top=v+'px';}if(!bb.hidden&&getComputedStyle(bb).display!=='none')b=Math.max(b,bb.getBoundingClientRect().bottom);}
+  const bb=$('#bossbar');if(bb&&bb.offsetWidth>0){const q=bb.getBoundingClientRect(),zb=q.width/bb.offsetWidth||1,v=Math.round((b+MOB_BB_GAP)/zb);if(bb._mobTop!==v){bb._mobTop=v;bb.style.top=v+'px';}if(!bb.hidden&&getComputedStyle(bb).display!=='none')b=Math.max(b,bb.getBoundingClientRect().bottom);}
   const r=m.getBoundingClientRect(),z=m.offsetWidth>0?r.width/m.offsetWidth:(MOB.msgZ||1);MOB.msgZ=z;
   const v=Math.round((b+6)/z);if(v!==MOB.msgT){MOB.msgT=v;m.style.top=v+'px';}}
 /* repussa ja arkussa (v3.50 käyttäjä): napauta pinoa (valinta) ja PIDÄ POHJASSA KOHDERUUTUA → puolet pinosta siirtyy sinne. Pidä pohjassa valittua

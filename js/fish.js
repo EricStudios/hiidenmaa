@@ -127,13 +127,15 @@ function fishCast(pw){const rod=rodDef();if(!rod)return;FS.Lf=0;FS.landM=0;   /*
 function fishWaitPlan(first){const wb=FS.body,base=FISH_WAIT[0]+Math.random()*(FISH_WAIT[1]-FISH_WAIT[0]);let t=base*FS.rod.k*(FS.bait?FISH_BAIT_K:1)/fishActivity(wb);
   if(typeof fpBaitDepth==='function'&&FS.E)t/=fishDepthFit(wb,fpBaitDepth());   /* v3.27 syvyys */{const F=fishF();if(F.relB&&F.relB[wb.id]){t*=FISH_REL_K;delete F.relB[wb.id];}}   /* v3.27 vapautus: seuraava tärppi 10 % nopeammin */
   if(!first)t*=.45;if(DEV&&typeof DEVF!=='undefined'&&DEVF.fishFast)t=3;FS.biteAt=FS.t+Math.max(DEV&&DEVF.fishFast?3:FISH_MIN,t);FS.nibAt=FS.t+4+Math.random()*12;}
+/* v3.95 käyttäjä: ongella (ei kelaa) EI kelausääniä – vain heitto, koho veteen, siima poikki; kela-äänet vain kelalla (tackle.js tkReelOn) */
+function fishReelSnd(){if(typeof tkReelOn!=='function'||tkReelOn())plSnd('onkiminen','kelaus',{v:.6});}
 function fishHook(spin){FS.st='hooked';const r=Math.random();let acc=0,junk=null;const F=fishF(),have=id=>invCount(id)>0;
   if(typeof tkSnapCheck==='function'&&tkSnapCheck())return;   // v3.14 siima voi katketa iskussa (kuluminen + pieni satunnainen)
   if(!spin)for(const [id,p] of FISH_JUNK){let q=p;if(id==='pulloposti'&&(F.sunkO||F.sunkK||have('pulloposti')||!SUNK))q=0;if(id==='ruostavain'){if(F.sunkO||have('ruostavain')||!SUNK)q=0;else if(F.sunkK)q=.03;}acc+=q;if(r<acc){junk=id;break;}}
-  if(junk){FS.sp=junk;FS.kg=0;FS.st='pull';fpPullStart();plSnd('onkiminen','kelaus',{v:.6});return;}
+  if(junk){FS.sp=junk;FS.kg=0;FS.st='pull';fpPullStart();fishReelSnd();return;}
   const sp=(!spin&&FS.bsp&&FISH_B[FS.bsp]?FS.bsp:null)||fishPick(FS.body,FS.rod,typeof fpBaitDepth==='function'?fpBaitDepth():null)||'ahven',B=FISH_B[sp];FS.sp=sp;FS.bsp=null;   /* v3.53 tärpin laji */
   {const r=fishRoll(sp,null,FS.rod.big&&B.big?FS.rod.big:0);FS.kg=r.kg;FS.cm=r.cm;}   // v3.27 kokojakauma (v3.14 runko: isot kalat painavampia)
-  FS.st='pull';fpPullStart();plSnd('onkiminen','kelaus',{v:.6});}   // v3.54 kaikki kalat samalla väsytysmallilla (fpFxStep) – ei erillistä kahden palkin peliä
+  FS.st='pull';fpPullStart();fishReelSnd();}   // v3.54 kaikki kalat samalla väsytysmallilla (fpFxStep) – ei erillistä kahden palkin peliä
 function fishLoseBait(p){if(FS.bait&&Math.random()<p){FS.bait=false;return true;}return false;}
 function fishReset(m,cls){if(m)msg(m,cls);if(typeof fpFishDrop==='function')fpFishDrop();if(typeof HG!=='undefined'&&HG.on)fpUnhookEnd();if(typeof tkBaitSync==='function')tkBaitSync();FS.st='idle';FS.sp=null;fishMeshes(false);fishHud();}
 // v3.08 käyttäjä: vavan kärki taipuu alaspäin – levossa hieman, kääntyessä/liikkuessa heilahtaen, tärpissä nykäisten ja väsytyksessä jännityksen mukaan
@@ -305,7 +307,7 @@ let sunkMesh=null;
 function sunkBuild(){if(!SUNK||sunkMesh)return;const y=terrainH(SUNK.x,SUNK.z),g=new THREE.Group(),wd=mat(0x4a3018),fe=mat(0x5a4a3a,{metalness:.4,roughness:.7});
   g.add(bx(1.1,.6,.7,wd,0,.3,0),bx(1.12,.12,.72,fe,0,.62,0),bx(.08,.62,.74,fe,-.4,.31,0),bx(.08,.62,.74,fe,.4,.31,0),bx(.14,.16,.06,mat(0x8a6a3a,{metalness:.5}),0,.38,.37));
   for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.04,.5+Math.random()*.4,.02),mat(0x3a5a2a));s.position.set(-.5+i*.25,.25,.38);s.rotation.z=(Math.random()-.5)*.6;g.add(s);}
-  g.position.set(SUNK.x,y-.22,SUNK.z);g.rotation.set(.12,Math.random()*TAU,-.18);scene.add(g);sunkMesh=g;
+  if(typeof zfightFix==='function')zfightFix(g,'sunk');   /* v3.98 */g.position.set(SUNK.x,y-.22,SUNK.z);g.rotation.set(.12,Math.random()*TAU,-.18);scene.add(g);sunkMesh=g;
   interactables.push({x:SUNK.x,y:y+.4,z:SUNK.z,r:2.6,label:()=>fishF().sunkO?'Tyhjä upponut arkku':invCount('ruostavain')?'Avaa upponut arkku ruostuneella avaimella':'Upponut arkku – lukossa, ruosteinen lukko',use:sunkOpen,off:()=>P.inDun});}
 function sunkOpen(){const F=fishF();if(F.sunkO){msg('Arkku on tyhjä.');return;}if(!invCount('ruostavain')){msg('Lukko on ruosteessa – tarvitset avaimen.','warn');return;}
   invRemove('ruostavain',1);F.sunkO=1;F.sunkK=1;for(const [id,n] of [['rauta',4],['kupari',6],['hiidensiru',1],['lasi',2],['savukala',3]])giveOrDrop(id,n,SUNK.x,terrainH(SUNK.x,SUNK.z)+1,SUNK.z);
