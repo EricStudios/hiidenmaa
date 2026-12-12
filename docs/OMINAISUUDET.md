@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.16 – kuoleman äänet
+- Kun pelaaja kuolee, soimassa olevat pelin äänet (olennot, tunnelma, sää, askeleet) ja musiikki häipyvät heti kaatumisen alussa. Musiikki häipyy 2,5 sekunnissa, pelin äänet noin 2 sekunnissa.
+- Pelaajan oma kuolinhuuto kuuluu loppuun asti. Kuolinruudun napit kuuluvat normaalisti.
+- Kuolleena ei ala uusia pelin ääniä eikä uutta musiikkia. Herätessä äänet palaavat pehmeästi ja musiikki valitaan tavalliseen tapaan.
+
 ## v4.15 – pahuuden aalto ja Hautakummun uloskäynti
 - Pahuuden herätessä harmaa aalto leviää alttarilta tasaisesti: nummen ruoho harmaantuu samaan tahtiin maan kanssa, eikä nummi enää välähdä vihreänä aallon lopussa.
 - Hautakummusta ulos tultaessa pelaaja seisoo keskimmäisellä kiviportaalla (ei kiven sisällä). Ulottuvuuksista palatessa paikka on aina kantavalla pinnalla ja irti kivistä.

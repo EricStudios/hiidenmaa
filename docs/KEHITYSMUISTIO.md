@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.15, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.16, 12.12.2026)
+
+- **Versio 4.16 – kuoleman äänet** (käyttäjä 12.12.): kuollessa soimaan jääneet äänet ja musiikki häipyvät heti kaatumisen alussa (ennen vasta kuolinruudulla ~3 s päästä, musiikki jatkui kokonaan), eikä uusia ala ennen heräämistä. audio.js `deadHush()` estää uudet kertaäänet (`creSnd`, `tgPlay`, `plSnd`, `mSnd` amb/notif/cre; valikkonapit kuuluvat), `gameSndTick` häivyttää pelin äänet `DEAD_FADE_P` 0,7 (aikavakio) ja palauttaa herätessä `DEAD_BACK` 0,5. Pelaajan kuolinhuuto kuuluu loppuun (`plSnd` `o.over` → oma väylä ohi häivytyksen). main.js `musicTick`: musiikki häipyy `DEAD_MU_FADE` 2,5 s (myös musiikkilistan kappale), herätessä normaali valinta. Tarkistusrivi v4.16.
 
 - **Versio 4.15 – pahuuden aallon visuaaliset viat, Hautakummun uloskäynti** (käyttäjä 12.12.).
   1. **Vihreä välähdys aallon lopussa** (cycle.js `cycGreyTick`): aallon päättyessä `uGreyR` = −1e4, mutta `uHeal` nollautui vasta seuraavassa ruudussa → koko nummi näkyi ruudun ajan parantuneena (vihreänä). Nyt aalto jää peittämään (`uGreyR` 1e4), kunnes harmaa ruoho on rakennettu; sitten −1e4.
@@ -817,6 +819,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.16 (käyttäjä 12.12.: kuoleman äänet)
+- audio.js `deadHush`, `DEAD_FADE_P`/`DEAD_BACK`, `gameSndTick` reagoi `P.dead`:iin heti, kuolinhuuto `o.over`; main.js `musicTick` `DEAD_MU_FADE`; tarkistusrivi.
 
 ### v4.15 (käyttäjä 12.12.: pahuuden aalto, Hautakummun uloskäynti)
 - cycle.js `cycGreyTick` (ei välähdystä, `GRASS_CYC`), resources.js `grassCompile` aallon harmaus, environment.js `moorSatSet` 2 %; actions.js `safeSpot`/`BARROW_EXIT_DX`, dungeons.js `exitRealm`; KORJAUKSET 166; tarkistusrivi.

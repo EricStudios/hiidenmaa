@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.15';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.16';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -174,8 +174,10 @@ function musFitTick(M,dt){const st=M.state;if(!st.ctx||st.ctx.charAt(0)!=='w'||!
   if(mx>0&&w<mx*.25){MUSX.misT=(MUSX.misT||0)+dt;if(MUSX.misT>=MUS_MISFIT_T){MUSX.misT=0;M.endSoon();}}else MUSX.misT=0;}
 let musT=performance.now();
 if(window.__mus&&window.__mus.gate)window.__mus.gate(c=>state==='paused'&&c!=='tauko'&&c!=='valikko');   // v3.46 taukovalikossa vain taukokappaleet alkavat
+const DEAD_MU_FADE=2.5;   // v4.16 musiikin häivytys kuollessa (s)
 function musicTick(){const M=window.__mus;if(!M||!M.set)return;const now=performance.now(),dt=Math.min(.5,(now-musT)/1000);musT=now;const c=M.state.ctx;
   if(state==='paused'&&started){if(now-pausedAt>=PAUSE_MUSIC_T*1000&&c!=='tauko')M.set('tauko');return;}   // alle 15 s: maailman musiikki jatkuu
+  if(started&&P.dead&&(state==='play'||state==='ui'||state==='dead')){if(c!==null)M.set(null,DEAD_MU_FADE);return;}   // v4.16 kuollessa musiikki häipyy, uusi vasta herättyä
   if(started&&(state==='play'||state==='ui')){M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);if(M.endSoon)musFitTick(M,dt);return;}
   if(c==='tauko'&&state!=='paused')M.set(null);}
 function startPlay(){if(window.__mus)window.__mus.stop();if(typeof menuClear==='function')menuClear();if(typeof mbgShow==='function'&&MBG.cv)mbgShow(false);setTimeout(()=>{if(typeof applyHudMode==='function')applyHudMode();},50);{const f=$('#menuFade');if(f)f.style.opacity=0;}fig.g.visible=true;started=true;{const h=$('#pcHint');if(h&&!h.hidden){h.classList.add('fade');setTimeout(()=>h.hidden=true,1600);}}state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();invDirty=true;}

@@ -147,7 +147,7 @@ function creFileUse(n,t){const h=(CRE.fh[n]=(CRE.fh[n]||[]).filter(x=>t-x<CRE_OV
 const REALM_IDLE_R=15,REALM_IDLE_GAP=40;let realmIdleT=-1e9;
 function realmIdleOk(m){if(!m.dun||!m.realm||m.def.ai==='boss'||m.def.ai==='rboss')return true;const t=performance.now()/1000;
   if(t<realmIdleT||dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)>REALM_IDLE_R*REALM_IDLE_R)return false;realmIdleT=t+REALM_IDLE_GAP;return true;}
-function creSnd(m,kind,o){if(!m)return false;if(kind==='idle'&&!realmIdleOk(m))return false;const r=creRes(m.type,kind);if(!r)return false;
+function creSnd(m,kind,o){if(!m||deadHush())return false;   /* v4.16 */if(kind==='idle'&&!realmIdleOk(m))return false;const r=creRes(m.type,kind);if(!r)return false;
   let L=r.names.filter(n=>CRE.buf[n]);if(o&&o.farOnly)L=L.filter(creIsFar);if(!L.length){for(const n of r.names)creBuf(n);return false;}
   const key=m.type+'_'+(o&&o.key||kind),ovl=CRE_OVL.kinds.has(kind),tn=performance.now()/1000;let blk=false;
   if(ovl){const L2=L.filter(n=>creFileOk(n,tn));if(L2.length)L=L2;else blk=true;}   // v2.60 estetty tiedosto → toinen versio, kaikki estetty → hiljaa
@@ -293,7 +293,7 @@ function tgSize(m){return clamp(1.35-(m.def.r||.5)*.55,.6,1.4);}   // yhteisten 
 function tgSnd(m,ev,o){o=o||{};if(o.g)return tgPlay(m,ev,o.g,o,false);const g=TG[m.type];if(!g)return false;const b=TG_BASE[g];let r0=false;
   if(b){const q=TG_BASEP[g];r0=tgPlay(m,ev,b,Object.assign({},o,{p:(o.p||1)*q[0],v:(o.v??1)*q[1]}),false,g);}
   const r1=tgPlay(m,ev,g,o,!!r0);if(o.loop){const L=[r0,r1].filter(x=>x&&x.src);return L.length?L:false;}return r1||r0;}
-function tgPlay(m,ev,g,o,lay,own){let L0=tgRes(g,ev),bp=1;if(!L0&&TG_BORROW[g]){L0=tgRes(TG_BORROW[g],ev);bp=TG_BP[g]||1;}if(!L0)return false;
+function tgPlay(m,ev,g,o,lay,own){if(!(o&&o.loop)&&deadHush())return false;   /* v4.16 */let L0=tgRes(g,ev),bp=1;if(!L0&&TG_BORROW[g]){L0=tgRes(TG_BORROW[g],ev);bp=TG_BP[g]||1;}if(!L0)return false;
   const L=L0.filter(n=>CRE.buf[n]);if(!L.length){for(const n of L0)creBuf(n);return false;}
   const a=actx;if(!a||a.state!=='running'||!soundOn)return false;const vol=volK('cre');if(!(vol>0))return false;
   const step=ev.startsWith('askel_');let cnt=0;for(const v of TGV.v)if(v.step===step&&!v.lay)cnt++;if(lay?TGV.v.length>=24:cnt>=(step?TGV.steps:TGV.max))return false;
@@ -456,7 +456,7 @@ function mbgChirps(n,v){creInit();if(!CRE.ok)return false;const L0=mRes('luonto'
   for(let i=0;i<n;i++){const src=a.createBufferSource();src.buffer=CRE.buf[L[Math.random()*L.length|0]];src.playbackRate.value=p;const g0=a.createGain();g0.gain.value=vol*(.75+Math.random()*.25);const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;
     let o2=lp;if(a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=pan;lp.connect(pn);o2=pn;}src.connect(g0);g0.connect(lp);o2.connect(out);src.onended=()=>{try{o2.disconnect();lp.disconnect();g0.disconnect();}catch(e){}};src.start(t);t+=tp*(1+(Math.random()*2-1)*.05);}return true;}
 const BTN_BASE=.8;   // v2.67: hover- ja klikkausäänien perustaso (−20 %)
-function mSnd(g,ev,o){o=o||{};creInit();if(!CRE.ok)return false;mLoad();const L0=mRes(g,ev,o.pre);if(!L0)return false;const L=L0.filter(n=>CRE.buf[n]);if(!L.length)return false;
+function mSnd(g,ev,o){o=o||{};if(!o.menu&&(o.cat==='amb'||o.cat==='notif'||o.cat==='cre')&&deadHush())return false;   /* v4.16 valikkonapit kuuluvat */creInit();if(!CRE.ok)return false;mLoad();const L0=mRes(g,ev,o.pre);if(!L0)return false;const L=L0.filter(n=>CRE.buf[n]);if(!L.length)return false;
   const a=actx;if(!a||a.state!=='running'||!soundOn)return false;const vol=volK(o.cat||'ui')*(g==='napit'?BTN_BASE*(SET.btnVol??1):1);   /* v2.67 napit: perustaso −20 % + oma säädin */if(!(vol>0))return false;
   const key=g+'/'+ev;let pick=L;if(pick.length>1&&MSND.last[key])pick=pick.filter(x=>x!==MSND.last[key]);const name=pick[Math.random()*pick.length|0];MSND.last[key]=name;
   if(!MSND.gain){MSND.gain=a.createGain();MSND.gain.connect((window.__acSfx||window.__acOut)(a));}MSND.gain.gain.value=1;   /* v2.53: taso äänikohtaisesti (kategoria o.cat) */
@@ -503,12 +503,12 @@ const PL_ALIAS={'onkiminen/heitto':['lyonnit','huitaisu',.45,1.15],'kalastus/vir
   'onkiminen/nykaisy':['onkiminen','loiskahdus',.35,1.4],'onkiminen/tarppays':['onkiminen','loiskahdus',.6,1.15],
   'kalastus/kala_rimpuilee':['kalastus','kala_pomppii',.7,1.1],'kalastus/kala_satkii':['kalastus','kala_pomppii',.35,1.25]};
 function plAlias(g,ev,o){const A=PL_ALIAS[g+'/'+ev];if(!A||o._al)return false;return plSnd(A[0],A[1],Object.assign({},o,A[4]||{},{v:(o.v??1)*A[2],p:(o.p||1)*A[3],_al:1}));}
-function plSnd(g,ev,o){o=o||{};if(PL_HUMAN_K[g])o=Object.assign({},o,{v:(o.v??1)*PL_HUMAN_K[g]});creInit();if(!CRE.ok)return false;plLoad();const L0=plRes(g,ev);if(!L0)return plAlias(g,ev,o);const L=L0.filter(n=>CRE.buf[n]);if(!L.length)return plAlias(g,ev,o);
+function plSnd(g,ev,o){o=o||{};if(!o.loop&&!o.over&&deadHush())return false;   /* v4.16 kuollessa ei uusia ääniä (kuolinhuuto o.over) */if(PL_HUMAN_K[g])o=Object.assign({},o,{v:(o.v??1)*PL_HUMAN_K[g]});creInit();if(!CRE.ok)return false;plLoad();const L0=plRes(g,ev);if(!L0)return plAlias(g,ev,o);const L=L0.filter(n=>CRE.buf[n]);if(!L.length)return plAlias(g,ev,o);
   const a=actx;if(!a||a.state!=='running'||!soundOn)return false;const mo=plMouth(g,ev),vol=volK(mo?'voice':'pl');if(!(vol>0))return false;
   PLV.v=PLV.v.filter(v=>!v.done);if(!o.loop&&PLV.v.length>=6)return false;
   const key=g+'/'+ev;let pick=L;if(o.v_ix){const w=L.filter(n=>o.v_ix.includes(+n.slice(n.lastIndexOf('_')+1)));if(w.length)pick=w;}   /* v2.50 o.v_ix: sallitut versionumerot (puuttuessa kaikki) */
   if(pick.length>1&&PLV.last[key])pick=pick.filter(x=>x!==PLV.last[key]);const name=pick[Math.random()*pick.length|0];PLV.last[key]=name;
-  const GK=mo?'gainV':'gain';if(!PLV[GK]){PLV[GK]=a.createGain();PLV[GK].connect(sndBus(a));}PLV[GK].gain.value=vol;
+  const GK=o.over?(mo?'gainVD':'gainD'):mo?'gainV':'gain';if(!PLV[GK]){PLV[GK]=a.createGain();if(o.over)PLV[GK].connect((window.__acSfx||window.__acOut)(a));else PLV[GK].connect(sndBus(a));}   /* v4.16 o.over: kuolinhuuto ohi kuoleman häivytyksen */PLV[GK].gain.value=vol;
   const B=CRE.buf[name],q=o.pos||P.pos,src=a.createBufferSource();src.buffer=B;src.playbackRate.value=(o.p||1)*(o.loop?1:1+(Math.random()*2-1)*(o.pj??.05));   /* v2.56 o.pj: oma sävelvaihtelu */
   if(o.loop){src.loop=true;if(!PL_WHOLE.has(ev)){const lp=tgLoopPts(B);src.loopStart=lp[0];src.loopEnd=lp[1];}}   /* v2.76 PL_WHOLE: koko tiedosto silmukkana (käyttäjän saumaton tiedosto) */
   const gn=a.createGain();gn.gain.value=o.loop?0:(o.v??1)*(1+(Math.random()*2-1)*(o.vj??.05));   /* v2.26: voimakkuus ±5 % joka kerta (o.vj: oma vaihtelu) */if(o.loop)gn.gain.linearRampToValueAtTime(o.v??1,a.currentTime+.4);let pn;if(o.pos){pn=a.createPanner();pn.panningModel='equalpower';pn.distanceModel='inverse';pn.refDistance=4*SND_DIST_K*(o.rk||1);pn.maxDistance=60*SND_DIST_K*(o.rk||1);pn.rolloffFactor=1;}
@@ -572,7 +572,7 @@ const HENG_QUICK=.35;
 function plBody(dt){const S=PLV.st,hq=P.dead||(P.underT||0)>0||!!P.subm,fq=P.dead?HENG_QUICK:HENG_FADE;
   if(hq&&state==='play'){if(S.heng){plLoop('heng',null,null,false,0,1,HENG_QUICK);S.heng=false;S.hCd=HENG_QUICK+HENG_CD;}if(P.dead&&S.syd){plLoop('sydan',null,null,false,0,1,HENG_QUICK);S.syd=false;S.sk=0;}}
   if(state!=='play'&&state!=='ui'){plLoop('sydan',null,null,false,0,1,P.dead?HENG_QUICK:SYD_FADE);if(S.syd)S.sCd=SYD_FADE+1;S.syd=false;S.sk=0;plLoop('heng',null,null,false,0,1,fq);if(S.heng)S.hCd=HENG_FADE+HENG_CD;S.heng=false;return;}
-  if(P.dead){if(!S.dead){S.dead=1;plLoop('sydan',null,null,false,0,1,1.2);S.syd=false;S.sk=0;plSnd('kipu',P.deathCause==='drown'||P.waterDeath||(typeof pDeath!=='undefined'&&pDeath&&pDeath.water)?'kuolema_hukkuminen':'kuolema')||plSnd('kipu','kuolema');   /* v2.46: pDeath.water – syy ja lippu nollautuvat ennen tätä (KORJAUKSET 57) */}PLV.hp0=null;return;}S.dead=0;
+  if(P.dead){if(!S.dead){S.dead=1;plLoop('sydan',null,null,false,0,1,1.2);S.syd=false;S.sk=0;plSnd('kipu',P.deathCause==='drown'||P.waterDeath||(typeof pDeath!=='undefined'&&pDeath&&pDeath.water)?'kuolema_hukkuminen':'kuolema',{over:1})||plSnd('kipu','kuolema',{over:1});   /* v2.46: pDeath.water – syy ja lippu nollautuvat ennen tätä (KORJAUKSET 57) */}PLV.hp0=null;return;}S.dead=0;
   // kipu: terveyden lasku
   const hp=P.hp,mx=maxHp();if(PLV.hp0!==null&&hp<PLV.hp0-.01){const d=PLV.hp0-hp;
     if(P.burnT>0&&d<2){if(plCd('tuli',1.6))plSnd('kipu','kipu_tuli')||plSnd('kipu','kipu');}
@@ -774,8 +774,12 @@ function sndBus(a){if(!SBUS.f){SBUS.f=a.createBiquadFilter();SBUS.f.type='lowpas
 /* v3.07 käyttäjä: häivytys VAIN päävalikossa/tauolla. Pelin paneeleissa (reppu, työpenkki, arkku, pata…) äänet soivat, mutta UI_G (−30 %) ja pieni alipäästö UI_LP. */
 const DEAD_FADE=2.2,UI_G=.7,UI_LP=4200,RUN_G=.3,RUN_LP=1400;   // v3.08 käyttäjä: päävalikko pelin pyöriessä taustalla (Käynnissä-tila) −70 % ja voimakkaampi alipäästö
 function sndLive(){return state==='play'||state==='ui'||(state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun);}
-function gameSndTick(){const a=actx;if(!a||!SBUS.m)return;const run=state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun,dead=state==='dead',on=run||(state!=='menu'&&state!=='paused'&&state!=='end'&&!dead),tg=on?(run?RUN_G:state==='ui'?UI_G:1):0;   /* v3.08 kuolemaruudussa hidas häivytys */if(tg===SBUS.tg)return;SBUS.tg=tg;
-  const t=a.currentTime;SBUS.m.gain.cancelScheduledValues(t);SBUS.m.gain.setValueAtTime(SBUS.m.gain.value,t);SBUS.m.gain.setTargetAtTime(tg,t,tg>0?.15:state==='dead'||state==='end'?DEAD_FADE:.2);}   // v3.61 lopputekstit: pelin äänet häipyvät
+/* v4.16 käyttäjä: kuollessa soimaan jääneet äänet häipyvät heti kaatumisen alussa (ei vasta kuolinruudulla), eikä uusia ala ennen heräämistä
+   (deadHush: creSnd/tgPlay/plSnd/mSnd). Pelaajan kuolinhuuto kulkee ohi (plSnd o.over). Herätessä äänet palaavat DEAD_BACK-pehmennyksellä. */
+const DEAD_FADE_P=.7,DEAD_BACK=.5;
+function deadHush(){return !!(P&&P.dead)&&state!=='end'&&state!=='menu';}
+function gameSndTick(){const a=actx;if(!a||!SBUS.m)return;const run=state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun,dead=state==='dead'||deadHush(),on=run||(state!=='menu'&&state!=='paused'&&state!=='end'&&!dead),tg=on?(run?RUN_G:state==='ui'?UI_G:1):0;   /* v3.08 kuolemaruudussa hidas häivytys */if(tg===SBUS.tg)return;SBUS.tg=tg;
+  const t=a.currentTime;SBUS.m.gain.cancelScheduledValues(t);SBUS.m.gain.setValueAtTime(SBUS.m.gain.value,t);const wasD=SBUS.wd;SBUS.wd=dead;SBUS.m.gain.setTargetAtTime(tg,t,tg>0?(wasD?DEAD_BACK:.15):dead?(state==='dead'?DEAD_FADE:DEAD_FADE_P):state==='end'?DEAD_FADE:.2);}   // v3.61 lopputekstit: pelin äänet häipyvät
 function uwAudioTick(){const a=actx;if(!a||!SBUS.f)return;const uw=typeof CAM_UW!=='undefined'&&CAM_UW>0&&!P.inDun&&(state==='play'||state==='ui'||state==='paused'),ui=state==='ui',run=state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun,key=(uw?1:0)+(ui?2:0)+(run?4:0);if(key===SBUS.uw)return;SBUS.uw=key;
   const t=a.currentTime;SBUS.f.frequency.cancelScheduledValues(t);SBUS.f.frequency.setTargetAtTime(uw?UW_LP:run?RUN_LP:ui?UI_LP:22000,t,.1);SBUS.g.gain.setTargetAtTime(uw?UW_G:1,t,.1);}   // v3.07 paneelissa pieni alipäästö
 creInit();   // v2.52: manifesti ja valikko-/introäänet heti (maailman intro sivun uudelleenlatauksen jälkeen)
