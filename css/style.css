@@ -1366,8 +1366,9 @@ html.mobB #splash .spWarn b{font-size:clamp(18px,calc(var(--vh,1vh)*5.5),30px);m
 html.mobB #splash .spWarn p{font-size:clamp(12px,calc(var(--vh,1vh)*3.6),16px);line-height:1.5;margin-top:8px}
 html.mobB #splash .spWarn .spEsc{font-size:clamp(11px,calc(var(--vh,1vh)*3.2),14px);max-width:min(560px,calc(var(--vw,1vw)*80))}
 html.mobB #splash .spDev{width:clamp(80px,calc(var(--vh,1vh)*26),150px)}
-html.mobB #splash .spStudioN{font-size:clamp(28px,calc(var(--vh,1vh)*11),74px)}
-html.mobB #splash .spStudioS,html.mobB #splash .spCopy{font-size:clamp(9px,calc(var(--vh,1vh)*2.8),13px)}
+html.mobB #splash .spStudioN{font-size:clamp(20px,min(calc(var(--vh,1vh)*8.5),calc(var(--vw,1vw)*4)),74px)}   /* v4.01 käyttäjä: studiot pienemmiksi kuten logo (~30 % leveydestä, kuten tietokoneella) */
+html.mobB #splash .spAmp{font-size:clamp(11px,min(calc(var(--vh,1vh)*3.4),calc(var(--vw,1vw)*1.6)),30px);margin:3px 0}
+html.mobB #splash .spStudioS,html.mobB #splash .spCopy{font-size:clamp(6.5px,min(calc(var(--vh,1vh)*2.1),calc(var(--vw,1vw)*1)),13px)}   /* v4.01 tekijänoikeusteksti pienellä alhaalla */
 html.mobB #splash .spStudio .spCopy>div{padding-bottom:max(14px,var(--sab,0px))}
 /* v4.01 käyttäjä: aloituslogo pienempi kuten kuvassa (~36 % leveydestä) – sama sääntö kaikilla laitteilla (#splash #spLogo) */
 html.mobB #splash .ppPanel{max-width:calc(calc(var(--vw,1vw)*100) - 32px - var(--sal) - var(--sar))}

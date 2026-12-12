@@ -8,7 +8,8 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 - **Versio 4.01 – aloituslogo pienempi kuten käyttäjän kuvassa** (käyttäjä 12.12., iPhone-kuva: logo noin kolmannes näytön leveydestä, "jopa hienompi"; "Muuta hieman pienemmäksi kuten kuvassa").
   1. `#splash #spLogo` leveys `min(760px, 36 vw, 78 vh)` kaikilla laitteilla (ennen tietokone `min(820px, 88 vw)` = 31–62 %, puhelin v3.59 `min(820px, 76 vw, 196 vh)` ≈ 73 %). Mobiilin oma sääntö poistettu – sama koko kaikkialla.
   2. Mitattu kuvakaappauksista (näkyvä teksti): 1280×720, 1920×1080, iPhone 13 / 14 Pro Max, Galaxy S9+, iPad ≈ 34–35 % leveydestä; 2560×1440 760 px:n katolla 29 %.
-  3. Tarkistusrivi 'v4.01 aloituslogo pienempi kaikilla'.
+  3. **Pitkän intron studiosivu puhelimessa** (käyttäjä 12.12.: "sovitus pitkässä introssa studiot ja se copyright-teksti pienellä alhaalla mobiililla"): `html.mobB` studionimet `clamp(20px, min(8,5 vh, 4 vw), 74px)` ≈ 30 % leveydestä (ennen 38–47 %; tietokone 1920 = 29 %), &-merkki `min(3,4 vh, 1,6 vw)`, tekijänoikeusteksti `clamp(6,5px, min(2,1 vh, 1 vw), 13px)` ≈ 38–46 % leveydestä (ennen 51–64 %). Tietokone ennallaan. Mitattu iPhone 13 / 14 Pro Max / SE, Galaxy S9+, iPad ja pystyasento (kierretty).
+  4. Tarkistusrivi 'v4.01 aloituslogo pienempi kaikilla + mobiilin studiot ja tekijänoikeus' (+ v3.59-rivi päivitetty).
 
 - **Versio 4.00 – musiikkilista pelin läpäisyn jälkeen** (käyttäjä 11.12.: "Kun pelin on läpäissyt … asetuksiin musiikki-kategorian alle alas musiikit: lista kaikista pelin kappaleista ja niitä voi toistaa … play-nappi ja kelaaminen 20 s … yhtä saa kerralla kuunnella. Fadet ja samat musiikkifysiikat … kun päättyy, palaa normaaliin toistoon … DEV-tilassa näkyy jo").
   1. **Asetukset › Äänet ja musiikki › Musiikit** (settings.js `jbHTML`/`jbBind`/`jbSync`, tyylit `#jbList`): kaikki `mu/`-kappaleet ryhmittäin (Valikko, Maailma, Ulottuvuudet, Pomot, Tapahtumat; `JB_CAT`), toisto/pysäytys (SVG-kuvakkeet `JB_ICO`, ei emojeja), −20 s / +20 s vain soivalle, aika "0:42 / 3:08".
@@ -733,7 +734,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ## Versioloki
 
 ### v4.01 (käyttäjä 12.12.: aloituslogo pienempi)
-- style.css `#splash #spLogo` leveys `min(760px,36vw,78vh)` kaikille, `html.mobB`-sääntö poistettu; tarkistus 'v4.01 aloituslogo pienempi kaikilla'.
+- style.css `#splash #spLogo` leveys `min(760px,36vw,78vh)` kaikille, `html.mobB`-sääntö poistettu; puhelimen studiosivu: `.spStudioN` min(8,5 vh, 4 vw), `.spAmp`, `.spCopy` min(2,1 vh, 1 vw); tarkistusrivi.
 
 ### v4.00 (käyttäjä 11.12.: musiikkilista)
 - boot.js `__mus.jb` (MUJ, muJb*), muStart/muSet/muSave/muEndSoon/muNow kuuntelun ehdot; settings.js musiikkilista + avaus `JB_LS`; ending.js `jbWon`; style.css `#jbList`; tarkistus 'v4.00 musiikkilista'. Selaintesti (oikea musiikki, Range-palvelin) + puhelinkuvat; tarkistus KAIKKI OK.
