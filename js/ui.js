@@ -262,7 +262,7 @@ function bossBarTick(dt){const bar=$('#bossbar'),vig=$('#bbVig');if(!bar)return;
   if(k<BB.lastK-1e-4)BB.lagT=0;BB.lastK=k;if(BB.lag>k){BB.lagT+=dt;if(BB.lagT>.45)BB.lag=Math.max(k,BB.lag-dt*.32);}else BB.lag=k;
   bar.querySelector('.bbLag').style.width=(BB.lag*100)+'%';
   bar.querySelectorAll('.bbMarks .mk').forEach(e=>e.classList.toggle('past',k<+e.dataset.k));
-  const ph=bbPhaseOf(best);if(ph>BB.ph){BB.ph=ph;bbHit(bar,BB_PH[ph]);}
+  const ph=bbPhaseOf(best);if(ph>BB.ph){BB.ph=ph;bbHit(bar,BB_PH[ph]);if(typeof batmSurge==='function')batmSurge();}   // v4.18 pimeysaalto
   bar.classList.toggle('ph2',ph===2);bar.classList.toggle('ph3',ph===3);bar.classList.toggle('fin',ph===4);{const rg=!!best.rage;bar.classList.toggle('rage',rg);if(vig)vig.classList.toggle('rage',rg);}   // v2.55 Kalmanvartijan raivo: punainen mittari
   bar.querySelector('.bbSub').textContent=T.sub+(ph>1?` · vaihe ${BB_ROM[Math.min(ph,4)]}`:'')+(best.sinking?' · herää':'');
   const low=k<.25;if(vig&&low!==BB.lowOn){BB.lowOn=low;vig.classList.toggle('low',low);}}

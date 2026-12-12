@@ -258,7 +258,7 @@ function findInteract(){
   if(P.sit)return null;   // v3.94 käyttäjä: istuessa ei kehotetta (E/Käytä, liike tai hyppy nousee silti – interact)
   const ray=camRay();let best=null,bs=1e9;
   // v1.40 (lista 4, kohta 23): arkut, tynnyrit, kirstut ja säkit vain kun tähtäin osuu tai on 15° sisällä (look)
-  const consider=(x,y,z,obj,maxD=3.2,look)=>{const pd=dist2(x,z,P.pos.x,P.pos.z);if(pd>maxD*maxD)return;if(Math.abs(y-P.pos.y)>3)return;
+  const consider=(x,y,z,obj,maxD=3.2,look)=>{const pd=dist2(x,z,P.pos.x,P.pos.z);if(pd>maxD*maxD)return;if(Math.abs(y-P.pos.y)>3)return;if(!reachClear(P.pos.x,P.pos.y+(P.crouch?.9:1.4),P.pos.z,x,y,z,obj.p))return;   /* v4.14 ei käyttöä seinän läpi (KORJAUKSET 165) */
     _tmpV.set(x-ray.o.x,y-ray.o.y,z-ray.o.z);const t=_tmpV.dot(ray.d);if(t<0)return;const perp=_tmpV.lengthSq()-t*t;if(look&&Math.sqrt(Math.max(0,perp))>(look===2?t*SEAT_LOOK[0]+SEAT_LOOK[1]:t*.27+.35))return;const sc=perp+pd*.08;if(sc<bs&&perp<2.2){bs=sc;best=obj;}};
   for(const n of nodesNear(P.pos.x,P.pos.z,3.4,_nl))if(n.def.kind==='pick')consider(n.x,n.y+.3,n.z,{kind:'node',n,label:'Poimi '+n.def.label});
   for(const it of interactables)if(dist2(it.x,it.z,P.pos.x,P.pos.z)<it.r*it.r*1.6&&!(it.off&&it.off())){if(it.look===undefined){const l=String(typeof it.label==='function'?it.label():it.label||'');it.look=/arkku|tynnyri|kirstu|säkki/i.test(l);}consider(it.x,it.y,it.z,{kind:'it',it},it.r,it.look);}
@@ -373,4 +373,8 @@ function fadeTo(cb,hold){const f=$('#fade');f.style.transition='';f.style.opacit
 function enterDungeon(){fadeTo(()=>{P.inDun=true;P.realm=null;P.spawnProt=3.2;P.pos.set(dunEntry.x+.6,DUN.y+.05,dunEntry.z);P.vy=0;camYaw=-Math.PI/2;P.yaw=Math.PI/2;
   dunSpawns.forEach((s,i)=>{if(dunKilled[i])return;if(mobs.some(m=>m.dunIdx===i))return;const m=spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true,noBorn:1});m.dunIdx=i;if(s.type==='ylimys'&&!flags.sinetti){sinettiCarry(m);cycScale(m);}});
   msg('Hautakumpu. Ilma on kylmää ja seisovaa.');});}
-function exitDungeon(){fadeTo(()=>{P.inDun=false;P.realm=null;P.spawnProt=3.2;const L=LOC.barrow;P.pos.set(L.x+12.5,terrainH(L.x+12.5,L.z),L.z);P.vy=0;camYaw=-Math.PI/2;for(const m of [...mobs])if(m.dun)mobRemove(m);});}
+/* v4.15 käyttäjä: ulos tullessa ei kiven sisään – Hautakummun keskimmäiselle kiviportaalle (landmarks.js portaat ex+1,2+i·1,1), maailmaan aina
+   kantavan pinnan päälle ja kivistä irti (safeSpot, KORJAUKSET 166) */
+const BARROW_EXIT_DX=12.8;
+function safeSpot(x,z,up){let y=groundAt(x,z,.3,terrainH(x,z)+(up??1.2));const p={x,z};for(let i=0;i<4;i++){const ox=p.x,oz=p.z;collideXZ(p,.38,1.8,y);if(Math.abs(p.x-ox)+Math.abs(p.z-oz)<1e-4)break;y=Math.max(terrainH(p.x,p.z),groundAt(p.x,p.z,.3,y+.3));}return {x:p.x,y,z:p.z};}
+function exitDungeon(){fadeTo(()=>{P.inDun=false;P.realm=null;P.spawnProt=3.2;const L=LOC.barrow,S=safeSpot(L.x+BARROW_EXIT_DX,L.z);P.pos.set(S.x,S.y,S.z);P.vy=0;camYaw=-Math.PI/2;for(const m of [...mobs])if(m.dun)mobRemove(m);});}

@@ -3,7 +3,62 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.13, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.21, 12.12.2026)
+
+- **Versio 4.21 – valopylväät puuston tiheimpiin kohtiin** (käyttäjä 12.12.: "paikkoihin jossa puita luonnostaan tiheästi, myös Aarnimetsään mutta tosi läpinäkyvinä").
+  1. **Lehdot tiheyden mukaan kaikissa metsäbiomeissa** (`FR_BIO`: koivulehto, korpimetsä, jäkäläkangas, Aarnimetsä): `frMap` arvioi joka 80 m ruudusta 8 pistettä (`FR_TRY`), tiheys `frDens` = puut 14 m säteellä (`FR_DR`, aarnipuu ×4 `FR_TW`); lehto, jos ruudun tihein kohta ≥ 1,35 × saman biomin pisteiden keskiarvo (`FR_DENSE`). Ei enää satunnaista ruutuvalintaa (`FR_CELL_P` pois). Kartat 0–5: 9–21 lehtoa, laskenta kerran 3–22 ms.
+  2. **Mänty ja aarnipuu** mukaan (`FR_TREE`): mänty latvuksen reunoilta (7,2 / 6,7 m) ja oksaryhmän alta; aarnipuu oksakerrosten väleistä (6,9 / 9,1 / 11,3 m), leveämmät säteet (4. arvo = leveyskerroin, varjostimessa `abs(iP.z)`, puoli `sign(iP.z)`).
+  3. **Aarnimetsässä läpikuultavat** (`FR_BIO.aarni` .5 – .3 hävisi pimeään kokonaan, testattu kuvista). Läpinäkyvyys lehdon biomin mukaan (`G.b`), ei pelaajan `aarniK`:n.
+  4. **Sumu**: säteet häipyvät näkymän sumun mukana (`uFog` = `scene.fog` near/far, häivytys sumualueen puolivälistä – Aarnimetsän sumu alkaa 3,6 m:stä). Kirkkaus lehdon sisällä suhteessa 10. puun etäisyyteen (`G.dm`; tiheässä metsässä puut ovat lähellä toisiaan).
+  Tarkistusrivit v4.20 (päivitetty) ja v4.21.
+
+- **Versio 4.20 – metsän valopylväät** (käyttäjä 12.12.; uusi tiedosto `js/forestrays.js`, ladataan environment.js:n jälkeen, kutsu `updateEnvironment` → `fraysTick(dt,sd)`).
+  1. **Milloin:** selkeä sää (`weather.cur` selkea, ei pilvimattoa `deckRnd`, ei Aarnimetsää), tyyni (`windState().spd` alle 2,2 m/s, häviää 3,2:ssa), aurinko 45° ± 20° (25–65°, `FR_EL`/`FR_EL_W`, kirkkain 45°:ssa, smoothstep), päivä arvotaan seedin ja päivän mukaan (`FR_DAY_P` 50 %). Häivytys sisään/ulos ~5–8 s (`FR_IN`).
+  2. **Missä:** lehtokeskittymät koivulehdossa (`frMap`: 80 m ruudut `FR_CELL`, 60 % `FR_CELL_P`, 6 pistettä `FR_TRY`, vähintään 2 lehtoa kartalla `FR_MIN_G`; kartat 0–5 testattu: 2–10 lehtoa). Lähin lehto 120 m sisällä (`FR_NEAR`), 10 lähintä koivua/kuusta keskipisteestä (`FR_N`, säde 24 m), voimakkain keskellä ja hiipuu reunoille (`s.t` = 1 − 0,75 (d/R)^1,2).
+  3. **Ulkoasu:** 3 sädettä/puu (`FR_TREE`): koivulla latvuspallon ääriviivalta auringosta katsottuna (molemmat puolet) ja oksaryhmien välistä latvuksen alta, kuusella kerrosten alareunoilta (1,5 / 2,9 / 4,2 m). Säde kapea lähtökohdassa ja levenee alas, läpikuultava (`FR_A` .28, säteittäin 65–100 %), lämmin keltainen + auringon väri. Kirkkaampi ja leveämpi vastavaloon katsoessa (`sc`), leveämpi kaukana, häipyy alle 3–8 m ja yli 55–95 m sekä kun katse on säteen suuntainen.
+  4. **Suorituskyky:** yksi instanssipiirto (30 nelikulmiota), kääntö kameraa kohti ja pituus varjostimessa (`cameraPosition`), ei varjopassia; asetus pois → ei mitään (mesh luodaan vasta käytössä). Prosessorilla 1,5 s välein lehto (`frScan`) ja 30 läpinäkyvyysarvoa.
+  5. **Asetus** `SET.forestRays` (Grafiikka, "Metsän valopylväät"; oletus pois = Medium; esiasetukset High, High+, Ultra päällä; `PFK` 1). Pois veden alla, ulottuvuuksissa, lopputeksteissä ja valikossa.
+  6. **Tarkistettu:** PR:t #78–#81 kokonaan haarassa; niiden 116 tunnusta löytyvät, muuttuneet rivit = myöhemmät tarkoitukselliset muutokset.
+  Tarkistusrivi v4.20; full157 MAPS=0,3.
+
+- **Versio 4.19 – musiikki tauolla veden alla, valas useammin** (käyttäjä 12.12.).
+  1. **Kamera veden alla → musiikki tauolle** (boot.js `muUw` / `__mus.uw`, main.js `musUwTick`/`MUS_UW_IN` .15 m/`MUS_UW_OUT` 1 s): soiva kappale häipyy (`MUC.UW_OUT` 1,2 s) ja sen kohta tallentuu (`MU.svU`). Veden alla ei ala uutta kappaletta (`muStart`-esto ennen `MU.pend`iä – ei jää odottamaan), paitsi taukovalikon tauko/valikko-kappale. Pinnalla (1 s viive aallokon takia) sama kappale jatkuu kohdastaan (`MUC.UW_IN` 1,5 s) tai odottava hiljaisuus/uusi arvonta jatkuu. Musiikkilistan kappale pysähtyy myös. Veden alla kontekstia ei vaihdeta (pomo-, voitto- yms. musiikki alkaa vasta pinnalla). Tunnelma- ja ääniefektit kuuluvat kuten ennen.
+  2. **Valas** (audio.js `whaleTick`): ensimmäinen 3–10 s sukelluksesta, sitten 18–45 s välein, 85 % (ennen 6–18 / 40–110 s, 60 %). **Bugi:** ensimmäisellä kerralla ääni ei ollut vielä ladattu → koko jakso hiljaa; nyt uusi yritys 2 s päästä (`WHALE_RETRY`, KORJAUKSET 168).
+  3. Testattu Playwrightilla (oikea soitin): sukellus → häivytys, `set` veden alla ei käynnistä, pinnalla jatko tallennetusta kohdasta. Huom. headless soittaa ilman äänilaitetta ~4× nopeudella (`currentTime` juoksee nopeasti).
+  Tarkistusrivi v4.19; full157 MAPS=0,3.
+
+- **Versio 4.18 – tömistyksen väistö, ulottuvuuksien suorituskyky, pomotaistelun pimeneminen** (käyttäjä 12.12.).
+  1. **Ilmassa (hyppy) tömistyksen/maahaniskun hetkellä vahinko −50 %**: state.js `stompDmg(d)` (`AIR_STOMP_K` .5, ehto `!P.onGround`, ei uidessa/lentäessä); vartijan slam (ai.js), ulottuvuuspomojen slam ja nova (dungeons.js). Vanha korkeusraja (1,5 / 0,9 m) säilyy.
+  2. **Ulottuvuuksien suorituskyky, mittaukset (Playwright, pomohuone, 4 suuntaa):** piirtokutsut ~760–1120 → ~490–620, kolmiot ~405–538 000 → ~172–221 000. Ulkoasu ei muutu (kaikki karsittu on sumun takana tai kuvan ulkopuolella; rakenteissa ei `fog:false`-materiaaleja – tarkistettu).
+     - Ulottuvuuden olennot (64–160 osaa kukin) piilotetaan sumurajan takana kuten maailmassa (ai.js `updateMobs`, `DUN_FOG_PAD` 8 m, `m.dunFogHid`; pomot pois, kuolinanimaatiossa palautus). Ennen piirrettiin 100+ m päästä.
+     - Taivaan 26 pilveä (~200 000 kolmiota, `frustumCulled` pois) piiloon ulottuvuudessa (environment.js; `updateClouds` palauttaa maailmassa).
+     - Luolaston rakenteet (`statics`, `cs.dun` = Hautakummun sisätilat) etäisyysrajalla `DUN_ST_PAD` 40 m (resources.js `cullStatics`) – ennen piirrettiin myös ulottuvuuksissa. Tilan vaihtuessa näkyvyys lasketaan heti (`statDim`).
+     - Auringon varjokartta ei päivity ulottuvuudessa (ai.js `sunShadowGate`, `shadow.autoUpdate` – ei shaderien uudelleenkääntöä; asetusten arvo `SUN_SH_AUTO` settings.js). three r128 piirtää varjon voimakkuudesta riippumatta.
+     - Ei muutettu (riski ulkoasulle): olentojen osumavälähdyksen emissive-silmukka, pomomallien osamäärä, soihdun kuutiovarjo (asetus).
+  3. **Pomotaistelun tunnelma – pimeneminen** (environment.js `BATM`, `batmOn`/`batmTick`/`batmApply`/`batmSurge`): taistelun alkaessa (pomopalkin pomo, `bossMusOn`) ympäristövalo (hemi, amb, shAmb, aurinko, sumun ja taustan väri) hämärtyy ~3 s:ssa `BATM_DARK[vaihe]` .32/.4/.48/.56; vaiheen vaihtuessa pimeysaalto `BATM_SURGE` .28 (ui.js `bossBarTick`); reunoilta hengittävä vinjetti `#bossDark` (#hudin ulkopuolella, HUD ei tummu); soihdut ja tulet lepattavat levottomammin (ai.js `batmFlick`, `BATM_FLK` .16). Pomon kaaduttua / kuollessa / loppujaksossa (`ENDG.lock`) valo palaa ~3 s:ssa.
+  4. **Tallennuksen lataus Hautakummusta/ulottuvuudesta** (save.js) käyttää `safeSpot`ia (ennen vanha kohta 12,5 m → kiven sisään, KORJAUKSET 167).
+  Tarkistusrivi v4.18; full157 MAPS=0,3 OK.
+
+- **Versio 4.17 – pomotaistelun musiikki, usva ja tömistys** (käyttäjä 12.12.).
+  1. **Ulottuvuuspomojen musiikki (syvyyksien valtiaat) alkaa herätyksen aikana**, `BOSS_MU_EARLY` 3 s ennen nousun loppua (`BOSS_RISE` 8 s): main.js `bossMusOn(m)` (`musicCtx`). Kalmanvartijalla musiikki alkoi jo ennestään nousun alussa (`musVartija`).
+  2. **Musiikkilistan kappale loppuu häivyttäen**, kun pelaaja jatkaa pelaamista (play/ui) tai latausruutu aukeaa: main.js `jbGameStop` (`musicTick`; kutsu enintään kerran `MUJ.OUT`+0,5 s välein – `muJbStop` nollaa paluuajastimen), index.html `__ldShow`. Paluu tavalliseen musiikkiin `muJbBack`.
+  3. **Pomoalueen usva** (environment.js `BFOG`, `bossFogArea`/`bossFogCut`/`bossFogMul`): pomohuone (`inBossRoom`) tai Kalmankehä `BFOG_R` 40 m / hereillä oleva vartija ≤ 60 m. Usvaa pois `BOSS_FOG_CUT` 20 % kaikilla esiasetuksilla ja `BOSS_FOG_XCUT` 10 % lisää muilla kuin Ultralla (`BFOG.ultra` applyGfx:ssa) → sumun etäisyydet × 1/(1−osuus) (1,25 / 1,43). Pehmeä siirtymä `BFOG_IN`. Ulottuvuuksien usvapilvet (dungeons.js `smkDraw`, `s.mist`) ohenevat samalla osuudella. Vain näkymä.
+  4. **Tömistys** (state.js): vahinkosäde −20 % `BOSS_STOMP_K` → `SLAM_R` 5,6 m (ennen 7), `NOVA_R` 8,8 m (ennen 11). Uusi tehoste `slamZone(x,y,z,R,väri)`: täytetty kiekko + reunarengas täsmälleen vahinkosäteellä (rengas laajenee `SZ_GROW` 0,18 s, häipyy `SZ_LIFE` 0,75 s, jaetut geometriat). Kalmanvartijan slam (ai.js, maan korkeudella) ja ulottuvuuspomojen slam/nova (dungeons.js). Samalla `shockwave` vapauttaa geometriansa ja materiaalinsa (vuoto).
+  Tarkistusrivi v4.17; vanha v3.47-rivi "pomo herätyksen jälkeen" päivitetty (`bossMusOn`).
+
+- **Versio 4.16 – kuoleman äänet** (käyttäjä 12.12.): kuollessa soimaan jääneet äänet ja musiikki häipyvät heti kaatumisen alussa (ennen vasta kuolinruudulla ~3 s päästä, musiikki jatkui kokonaan), eikä uusia ala ennen heräämistä. audio.js `deadHush()` estää uudet kertaäänet (`creSnd`, `tgPlay`, `plSnd`, `mSnd` amb/notif/cre; valikkonapit kuuluvat), `gameSndTick` häivyttää pelin äänet `DEAD_FADE_P` 0,7 (aikavakio) ja palauttaa herätessä `DEAD_BACK` 0,5. Pelaajan kuolinhuuto kuuluu loppuun (`plSnd` `o.over` → oma väylä ohi häivytyksen). main.js `musicTick`: musiikki häipyy `DEAD_MU_FADE` 2,5 s (myös musiikkilistan kappale), herätessä normaali valinta. Tarkistusrivi v4.16.
+
+- **Versio 4.15 – pahuuden aallon visuaaliset viat, Hautakummun uloskäynti** (käyttäjä 12.12.).
+  1. **Vihreä välähdys aallon lopussa** (cycle.js `cycGreyTick`): aallon päättyessä `uGreyR` = −1e4, mutta `uHeal` nollautui vasta seuraavassa ruudussa → koko nummi näkyi ruudun ajan parantuneena (vihreänä). Nyt aalto jää peittämään (`uGreyR` 1e4), kunnes harmaa ruoho on rakennettu; sitten −1e4.
+  2. **Vihreä ruoho harmaalla maalla**: ruohon värit on leivottu instansseihin (parantunut `GRASS_MOOR1`), ja ne vaihtuivat vasta aallon jälkeen koko ruohon uudelleenrakennuksella. Nyt ruohon varjostin (resources.js `grassCompile`, `GRASS_CYC.uGW`) harmaannuttaa nummen ruohon aaltorintaman mukana samalla maskilla kuin maan (`HEAL_U.tMoor`), ja harmaa ruoho rakennetaan taustalla budjetilla.
+  3. Pienet optimoinnit: kukkien piilotus ilman uutta matriisia joka ruutu, kiviympyrän kivet yhdellä materiaalilla, kanvaasin värikylläisyyssuodin 2 %:n portain (puolet harvemmat päivitykset, `moorSatSet`).
+  4. **Hautakummusta ulos kiviportaalle** (actions.js `exitDungeon`, `BARROW_EXIT_DX` 12,8 = keskimmäinen porras, 0,65 m maan yllä): ennen L.x+12,5 maan tasolla = kahden askelman sisällä. Yleinen `safeSpot` (kantava pinta `groundAt` + `collideXZ`-irrotus) myös ulottuvuuksista palatessa (`exitRealm`).
+  5. Tarkistettu: `tools/zfight.mjs` EXTRA=1 → ZFIGHT OK (ei päällekkäisiä pintoja rakennuksissa, olennoissa eikä paikoissa).
+
+- **Versio 4.14 – esineet eivät mene seinien läpi** (käyttäjä 12.12.).
+  1. **Pudotetut esineet törmäävät** (state.js `dropMoveXZ`, collision.js `dropHit`/`DROP_R` 0,15 m): vaakaliike osaaskelin ≤ 8 cm, seinä/ovi/kaluste/puu/kivi pysäyttää ja esine kimpoaa 25 %; katto pysäyttää nousun. Alussa rakenteen sisällä syntyvä (louhinta, arkun saalis) saa törmäyksen vasta vapaana (`d.cw`). Seinän vieressä pudotettu lähtee pelaajan kohdalta (`playerDrop`), ei seinän toiselta puolelta.
+  2. **Poiminta ei seinän läpi**: automaattinen poiminta vaatii ulottuman (`reachClear` pelaajan rinnalta esineeseen).
+  3. **E-käyttö ei seinän läpi** (actions.js `findInteract` → `reachClear`): arkut, työpisteet, istuimet, poiminnat ym. Estää rakennettu osa (seinä, suljettu ovi, lasi, katto) tai linnakkeen muuri, ei kohteen oma osa (`ex`) eikä kohteen viimeiset 0,3 m (`REACH_END`). Lähitaistelu, olentojen iskut, nuolet ja kamera tarkistivat seinät jo ennestään (`losClear`, `arrowContact`).
 
 - **Versio 4.13 – iPhonen "Buffer"-virhe ja DEV-ilmaiset parannukset** (käyttäjä 12.12.).
   1. **Punainen virheruutu iPhonella ("Failed to set the 'buffer' property on 'AudioBufferSourceNode'")**: v4.07:n saumaton silmukka asetti äänilähteen puskurin kahdesti (`tgPlay` ja `mSnd` ensin `src.buffer=B`, sitten `loopSrc` uudelleen) → InvalidStateError. Näkyi kun silmukkaääni (sää, tuli, olennon silmukka) käynnistyi, esim. puhelimen heräämisen jälkeen äänten palatessa. Korjaus: silmukassa puskuri asetetaan vain `loopSrc`:ssa, ja `loopSrc` ei koskaan aseta jo asetettua puskuria (KORJAUKSET 163).
@@ -805,6 +860,31 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.21 (käyttäjä 12.12.: valopylväät tiheimpiin kohtiin, myös Aarnimetsä)
+- forestrays.js `frDens`, `frMap` (tiheys), `FR_BIO`/`FR_TW`/`FR_DR`/`FR_DENSE`, `FR_TREE` manty + aarnipuu, `uFog`, `G.dm`/`G.b`; tarkistusrivi v4.21.
+
+### v4.20 (käyttäjä 12.12.: metsän valopylväät)
+- uusi js/forestrays.js (`FR`, `frMap`/`frScan`/`frTrees`/`frCond`/`fraysTick`, `FR_TREE`); environment.js kutsu; settings.js `forestRays` (SET_DEF, PRESETS 5–7, SET_PAGES, PFK, setRow); index.html `__GJS`; tarkistusrivi.
+- Ideajono: valopölyhiukkaset säteisiin (Ultra), sama efekti Korpimetsään harvemmin.
+
+### v4.19 (käyttäjä 12.12.: musiikki tauolla veden alla, valas useammin)
+- boot.js `muUw`, `MUC.UW_OUT`/`UW_IN`, `muStart`-esto (`MU.uw`); main.js `musUwTick`, musicTick-haara (`jbGameStop`, tauko → `M.set`); audio.js `WHALE_*`, `WHALE_RETRY`; tarkistusrivi; KORJAUKSET 168.
+
+### v4.18 (käyttäjä 12.12.: tömistyksen väistö, ulottuvuuksien suorituskyky, pimeneminen)
+- state.js `stompDmg`/`AIR_STOMP_K`; ai.js `sunShadowGate`, olentojen sumurajaus, `batmFlick`; resources.js `cullStatics` `DUN_ST_PAD`, `statDim`; environment.js `BATM`, pilvet ulottuvuudessa; ui.js `batmSurge`; index.html + css `#bossDark`; save.js `safeSpot`; KORJAUKSET 167; tarkistusrivi.
+
+### v4.17 (käyttäjä 12.12.: pomomusiikki, musiikkilista, pomoalueen usva, tömistys)
+- main.js `bossMusOn`/`BOSS_MU_EARLY`, `jbGameStop`; index.html `__ldShow`; environment.js `BFOG`/`bossFogMul`, settings.js `BFOG.ultra`, dungeons.js `smkDraw`; state.js `slamZone`/`SLAM_R`/`NOVA_R`, `shockwave`-vapautus; ai.js, dungeons.js iskut; tarkistusrivi.
+
+### v4.16 (käyttäjä 12.12.: kuoleman äänet)
+- audio.js `deadHush`, `DEAD_FADE_P`/`DEAD_BACK`, `gameSndTick` reagoi `P.dead`:iin heti, kuolinhuuto `o.over`; main.js `musicTick` `DEAD_MU_FADE`; tarkistusrivi.
+
+### v4.15 (käyttäjä 12.12.: pahuuden aalto, Hautakummun uloskäynti)
+- cycle.js `cycGreyTick` (ei välähdystä, `GRASS_CYC`), resources.js `grassCompile` aallon harmaus, environment.js `moorSatSet` 2 %; actions.js `safeSpot`/`BARROW_EXIT_DX`, dungeons.js `exitRealm`; KORJAUKSET 166; tarkistusrivi.
+
+### v4.14 (käyttäjä 12.12.: esineet seinien läpi)
+- collision.js `dropHit`/`reachClear`; state.js `dropMoveXZ`, `playerDrop` aloituspaikka, poiminnan ulottuma; actions.js `findInteract`; KORJAUKSET 165; tarkistusrivi.
 
 ### v4.13 (käyttäjä 12.12.: iPhonen Buffer-virhe, DEV-ilmaiset parannukset)
 - audio.js `tgPlay`/`mSnd`/`loopSrc` puskuri kerran; ui.js `upgradeInfo` (DEV: mikä tahansa työpiste), parannus `payReq`, `costChips`/reseptirivit/koristelu DEV vihreänä, `recipeKnown` DEV; KORJAUKSET 163–164; tarkistusrivi.

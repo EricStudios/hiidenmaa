@@ -900,6 +900,49 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.21 – valopylväät tiheimpiin metsiin
+- Metsän valopylväät syntyvät nyt kohtiin, joissa puita kasvaa luonnostaan tiheimmin: koivulehdoissa, korpimetsissä, jäkäläkankaiden männiköissä ja Aarnimetsässä. Kartalla on noin 9–21 tällaista kohtaa.
+- Myös männyt ja aarnipuut valaistuvat: männyissä valo tulee latvuksen reunoilta, aarnipuissa oksakerrosten väleistä leveämpinä säteinä.
+- Aarnimetsässä säteet ovat hyvin läpikuultavia, ja ne häipyvät sumuun samoin kuin muukin metsä.
+
+## v4.20 – metsän valopylväät
+- Harvinainen tunnelma koivulehdoissa: kirkkaana ja tyynenä päivänä, kun aurinko on noin 25–65 asteen korkeudella (kirkkaimmillaan 45 asteessa), puiden latvojen reunoilta ja oksien väleistä laskeutuu läpikuultavia kellertäviä valopylväitä vinosti auringon suunnasta maahan.
+- Valoa on vain yhdessä kohdassa kerrallaan, noin kymmenessä puussa: voimakkaimmin lehdon keskellä, ja se hiipuu reunoille. Jokaisella kartalla on muutama tällainen lehto, ja ilmiö näkyy vain osana päivistä.
+- Säteet kirkastuvat ja levenevät, kun katsot vastavaloon. Läheltä ja kaukaa katsottuna ne häipyvät.
+- Asetus: Grafiikka › Metsän valopylväät. Oletuksena päällä High-, High+- ja Ultra-esiasetuksilla. Kevyt: yksi piirto.
+
+## v4.19 – hiljaisuus veden alla, valaat
+- Kun kamera menee veden alle, musiikki häipyy pois eikä veden alla ala uutta kappaletta. Tunnelmaäänet, valaat ja ääniefektit kuuluvat edelleen.
+- Kun nouset pintaan (noin sekunnin kuluttua), sama kappale jatkuu häivyttäen siitä kohdasta, johon se jäi. Jos musiikissa oli tauko, tauko jatkuu.
+- Taukovalikon musiikki soi myös veden alla. Pomo- ja tapahtumamusiikki alkaa vasta pinnalla.
+- Syvällä meressä valas laulaa nyt useammin: ensimmäinen 3–10 sekunnin päästä sukelluksesta, sitten noin 18–45 sekunnin välein.
+
+## v4.18 – tömistyksen väistö, sujuvammat ulottuvuudet, pimenevä pomotaistelu
+- Jos olet ilmassa (hyppäät), kun pomo tömistää tai iskee maahan (myös ulottuvuuspomojen nova), saat vain puolet vahingosta. Sääntö on sama kaikilla alustoilla.
+- Ulottuvuudet ja pomotaistelut pyörivät kevyemmin: sumun taakse jäävät olennot, taivaan pilvet ja Hautakummun sisätilat eivät enää piirry turhaan ulottuvuudessa, eikä sammunut aurinko laske varjoja. Näkymä ei muutu.
+- Pomotaistelun alkaessa ympäristö pimenee hitaasti, reunat hämärtyvät ja soihdut lepattavat levottomasti. Pomon hehku ja tulet erottuvat pimeästä. Jokainen uusi vaihe tuo hetkellisen pimeysaallon, ja pimeys syvenee vaihe vaiheelta. Kun pomo kaatuu tai kuolet, valo palaa muutamassa sekunnissa. Palkit ja muu käyttöliittymä eivät tummu.
+- Tallennuksen lataus Hautakummun tai ulottuvuuden kohdalta ei enää aseta hahmoa kiven sisään.
+
+## v4.17 – pomotaistelun musiikki, usva ja tömistys
+- Ulottuvuuspomojen taistelumusiikki alkaa jo pomon noustessa, 3 sekuntia ennen kuin se on noussut kokonaan (nousu kestää 8 s).
+- Musiikkilistalta kuunneltu kappale loppuu häivyttäen, kun palaat peliin tai latausruutu aukeaa. Sen jälkeen pelin oma musiikki jatkuu.
+- Pomotaistelun alueella (ulottuvuuden pomohuone, Kalmankehä ja hereillä olevan vartijan lähellä) usvaa on 20 % vähemmän kaikilla esiasetuksilla ja muilla kuin Ultralla 30 % vähemmän. Myös ulottuvuuksien usvapilvet ohenevat.
+- Pomojen maahaniskujen (tömistys ja ulottuvuuspomojen nova) vahinkosäde on 20 % pienempi: tömistys 5,6 m, nova 8,8 m. Iskun kohdalle piirtyy selkeä alue (täytetty kiekko ja reunarengas), joka on täsmälleen vahingon kokoinen.
+
+## v4.16 – kuoleman äänet
+- Kun pelaaja kuolee, soimassa olevat pelin äänet (olennot, tunnelma, sää, askeleet) ja musiikki häipyvät heti kaatumisen alussa. Musiikki häipyy 2,5 sekunnissa, pelin äänet noin 2 sekunnissa.
+- Pelaajan oma kuolinhuuto kuuluu loppuun asti. Kuolinruudun napit kuuluvat normaalisti.
+- Kuolleena ei ala uusia pelin ääniä eikä uutta musiikkia. Herätessä äänet palaavat pehmeästi ja musiikki valitaan tavalliseen tapaan.
+
+## v4.15 – pahuuden aalto ja Hautakummun uloskäynti
+- Pahuuden herätessä harmaa aalto leviää alttarilta tasaisesti: nummen ruoho harmaantuu samaan tahtiin maan kanssa, eikä nummi enää välähdä vihreänä aallon lopussa.
+- Hautakummusta ulos tultaessa pelaaja seisoo keskimmäisellä kiviportaalla (ei kiven sisällä). Ulottuvuuksista palatessa paikka on aina kantavalla pinnalla ja irti kivistä.
+
+## v4.14 – esineet eivät mene seinien läpi
+- Pudotettu tai heitetty esine törmää seiniin, oviin, kalusteisiin, puihin ja kiviin ja kimpoaa niistä hieman (25 %). Katto pysäyttää nousun.
+- Seinää päin pudotettu esine jää seinän tälle puolelle.
+- Esinettä ei poimita seinän läpi, eikä arkkuja, työpisteitä tai muita kohteita voi käyttää (E) seinän, suljetun oven tai lasin läpi.
+
 ## v4.13 – virheruudun korjaus ja DEV-parannukset
 - Korjattu iPhonen punainen virheruutu ("buffer"), joka tuli silmukkaäänen alkaessa (esim. puhelimen heräämisen jälkeen).
 - DEV › Ilmaiset materiaalit: esineiden parannus (★) ei kuluta aineita, hinta näkyy vihreänä "DEV", ja parannukseen käy mikä tahansa työpiste (työpenkki, ahjo, kalastajan pöytä). Kaikki valmistusohjeet näkyvät.

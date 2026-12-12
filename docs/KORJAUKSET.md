@@ -1087,3 +1087,28 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** `payReq(up.req)`; DEV-ilmaisilla mikä tahansa työpiste parannukseen; `costChips`, reseptirivit, koristelu ja ehdotukset `hasReq`/`devFree`; `recipeKnown` = kaikki DEV-ilmaisilla.
 - **Muista:** aineiden tarkistus aina `hasReq`, kulutus aina `payReq`, näyttö (punainen/vihreä) `invCount(id)>=n||devFree()`. Haku: `grep -n "invRemove\|invCount(id)" js/*.js`.
 
+## 165. Esineet menivät seinien läpi (v4.14)
+- **Oire (käyttäjä 12.12.):** pudotettu esine lensi seinän läpi; esineitä pystyi myös poimimaan ja arkkuja käyttämään seinän läpi.
+- **Syy:** `updateDrops` liikutti esinettä vain painovoimalla ja maan korkeudella (`dropGround`) – törmäysruudukkoa ei katsottu. `playerDrop` aloitti 0,6 m pelaajan edestä (seinän vieressä seinän sisällä/takana). Poiminta ja `findInteract` mittasivat vain etäisyyden.
+- **Ratkaisu:** collision.js `dropHit` (esineen säde) + state.js `dropMoveXZ` (osaaskeleet, kimpoaminen, `d.cw` = törmäys vasta kun alku on vapaa); `playerDrop` tarkistaa aloituspaikan; `reachClear` (rakennetut osat + linnakkeen muuri, ei kohteen omaa osaa) poimintaan ja E-käyttöön.
+- **Muista:** uusi liikkuva esine/kappale → `dropHit`/`collideXZ` mukaan; uusi käyttökohde rakennusosassa saa `ex` = osa (oma laatikko ei estä). Tarkistusrivi v4.14 rakentaa seinän ja kokeilee pudotuksen, poiminnan ja arkun.
+
+## 166. Pahuuden aalto: vihreä välähdys ja vihreä ruoho harmaalla maalla; Hautakummusta ulos kiven sisään (v4.15)
+- **Oire (käyttäjä 12.12.):** Kalmanuhreilla pahuutta herättäessä maa näytti välillä "lagimaisesti" vihreää harmaan läpi. Hautakummusta poistuessa pelaaja syntyi kiven sisään.
+- **Syy:** (1) `cycGreyTick` asetti aallon lopussa `uGreyR` = −1e4 samassa ruudussa, kun `healTick` piti vielä `uHeal` = 1 → koko nummi parantuneena yhden ruudun. (2) Ruohon värit ovat instanssiväreinä (`GRASS_DEF`), parantuneen nummen vihreä ruoho jäi harmaan maan päälle koko aallon ajaksi ja vaihtui kerralla lopussa. (3) `exitDungeon` asetti pelaajan `L.x+12,5` maan tasolle – kiviportaiden askelmat (`ex+1,2+i·1,1`, 1,4 m leveät) peittävät kohdan.
+- **Ratkaisu:** aalto peittää (`uGreyR` 1e4), kunnes harmaa ruoho on rakennettu; ruohon varjostin harmaannuttaa nummen ruohon aaltorintaman mukana (`GRASS_CYC.uGW`, sama `tMoor`-maski); `safeSpot` (groundAt + collideXZ) uloskäynneille, Hautakumpu keskimmäiselle portaalle `BARROW_EXIT_DX`.
+- **Muista:** kun kaksi tickiä säätää samaa varjostintilaa (`healTick` ja `cycGreyTick`), tarkista siirtymäruutu – välitila ei saa näkyä. Uusi teleportti/syntymispaikka → `safeSpot`. Tarkistusrivi v4.15.
+
+
+## 167. Ulottuvuuksissa turhaa piirtoa (olennot sumun takana, pilvet, Hautakummun sisätilat, sammunut aurinko); lataus Hautakummusta kiven sisään (v4.18)
+- **Oire (käyttäjä 12.12.):** ulottuvuudet ja varsinkin pomotaistelut raskaita. Mittaus: pomohuoneessa ~760–1120 piirtokutsua ja ~0,4–0,54 milj. kolmiota.
+- **Syy:** (1) `updateMobs` piilotti sumun taakse jääneet olennot vain maailmassa (`!m.dun`) – ulottuvuuden 15–35 olentoa (64–160 osaa) piirrettiin 100+ m päästä. (2) Pilvet ovat `frustumCulled=false` ja niiden näkyvyyttä hoitava `updateClouds` ei aja ulottuvuudessa (paluu ennen) → ~200 000 kolmiota kuvan ulkopuolella. (3) `cullStatics`: luolaston rakenteet (`cs.dun`, Hautakummun sisätilat) näkyivät aina luolastossa, myös ulottuvuuksissa. (4) Auringon varjokartta päivittyi voimakkuudesta 0 huolimatta (three r128). (5) save.js latasi Hautakummusta vanhaan kohtaan 12,5 m (KORJAUKSET 166 korjasi vain `exitDungeon`in).
+- **Ratkaisu:** sumurajaus myös `m.dun`-olennoille (`DUN_FOG_PAD`, ei pomoille), pilvet piiloon ulottuvuushaarassa, `DUN_ST_PAD`-etäisyysraja + `statDim` (heti tilan vaihtuessa), `sunShadowGate` (`shadow.autoUpdate`, ei `castShadow` – sen vaihto kääntäisi kaikki shaderit), save.js `safeSpot`.
+- **Muista:** `frustumCulled=false` -kohteet piirretään aina, jos `visible` – piilota ne itse tiloissa, joissa niiden päivitys ei aja. Ennen karsintaa tarkista `fog:false`-materiaalit (näkyvät sumun läpi). Valon `castShadow`-vaihto = shaderien uudelleenkäännös; käytä `shadow.autoUpdate`/`needsUpdate`. Tarkistusrivi v4.18.
+
+## 168. Valas ei laulanut ensimmäisellä sukelluksella; rivin keskelle lisätty `//` nieli äänitarkistuksen (v4.19)
+- **Oire:** valaan ääni harvinainen – usein koko sukelluksen ajan hiljaista.
+- **Syy:** `whaleTick` kutsui `mSnd`:tä heti ensimmäisellä kerralla, mutta `ambLoad()` vasta käynnisti latauksen → `mSnd` palautti `false` ja seuraava yritys oli vasta 40–110 s päästä (ja 40 % yrityksistä ohitettiin).
+- **Ratkaisu:** jos `mSnd` palauttaa `false`, uusi yritys `WHALE_RETRY` (2 s) päästä; väli 18–45 s, `WHALE_P` .85.
+- **Samassa erässä:** `muStart`-riville lisätty `// v4.19 …` -kommentti oli rivin keskellä ja kommentoi pois perässä olleen `if(!ac||ac.state!=='running'||!BS.man)return false;` (KORJAUKSET 49). Korjattu `/* */`-kommentiksi. Tarkista uuden kommentin jälkeen aina, ettei samalla rivillä ole koodia.
+- **Muista:** `mSnd`/`creSnd` palauttaa `false`, jos ääni ei ole vielä ladattu – harvinaisen kertaäänen ajastin ei saa kulua tyhjään yritykseen.

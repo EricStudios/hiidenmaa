@@ -302,7 +302,7 @@ function realmIntro(id){const t=realmGoalText(id);
   $('#realmBanN').textContent=REALMS[id].n;$('#realmBanT').textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');sfx('roar');realmSnd(id);shake(.35);
   clearTimeout(realmBanT);realmBanT=setTimeout(()=>el.classList.remove('on'),6500);msg(t,'warn');}
 function exitRealm(){fadeTo(()=>{for(const f of FIRELINES)f.t=0;
-  const id=P.realm,F=portalFront(id);P.inDun=false;P.realm=null;P.pos.set(F.x,terrainH(F.x,F.z),F.z);P.vy=0;P.vel.set(0,0,0);camYaw=Math.atan2(-F.fx,-F.fz);P.spawnProt=3.2;
+  const id=P.realm,F=portalFront(id);P.inDun=false;P.realm=null;{const S=safeSpot(F.x,F.z);P.pos.set(S.x,S.y,S.z);}P.vy=0;   /* v4.15 ei kiven sisään */P.vel.set(0,0,0);camYaw=Math.atan2(-F.fx,-F.fz);P.spawnProt=3.2;
   for(const m of [...mobs])if(m.dun){if(m.def.ai==='rboss'&&!m.dead)delete fo('rbHp')[m.realm];mobRemove(m);}
   if(fo('rb')[id]&&typeof musDuskExit==='function')musDuskExit();});}// v1.33 (kohta 7): poistuminen parantaa pomon täyteen
 function spawnRealmMobs(id){const R=BUILT[id],dk=fo('rm')[id]||(fo('rm')[id]={});
@@ -402,10 +402,10 @@ function realmBossAI(m,dt,dx,dz,dist){
   if(d.fireLine&&m.hp<=m.maxHp*.5&&!m.fin)m.flT=(m.flT??4)-dt;   // tulilinjan ajastin kulkee myös hyökkäysten aikana
   if(m.act){const a=m.act;a.t+=dt/slow;
     if(a.k==='swipe'){f.armR.rotation.x=a.t<.8?-2.6*a.t/.8:lerp(-2.6,-.2,Math.min(1,(a.t-.8)/.2));if(a.t>=.8&&!a.hit){a.hit=1;sfx('swing');if(dist<d.range+.8&&(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1)>.1)mobHurtP(m,d.dmg,m.pos.x,m.pos.z);}if(a.t>1.4)m.act=null;}
-    else if(a.k==='slam'){slamArms(f,a.t,1.1);if(a.t>=1.1&&!a.hit){a.hit=1;sfx('slam');shake(.6);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;shockwave(fx,m.pos.y,fz,7,REALMS[m.realm].glow);burst(fx,m.pos.y+.3,fz,REALMS[m.realm].wall,16,7);if(dist2(fx,fz,P.pos.x,P.pos.z)<49&&P.pos.y-m.pos.y<1.5)hurtPlayer(d.dmg*1.2,fx,fz);}if(a.t>1.9)m.act=null;}
+    else if(a.k==='slam'){slamArms(f,a.t,1.1);if(a.t>=1.1&&!a.hit){a.hit=1;sfx('slam');shake(.6);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;slamZone(fx,m.pos.y,fz,SLAM_R,REALMS[m.realm].glow);burst(fx,m.pos.y+.3,fz,REALMS[m.realm].wall,16,7);if(dist2(fx,fz,P.pos.x,P.pos.z)<SLAM_R*SLAM_R&&P.pos.y-m.pos.y<1.5)hurtPlayer(stompDmg(d.dmg*1.2),fx,fz);}if(a.t>1.9)m.act=null;}
     else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),14*sp,dt);if(!a.hit&&dist<2.8){a.hit=1;mobHurtP(m,d.dmg*1.1,m.pos.x,m.pos.z);P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}
     else if(a.k==='throw'){f.armR.rotation.x=-2.8*Math.min(1,a.t/.8);if(a.t>=.8&&!a.hit){a.hit=1;const hp=new V3();f.hand.getWorldPosition(hp);throwRock(hp,new V3(P.pos.x+P.vel.x*.6,P.pos.y,P.pos.z+P.vel.z*.6),22);}if(a.t>1.3)m.act=null;}
-    else if(a.k==='nova'){f.armR.rotation.x=f.armL.rotation.x=-2.9*Math.min(1,a.t/1.2);if(a.t>=1.2&&!a.hit){a.hit=1;sfx('slam');shake(.7);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));shockwave(m.pos.x,m.pos.y,m.pos.z,11,REALMS[m.realm].glow);burst(m.pos.x,m.pos.y+.4,m.pos.z,REALMS[m.realm].glow,22,8);if(dist<11&&P.pos.y-m.pos.y<.9)hurtPlayer(d.dmg*1.1,m.pos.x,m.pos.z);}if(a.t>1.8)m.act=null;}
+    else if(a.k==='nova'){f.armR.rotation.x=f.armL.rotation.x=-2.9*Math.min(1,a.t/1.2);if(a.t>=1.2&&!a.hit){a.hit=1;sfx('slam');shake(.7);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));slamZone(m.pos.x,m.pos.y,m.pos.z,NOVA_R,REALMS[m.realm].glow);burst(m.pos.x,m.pos.y+.4,m.pos.z,REALMS[m.realm].glow,22,8);if(dist<NOVA_R&&P.pos.y-m.pos.y<.9)hurtPlayer(stompDmg(d.dmg*1.1),m.pos.x,m.pos.z);}if(a.t>1.8)m.act=null;}
     else if(a.k==='fireline'){const st=a.t%1.05;f.armR.rotation.x=f.armL.rotation.x=st<.7?-2.8*st/.7:lerp(-2.8,-.3,Math.min(1,(st-.7)/.15));if(st<.7)m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*5);
       const k=Math.floor(a.t/1.05);if(st>=.7&&a.done<=k&&k<a.n){a.done=k+1;fireLine(m);}if(a.t>a.n*1.05)m.act=null;}   // 1–3 iskua, 0,7 s ennakko kukin
     else if(a.k==='summon'){f.armR.rotation.x=f.armL.rotation.x=-2.6*Math.min(1,a.t/1);if(a.t>=1&&!a.hit){a.hit=1;sfx('roar');bossRoar(m,{p:1.08,v:.85});summonMinions(m,2);m.sumT=22;}if(a.t>1.6)m.act=null;}
@@ -540,7 +540,7 @@ function nearSite(x,z,r){for(const k in LOC){const L=LOC[k];if((L.kind==='portal
 // Matala usva leijuu pelaajan ympärillä ulottuvuuksissa, Hautakummussa ja löytöpaikkojen lähellä; höyrypuhurit (VENTS) työntävät höyryä ylös.
 const MIST_TEX=(function(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.5,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
 const mkSprite=()=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:MIST_TEX,transparent:true,depthWrite:false,opacity:0,fog:false}));m.visible=false;scene.add(m);return{m,life:0,max:1,x:0,y:0,z:0,vx:0,vy:0,vz:0,size:4,op:.1};};
-const MIST=Array.from({length:72},mkSprite), STEAM=Array.from({length:48},mkSprite), WISP=Array.from({length:48},mkSprite);
+const MIST=Array.from({length:72},mkSprite), STEAM=Array.from({length:48},mkSprite), WISP=Array.from({length:48},mkSprite);for(const s of MIST)s.mist=1;   // v4.17 smkDraw: usva ohenee pomohuoneessa
 /* v2.43 SAVUJEN OPTIMOINTI (oletus; Extra-grafiikka › Ultra-savut = SET.smokeUltra palauttaa v2.42:n): usva ja höyry piirretään yhdellä
    instanssimeshillä (kamerapäin kääntyvät tasot, sama varjostin kuin SpriteMaterial: väri × tekstuuri, alfa × peitto, ei sumua) – ennen jopa
    120 erillistä spriteä (kutsua). Simulaatio on sama; vain piirto vaihtuu. Normaalissa maailmassa savut alkavat ilmestyä vasta SMK_R0 m
@@ -558,8 +558,8 @@ function smkDraw(){const L=SMK.list;L.length=0;for(const pool of [MIST,STEAM])fo
   if(!L.length){SMK.m.visible=false;SMK.g.instanceCount=0;return;}
   let cx=0,cy=0,cz=0;for(const s of L){const p=s.m.position;cx+=p.x;cy+=p.y;cz+=p.z;s._d=_smV.copy(p).applyMatrix4(camera.matrixWorldInverse).z;}cx/=L.length;cy/=L.length;cz/=L.length;
   L.sort((a,b)=>a._d-b._d);   /* kaukaa lähelle (näkymän z negatiivinen) */
-  const P3=SMK.ip.array,S1=SMK.is.array,A1=SMK.ia.array,C3=SMK.ic.array;
-  L.forEach((s,i)=>{const p=s.m.position,c=s.m.material.color;P3[i*3]=p.x-cx;P3[i*3+1]=p.y-cy;P3[i*3+2]=p.z-cz;S1[i]=s.m.scale.x;A1[i]=s.m.material.opacity;C3[i*3]=c.r;C3[i*3+1]=c.g;C3[i*3+2]=c.b;});
+  const P3=SMK.ip.array,S1=SMK.is.array,A1=SMK.ia.array,C3=SMK.ic.array,mk=typeof bossFogCut==='function'?1-bossFogCut():1;
+  L.forEach((s,i)=>{const p=s.m.position,c=s.m.material.color;P3[i*3]=p.x-cx;P3[i*3+1]=p.y-cy;P3[i*3+2]=p.z-cz;S1[i]=s.m.scale.x;A1[i]=s.m.material.opacity*(s.mist?mk:1);C3[i*3]=c.r;C3[i*3+1]=c.g;C3[i*3+2]=c.b;});
   for(const a of [SMK.ip,SMK.is,SMK.ia,SMK.ic])a.needsUpdate=true;SMK.g.instanceCount=L.length;SMK.m.position.set(cx,cy,cz);SMK.m.updateMatrixWorld();SMK.m.visible=true;}
 // Ulkona höyryävät paikat: kummun portti, arkkukivet ja portaalien juuret
 for(const k in LOC){const L=LOC[k];if(L.kind==='rock')VENTS.push({x:L.x+1.5,y:terrainH(L.x,L.z)+.1,z:L.z+2.5,col:0xdfe8ea,rate:1.2,acc:0});if(L.kind==='portal'){const y=terrainH(L.x,L.z);for(const s of [-1,1])VENTS.push({x:L.x+(L.ax==='x'?s*4.4:.6),y:y+.1,z:L.z+(L.ax==='x'?.6:s*4.4),col:0xdfe8ea,rate:1.4,acc:0});}}

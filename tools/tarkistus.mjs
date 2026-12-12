@@ -739,6 +739,55 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         return pay[0]===pay[1]&&pay[0].split('/')[0]===pay[0].split('/')[1]||'hinnat '+pay.join(' vs ');}
       finally{window.lookedPiece=ol;removePiece(pc);for(let i=0;i<inv.length;i++)inv[i]=sv[i];updateGear();state=st;locked=lk;window.__ldBusy=bz;}})()===true);
     // v4.00 käyttäjä: pelin läpäisyn jälkeen (tai DEV) Äänet ja musiikki › Musiikit: kaikki kappaleet, toisto, ±20 s, yksi kerrallaan, loppuessa normaali toisto jatkuu
+    ck('v4.21 valopylväät puuston tiheimpiin kohtiin kaikissa metsäbiomeissa, Aarnimetsässä läpikuultavat',(()=>{const M=frMap();if(M.size<FR_MIN_G)return 'lehtoja '+M.size;const bs=new Set();
+      for(const [,c] of M){if(!FR_BIO[c.b])return 'biomi '+c.b;if(!(c.d>=FR_MIN_T))return 'tiheys '+c.d;bs.add(c.b);}if(bs.size<2)return 'vain yksi biomi '+[...bs];
+      if(typeof frDens!=='function')return 'frDens';return true;})()===true);
+    ck('v4.20 metsän valopylväät (koivulehto, aurinko 45° ± 20°, tyyni, High+ ja asetus)',(()=>{if(typeof fraysTick!=='function'||typeof FR!=='object')return 'fraysTick';
+      if(!/fraysTick\(dt,sd\)/.test(String(updateEnvironment)))return 'updateEnvironment-kutsu';if(SET_DEF.forestRays!==false)return 'oletus';
+      for(let i=0;i<PRESETS.length;i++)if(PRESETS[i].forestRays!==(i>=5))return 'esiasetus '+i;if(!SET_PAGES.gfx.includes('forestRays')||!PFK.forestRays)return 'asetusrivi';
+      for(const t of ['koivu','kuusi','manty','aarnipuu'])if(!FR_TREE[t]||FR_TREE[t].length!==FR_B)return 'FR_TREE '+t;if(!(FR_BIO.aarni<1&&FR_BIO.forest===1&&FR_BIO.koivu===1&&FR_BIO.kangas===1))return 'FR_BIO';if(!/uFog/.test(FR.mesh?FR.mesh.material.vertexShader:'uFog'))return 'sumu';if(frMap().size<FR_MIN_G)return 'lehtoja '+frMap().size;
+      const so=SET.forestRays,wc=weather.cur;SET.forestRays=true;fraysTick(0,new THREE.Vector3(1,1,0));const ka=FR.U&&frCond;
+      const el=e=>{FR.U.uSun.value.set(Math.cos(e*Math.PI/180),Math.sin(e*Math.PI/180),0);return frCond();};const dn=FR.day,dN=FR.dayN;FR.dayN=typeof dayN==='number'?dayN:0;FR.day=true;weather.cur='selkea';
+      const w=windState(),ws=w.spd;w.spd=1;const c45=el(45),c24=el(24),c66=el(66),c35=el(35);weather.cur='sade';const cR=el(45);w.spd=8;weather.cur='selkea';const cW=el(45);
+      w.spd=ws;weather.cur=wc;FR.day=dn;FR.dayN=dN;SET.forestRays=so;fraysTick(0,new THREE.Vector3(0,1,0));
+      if(!ka)return 'FR.U';if(!(c24===0&&c66===0&&cR===0&&cW===0))return 'ehdot '+[c24,c66,cR,cW];if(typeof deckRnd==='number'&&deckRnd<.01&&!(c45>c35&&c35>0))return 'kulma '+c45+'/'+c35;
+      if(FR.mesh&&FR.mesh.castShadow)return 'varjo';return true;})()===true);
+    ck('v4.19 musiikki tauolla veden alla, valas useammin ja uusi yritys',(()=>{const M=window.__mus;if(!M||typeof M.uw!=='function')return '__mus.uw';if(typeof musUwTick!=='function')return 'musUwTick';
+      const mt=String(musicTick);if(!/musUwTick\(dt\)/.test(mt)||!/M\.uw\(uw\)/.test(mt))return 'musicTick uw';
+      const o=musUwOn,ot=musUwT;musUwOn=false;musUwT=0;const cu=CAM_UW;CAM_UW=1;const a=musUwTick(.1);CAM_UW=0;const b=musUwTick(.5),c2=musUwTick(.6);CAM_UW=cu;musUwOn=o;musUwT=ot;if(!a||!b||c2)return 'hystereesi '+a+b+c2;
+      if(!(WHALE_MAX<=45&&WHALE_P>=.8&&WHALE_RETRY>0))return 'valas';if(!/WHALE_RETRY/.test(String(whaleTick)))return 'valas uusi yritys';return true;})()===true);
+    ck('v4.18 tömistys ilmassa −50 %, ulottuvuuksien suorituskyky (aurinko, olennot, pilvet, rakenteet), pomotaistelun pimeneminen',(()=>{const og=P.onGround;P.onGround=false;const a=stompDmg(10);P.onGround=true;const g=stompDmg(10);P.onGround=og;if(a!==5||g!==10)return 'stompDmg '+a+'/'+g;
+      if(!/stompDmg\(d\.dmg\*1\.2\)/.test(realmBossAI.toString())||!/stompDmg\(d\.dmg\*1\.1\)/.test(realmBossAI.toString()))return 'ulottuvuuspomon isku ilman stompDmg';
+      const d0=P.inDun;P.inDun=true;sunShadowGate();const sa=sun.shadow.autoUpdate;P.inDun=d0;sunShadowGate();if(sa)return 'auringon varjo päivittyy ulottuvuudessa';
+      if(!/m\.dun&&P\.inDun&&d\.ai!=='rboss'/.test(updateMobs.toString()))return 'ulottuvuuden olentojen sumurajaus puuttuu';if(!/DUN_ST_PAD/.test(cullStatics.toString()))return 'luolaston rakenteiden etäisyysraja puuttuu';
+      if(!/for\(const c of CLOUDS\)if\(c\.visible\)c\.visible=false/.test(updateEnvironment.toString()))return 'pilvet ulottuvuudessa';
+      const el=document.getElementById('bossDark');if(!el||el.closest('#hud'))return '#bossDark puuttuu tai #hudin sisällä';if(typeof batmApply!=='function'||!/batmApply\(\)/.test(updateEnvironment.toString()))return 'pimeneminen puuttuu';
+      const h0=hemi.intensity,dk=BATM.dk;BATM.dk=.5;batmApply();const h1=hemi.intensity;BATM.dk=dk;hemi.intensity=h0;if(Math.abs(h1-h0*.5)>1e-6)return 'batmApply ei himmennä';if(batmFlick(0)!==1&&BATM.k===0)return 'lepatus ilman taistelua';return true;})()===true);
+    ck('v4.17 pomomusiikki 3 s ennen nousun loppua, musiikkilista loppuu pelissä, pomoalueen usva −20/−30 %, tömistyksen säde −20 % = alueen koko',(()=>{if(typeof bossMusOn!=='function')return 'bossMusOn puuttuu';if(bossMusOn({state:'rise',t:BOSS_RISE-BOSS_MU_EARLY-.5})||!bossMusOn({state:'rise',t:BOSS_RISE-BOSS_MU_EARLY+.1}))return 'pomomusiikin ajoitus';
+      if(!/bossMusOn\(BB\.m\)/.test(musicCtx.toString()))return 'musicCtx ei käytä bossMusOn';if(!/jbGameStop\(M\)/.test(musicTick.toString()))return 'musiikkilista ei pysähdy pelissä';if(!/js\.wait\)\)J\.stop\(\)/.test(window.__ldShow.toString()))return 'latausruutu ei pysäytä musiikkilistaa';
+      const u0=BFOG.ultra,k0=BFOG.k;BFOG.k=1;BFOG.ultra=false;const a=bossFogCut();BFOG.ultra=true;const b=bossFogCut();BFOG.ultra=u0;BFOG.k=k0;if(Math.abs(a-.3)>1e-9||Math.abs(b-.2)>1e-9)return 'usvan osuus '+a+'/'+b;
+      if(Math.abs(SLAM_R-5.6)>1e-9||Math.abs(NOVA_R-8.8)>1e-9)return 'tömistyksen säde';const n=fx.length;slamZone(0,-500,0,SLAM_R);const z=fx[fx.length-1];z.t=1;z.update(z,0);const ok=Math.abs(z.obj.children[0].scale.x-SLAM_R)<1e-6&&Math.abs(z.obj.children[1].scale.x-SLAM_R)<1e-6;scene.remove(z.obj);fx.splice(fx.indexOf(z),1);if(!ok)return 'alueen koko ≠ säde';
+      if(!/SLAM_R\*SLAM_R/.test(realmBossAI.toString()))return 'ulottuvuuspomon isku ei käytä SLAM_R';return true;})()===true);
+    ck('v4.16 kuollessa äänet ja musiikki häipyvät heti, ei uusia ennen heräämistä',(()=>{if(typeof deadHush!=='function')return 'deadHush puuttuu';const d0=P.dead,s0=state;P.dead=true;const h=deadHush(),c=creSnd({type:'susi',pos:P.pos},'idle'),m=mSnd('ilmoitus','tieto',{cat:'notif'});P.dead=d0;if(!h)return 'deadHush ei kuollessa';if(c||m)return 'uusi ääni kuollessa';if(deadHush())return 'deadHush elossa';
+      if(!/state==='dead'\|\|deadHush\(\)/.test(gameSndTick.toString()))return 'gameSndTick ei reagoi P.deadiin';if(!/P\.dead&&[^;]*M\.set\(null,DEAD_MU_FADE\)/.test(musicTick.toString()))return 'musiikki ei häivy kuollessa';if(!/over:1/.test(plBody.toString()))return 'kuolinhuuto ei ohita häivytystä';return true;})()===true);
+    ck('v4.15 pahuuden aalto ilman vihreää välähdystä, ruoho harmaantuu aallon mukana; Hautakummusta ulos portaalle',(()=>{const L=LOC.barrow,S=safeSpot(L.x+BARROW_EXIT_DX,L.z),p={x:S.x,z:S.z};collideXZ(p,.38,1.8,S.y);if(Math.hypot(p.x-S.x,p.z-S.z)>1e-3)return 'uloskäynti kiven sisällä';if(S.y-terrainH(S.x,S.z)<.3)return 'ei portaan päällä';
+      if(!/safeSpot\(/.test(exitDungeon.toString())||!/safeSpot\(/.test(exitRealm.toString()))return 'uloskäynti ilman safeSpot';for(const id of REALM_IDS){const F=portalFront(id),T=safeSpot(F.x,F.z),r={x:T.x,z:T.z};collideXZ(r,.38,1.8,T.y);if(Math.hypot(r.x-T.x,r.z-T.z)>1e-3)return 'portaalin eteen kiven sisään '+id;}
+      const sv=[flags.moorHeal,CYC_W.on,CYC_W.t,END.healK];try{flags.moorHeal=1;endTick(1/30);flags.moorHeal=0;CYC_W.on=true;CYC_W.t=0;let fl=0,off=0;for(let i=0;i<30*24;i++){endTick(1/30);if(HEAL_U.uHeal.value>0&&HEAL_U.uGreyR.value<-1e3)fl++;if(CYC_W.on&&!GRASS_CYC.uGW.value)off++;}
+        if(fl)return 'vihreä välähdys '+fl+' ruutua';if(off)return 'ruoho ei harmaannu aallon aikana';for(let i=0;i<300&&GRASS_CYC.uGW.value;i++){updateGrass();endTick(1/30);}if(GRASS_CYC.uGW.value||HEAL_U.uGreyR.value>-1e3)return 'aallon jälkeen ei palaa';
+        const sh={uniforms:{},vertexShader:THREE.ShaderLib.lambert.vertexShader,fragmentShader:THREE.ShaderLib.lambert.fragmentShader};grassCompile(sh);if(!/uGW/.test(sh.fragmentShader)||!/vGP=instanceMatrix/.test(sh.vertexShader)||sh.uniforms.uGW!==GRASS_CYC.uGW)return 'ruohon varjostin';}
+      finally{flags.moorHeal=sv[0];CYC_W.on=sv[1];CYC_W.t=sv[2];endTick(1/30);}return true;})()===true);
+    ck('v4.14 esineet eivät mene seinän läpi (pudotus, poiminta, E-käyttö)',(()=>{const x0=P.pos.x+60,z0=P.pos.z+60,y0=terrainH(x0,z0),sp={x:P.pos.x,y:P.pos.y,z:P.pos.z},sy=camYaw,made=[],nd=drops.length;
+      const run=t=>{for(let i=0;i<t*30;i++)updateDrops(1/30);};try{
+      const W=addPiece('seina',x0,y0,z0,0);made.push(W);const zf=Math.max(...W.cols.map(c=>c.maxZ));P.pos.set(x0,terrainH(x0,z0+1),z0+1);camYaw=0;   /* kasvot −z: seinää päin */
+      playerDrop('puu',1,1);const d=drops[drops.length-1];run(3);if(d.mesh.position.z<zf)return 'pudotus meni seinän läpi z='+d.mesh.position.z.toFixed(2);
+      P.pos.set(x0,terrainH(x0,z0+.5),z0+.5);playerDrop('kivi',1,1);const d2=drops[drops.length-1];run(3);if(d2.mesh.position.z<zf)return 'seinän vierestä läpi';
+      for(const q of [d,d2])removeDrop(q);
+      const zb=Math.min(...W.cols.map(c=>c.minZ)),dd=spawnDrop('hiili',1,x0,y0+.3,zb-.45);run(1.5);P.pos.set(x0,terrainH(x0,zf+.55),zf+.55);const h0=invCount('hiili');run(.5);if(invCount('hiili')!==h0||!drops.includes(dd))return 'poimittiin seinän läpi';
+      const C=addPiece('arkku',x0,y0,zb-.6,0);made.push(C);if(reachClear(x0,P.pos.y+1.4,zf+.55,C.x,C.y+.7,C.z,C))return 'arkku seinän läpi';
+      if(!reachClear(x0,y0+1.4,zb-1.6,C.x,C.y+.7,C.z,C))return 'arkku samalta puolelta estetty';
+      removePiece(W);made.splice(made.indexOf(W),1);P.pos.set(x0,terrainH(x0,zb-.45),zb-.1);run(1);if(drops.includes(dd))return 'ilman seinää ei poimittu';
+      if(!/reachClear\(/.test(findInteract.toString()))return 'findInteract ilman reachClear';return true;}
+      finally{for(const q of made)if(pieces.includes(q))removePiece(q);while(drops.length>nd)removeDrop(drops[drops.length-1]);P.pos.set(sp.x,sp.y,sp.z);camYaw=sy;}})()===true);
     ck('v4.13 äänilähteen puskuri vain kerran (iOS Buffer-virhe) + DEV-ilmaiset parannukset',(()=>{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(OC){const a=new OC(1,4410,44100),B=a.createBuffer(1,44100,44100);try{const s1=a.createBufferSource();s1.buffer=B;loopSrc(s1,B,LOOP_X_TG);const s2=a.createBufferSource();loopSrc(s2,B,LOOP_X_TG);if(!s2.buffer||!s2.loop)return 'loopSrc ei aseta puskuria';}catch(e){return 'loopSrc heittää: '+e.message;}}
       if(/\(\);src\.buffer=B;src\.playbackRate\.value=rate;if\(o\.loop\)loopSrc/.test(tgPlay.toString()))return 'tgPlay asettaa puskurin kahdesti';if(/\(\);src\.buffer=CRE\.buf\[name\];src\.playbackRate/.test(mSnd.toString()))return 'mSnd asettaa puskurin kahdesti';
       if(!/payReq\(up\.req\)/.test(renderInv.toString())||/invRemove\(id,n\);s\.q=q\+1/.test(renderInv.toString()))return 'parannus ohittaa payReq:n';
@@ -899,7 +948,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('jatko',C.WIN_SIL===20&&C.EV_OUT<=1&&/MU\.svP=muSave\(\)/.test(B)&&/MU\.svE=muSave\(\)/.test(B)&&/muResume\(P,MUC\.PAUSE_OUT/.test(B)&&/el\.currentTime=ft/.test(B));
     ck('ei kammoa voiton jälkeen',/winAt/.test(B)&&(()=>{const w=M._mu.winAt;M._mu.winAt=Date.now();const ok=!window.__musPool('d:routaluola').some(x=>/kammo_rauha/.test(x[0]));M._mu.winAt=w;return ok;})());
     ck('pomomusiikki looppaa samana',/MU\.force=key/.test(B)&&C.BOSS_GAP<1);
-    ck('pomo herätyksen jälkeen',/state!=='rise'/.test(musicCtx.toString()));
+    ck('pomo herätyksen jälkeen (v4.17: musiikki 3 s ennen nousun loppua)',/bossMusOn\(BB\.m\)/.test(musicCtx.toString())&&typeof bossMusOn==='function'&&!bossMusOn({state:'rise',t:0}));
     ck('kammo_rauha',Object.entries(MUS_DUN).every(([k,v])=>k==='routaluola'?v.kammo_rauha<1:!v.kammo_rauha)&&Object.values(MUS_BIO).every(v=>!v.kammo_rauha));
     ck('intro-tausta',typeof mbgFirstPick==='function'&&MBG_FIRST_SCENES.every(n=>MBG_SCENES.some(S=>S.n===n)));
     return e.length?'puuttuu: '+e.join(', '):true;});
