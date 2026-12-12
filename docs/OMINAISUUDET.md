@@ -905,7 +905,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Auringossa palavan olennon terveyspalkki hupenee nyt tasaisesti nollaan noin 5 sekunnissa (ennen palkki pysyi täynnä ja olento kuoli yhtäkkiä).
 - Puhelimella: pidä sormea rakennusvalikon kortilla, niin osan 3D-esikatselu ja tiedot avautuvat kortin viereen. Irrotus ei valitse osaa, ja ikkuna häipyy hetken päästä. Lyhyt napautus valitsee osan kuten ennen. Valikossa on tästä lyhyt ohje (vain puhelimella).
 - Metsän valopylväät näkyvät aamupäivällä noin klo 7–10 ja iltapäivällä noin klo 14–17 (kirkkaimmillaan noin klo 8 ja 16), eivät keskipäivällä. Ne syntyvät noin puolena päivistä kirkkaalla säällä, tavallisesti tiheisiin metsiin mutta joskus muuallekin, missä on puita. Säteet näkyvät vain maan tasolta, eikä niitä piirretä, kun selkä on niitä kohti. Kauempana olevat häivytetään esiin, kun ne tulevat näkyviin.
-- Niityn ja koivikon maa ja heinä ovat hieman tummemman vihreitä (noin 7 %): kartan vaaleimmat vihreät alueet eivät enää näytä niin kirkkailta.
+- Niityn ja koivikon maa ja heinä ovat tummemman vihreitä (noin 13 %): kartan vaaleimmat vihreät alueet eivät enää näytä niin kirkkailta.
 - Lopputekstien kaikki tekstit ovat 10 % suurempia.
 - Repun ja muiden valikkojen osoitin liikkuu sulavammin raskaalla koneella. Valikkojen tekstit ja olentojen palkit päivittyvät vain muuttuessaan, mikä vähentää kuormaa.
 
