@@ -42,6 +42,14 @@ Avaa **[ericstudios.github.io/hiidenmaa](https://ericstudios.github.io/hiidenmaa
 Ei latauksia eikä rekisteröitymistä, ja peli tallentuu automaattisesti.
 Toimii ajantasaisella selaimella tietokoneella ja puhelimella.
 
+## Palaute ja keskustelu
+
+- 🐞 **[Ilmoita ongelmasta](https://github.com/EricStudios/hiidenmaa/issues/new/choose)** – jokin ei toimi niin kuin pitäisi.
+- 💡 **[Kerro toiveesi](https://github.com/EricStudios/hiidenmaa/issues/new/choose)** – idea, jonka haluaisit nähdä pelissä.
+- 💬 **[Keskustelu](https://github.com/EricStudios/hiidenmaa/discussions)** – kysy neuvoa ja juttele muiden pelaajien kanssa.
+
+<sub>Tarvitset ilmaisen GitHub-tunnuksen. Kirjoitukset näkyvät kaikille, joten älä jaa henkilötietoja.</sub>
+
 ---
 
 <p align="center">
