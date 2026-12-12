@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.04, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.05, 12.12.2026)
+
+- **Versio 4.05 – puhelimen tärinä pelin tapahtumista** (käyttäjä 12.12.: "ottaa napeista pois tärähdyksen … kun lyö … osuu johonkin tai hakkaa tai purkaa kevyt tärinä … isompi kun puu kaatuu tai salama ääni (vain pelissä) ja jos boss lyö maahan. Mutta pieniä tärähdyksiä nekin … voi ottaa tärinän pois ääniasetuksista").
+  1. **Napit eivät enää tärise:** `mobBuzz` tyhjä (kutsut jäävät), asetus `mobVib` poistettu.
+  2. **`rumble(laji,k)`** (mobile.js): vain `MOB.on` + `navigator.vibrate` (Android) + `SET.vibGame` + pelin aikana, ei kuolleena. Kuviot `RUMBLE` (ms): hit 16, work 11, tree [30,40,18], thunder [38,50,22], slam [34,42,20]; voimakkuus k skaalaa tärähdyksiä 55…100 %, k < .45 isoista vain yksi lyhyt, k < `RUMBLE_MIN` .15 ei mitään. Kevyiden väli `RUMBLE_GAP` 80 ms, isojen `RUMBLE_BIG_GAP` 260 ms, kevyt ei katkaise käynnissä olevaa isoa. Etäisyys `rumbleK(x,z,r0,r1)`.
+  3. **Koukut:** lyönnin osuma olentoon (kerran lyönnissä, `doMeleeHit`), pelaajan nuoli osuu (`updateProjs`, k .8), hakkuu, louhinta, Kalmanpesä, leirin halkopino, purku (`removeLooked`) = kevyet; kaatuva puu iskeytyy maahan (`fallTree`, etäisyys puun keskikohtaan, ei luolassa), salaman ääni (`ambTick`, `AMB.thV` → k .2…1, ei luolassa), pomon maahaniskut (vartijan piikkilinja ja murskaus, ulottuvuuspomon tulilinja/murskaus/nova, pomon herätyksen paineaalto; k `rumbleK` 6…30 m).
+  4. **Asetukset:** Äänet ja musiikki › Tärinä (vain puhelimella, jossa tärinä toimii): Tärinä pelissä (`vibGame`) + Tärinä osumista (`mobHitVib`, siirretty Ohjaus-sivulta).
+  5. Testattu (Android-emulointi, vibrate-tallennin): napit 0, kuviot oikein, väli, asetus pois, tauko, tietokone ei tärise. Tarkistusrivi 'v4.05 tärinä pelin tapahtumista…'.
 
 - **Versio 4.04 – äänisäätimet** (käyttäjä 12.12.: "Pelaajan hengästymisääni −20 % … ääniasetuksiin mittari pelaajan suun äänille … ja eläinten äänille oma mittari (eläimet ja oliot kaikki, ei pelaaja)").
   1. **Hengästys −20 %:** `HENG_V` .64 → .512 (audio.js).
@@ -750,6 +757,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.05 (käyttäjä 12.12.: tärinä)
+- mobile.js `mobBuzz` tyhjä, `rumble`/`rumbleOk`/`rumbleK`/`RUMBLE*`; koukut actions.js, state.js, building.js, audio.js, ai.js, dungeons.js, effects.js; settings.js `vibGame` + tärinärivit Ääni-sivulle, `mobVib` pois; tarkistusrivi + v3.50-rivi päivitetty.
 
 ### v4.04 (käyttäjä 12.12.: äänisäätimet)
 - audio.js `HENG_V` .512, `plMouth`/`PL_MOUTH_G`/`PL_MOUTH_KEHO`, `PLV.gainV`, `plVolApply`, `VOL_*.voice`, valas `cat:'cre'` + `WHALE_CRE_K`; settings.js `voiceVol` (SET_DEF, SET_PAGES.snd, rivi, sidonta), Olennot → Eläimet ja olennot; tarkistusrivi.

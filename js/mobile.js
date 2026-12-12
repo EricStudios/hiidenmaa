@@ -65,7 +65,20 @@ function mobKey(code,shift){const o={code,key:'',bubbles:true,cancelable:true,sh
 function mobAudio(){try{if(typeof audio==='function')audio();if(typeof actx!=='undefined'&&actx&&actx.state!=='running')actx.resume();}catch(e){}}
 /* v3.50 tärinä: vain navigator.vibrate (Android). v3.51: iPhonen kytkinhaptiikka poistettu (ei toiminut käyttäjän iPhonessa, käyttäjä: "en tarvi") → iPhonella ei tärinää eikä tärinäasetuksia. */
 function mobVibe(ms,n){try{if(navigator.vibrate)navigator.vibrate(n>1?[ms,60,ms]:ms);}catch(e){}}
-function mobBuzz(ms){if(SET.mobVib===false)return;mobVibe(ms||8,1);}   // pieni tärähdys napin painalluksesta
+function mobBuzz(){}   // v4.05 (käyttäjä 12.12.): napit eivät enää tärise – tärinä vain pelin tapahtumista (rumble)
+/* v4.05 pelin tapahtumien tärinä (asetus vibGame, sivu Äänet ja musiikki): vain puhelimella pelin aikana. Kevyet = lyönnin/nuolen osuma, hakkuu, louhinta, purku;
+   isommat (silti lyhyet) = kaatuva puu, salama, pomon maahanisku. k = voimakkuus 0…1 (etäisyys), alle RUMBLE_MIN ei tärise. */
+const RUMBLE={hit:[16],work:[11],tree:[30,40,18],thunder:[38,50,22],slam:[34,42,20]};
+const RUMBLE_LIGHT=new Set(['hit','work']),RUMBLE_GAP=80,RUMBLE_BIG_GAP=260,RUMBLE_MIN=.15;
+function rumbleOk(){return typeof MOB!=='undefined'&&MOB.on&&!!navigator.vibrate&&SET.vibGame!==false&&state==='play'&&!P.dead;}
+function rumble(kind,k){try{if(!rumbleOk())return false;const pat=RUMBLE[kind];if(!pat)return false;k=k==null?1:clamp(k,0,1);if(k<RUMBLE_MIN)return false;
+  const n=performance.now(),lt=RUMBLE_LIGHT.has(kind);if(n-(MOB.rbT||0)<(lt?RUMBLE_GAP:0)||(!lt&&n-(MOB.rbBigT||0)<RUMBLE_BIG_GAP))return false;
+  if(lt&&n<(MOB.rbBusy||0))return false;   // kevyt ei katkaise käynnissä olevaa isompaa kuviota
+  const kk=.55+.45*k,out=pat.map((v,i)=>i%2?v:Math.max(8,Math.round(v*kk)));
+  if(!lt&&k<.45){out.length=1;}   // kaukainen = yksi lyhyt tömähdys
+  MOB.rbT=n;if(!lt){MOB.rbBigT=n;MOB.rbBusy=n+out.reduce((a,b)=>a+b,0);}MOB.rbLast=kind+':'+out.join(',');navigator.vibrate(out.length>1?out:out[0]);return true;}catch(e){return false;}}
+/* etäisyydestä voimakkuus: 1 lähellä (≤ r0), 0 kauempana kuin r1 */
+function rumbleK(x,z,r0,r1){const d=Math.hypot(x-P.pos.x,z-P.pos.z);return d<=r0?1:d>=r1?0:1-(d-r0)/(r1-r0);}
 /* osumatärinä (asetus mobHitVib): terveyden pudotus kerätään lyhyeltä ajalta (myrkky, palaminen ym. eivät tärise jatkuvasti), iso osuma = kaksi tärähdystä */
 function mobHitTick(){if(!MOB.on||SET.mobHitVib===false||state!=='play'||P.dead){MOB.hp0=P.hp;MOB.hAcc=0;return;}const n=performance.now();
   if(MOB.hp0!=null&&P.hp<MOB.hp0){if(n-(MOB.hAccT||0)>700)MOB.hAcc=0;MOB.hAcc=(MOB.hAcc||0)+(MOB.hp0-P.hp);MOB.hAccT=n;}

@@ -900,6 +900,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.05 – puhelimen tärinä
+- Napit eivät tärise. Puhelin (Android) tärähtää kevyesti, kun lyönti tai nuoli osuu olentoon, kun hakkaat puuta, louhit kiveä tai purat rakennusta; hieman isommin (silti lyhyesti) kun puu kaatuu maahan lähellä, salama jyrähtää tai pomo iskee maahan. Kauempana tärähdys on heikompi tai sitä ei ole.
+- Tärinä vain pelin aikana (ei valikoissa, tauolla tai kuolleena). Asetukset › Äänet ja musiikki › Tärinä: **Tärinä pelissä** ja **Tärinä osumista** (vahinko). iPhonessa ei tärinää.
+
 ## v4.04 – äänisäätimet
 - Asetukset › Äänet ja musiikki: uusi **Pelaajan suun äänet** (kipu, hengästys, huokaukset, hytinä, pahoinvointi, ihmettely, kiroilu). **Pelaaja** = askeleet, vesi, lyönnit, rakentaminen, reppu, kalastus, sydän ja vatsa. **Eläimet ja olennot** = kaikki eläimet, hirviöt, pomot ja valas (ei pelaajaa).
 - Hengästys 20 % hiljaisempi.

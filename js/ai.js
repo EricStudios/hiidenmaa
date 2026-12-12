@@ -491,7 +491,7 @@ function spikeLine(m){if(!VT_SPK_GEO){VT_SPK_GEO=new THREE.ConeGeometry(.5,2.1,6
     fx.push({obj:s,t:0,update:f=>{const t=f.t-t0;if(t<0)return false;if(!s.visible){s.visible=true;burst(x,y+.2,z,0x5d5a54,4,4);
         if(!st.hit&&!P.dead&&dist2(x,z,P.pos.x,P.pos.z)<1.15*1.15&&P.pos.y-y<1.6){st.hit=true;const h0=P.hp,hk=HURT_K;HURT_K=1.2;hurtPlayer(VT.spike,x-sx,z-sz);HURT_K=hk;P.vy=Math.max(P.vy,6);if(P.hp<h0||P.dead)tgHit('murskaus',P.pos.x,P.pos.y+1.1,P.pos.z);}}
       const up=Math.min(1,t/.12),down=t>1.3?Math.min(1,(t-1.3)/.4):0;s.position.y=y-2.2+3.1*up*(1-down);return t>=1.75;}});}
-  sfx('slam');shake(.4);}
+  sfx('slam');shake(.4);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));}   // v4.05 pomon maahanisku tärähtää (puhelin)
 function bossAI(m,dt,dx,dz,dist){
   const L=LOC.circle;if(m.chPose&&!(m.act&&m.act.k==='charge'))bossChargeReset(m);
   if(m.state==='intro'){m.t+=dt;m.yaw=Math.atan2(dx,dz);m.f.g.position.copy(m.pos);m.f.g.rotation.y=m.yaw;m.f.armL.rotation.x=m.f.armR.rotation.x=-2.8*Math.min(1,m.t);if(m.t>2.2){m.state='chase';sfx('roar');shake(.5);}return;}
@@ -503,7 +503,7 @@ function bossAI(m,dt,dx,dz,dist){
   // (0,8 → 1,12 s ja 1,1 → 1,54 s), iskujen väli +20 %, ryntäys puolet harvemmin (25 %, vähintään 8 s välein).
   if(m.act){m.act.t+=dt/BOSS_SLOW;const a=m.act;const f=m.f;
     if(a.k==='swipe'){f.armR.rotation.x=a.t<1.12?-2.6*a.t/1.12:lerp(-2.6,-.2,Math.min(1,(a.t-1.12)/.2));if(a.t>=1.12&&!a.hit){a.hit=1;if(!tgSnd(m,'huitaisu'))sfx('swing');if(dist<4.8+.4){const fc=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1);if(fc>.1)mobHurtP(m,VT.swipe,m.pos.x,m.pos.z);}}if(a.t>1.75)m.act=null;}
-    else if(a.k==='slam'){slamArms(f,a.t,1.54);if(a.t>=1.54&&!a.hit){a.hit=1;sfx('slam');shake(.6);const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;shockwave(fx,m.pos.y,fz,7);burst(fx,m.pos.y+.3,fz,0x5d5a54,16,7);if(dist2(fx,fz,P.pos.x,P.pos.z)<7*7&&P.pos.y-m.pos.y<1.5)hurtPlayer(VT.slam,fx,fz);}if(a.t>2.35)m.act=null;}
+    else if(a.k==='slam'){slamArms(f,a.t,1.54);if(a.t>=1.54&&!a.hit){a.hit=1;sfx('slam');shake(.6);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;shockwave(fx,m.pos.y,fz,7);burst(fx,m.pos.y+.3,fz,0x5d5a54,16,7);if(dist2(fx,fz,P.pos.x,P.pos.z)<7*7&&P.pos.y-m.pos.y<1.5)hurtPlayer(VT.slam,fx,fz);}if(a.t>2.35)m.act=null;}
     else if(a.k==='spikes'){slamArms(f,a.t,.9);if(a.t>=.9&&!a.hit){a.hit=1;spikeLine(m);}if(a.t>1.6)m.act=null;}
     else if(a.k==='rain'){f.armL.rotation.x=f.armR.rotation.x=-3*Math.min(1,a.t/.9);if(a.t>=.9&&!a.hit){a.hit=1;sfx('roar',.8,.7);shake(.3);rockRain(m);}if(a.t>1.7)m.act=null;}
     else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),15*spd,dt);if(!a.hit&&dist<2.8){a.hit=1;mobHurtP(m,VT.charge,m.pos.x,m.pos.z);P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}   // v1.90: etukeno + silmät
