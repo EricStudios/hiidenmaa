@@ -777,7 +777,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('v4.21 valopylväät metsäbiomeissa, muualla osassa ruuduista',(()=>{if(typeof frAreaK!=='function')return 'frAreaK';
       if(!(FR_BIO.aarni>0&&frBioK('sea')===0&&frBioK('moor')===0))return 'kertoimet';let f=null;for(const n of nodes)if(n.alive&&!n.isLog&&FR_TREE[n.type]&&FR_BIO[biomeHere(n.x,n.z)]){f=n;break;}
       if(f&&!(frAreaK(f.x,f.z)>0))return 'metsäbiomi '+biomeHere(f.x,f.z);return true;})()===true);
-    ck('v4.20 metsän valopylväät (v4.27 aurinko 24°–68°, matalalta nopeasti pois, ei kova tuuli, Medium ja yli, asetus)',(()=>{if(typeof fraysTick!=='function'||typeof FR!=='object')return 'fraysTick';
+    ck('v4.20 metsän valopylväät (v4.29 aurinko 17°–68°, 17°–24° tosi haalea, matalalta nopeasti pois, ei kova tuuli, Medium ja yli, asetus)',(()=>{if(typeof fraysTick!=='function'||typeof FR!=='object')return 'fraysTick';
       if(!/fraysTick\(dt,sd\)/.test(String(updateEnvironment)))return 'updateEnvironment-kutsu';if(SET_DEF.forestRays!==true)return 'oletus';
       for(let i=0;i<PRESETS.length;i++)if(PRESETS[i].forestRays!==(i>=3))return 'esiasetus '+i;if(!SET_PAGES.gfx.includes('forestRays')||!PFK.forestRays)return 'asetusrivi';
       for(const t of ['koivu','kuusi','manty','aarnipuu'])if(!FR_TREE[t]||FR_TREE[t].length!==FR_B)return 'FR_TREE '+t;
@@ -785,7 +785,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const el=e=>{FR.U.uSun.value.set(Math.cos(e*Math.PI/180),Math.sin(e*Math.PI/180),0);return frCond();};const dn=FR.day,dN=FR.dayN;FR.dayN=typeof dayN==='number'?dayN:0;FR.day=true;weather.cur='selkea';
       const w=windState(),ws=w.spd;w.spd=1;const c42=el(42),c10=el(10),c75=el(75),c30=el(30),c20=el(20);weather.cur='sade';const cR=el(45);w.spd=9;weather.cur='selkea';const cW=el(45);
       w.spd=ws;weather.cur=wc;FR.day=dn;FR.dayN=dN;SET.forestRays=so;fraysTick(0,new THREE.Vector3(0,1,0));
-      if(!ka)return 'FR.U';if(!(c10===0&&c20===0&&c75===0&&cR===0&&cW===0))return 'ehdot '+[c10,c20,c75,cR,cW];if(typeof deckRnd==='number'&&deckRnd<.01&&!(c42>c30&&c30>0))return 'kulma '+c42+'/'+c30;
+      if(!ka)return 'FR.U';if(!(c10===0&&c75===0&&cR===0&&cW===0))return 'ehdot '+[c10,c20,c75,cR,cW];if(!(c20>0&&c20<.05*c42))return 'esijakso (v4.29: 20° tosi haalea) '+c20;if(typeof deckRnd==='number'&&deckRnd<.01&&!(c42>c30&&c30>0))return 'kulma '+c42+'/'+c30;
       if(FR.mesh&&FR.mesh.castShadow)return 'varjo';return true;})()===true);
     ck('v4.25 grafiikan esiasetukset ehjät: samat avaimet, oletus = Medium, kaikki erilaiset, valinta tunnistuu ja valikko näyttää arvot',(()=>{const K0=Object.keys(PRESETS[0]).sort().join();
       for(let i=0;i<PRESETS.length;i++){if(Object.keys(PRESETS[i]).sort().join()!==K0)return 'avaimet '+i;for(let j=i+1;j<PRESETS.length;j++)if(Object.keys(PRESETS[i]).every(k=>String(PRESETS[i][k])===String(PRESETS[j][k])))return 'samat '+i+'/'+j;}
@@ -825,6 +825,13 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       flags.boss=0;MOOR_HEAL=1;curseK=0;if(frStoneK()!==0)r='ennen voittoa';flags.boss=1;MOOR_HEAL=0;if(!r&&frStoneK()!==0)r='harmaa nummi';
       MOOR_HEAL=1;if(!r&&!(frStoneK()>.99))r='ei näy';curseK=1;if(!r&&frStoneK()!==0)r='harmaa kierros';flags.boss=b0;MOOR_HEAL=h0;curseK=c0;
       if(!/frStones\(\)/.test(String(frScan)))return 'haku';return r||true;})()===true);
+    ck('v4.29 valopylväät puoli tuntia aikaisemmin/myöhemmin (17°, klo 6.00/18.00) käyränä hyvin haaleina, säde maahan asti, matalalla maata kohti himmeämpi; lopputeksteissä Lalligaattori',(()=>{
+      const k=frElK;if(k(16.9)!==0||!(k(18.5)>0&&k(18.5)<.01)||!(Math.abs(k(24)-FR_EL_PRE_A)<1e-6)||k(20)>=FR_EL_PRE_A*.43||!(k(30)>FR_EL_PRE_A&&k(30)<1)||k(42)!==1||k(70)!==0)return 'kulmakäyrä';
+      for(let e=17;e<68;e+=.25)if(Math.abs(k(e+.25)-k(e))>.1)return 'hyppy '+e;
+      if(!(FR_LEN_G>=1&&FR_GND_LOW>0&&FR_GND_LOW<1&&FR_GND_HI>0))return 'pituus/maa';if(!FR.mesh){SET.forestRays=true;fraysTick(0,new THREE.Vector3(.6,.6,.3));}
+      const vs=FR.mesh.material.vertexShader,fs=FR.mesh.material.fragmentShader;if(!/vG=t\*L/.test(vs)||!/vLo\*smoothstep/.test(fs))return 'varjostin';
+      const vis=FR.mesh.visible;FR.mesh.visible=true;renderer.compile(scene,camera);const pr=renderer.properties.get(FR.mesh.material).currentProgram;FR.mesh.visible=vis;if(!pr||pr.diagnostics&&!pr.diagnostics.runnable)return 'kääntyy';
+      const h=endRollHtml();if((h.match(/Lalligaattori/g)||[]).length!==1||/Lanterneiro/.test(h))return 'lopputekstit';return true;})()===true);
     ck('v4.25 valopylväät pelaajan ympärillä 30 m, heti monta, erilaisia, sama kulma, DEV-lennossa myös, pimeässä kirkkaampi',(()=>{if(!(FR_RANGE===30&&FR_N>=40&&FR_IN>=1&&FR_SLOT>=2&&FR_A>=.3&&FR_DAY_P>=.8))return 'arvot';
       const vs=FR.mesh?FR.mesh.material.vertexShader:'';if(!/uR\.x,uR\.y/.test(vs)||!/AX=-uSun/.test(vs))return 'varjostin (matka/kulma)';
       if(!/P\.flying/.test(String(fraysTick))||!/FR\.fly/.test(String(frScan)))return 'DEV-lento';

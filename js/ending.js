@@ -250,7 +250,7 @@ const CREDITS=[   // v3.70 käyttäjä: noin 30 % karsittu (toistuvat alatehtäv
   ['Laadunvarmistus',[
     [['Laadunvarmistuksen johtaja',['EricStudios']],['Testauspäällikkö',[EL]],['Apulaistestauspäällikkö',['Madison Quarrystone']]],
     [['Automaattitestaus',['KSPK-Tech','Mikael Tiderunner']],['Regressiotestaus',['Mikael Tiderunner','Freja Myrlykta']],['Seed- ja karttatestaus',['Cody Ravenmarsh']]],
-    [['Laitteistoyhteensopivuus',['Jordyn Smokebrook',CR_N.ian]],['Mobiilitestaus',[CR_N.yun,'João Lanterneiro']],['Pelattavuustestaus',['Elli Kumpurinne','Eemil Padankansi']],
+    [['Laitteistoyhteensopivuus',['Jordyn Smokebrook',CR_N.ian]],['Mobiilitestaus',[CR_N.yun,'Lalligaattori']],['Pelattavuustestaus',['Elli Kumpurinne','Eemil Padankansi']],
       ['Pomotaistelujen testaus',['Björn Isbrygga','Astrid Vargskugga']]],
     [['Pelitestaajat (QA)',['Martta Kuohulahti','Eemil Padankansi','Elli Kumpurinne','Tuulikki Varpusniitty']],['',['Björn Isbrygga','Astrid Vargskugga','Saga Islyckan','Fiona McTinderbox']],
       ['',[CR_N.emily,CR_N.ray,CR_N.lily,CR_N.tom]],['',[CR_N.seo,CR_N.do_,CR_N.haruka,CR_N.vu]],['',[CR_N.laila,CR_N.uljana,'Pedro Fogaréu',EL]]]]],
