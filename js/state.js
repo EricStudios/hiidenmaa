@@ -245,11 +245,14 @@ function beaconAdd(d,col){if(d.beacon)return;const c=new THREE.Color(col??0xffe9
   const add=o=>new THREE.MeshBasicMaterial({color:c,map:beaconTex(),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
   const core=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,H,12,1,true),add(.95)),outer=new THREE.Mesh(new THREE.CylinderGeometry(.3,.22,H,20,1,true),add(.35));core.position.y=outer.position.y=H/2;
   const ring=new THREE.Mesh(new THREE.RingGeometry(.22,.62,36),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));ring.rotation.x=-Math.PI/2;
-  g.add(core,outer,ring);g.renderOrder=5;scene.add(g);d.beacon={g,core,outer,ring,c};}
-function beaconTick(d,dt){const B=d.beacon,m=d.mesh;if(!B)return;B.g.position.set(m.position.x,m.position.y,m.position.z);
+  g.add(core,outer,ring);g.renderOrder=5;scene.add(g);for(const o of [core,outer,ring])o.material.opacity=0;d.beacon={g,core,outer,ring,c,k:0};}
+/* v4.34 käyttäjä ("kirkkaat jutut: kun saa piirtokäskyn, yksinkertainen fade in"): majakka ilmestyy ja palaa ulottuvuudesta häivyttäen
+   (B.k 0 → 1, BEAM_FADE_IN), ei välähdä esiin. Sama häivytys hautakasan majakalla (ai.js, BEAM_FADE_D = matka ennen näkyvyysrajaa). */
+const BEAM_FADE_IN=2.5,BEAM_FADE_D=8;
+function beaconTick(d,dt){const B=d.beacon,m=d.mesh;if(!B)return;B.g.position.set(m.position.x,m.position.y,m.position.z);B.k=lerp(B.k||0,1,kExp(BEAM_FADE_IN,dt));const k=B.k;
   const gy=dropGround(m.position.x,m.position.z,m.position.y);B.ring.position.y=Math.min(0,gy+.04-m.position.y);
-  const p=.8+.2*Math.sin(d.t*3.4);B.core.material.opacity=.95*p;B.outer.material.opacity=.32*p;B.ring.material.opacity=.55*p;B.ring.scale.setScalar(.9+.25*Math.sin(d.t*2.2));
-  if(Math.random()<dt*4&&typeof burst==='function')burst(m.position.x+(Math.random()-.5)*.3,m.position.y+Math.random()*1.5,m.position.z+(Math.random()-.5)*.3,B.c.getHex(),1,.8);}
+  const p=(.8+.2*Math.sin(d.t*3.4))*k;B.core.material.opacity=.95*p;B.outer.material.opacity=.32*p;B.ring.material.opacity=.55*p;B.ring.scale.setScalar(.9+.25*Math.sin(d.t*2.2));
+  if(Math.random()<dt*4*k&&typeof burst==='function')burst(m.position.x+(Math.random()-.5)*.3,m.position.y+Math.random()*1.5,m.position.z+(Math.random()-.5)*.3,B.c.getHex(),1,.8);}
 function removeDrop(d){scene.remove(d.mesh);if(d.beacon){scene.remove(d.beacon.g);d.beacon.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});d.beacon=null;}const i=drops.indexOf(d);if(i>=0)drops.splice(i,1);if(d.light){const j=lightSources.indexOf(d.light);if(j>=0)lightSources.splice(j,1);d.light=null;}}
 /* v4.14 esineen vaakaliike törmäyksin: osaaskeleet ≤ 8 cm, seinästä/puusta kimpoaa (25 %). Alussa rakenteen sisällä (louhinta, kuolema) → törmäys vasta vapaana. */
 function dropMoveXZ(d,dt){const m=d.mesh.position;if(!d.cw){m.x+=d.vx*dt;m.z+=d.vz*dt;if(!dropHit(m.x,m.y,m.z))d.cw=true;return;}
@@ -267,7 +270,7 @@ function updateDrops(dt){
   for(let i=drops.length-1;i>=0;i--){const d=drops[i],m=d.mesh,val=isValuable(d.id);
     if(val){const away=(d.dim||'world')!==dim||P.dead||Math.hypot(m.position.x-P.pos.x,m.position.z-P.pos.z)>VAL_FAR;d.lost=away?(d.lost||0)+dt:0;if(d.endL&&typeof END!=='undefined'&&(END.ph||END.post))d.lost=0;   // v3.64 pomon saalis pysyy Kalmankehällä loppujakson ja muistutuksen ajan (KORJAUKSET 133)
       if(d.lost>VAL_LOST||m.position.y<-20){removeDrop(d);relocateValuable(d.id,d.n,d.q);continue;}}
-    if(d.beacon)d.beacon.g.visible=(d.dim||'world')===dim;   // v1.93 majakkasäde vain samassa ulottuvuudessa
+    if(d.beacon){const v=(d.dim||'world')===dim;if(v&&!d.beacon.g.visible)d.beacon.k=0;d.beacon.g.visible=v;}   // v1.93 majakkasäde vain samassa ulottuvuudessa
     if((d.dim||'world')!==dim)continue;d.t+=dt;
     if(!val){if(d.t>DROP_LIFE){removeDrop(d);continue;}m.visible=d.t<DROP_LIFE-15||((d.t*5)|0)%2===0;}
     if(d.hold>0){d.hold-=dt;dropMoveXZ(d,dt);const fr=Math.max(0,1-dt*1.6);d.vx*=fr;d.vz*=fr;   // v1.90: pomon saalis leijuu ja putoaa sitten nätisti

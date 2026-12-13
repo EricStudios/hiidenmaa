@@ -66,7 +66,11 @@ function endBegin(m){if(END.ph)return;endFonts();END.skip=!!flags.won;if(typeof 
 // DEV: lopputekstien esikatselu (ei tallennusta, ei voittoruutua)
 function endPreview(){if(END.ph)return;endFonts();END.prev=true;END.peace=false;END.post=null;ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];if(openPanel)closePanels(true);endPh(2);}
 /* v3.89 käyttäjä: lopputekstit voi ohittaa toisesta kerrasta alkaen (nappi tai Esc) → tallennus, musiikki pois, suoraan häivytykseen peliin */
-function endSkipBtn(on){let b=document.getElementById('endSkip');if(on&&!b){b=document.createElement('button');b.id='endSkip';b.textContent='Ohita lopputekstit';b.onclick=e=>{e.stopPropagation();endSkipNow();};document.body.appendChild(b);}if(b)b.hidden=!on;}
+/* v4.34 käyttäjä: ohjeteksti alustan mukaan (puhelin: napauta näyttöä, tietokone: [Esc]) ja läpinäkyvämpi merkki (css #endSkip) */
+function endSkipTxt(){return typeof MOB!=='undefined'&&MOB.on?'Ohita lopputekstit napauttamalla näyttöä':'Ohita lopputekstit painamalla [Esc]';}
+function endSkipBtn(on){let b=document.getElementById('endSkip');if(on&&!b){b=document.createElement('button');b.id='endSkip';b.onclick=e=>{e.stopPropagation();endSkipNow();};document.body.appendChild(b);}if(b){if(on)b.textContent=endSkipTxt();b.hidden=!on;}}
+function endSkipTap(e){if(!(typeof MOB!=='undefined'&&MOB.on)||!END.skip||END.prev||END.ph<2||END.ph>=6)return;const b=document.getElementById('endSkip');if(!b||b.hidden)return;e.preventDefault();endSkipNow();}   /* puhelimella napautus mihin tahansa ohittaa */
+addEventListener('pointerdown',endSkipTap,{capture:true,passive:false});addEventListener('touchstart',endSkipTap,{capture:true,passive:false});
 function endSkipNow(){if(!END.skip||END.ph<2||END.ph>=6)return;if(!END.saved&&!END.prev){END.saved=true;endAutoSave();}const M=window.__mus;if(M){if(M.queue)M.queue(null);M.stop(1.5);}
   endImgsClear();endSkipBtn(false);if(END.ct)END.ct.style.opacity=0;if(END.logo)END.logo.style.opacity=0;END.el.style.opacity=1;endPh(6);}
 addEventListener('keydown',e=>{if(e.code==='Escape'&&END.skip&&END.ph>=2&&END.ph<6){e.preventDefault();endSkipNow();}},true);
