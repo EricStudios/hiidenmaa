@@ -558,8 +558,8 @@ function smkDraw(){const L=SMK.list;L.length=0;for(const pool of [MIST,STEAM])fo
   if(!L.length){SMK.m.visible=false;SMK.g.instanceCount=0;return;}
   let cx=0,cy=0,cz=0;for(const s of L){const p=s.m.position;cx+=p.x;cy+=p.y;cz+=p.z;s._d=_smV.copy(p).applyMatrix4(camera.matrixWorldInverse).z;}cx/=L.length;cy/=L.length;cz/=L.length;
   L.sort((a,b)=>a._d-b._d);   /* kaukaa lähelle (näkymän z negatiivinen) */
-  const P3=SMK.ip.array,S1=SMK.is.array,A1=SMK.ia.array,C3=SMK.ic.array,mk=typeof bossFogCut==='function'?1-bossFogCut():1;
-  L.forEach((s,i)=>{const p=s.m.position,c=s.m.material.color;P3[i*3]=p.x-cx;P3[i*3+1]=p.y-cy;P3[i*3+2]=p.z-cz;S1[i]=s.m.scale.x;A1[i]=s.m.material.opacity*(s.mist?mk:1);C3[i*3]=c.r;C3[i*3+1]=c.g;C3[i*3+2]=c.b;});
+  const P3=SMK.ip.array,S1=SMK.is.array,A1=SMK.ia.array,C3=SMK.ic.array,mk=typeof bossFogCut==='function'?1-bossFogCut():1,rk=P.inDun&&P.realm&&typeof REALM_MIST==='number'?REALM_MIST:1;   /* v4.33 ulottuvuuksissa usva tummempi (valot heikommat) */
+  L.forEach((s,i)=>{const p=s.m.position,c=s.m.material.color;P3[i*3]=p.x-cx;P3[i*3+1]=p.y-cy;P3[i*3+2]=p.z-cz;S1[i]=s.m.scale.x;A1[i]=s.m.material.opacity*(s.mist?mk:1);C3[i*3]=c.r*rk;C3[i*3+1]=c.g*rk;C3[i*3+2]=c.b*rk;});
   for(const a of [SMK.ip,SMK.is,SMK.ia,SMK.ic])a.needsUpdate=true;SMK.g.instanceCount=L.length;SMK.m.position.set(cx,cy,cz);SMK.m.updateMatrixWorld();SMK.m.visible=true;}
 // Ulkona höyryävät paikat: kummun portti, arkkukivet ja portaalien juuret
 for(const k in LOC){const L=LOC[k];if(L.kind==='rock')VENTS.push({x:L.x+1.5,y:terrainH(L.x,L.z)+.1,z:L.z+2.5,col:0xdfe8ea,rate:1.2,acc:0});if(L.kind==='portal'){const y=terrainH(L.x,L.z);for(const s of [-1,1])VENTS.push({x:L.x+(L.ax==='x'?s*4.4:.6),y:y+.1,z:L.z+(L.ax==='x'?.6:s*4.4),col:0xdfe8ea,rate:1.4,acc:0});}}

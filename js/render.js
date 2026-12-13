@@ -332,7 +332,20 @@ const moonTex=canvasTex((g,s)=>{g.fillStyle='#dfe3ea';g.fillRect(0,0,s,s);const 
 const moon=new THREE.Mesh(new THREE.SphereGeometry(12,16,12),new THREE.MeshBasicMaterial({map:moonTex,fog:false}));scene.add(moon);
 const snow=(function(){const N=700,g=new THREE.BufferGeometry(),p=new Float32Array(N*3),r=mulberry32(13);for(let i=0;i<N;i++)p.set([(r()-.5)*50,r()*26,(r()-.5)*50],i*3);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*3).fill(1),3));
   const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.14,transparent:true,opacity:.9,vertexColors:true}));m.frustumCulled=false;m.visible=false;scene.add(m);return m;})();
-const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(9,12,8),new THREE.MeshBasicMaterial({color:0xfff2c8,fog:false}));scene.add(sunDisc);
+/* v4.33 käyttäjä ("auringon reunoja pehmentää, ettei oo niin terävä; blurraus jo alhaisella presetillä; jos aurinkoa katsoo suoraan kohti,
+   blurraus vähenee ihan pikkusen"): aurinko = kameraan päin kääntyvä neliö, jonka varjostin piirtää pyöreän kiekon pehmeällä reunalla
+   (ennen terävä pallo). Kiekon säde SUN_R (puolet näkyvyydestä reunalla, kuten ennen pallon säde), täysin peittävä ydin 1 − uSoft:iin,
+   reuna häipyy 1 + uSoft × SUN_SOFT_OUT:iin. Pehmeys SUN_SOFT[0] (keskellä ruutua) … SUN_SOFT[1] (sivussa), sunSoftTick (environment.js).
+   Yksi neliö = ei suorituskykyvaikutusta → kaikilla esiasetuksilla. Peittotesti (raysPeek, 0,65 × säde) osuu yhä täyteen ytimeen. */
+const SUN_R=9,SUN_Q=1.8,SUN_SOFT=[.24,.3],SUN_SOFT_OUT=1.7;
+const sunDisc=(function(){const col=new THREE.Color(0xfff2c8),m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,
+    uniforms:{uCol:{value:col},uSoft:{value:SUN_SOFT[1]},uQ:{value:SUN_Q},uOut:{value:SUN_SOFT_OUT}},
+    vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform vec3 uCol;uniform float uSoft,uQ,uOut;varying vec2 vU;void main(){float d=length(vU-0.5)*2.0*uQ;float a=1.0-smoothstep(1.0-uSoft,1.0+uSoft*uOut,d);if(a<0.004)discard;gl_FragColor=vec4(uCol,a);}'});
+  m.color=col;   /* peittotesti lukee sävyn (raysPeek) */
+  const d=new THREE.Mesh(new THREE.PlaneGeometry(SUN_R*SUN_Q*2,SUN_R*SUN_Q*2),m);d.renderOrder=-6;d.frustumCulled=false;scene.add(d);return d;})();
+function sunSoftTick(){const v=_sunSV.copy(sunDisc.position).project(camera),e=v.z<1?Math.hypot(v.x,v.y):2;sunDisc.material.uniforms.uSoft.value=lerp(SUN_SOFT[0],SUN_SOFT[1],sstep(.05,.6,e));sunDisc.quaternion.copy(camera.quaternion);}
+const _sunSV=new THREE.Vector3();
 /* ---------------- TAIVAS, PILVET JA SALAMAT ---------------- */
 // Taivaskupoli: liukuväri horisontista (= sumun väri) zeniittiin + auringon hehku. Seuraa kameraa, piirretään ensimmäisenä.
 const SKY_U={uTop:{value:new THREE.Color(0x3d6fa8)},uHor:{value:new THREE.Color(0x8fbfe0)},uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(0xfff1d6)},uGlow:{value:1}};
@@ -394,7 +407,8 @@ const RAYS=(function(){const c=document.createElement('canvas');c.id='raysC';$('
   const r=mulberry32(55),list=[];for(let i=0;i<18;i++)list.push({a:r()*TAU,k:(r()<.5?-1:1)*(.25+r()*.9),j:(r()-.5)*1.6,w:.012+r()*.04,L:.45+r()*.85,
     f:1.4+r()*2.6,fp:(r()-.5)*3,ph:r()*TAU,s:.4+r()*.8,v:0,ws:.12+r()*.45,as:.05+r()*.2,aa:.03+r()*.07,ls:.08+r()*.3,fs:.2+r()*.7,
     p2:r()*TAU,p3:r()*TAU,p4:r()*TAU,w1:.6+r()*.8,w2:.6+r()*.8,d:1});
-  return{c,g,list,k:0,kf:0,occ:1,occP:1,pix:1,pixN:0,dir:new Float32Array(8).fill(1),on:false,W:0,H:0,clr:false};})();
+  return{c,g,list,k:0,kf:0,occ:1,occP:1,pix:1,pixH:1,pixN:0,dir:new Float32Array(8).fill(1),dirH:new Float32Array(8).fill(1),on:false,W:0,H:0,clr:false};})();
+const RAYS_SOFT_LUM=150,RAYS_SOFT_OUT=2.5,RAYS_IN=6;   /* v4.33 pehmeän peiton raja (kirkkaus 0–255), häivytys pois /s, takaisin /s */
 /* v2.37: päiväkohtainen vahvuus (päivän numerosta, sama koko päivän): 0,3–1, ei tyhjiä päiviä (v2.36:ssa 35 % päivistä oli ilman). */
 const RAYS_MIN=.3,RAYS_A=.136;   /* v2.40: säteen voimakkuus (v2.39 .16 → 15 % läpinäkyvämpi) */let raysDayN=-1,raysDayK=1;
 /* v2.47: linssiheijastuksen päiväkohtainen vahvuus ±10 % (0,9–1,1), päivän numerosta */
@@ -409,28 +423,30 @@ const _rp=new THREE.Vector3(),_rpx=new Uint8Array(4),_rsc=new THREE.Color();
    joka 4. ruutu (ennen 9 erillistä lukua joka 2. ruutu). Näytteet ja säännöt ennallaan (keskus + 8 suuntaa 0,65 × kiekon säde). */
 const RPK={pbo:null,sync:null,buf:null,cap:0,w:0,h:0,x0:0,y0:0,px:0,py:0,oo:0,on:false};
 function raysEval(R,buf,w,h,x0,y0,px,py,oo){const off=(x,y)=>{x=Math.round(x)-x0;y=Math.round(y)-y0;return x<0||y<0||x>=w||y>=h?-1:(y*w+x)*4;};
-  let hit=0,zero=0,n=0;const rd=(x,y)=>{const o=off(x,y);if(o<0)return -1;n++;const r=buf[o],g=buf[o+1],b=buf[o+2],a=buf[o+3];if(!r&&!g&&!b&&!a)zero++;
-    const v=r>=_rsc.r*255*.82&&g>=_rsc.g*255*.82&&b>=_rsc.b*255*.7&&b<r*.95?1:0;hit+=v;return v;};   /* lämmin sävy: valkoinen pilvi ei käy auringosta */
+  /* v4.33 KORJAUKSET 178: näyte on 1 = aurinko, 2 = vaalea mutta ei aurinko (pilvi, usva, sumu – pehmeä peitto), 0 = tumma este (puu, hahmo,
+     rakennus, maasto – kova peitto). Kova peitto piilottaa heti (R.pixH, R.dirH), pehmeä häivyttää (R.pix → occP/q.d hitaasti). */
+  let hit=0,soft=0,zero=0,n=0;const rd=(x,y)=>{const o=off(x,y);if(o<0)return -1;n++;const r=buf[o],g=buf[o+1],b=buf[o+2],a=buf[o+3];if(!r&&!g&&!b&&!a)zero++;
+    const v=r>=_rsc.r*255*.82&&g>=_rsc.g*255*.82&&b>=_rsc.b*255*.7&&b<r*.95?1:(r+g+b)/3>=RAYS_SOFT_LUM?2:0;if(v===1)hit++;else if(v===2)soft++;return v;};   /* lämmin sävy: valkoinen pilvi ei käy auringosta */
   const c0=rd(px,py),dv=[];for(let b=0;b<8;b++){const an=b*Math.PI/4;dv.push(rd(px+Math.cos(an)*oo,py-Math.sin(an)*oo));}
-  if(n&&zero===n){R.pix=1;R.dir.fill(1);return;}   /* tyhjä luku (puskuri jo tyhjennetty) = ei tietoa → ei piiloteta */
-  for(let b=0;b<8;b++){const v=dv[b]<0?(c0<0?1:c0):dv[b];R.dir[b]=v;}   /* kokonaan peitettynä kaikki suunnat 0 → kaikki säteet pois; osittain vain peitetyn puolen säteet */
-  R.pix=n?hit/n:1;}
+  if(n&&zero===n){R.pix=R.pixH=1;R.dir.fill(1);R.dirH.fill(1);return;}   /* tyhjä luku (puskuri jo tyhjennetty) = ei tietoa → ei piiloteta */
+  for(let b=0;b<8;b++){const v=dv[b]<0?(c0<0?1:c0):dv[b];R.dir[b]=v===1?1:0;R.dirH[b]=v?1:0;}   /* kokonaan peitettynä kaikki suunnat 0 → kaikki säteet pois; osittain vain peitetyn puolen säteet */
+  R.pix=n?hit/n:1;R.pixH=n?(hit+soft)/n:1;}
 function raysPeek(){const R=RAYS,gl=renderer.getContext(),gl2=typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext;
   /* valmistunut taustaluku → arvioi */
   if(RPK.sync){if(gl.getSyncParameter(RPK.sync,gl.SYNC_STATUS)!==gl.SIGNALED)return;gl.deleteSync(RPK.sync);RPK.sync=null;
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER,RPK.pbo);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,RPK.buf,0,RPK.w*RPK.h*4);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
     if(RPK.on)raysEval(R,RPK.buf,RPK.w,RPK.h,RPK.x0,RPK.y0,RPK.px,RPK.py,RPK.oo);}
-  if(!(R.k>.01||SET.flare===true&&R.kf>.01)||!sunDisc.visible||P.inDun||(SET.shafts===false&&SET.flare!==true)){R.pix=1;R.dir.fill(1);RPK.on=false;return;}
-  {const q=+SET.raysQ||3,md=gl2?[0,4,3,2][q]:[0,6,5,4][q];if((R.pixN=(R.pixN+1)%md)!==0)return;}   /* v2.99 raysQ: peittoluku harvemmin kevyellä tasolla (3 = ennallaan) */_rp.copy(sunDisc.position).project(camera);if(_rp.z>1||Math.abs(_rp.x)>.98||Math.abs(_rp.y)>.98){R.pix=1;R.dir.fill(1);RPK.on=false;return;}
+  if(!(R.k>.01||SET.flare===true&&R.kf>.01)||!sunDisc.visible||P.inDun||(SET.shafts===false&&SET.flare!==true)){R.pix=R.pixH=1;R.dir.fill(1);R.dirH.fill(1);RPK.on=false;return;}
+  {const q=+SET.raysQ||3,md=gl2?[0,4,3,2][q]:[0,6,5,4][q];if((R.pixN=(R.pixN+1)%md)!==0)return;}   /* v2.99 raysQ: peittoluku harvemmin kevyellä tasolla (3 = ennallaan) */_rp.copy(sunDisc.position).project(camera);if(_rp.z>1||Math.abs(_rp.x)>.98||Math.abs(_rp.y)>.98){R.pix=R.pixH=1;R.dir.fill(1);R.dirH.fill(1);RPK.on=false;return;}
   const bw=gl.drawingBufferWidth,bh=gl.drawingBufferHeight,px=(_rp.x*.5+.5)*bw,py=(_rp.y*.5+.5)*bh;
-  const rad=Math.atan(9/380)/Math.tan(camera.fov*Math.PI/360)*bh/2,oo=Math.max(1,rad*.65);_rsc.copy(sunDisc.material.color);
+  const rad=Math.atan(SUN_R/380)/Math.tan(camera.fov*Math.PI/360)*bh/2,oo=Math.max(1,rad*.65);_rsc.copy(sunDisc.material.color);
   const e=Math.ceil(oo)+2,x0=Math.max(0,Math.round(px)-e),y0=Math.max(0,Math.round(py)-e),x1=Math.min(bw,Math.round(px)+e+1),y1=Math.min(bh,Math.round(py)+e+1),w=x1-x0,h=y1-y0;if(w<=0||h<=0)return;
   if(!RPK.buf||RPK.cap<w*h*4){RPK.cap=w*h*4;RPK.buf=new Uint8Array(RPK.cap);if(gl2){if(!RPK.pbo)RPK.pbo=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,RPK.pbo);gl.bufferData(gl.PIXEL_PACK_BUFFER,RPK.cap,gl.STREAM_READ);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);}}
   Object.assign(RPK,{w,h,x0,y0,px,py,oo,on:true});
   if(gl2){gl.bindBuffer(gl.PIXEL_PACK_BUFFER,RPK.pbo);gl.readPixels(x0,y0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);RPK.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();}
   else{gl.readPixels(x0,y0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,RPK.buf);raysEval(R,RPK.buf,w,h,x0,y0,px,py,oo);}}
 /* v2.40: säteen oman suunnan peitto: kulma a (näytöllä) → lähin 8 suunnasta → q.d liukuu kohti R.dir (alas 22/s ≈ lähes heti, ylös 6/s) */
-function rayOcc(q,a,ddt){const an=((a%TAU)+TAU)%TAU,bi=Math.round(an/(Math.PI/4))%8,dd=RAYS.dir[bi],rk=RQ_K[+SET.raysQ||3]||1;q.d=lerp(q.d,dd,Math.min(1,ddt*(dd<q.d?22:6)*rk));return q.d;}
+function rayOcc(q,a,ddt){const an=((a%TAU)+TAU)%TAU,bi=Math.round(an/(Math.PI/4))%8,dd=RAYS.dir[bi],rk=RQ_K[+SET.raysQ||3]||1;q.d=lerp(q.d,dd,kExp((dd<q.d?RAYS_SOFT_OUT:RAYS_IN)*rk,ddt));q.d=Math.min(q.d,RAYS.dirH[bi]);return q.d;}   /* v4.33 kova este heti, pilvi pehmeästi */
 /* v2.99 säteiden ja heijastuksen tarkkuus SET.raysQ: 1 kevyt (¼ resoluutio, peitto harvemmin ja hitaammin), 2 tarkka, 3 paras (= Ultra, ennallaan) */
 const RQ_K=[1,.6,.8,1],RQ_SH=[1,2,1,1];
 function raysResize(){const R=RAYS,sh=RQ_SH[+SET.raysQ||3]||1,W=Math.max(2,innerWidth>>sh),H=Math.max(2,innerHeight>>sh);if(R.W!==W||R.H!==H){R.W=R.c.width=W;R.H=R.c.height=H;}}
@@ -567,9 +583,15 @@ function flareHaloDraw(g,sx,sy,dx,dy,M,k,nx,ny,S){S=S||flareHaS||FLARE_HALO_BASE
 const GLARE_RISE=.16,GLARE_FALL=1.15,GLARE_CD=4.5,GLARE_RND=[.35,1],GLARE_SUN_A=.5,GLARE_VEIL=.15,GLARE_AD_VEIL=.2,GLARE_ON=[1.05,.55],
   GLARE_SV_R=.9,GLARE_SUN_TH=.3,GLARE_DK_R=11,GLARE_DK_N=[3,14],GLARE_AD_R=[.35,.3],GLARE_AD_TH=.35,GLARE_DK_T=.4,
   GLARE_LIT=.18,GLARE_TENT=.85,GLARE_AREA=[.55,1.35];   /* v4.32 tarkennus: valoisaan tottuneena auringon välähdys × GLARE_LIT (pimeään tottuneena 1); teltta pimeä; alue × GLARE_AREA voimakkuuden mukaan */
+/* v4.33 käyttäjä ("kun tulee pimeästä, auringon ympärille blur-ympyrä, joka laajenee nopeasti – melkein heti – ja menee nopeasti piiloon,
+   mutta fadella"): hehkuympyrän säde kasvaa GLARE_GROW s:ssa GLARE_R0 → 1 (hidastuen loppua kohti), sopeutumisvälähdys syttyy GLARE_AD_RISE s:ssa
+   ja häipyy GLARE_AD_FALL s:ssa (pehmeä loppu). Auringon oma välähdys ennallaan (GLARE_RISE/FALL). */
+const GLARE_GROW=.12,GLARE_R0=.3,GLARE_AD_RISE=.05,GLARE_AD_FALL=.9;
 const GLARE={el:null,on:false,t:-1,amp:0,sun:0,sv:0,svS:-1,cd:0,D:0,Ds:-1,gp:0,dkT:0,key:'',kind:''};
 const _glV=new THREE.Vector3(),_glArr=[];
-function glareEnv(t){return t<0?0:t<GLARE_RISE?sstep(0,GLARE_RISE,t):Math.pow(Math.max(0,1-(t-GLARE_RISE)/GLARE_FALL),1.7);}
+function glareEnv(t,kind){const ri=kind==='adapt'?GLARE_AD_RISE:GLARE_RISE,fa=kind==='adapt'?GLARE_AD_FALL:GLARE_FALL;return t<0?0:t<ri?sstep(0,ri,t):Math.pow(Math.max(0,1-(t-ri)/fa),1.7);}
+function glareDur(kind){return kind==='adapt'?GLARE_AD_RISE+GLARE_AD_FALL:GLARE_RISE+GLARE_FALL;}
+function glareGrow(t){const u=clamp(t/GLARE_GROW,0,1);return lerp(GLARE_R0,1,1-Math.pow(1-u,3));}
 function glareDark(){if(P.inDun)return 1;let nd=0;if(typeof nodesNear==='function'){nodesNear(P.pos.x,P.pos.z,GLARE_DK_R,_glArr);
     for(const n of _glArr)if(n.alive&&!n.isLog&&(n.s||1)>=.7&&typeof FR_TREE!=='undefined'&&FR_TREE[n.type]&&Math.hypot(n.x-P.pos.x,n.z-P.pos.z)<GLARE_DK_R)nd+=n.type==='aarnipuu'?2:1;}
   return Math.max(sstep(GLARE_DK_N[0],GLARE_DK_N[1],nd),typeof aarniK==='number'?aarniK:0,(typeof indoorK==='number'?indoorK:0)*.9,P.inTent?GLARE_TENT:0);}
@@ -594,10 +616,10 @@ function glareTick(dt){const G=GLARE;dt=Math.min(.1,dt||0);
     G.Ds=lerp(G.Ds,G.D,kExp(G.D>G.Ds?GLARE_AD_R[0]:GLARE_AD_R[1],dt));}
   G.sv=sv;
   /* piirto */
-  let a=0;if(G.t>=0){G.t+=dt;a=G.amp*glareEnv(G.t);if(G.t>GLARE_RISE+GLARE_FALL)G.t=-1;}
+  let a=0;if(G.t>=0){G.t+=dt;a=G.amp*glareEnv(G.t,G.kind);if(G.t>glareDur(G.kind))G.t=-1;}
   const sunA=a*GLARE_SUN_A*Math.max(G.sun?1:0,sv),veil=a*(G.kind==='adapt'?GLARE_AD_VEIL:GLARE_VEIL);
   if(a<.004){if(G.on){G.on=false;G.key='';G.el.style.opacity='0';G.el.style.background='none';}return;}
-  const r=Math.min(innerWidth,innerHeight)*lerp(GLARE_AREA[0],GLARE_AREA[1],G.amp),k=`${px.toFixed(1)},${py.toFixed(1)},${sunA.toFixed(3)},${veil.toFixed(3)}`;if(k===G.key)return;G.key=k;G.on=true;
+  const r=Math.min(innerWidth,innerHeight)*lerp(GLARE_AREA[0],GLARE_AREA[1],G.amp)*glareGrow(Math.max(0,G.t)),k=`${px.toFixed(1)},${py.toFixed(1)},${sunA.toFixed(3)},${veil.toFixed(3)},${Math.round(r)}`;if(k===G.key)return;G.key=k;G.on=true;
   const C='255,247,230';G.el.style.opacity='1';
   G.el.style.background=(sunA>.003?`radial-gradient(circle at ${px.toFixed(1)}% ${py.toFixed(1)}%,rgba(${C},${sunA.toFixed(3)}) 0px,rgba(${C},${(sunA*.4).toFixed(3)}) ${Math.round(r*.16)}px,rgba(${C},0) ${Math.round(r*.8)}px),`:'')+`rgba(255,250,240,${veil.toFixed(3)})`;}
 // Auringon pehmeä pyöreä hehku: säteittäinen liukuväri (additiivinen sprite) auringon ympärillä. Säteet häivytetään, kun katse

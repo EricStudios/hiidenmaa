@@ -83,7 +83,7 @@ const FR={iC:null,iD:null,k:0,want:0,vis:1,dark:0,darkT:0,grove:null,scanT:0,slo
 /* v4.32 käyttäjä ("valopylväät esim. 70 % päivistä ja 20 % niistä päivistä tosi huomaamattomia"): FR_DAY_P 0,8 → 0,7, haalea päivä
    FR_FAINT_P osalla pylväspäivistä (voimakkuus × FR_FAINT, frCond). */
 const FR_FAINT_P=.2,FR_FAINT=.28;
-function frDay(){const n=typeof dayN==='number'?dayN:0;if(n!==FR.dayN){FR.dayN=n;const r=mulberry32(seedMix(Math.imul(n+4243,2654435761)^0x2f6b9a1d));r();FR.day=r()<FR_DAY_P;FR.dayK=FR.day&&r()<FR_FAINT_P?FR_FAINT:1;}return FR.day;}
+function frDay(){const n=typeof dayN==='number'?dayN:0;if(n!==FR.dayN){FR.dayN=n;const r=mulberry32(seedMix(Math.imul(n+4243,2654435761)^0x2f6b9a1d));r();FR.day=r()<FR_DAY_P;FR.dayK=FR.day&&r()<FR_FAINT_P?FR_FAINT:1;FR.lowK=lerp(FR_LOW_K[0],FR_LOW_K[1],r());}return FR.day;}   // v4.33 matalan auringon taso päivittäin
 function frBuild(){if(FR.mesh)return;const N=FR_N*FR_B,pl=new THREE.PlaneGeometry(1,1,FR_AC,FR_SEG),g=new THREE.InstancedBufferGeometry();g.index=pl.index;g.setAttribute('position',pl.attributes.position);
   const A=(k,dyn)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(N*k),k);if(dyn)a.setUsage(THREE.DynamicDrawUsage);return a;};
   FR.iB=A(4,true);FR.iP=A(4,true);FR.iA=A(1,true);FR.iC=A(4,true);FR.iD=A(1,true);g.setAttribute('iB',FR.iB);g.setAttribute('iP',FR.iP);g.setAttribute('iA',FR.iA);g.setAttribute('iC',FR.iC);g.setAttribute('iD',FR.iD);g.instanceCount=N;
@@ -141,8 +141,13 @@ function frCond(){if(!FR.U||!frDay()||typeof weather==='undefined'||!FR_WX[weath
   const clr=(1-sstep(.4,.75,wCloud))*(1-sstep(.12,.3,wDark))*(1-Math.min(1,wRain*10))*(1-deckRnd);   /* v4.22 kirkas päivä: selkeä täysin, puolipilvinen heikommin */
   const w=windState(),calm=sstep(FR_WIND[0],FR_WIND[1],w.spd);return ka*clr*calm*(FR.dayK||1);}
 /* v4.29 auringon korkeuden kerroin: esijakso 17°–24° hyvin haalea (käyrä), 24°–36° nousu, 50°–68° lasku (ks. FR_EL_PRE) */
-function frElK(el){if(el<FR_EL_LO)return el<=FR_EL_PRE?0:FR_EL_PRE_A*Math.pow(sstep(FR_EL_PRE,FR_EL_LO,el),FR_EL_PRE_P);
-  return lerp(FR_EL_PRE_A,1,sstep(FR_EL_LO,FR_EL_UP,el))*(1-sstep(FR_EL_TOP[0],FR_EL_TOP[1],el));}
+/* v4.33 käyttäjä ("valopylväät selkeämmin myös vaakatilanteissa: tyyliin 0 %, 10 %, 40 %, 43 %, 44 % – äkkiä näkyväksi, fade puolessa
+   tunnissa, sitten näkyvyys 40–100 % nykyisestä maksimista päivän mukaan; vinot pylväät näkyviin, vaihtelee päivästä"): matalan auringon
+   jakso 17°–24° (klo 6.00–6.30 / 17.30–18.00) nousee nopeasti (FR_EL_PRE_SH: suurin osa nousua alkupuolella) päivän matalan auringon
+   tasoon FR.lowK (FR_LOW_K 0,4–1, frDay), sitten 24°–36° kohti täyttä. Ennen v4.33 esijakso oli hyvin haalea (FR_EL_PRE_A 0,15). */
+const FR_LOW_K=[.4,1],FR_EL_PRE_SH=.65;
+function frElK(el){const lo=typeof FR.lowK==='number'?FR.lowK:FR_EL_PRE_A;if(el<FR_EL_LO)return el<=FR_EL_PRE?0:lo*sstep(0,FR_EL_PRE_SH,(el-FR_EL_PRE)/(FR_EL_LO-FR_EL_PRE));
+  return lerp(lo,1,sstep(FR_EL_LO,FR_EL_UP,el))*(1-sstep(FR_EL_TOP[0],FR_EL_TOP[1],el));}
 function frOff(){if(FR.mesh){FR.mesh.visible=false;FR.U.uK.value=0;}FR.k=0;for(const s of FR.slots){s.a=0;s.t=0;s.n=null;}}
 /* environment.js updateEnvironment kutsuu (kaikissa tiloissa) – sd = auringon suunta */
 function fraysTick(dt,sd){const on=SET.forestRays===true&&!P.inDun&&(state==='play'||state==='ui'||state==='paused'||state==='dead')&&!(typeof CAM_UW==='number'&&CAM_UW>0)&&!(typeof ENDG!=='undefined'&&ENDG.lock);

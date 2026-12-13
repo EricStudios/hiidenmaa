@@ -1161,3 +1161,27 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** render.js `flareHaloDraw` piirsi kaaren paloina (18 kaarenpätkää, kullakin oma läpinäkyvyys häivytystä varten) – pätkien päät menivät reunanpehmennyksessä päällekkäin. Prismajuovan sävysoikiot olivat kapeampia kuin niiden väli.
 - **Ratkaisu:** kaari omalle kankaalle `HALO_C` yhtenäisinä ympyröinä (jokainen sävy pehmeänä kerroksina `FLARE_HALO_ARCS`, `haloArc`), häivytys kaarta pitkin yhdellä liukuvärimaskilla (`destination-in`), sitten kankaalle `drawImage`. Juovat: `FLARE_SP_SOFT` 1,75 (leveämmät sävyt), `FLARE_SP_SOFT_A`. Tarkistusrivi v4.32 mittaa kaaren kirkkauden: ei nousua reunaa kohti (ei saumaa).
 - **Muista:** liukuvaa läpinäkyvyyttä ei tehdä paloina piirtämällä – maski (liukuväri + `destination-in`) tai yksi polku.
+
+## 177. Musiikkilistan kappale ei ala, jos sen valitsee tilanteen vaihtuessa (v4.33)
+- **Oire:** taukovalikossa valittu kappale ei käynnisty joskus lainkaan (erityisesti noin 15 s tauon alusta, kun taukomusiikki alkaa).
+- **Syy:** boot.js `muSet` säilytti kuuntelun vain, jos kappale jo soi (`muJbOn`). Alkuaan odottava kappale (edellinen häipyy, ääni lukossa) pudotettiin (`muJbDrop`) ja ajastin nollattiin.
+- **Ratkaisu:** `muJbLive()` = soi TAI odottaa (`!MU.cur`), ei pysäytetty (`MU.jb.stop`); `muSoon`/`muKick` eivät ohita odottavaa. Tarkistusrivi v4.33.
+- **Muista:** tilakone, jossa on "odottaa alkuaan" -vaihe → kontekstin vaihto ei saa nollata sitä.
+
+## 178. Linssiheijastus ja säteet katoavat äkkiä ilman estettä (v4.33)
+- **Oire:** heijastus ja säteet katoavat välillä heti, vaikka auringon edessä ei ole mitään (pilven reuna, sumuinen kaukainen kumpu).
+- **Syy:** render.js `raysEval` piti jokaista ei-lämmintä pikseliä esteenä (myös vaalea pilvi) ja `occP` putosi 22/s. Lisäksi environment.js:n maastotarkistus kulki 300 m, vaikka sumun takana olevaa maastoa ei näy (aurinko piirretään ilman sumua).
+- **Ratkaisu:** näytteet kolmeen luokkaan (aurinko / vaalea = pehmeä / tumma = kova); kova peitto heti (`pixH`, `dirH`), pehmeä `RAYS_SOFT_OUT` 2,5/s kExp:llä; maastotarkistus `scene.fog.far`:iin asti. Tarkistusrivi v4.33.
+- **Muista:** näkyvyystesti erottaa kiinteän esteen läpikuultavasta; aurinko piirtyy sumun läpi, joten sumun takana oleva ei peitä.
+
+## 179. Tulien varjojen suunta hyppää lähimmän valon vaihtuessa (v4.33)
+- **Oire:** yöllä tulien tai soihtujen lähellä kävellessä varjo kääntyy äkkiä toiseen suuntaan.
+- **Syy:** vain `LIGHTS[0]` heittää varjon, ja `updateLights` (0,4 s välein) siirsi sen heti lähimpään lähteeseen.
+- **Ratkaisu:** environment.js `SHX`: hystereesi (`SHX_HYS`), ja vaihdossa varjovalo himmenee `SHX_T` s ja samalle lähteelle annetaan varjoton kaksoisvalo (1 − k) → valo pysyy, vain varjo häipyy; sitten siirto ja nousu. ai.js kertoo voimakkuuden `shxK(i)`:llä. Ei toista varjokarttaa. Tarkistusrivi v4.33.
+- **Muista:** varjon "lähteen vaihto" tehdään aina häivyttäen; valon määrä säilytetään kaksoisvalolla.
+
+## 180. Olennon HP-palkki rinnan korkeudella eikä pään yläpuolella (v4.33)
+- **Oire:** osalla olennoista (erityisesti kalmoilla) terveyspalkki näkyy rinnan kohdalla.
+- **Syy:** ui.js `updateMobBars` laski palkin korkeuden `m.barH` mallin rajauslaatikosta vasta ensimmäisellä näytöllä ja tallensi sen. Jos olento oli silloin nousuanimaatiossa (`bornPose`: makuu → polvillaan), matala korkeus jäi pysyväksi.
+- **Ratkaisu:** mobs.js `spawnMob` laskee `m.barH`:n lepoasennosta heti luonnissa (ennen `bornStart`ia); ui.js:n laiska laskenta jää vain varalle. Tarkistusrivi v4.33.
+- **Muista:** mallista mitattu korkeus aina lepoasennossa – ei animaation keskeltä.

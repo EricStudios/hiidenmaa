@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.32';
+window.__BJV='4.33';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -284,7 +284,7 @@ window.__BJV='4.32';
   function muResume(sv,dl,fi){muLater(dl,function(){if(sv.key&&BS.man&&BS.man[sv.key]){MU.force=sv.key;MU.forceT=sv.t;muStart(fi==null?MUC.IN:fi);}
       else if(sv.sil!=null)muLater(sv.sil,function(){muStart(MUC.IN);});else muStart(MUC.IN);});}
   function muSet(c,f){var o=MU.ctx;if(c===o)return;var to=muType(c),fo=muType(o);
-    if(MU.jb){if(c&&to!=='boss'&&to!=='once'&&muJbOn()){muJbCtx(c,o,to,fo);return;}MU.jbSv=MU.jb.sv||null;muJbDrop();}   // v4.00 musiikkilista: kuunneltava kappale soi loppuun, pomo/tapahtuma/pysäytys keskeyttää
+    if(MU.jb){if(c&&to!=='boss'&&to!=='once'&&muJbLive()){muJbCtx(c,o,to,fo);return;}MU.jbSv=MU.jb.sv||null;muJbDrop();}   // v4.00 musiikkilista: kuunneltava kappale soi loppuun, pomo/tapahtuma/pysäytys keskeyttää
     if(c==='tauko'&&o&&fo!=='menu')MU.svP=muSave();
     else if((to==='boss'||to==='once')&&(fo==='bio'||fo==='dun'))MU.svE=muSave();
     MU.ctx=c;MU.q=null;   // v3.70 jono kuuluu vain kontekstille, jolle se annettiin (__mus.queue)
@@ -310,11 +310,11 @@ window.__BJV='4.32';
   /* v3.45 DEV: musiikin odotus ohi – nykyiseen tilanteeseen sopiva kappale heti (soiva vaihtuu häivyttäen toiseen) */
   function muNow(){if(!MU.ctx)return false;MU.hold=0;muJbDrop();var h=MU.cur;if(h){MU.cur=null;muClear();muKill(h,1);muLater(Math.max(.1,1-MUC.OVL),function(){muStart(.5);});return true;}muClear();return muStart(.5);}
   /* v3.46 biomin oma kappale nopeammin: hiljaisuuden aikana jäljellä oleva odotus lyhennetään sec sekuntiin (vain jos edellinen loppui yli minGap s sitten) */
-  function muSoon(sec,minGap){if(muType(MU.ctx)!=='bio'||MU.cur||!MU.tm)return false;if(MU.endAt&&Date.now()-MU.endAt<(minGap||45)*1000)return false;
+  function muSoon(sec,minGap){if(muType(MU.ctx)!=='bio'||MU.cur||!MU.tm||MU.jb)return false;   /* v4.33 odottava kuunneltava pitää ajastimensa */if(MU.endAt&&Date.now()-MU.endAt<(minGap||45)*1000)return false;
     if((MU.tmAt||0)-Date.now()<=sec*1000)return false;muClear();muLater(sec,function(){muStart(MUC.IN);});return true;}
   function muTry(){if(MU.pend&&!MU.cur&&!MU.tm)muStart(MU.pend.fi);}
   /* v3.43 kick: maailmassa hiljaisuuden aikana tapahtumaan liittyvä kappale (yön uhka, kalastus) saa alkaa heti */
-  function muKick(){if(muType(MU.ctx)!=='bio'||MU.cur)return false;muClear();return muStart(MUC.IN);}
+  function muKick(){if(muType(MU.ctx)!=='bio'||MU.cur||MU.jb)return false;muClear();return muStart(MUC.IN);}
   /* v3.61 käyttäjä: päävalikon oma kappale (paavalikko) alkaa, kun käynnistyksen latausnäyttö päättyy (index.html __ldDone); pitkän intron teema häivytetään pois */
   function muMenu(){if(MU.menuDone)return true;if(MU.ctx&&MU.ctx!=='valikko')return false;MU.menuDone=true;MU.m1=true;   /* v3.66 kerran: latauksen puolivälissä tai lopussa */MU.menuF=1;if(MU.ctx!=='valikko'){muSet('valikko');return true;}
     if(MU.cur&&!MU.cur.done&&MU.cur.key&&MU.cur.key.indexOf('mu/valikko/teema_')===0)return true;   // v3.65 käyttäjä: pitkän intron teema soi valikossa loppuun, sitten päävalikon kappale (menuF)
@@ -332,11 +332,13 @@ window.__BJV='4.32';
   setInterval(jbDuckTick,150);
   function muJbDrop(){MU.jb=null;if(MU.jbNext){MU.jbNext=0;MU.force=null;MU.pend=null;}}   // kuuntelu päättyy ilman jatkoa (odottava kuunneltava ei saa alkaa tavallisena)
   function muJbOn(){var h=MU.cur;return !!(MU.jb&&h&&h.jb&&!h.done);}
-  function muJbPlay(k){if(!BS.man||!BS.man[k])return false;if(!MU.jb)MU.jb={sv:muSave()};MU.jb.key=k;
+  /* v4.33 KORJAUKSET 177: kuunneltava soi TAI odottaa alkuaan (edellinen häipyy / ääni lukossa) – tilanteen vaihto (esim. tauko 15 s → taukomusiikki) ei saa pudottaa sitä. Pysäytetty (jb.stop) ei ole elossa. */
+  function muJbLive(){return !!(MU.jb&&!MU.jb.stop&&(muJbOn()||!MU.cur));}
+  function muJbPlay(k){if(!BS.man||!BS.man[k])return false;if(!MU.jb)MU.jb={sv:muSave()};MU.jb.key=k;MU.jb.stop=0;
     muClear();var h=MU.cur,dl=.05;if(h){MU.cur=null;muKill(h,MUJ.OUT);dl=Math.max(.05,MUJ.OUT-MUC.OVL);}
     for(var i=0;i<MU.live.length;i++){var o=MU.live[i];if(o!==h&&o.done&&!o.el.paused){muFade(o,0,MUJ.FAST);dl=Math.max(dl,MUJ.FAST);}}   // yhä häipyvä kappale (esim. pysäytys 2,5 s) pois nopeasti: vain yksi kerrallaan
     muLater(dl,function(){if(!MU.jb||MU.cur)return;MU.force=k;MU.forceT=0;MU.jbNext=1;muStart(MUJ.IN);});return true;}   // ääni lukossa → odottaa (MU.pend), muTry jatkaa kuunneltavana
-  function muJbStop(){if(!MU.jb)return false;var h=MU.cur;if(h&&h.jb){MU.cur=null;muKill(h,MUJ.OUT);}muClear();muLater(MUJ.OUT,muJbBack);return true;}
+  function muJbStop(){if(!MU.jb)return false;MU.jb.stop=1;var h=MU.cur;if(h&&h.jb){MU.cur=null;muKill(h,MUJ.OUT);}muClear();muLater(MUJ.OUT,muJbBack);return true;}
   function muJbBack(){var J=MU.jb;muJbDrop();var c=MU.ctx;if(!c||MU.cur)return;var sv=J&&J.sv,t=muType(c);
     if(sv&&sv.key&&BS.man&&BS.man[sv.key]&&(sv.ctx===c||(muType(sv.ctx)===t&&(t==='bio'||t==='dun')))){muResume(sv,MUJ.BACK);return;}
     if(sv&&sv.ctx===c&&sv.sil!=null){muLater(sv.sil,function(){muStart(MUC.IN);});return;}
