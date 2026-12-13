@@ -494,7 +494,7 @@ function flareSpecDraw(g,sx,sy,dx,dy,M,k){const an=Math.atan2(dy,dx),t=typeof pl
    (FLARE_HALO_P, oma arvonta) heijastuslinjalle piirtyy ohut spektrirengas (osittainen kaari auringon puolella, FLARE_HALO_ARC) ja muutama
    leveämpi värihajonnan läiskä (FLARE_HALO_BL). Ehdot: korkea aurinko (FLARE_HALO_EL°, kirkkain aika), auringon etäisyys ruudun keskeltä
    kaistalla FLARE_HALO_D ja suunta päivän lohkossa (flareHaloAng: kapea, ±FLARE_HALO_W rad) – pieni käännös häivyttää. Voimakkuus FLARE_HALO_A. */
-const FLARE_HALO_P=.2,FLARE_HALO_A=.13,FLARE_HALO_EL=[38,50],FLARE_HALO_D=[.12,.3,.62,.85],FLARE_HALO_W=.9,FLARE_HALO_ARC=1.5,FLARE_HALO_R=.36,
+const FLARE_HALO_P=.2,FLARE_HALO_A=.13,FLARE_HALO_EL=[38,50],FLARE_HALO_D=[.06,.2,.48,.72],FLARE_HALO_W=.9,FLARE_HALO_ARC=1.5,FLARE_HALO_R=.36,
   FLARE_HALO_BL=[[.55,.05,.016,.5],[1.32,.075,.022,-.35],[1.72,.04,.013,.2]];
 let flareHaN=-1,flareHaK=0,flareHaDir=0;
 function sunElDeg(){const p=sunDisc.position,c=camera.position,dx=p.x-c.x,dy=p.y-c.y,dz=p.z-c.z;return Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI;}
@@ -504,21 +504,28 @@ function flareHalo(){const n=typeof dayN==='number'?dayN:0;if(n!==flareHaN){flar
 function flareHaloAng(nx,ny){const d=Math.hypot(nx,ny),bd=sstep(FLARE_HALO_D[0],FLARE_HALO_D[1],d)*(1-sstep(FLARE_HALO_D[2],FLARE_HALO_D[3],d));
   let da=Math.atan2(ny,nx)-flareHaDir;da=Math.atan2(Math.sin(da),Math.cos(da));return bd*sstep(FLARE_HALO_W,0,Math.abs(da));}
 /* v4.32 tarkennus (käyttäjä: "valokaareen ei saa tulla kohtia, joissa päällekkäisyyksiä – pitää olla smooth"): kaari piirretään omalle
-   kankaalle HALO_C yhtenäisinä ympyröinä (ei paloja → ei saumoja), jokainen sävy pehmeänä kolmena kerroksena (FLARE_HALO_FEATHER: leveys,
+   kankaalle HALO_C yhtenäisinä ympyröinä (ei paloja → ei saumoja), jokainen sävy pehmeänä kolmena kerroksena (FLARE_HALO_ARCS: leveys,
    voimakkuus), ja häivytys kaarta pitkin tehdään yhdellä liukuvärimaskilla (destination-in, auringon puoli kirkkain, reunoille liukuen). */
-const FLARE_HALO_FEATHER=[[3.2,.22],[1.9,.4],[1,.55]];
+/* v4.32 tarkennus 2 (käyttäjä: "kaari pitäisi tulla auringon taakse ja terävämpi siitä edessä"; heijastukset ovat linjalla aurinko →
+   ruudun keskipiste, negatiivinen paikka = auringon takana): renkaan keskipiste linjalla hieman auringon takana (FLARE_HALO_T), säde
+   FLARE_HALO_R. Kaksi kaarta FLARE_HALO_ARCS: [suunta (−1 = auringon taakse, poispäin keskeltä; 1 = eteen keskustaa kohti), kaaren puolikas
+   rad, pehmeys (sävyn kerrokset [leveys, voimakkuus]), sävyjen väli × w, voimakkuus]. Takakaari pehmeä ja voimakkaampi, etukaari terävä ja
+   haaleampi. */
+const FLARE_HALO_T=-.06,FLARE_HALO_ARCS=[[-1,1.45,[[3.2,.22],[1.9,.4],[1,.55]],1.3,1],[1,.95,[[1.1,.4],[.6,.75]],.8,.55]];
 let HALO_C=null;
-function flareHaloDraw(g,sx,sy,dx,dy,M,k){const an=Math.atan2(dy,dx),cx=sx+dx*1.05,cy=sy+dy*1.05,R0=M*FLARE_HALO_R,w=Math.max(1,M*.006),toS=Math.atan2(sy-cy,sx-cx);
-  const W=g.canvas.width,H=g.canvas.height;if(!HALO_C){HALO_C=document.createElement('canvas');}if(HALO_C.width!==W||HALO_C.height!==H){HALO_C.width=W;HALO_C.height=H;}
-  const h=HALO_C.getContext('2d');h.globalCompositeOperation='source-over';h.globalAlpha=1;h.clearRect(0,0,W,H);h.globalCompositeOperation='lighter';
-  for(let c=0;c<FLARE_SP_COL.length;c++){const [col]=FLARE_SP_COL[c],R=R0+(c-2.5)*w*1.3;h.strokeStyle=`rgb(${col})`;
-    for(const [lw,al] of FLARE_HALO_FEATHER){h.globalAlpha=al;h.lineWidth=w*lw;h.beginPath();h.arc(cx,cy,R,0,TAU);h.stroke();}}
-  /* maski: projektio auringon suuntaan (R·cos θ) → kirkkain auringon puolella, nolla kulmassa FLARE_HALO_ARC */
-  const ux=Math.cos(toS),uy=Math.sin(toS),Rm=R0+w*6,c0=Math.cos(FLARE_HALO_ARC),gm=h.createLinearGradient(cx+ux*Rm,cy+uy*Rm,cx+ux*Rm*c0,cy+uy*Rm*c0);
+function haloArc(h,W,H,cx,cy,R0,w,dir,span,fe,sp){h.globalCompositeOperation='source-over';h.globalAlpha=1;h.clearRect(0,0,W,H);h.globalCompositeOperation='lighter';
+  for(let c=0;c<FLARE_SP_COL.length;c++){const [col]=FLARE_SP_COL[c],R=R0+(c-2.5)*w*sp;h.strokeStyle=`rgb(${col})`;
+    for(const [lw,al] of fe){h.globalAlpha=al;h.lineWidth=w*lw;h.beginPath();h.arc(cx,cy,R,0,TAU);h.stroke();}}
+  /* maski: projektio suuntaan dir (R·cos θ) → kirkkain suunnassa, nolla kulmassa span (yksi liukuväri, ei paloja → ei saumoja) */
+  const ux=Math.cos(dir),uy=Math.sin(dir),Rm=R0+w*6,c0=Math.cos(span),gm=h.createLinearGradient(cx+ux*Rm,cy+uy*Rm,cx+ux*Rm*c0,cy+uy*Rm*c0);
   for(let q=0;q<=8;q++){const u=q/8;gm.addColorStop(u,`rgba(0,0,0,${Math.pow(Math.cos(u*Math.PI/2),1.6).toFixed(3)})`);}
-  h.globalCompositeOperation='destination-in';h.globalAlpha=1;h.fillStyle=gm;h.fillRect(0,0,W,H);h.globalCompositeOperation='source-over';
-  g.save();g.globalAlpha=Math.min(1,FLARE_HALO_A*k*1.6);g.drawImage(HALO_C,0,0);g.restore();
-  for(const [tt,ll,ww,ao] of FLARE_HALO_BL)specStreak(g,sx+dx*tt,sy+dy*tt,an+ao,M*ll,Math.max(1.5,M*ww),FLARE_HALO_A*1.6*k,.9);}
+  h.globalCompositeOperation='destination-in';h.globalAlpha=1;h.fillStyle=gm;h.fillRect(0,0,W,H);h.globalCompositeOperation='source-over';}
+function flareHaloDraw(g,sx,sy,dx,dy,M,k){const an=Math.atan2(dy,dx),cx=sx+dx*FLARE_HALO_T,cy=sy+dy*FLARE_HALO_T,R0=M*FLARE_HALO_R,w=Math.max(1,M*.006);
+  const W=g.canvas.width,H=g.canvas.height;if(!HALO_C)HALO_C=document.createElement('canvas');if(HALO_C.width!==W||HALO_C.height!==H){HALO_C.width=W;HALO_C.height=H;}
+  const h=HALO_C.getContext('2d'),info={cx,cy,R0,arcs:[]};
+  for(const [sg,span,fe,sp,al] of FLARE_HALO_ARCS){const dir=sg<0?an+Math.PI:an;info.arcs.push({dir,span});haloArc(h,W,H,cx,cy,R0,w,dir,span,fe,sp);
+    g.save();g.globalAlpha=Math.min(1,FLARE_HALO_A*k*1.6*al);g.drawImage(HALO_C,0,0);g.restore();}
+  for(const [tt,ll,ww,ao] of FLARE_HALO_BL)specStreak(g,sx+dx*tt,sy+dy*tt,an+ao,M*ll,Math.max(1.5,M*ww),FLARE_HALO_A*1.6*k,.9);return info;}
 /* v4.32 käyttäjä ("kun aurinko tulee näkyviin kirkkaana päivänä kameraan, se käy kirkkaana ja palaa takaisin, vähän päälle sekunnin efekti,
    ei aina niin voimakas; sama, jos tulet pimeästä metsästä ulos"): HÄIKÄISY. Oma kerros #glareFx (#game, screen-sekoitus, ei kosketusta),
    piirto vain muuttuessa. Kaksi laukaisijaa, yhteinen jäähdytys GLARE_CD s:
