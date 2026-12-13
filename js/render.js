@@ -455,7 +455,7 @@ function drawRays(dt){const R=RAYS,want=(SET.shafts!==false&&R.k>.01||SET.flare=
     if(fk>.01)for(const [tt,rr,col,al] of RAYS_FL){const x=sx+dx*tt,y=sy+dy*tt,rad=M*rr,gr=g.createRadialGradient(x,y,0,x,y,rad);
       gr.addColorStop(0,`rgba(${col},${al})`);gr.addColorStop(.7,`rgba(${col},${al*.55})`);gr.addColorStop(1,`rgba(${col},0)`);g.globalAlpha=fk;g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,TAU);g.fill();}
     const sk=fk*flareSpec();if(sk>.01)flareSpecDraw(g,sx,sy,dx,dy,M,sk);
-    {const hk=fk*flareHalo()*sstep(FLARE_HALO_EL[0],FLARE_HALO_EL[1],sunElDeg())*flareHaloAng(_rv.x,_rv.y);if(hk>.01)flareHaloDraw(g,sx,sy,dx,dy,M,hk);}}   /* v4.32 sateenkaarirengas */
+    {const hk=fk*flareHalo()*sstep(FLARE_HALO_EL[0],FLARE_HALO_EL[1],sunElDeg())*flareHaloAng(_rv.x,_rv.y);if(hk>.01)flareHaloDraw(g,sx,sy,dx,dy,M,hk,_rv.x,_rv.y);}}   /* v4.32 sateenkaarirengas */
   g.globalAlpha=1;g.globalCompositeOperation='source-over';}
 /* linssiheijastuksen osat: [paikka linjalla (0 = aurinko, 1 = keskipiste, 2 = vastapuoli), säde × ruudun lyhyempi sivu, väri, voimakkuus] */
 const RAYS_FL=[[.32,.035,'255,226,170',.34],[.62,.018,'200,255,220',.32],[1.18,.06,'170,200,255',.2],[1.45,.028,'255,190,230',.26],[1.85,.1,'190,220,255',.13],[2.25,.045,'255,235,190',.2]];
@@ -476,7 +476,13 @@ let flareSpN=-1,flareSpK=0;
 const FLARE_SP_HERO=2.3,FLARE_SP_STRONG_P=.35,FLARE_SP_STRONG=2.4,FLARE_SP_MAX=.5;
 let flareSpHero=0,flareSpStr=1;
 function flareSpec(){const n=typeof dayN==='number'?dayN:0;if(n!==flareSpN){flareSpN=n;const r=mulberry32(Math.imul(n+8191,2246822519)^0x6a09e667);r();
-    flareSpK=r()<FLARE_SP_P?.6+.4*r():0;flareSpHero=Math.floor(r()*RAYS_SP.length)%RAYS_SP.length;flareSpStr=r()<FLARE_SP_STRONG_P?FLARE_SP_STRONG:1;}return flareSpK;}
+    flareSpK=r()<FLARE_SP_P?.6+.4*r():0;flareSpHero=Math.floor(r()*RAYS_SP.length)%RAYS_SP.length;flareSpStr=r()<FLARE_SP_STRONG_P?FLARE_SP_STRONG:1;
+    flareSpList=flareSpLayout(r);}return flareSpK;}
+/* v4.32 tarkennus 3 (käyttäjä: "monta erilaista eri valoisille päiville, käyttäytyy eri tavalla eri päivinä"): juovien paikat, pituudet,
+   kulmat ja määrä arvotaan päivittäin perusasettelun RAYS_SP ympäriltä (FLARE_SP_VAR: paikka ±, pituus ×, kulma ±, vähintään juovia) */
+const FLARE_SP_VAR=[.14,[.65,1.5],.22,2];let flareSpList=null;
+function flareSpLayout(r){const L=[];for(const [tt,ll,ww,ao] of RAYS_SP){if(L.length>=FLARE_SP_VAR[3]&&r()<.25)continue;
+    L.push([tt+(r()*2-1)*FLARE_SP_VAR[0],ll*lerp(FLARE_SP_VAR[1][0],FLARE_SP_VAR[1][1],r()),ww*(.8+.5*r()),ao+(r()*2-1)*FLARE_SP_VAR[2]]);}return L;}
 /* spektrijuova: kapea soikio, jakautunut vierekkäisiksi sävyiksi (FLARE_SP_COL) kohtisuoraan juovaa vasten; spread = sävyjen erotus */
 /* v4.32 tarkennus ("pitää olla smooth"): sävyt leveämpinä (FLARE_SP_SOFT × juovan leveys) ja himmeämpinä (FLARE_SP_SOFT_A) → vierekkäiset sävyt
    sulautuvat liukuen eivätkä jää erillisiksi raidoiksi (puhelimen pienemmällä kankaalla porrasraidat) */
@@ -486,7 +492,7 @@ function specStreak(g,x,y,a,L,w,al,spread){const nx=-Math.sin(a),ny=Math.cos(a);
     const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${col},1)`);gr.addColorStop(.55,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);
     g.globalAlpha=Math.min(1,al);g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore();}}
 function flareSpecDraw(g,sx,sy,dx,dy,M,k){const an=Math.atan2(dy,dx),t=typeof playTime==='number'?playTime:0;
-  for(let i=0;i<RAYS_SP.length;i++){const [tt,ll,ww,ao]=RAYS_SP[i],h=i===flareSpHero,x=sx+dx*tt,y=sy+dy*tt,L=M*ll*(h?1.35:1),w=Math.max(1,M*ww*(h?1.4:1)),
+  const SP=flareSpList||RAYS_SP;for(let i=0;i<SP.length;i++){const [tt,ll,ww,ao]=SP[i],h=i===flareSpHero%SP.length,x=sx+dx*tt,y=sy+dy*tt,L=M*ll*(h?1.35:1),w=Math.max(1,M*ww*(h?1.4:1)),
       fl=.8+.2*Math.sin(t*.3+i*1.7);
     specStreak(g,x,y,an+ao,L,w,Math.min(FLARE_SP_MAX,FLARE_SP_A*k*fl*flareSpStr*(h?FLARE_SP_HERO:1)),1.15*(1+FLARE_SP_FAN*tt));}}
 /* v4.32 käyttäjä (mallikuvat: sateenkaarirengas ja värihajonnan läiskät; "joinakin päivinä, ei näin voimakkaana, vain päivän kirkkaimpana
@@ -499,10 +505,10 @@ const FLARE_HALO_P=.2,FLARE_HALO_A=.13,FLARE_HALO_EL=[38,50],FLARE_HALO_D=[.06,.
 let flareHaN=-1,flareHaK=0,flareHaDir=0;
 function sunElDeg(){const p=sunDisc.position,c=camera.position,dx=p.x-c.x,dy=p.y-c.y,dz=p.z-c.z;return Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI;}
 function flareHalo(){const n=typeof dayN==='number'?dayN:0;if(n!==flareHaN){flareHaN=n;const r=mulberry32(Math.imul(n+5531,2654435761)^0x3c6ef372);r();
-    flareHaK=r()<FLARE_HALO_P?.7+.3*r():0;flareHaDir=r()*TAU;}return flareHaK;}
+    flareHaK=r()<FLARE_HALO_P?.7+.3*r():0;flareHaDir=r()*TAU;flareHaS=flareHaloStyle(r);}return flareHaK;}
 /* katselukulma: etäisyys keskeltä (ndc) kaistalla ja suunta päivän lohkossa → 0…1 */
 function flareHaloAng(nx,ny){const d=Math.hypot(nx,ny),bd=sstep(FLARE_HALO_D[0],FLARE_HALO_D[1],d)*(1-sstep(FLARE_HALO_D[2],FLARE_HALO_D[3],d));
-  let da=Math.atan2(ny,nx)-flareHaDir;da=Math.atan2(Math.sin(da),Math.cos(da));return bd*sstep(FLARE_HALO_W,0,Math.abs(da));}
+  let da=Math.atan2(ny,nx)-flareHaDir;da=Math.atan2(Math.sin(da),Math.cos(da));return bd*sstep(FLARE_HALO_W*((flareHaS&&flareHaS.lobe)||1),0,Math.abs(da));}
 /* v4.32 tarkennus (käyttäjä: "valokaareen ei saa tulla kohtia, joissa päällekkäisyyksiä – pitää olla smooth"): kaari piirretään omalle
    kankaalle HALO_C yhtenäisinä ympyröinä (ei paloja → ei saumoja), jokainen sävy pehmeänä kolmena kerroksena (FLARE_HALO_ARCS: leveys,
    voimakkuus), ja häivytys kaarta pitkin tehdään yhdellä liukuvärimaskilla (destination-in, auringon puoli kirkkain, reunoille liukuen). */
@@ -513,19 +519,40 @@ function flareHaloAng(nx,ny){const d=Math.hypot(nx,ny),bd=sstep(FLARE_HALO_D[0],
    haaleampi. */
 const FLARE_HALO_T=-.06,FLARE_HALO_ARCS=[[-1,1.45,[[3.2,.22],[1.9,.4],[1,.55]],1.3,1],[1,.95,[[1.1,.4],[.6,.75]],.8,.55]];
 let HALO_C=null;
-function haloArc(h,W,H,cx,cy,R0,w,dir,span,fe,sp){h.globalCompositeOperation='source-over';h.globalAlpha=1;h.clearRect(0,0,W,H);h.globalCompositeOperation='lighter';
-  for(let c=0;c<FLARE_SP_COL.length;c++){const [col]=FLARE_SP_COL[c],R=R0+(c-2.5)*w*sp;h.strokeStyle=`rgb(${col})`;
+function haloArc(h,W,H,cx,cy,R0,w,dir,span,fe,sp,rev){h.globalCompositeOperation='source-over';h.globalAlpha=1;h.clearRect(0,0,W,H);h.globalCompositeOperation='lighter';
+  for(let c=0;c<FLARE_SP_COL.length;c++){const [col]=FLARE_SP_COL[c],R=R0+(c-2.5)*w*sp*(rev?-1:1);h.strokeStyle=`rgb(${col})`;
     for(const [lw,al] of fe){h.globalAlpha=al;h.lineWidth=w*lw;h.beginPath();h.arc(cx,cy,R,0,TAU);h.stroke();}}
   /* maski: projektio suuntaan dir (R·cos θ) → kirkkain suunnassa, nolla kulmassa span (yksi liukuväri, ei paloja → ei saumoja) */
   const ux=Math.cos(dir),uy=Math.sin(dir),Rm=R0+w*6,c0=Math.cos(span),gm=h.createLinearGradient(cx+ux*Rm,cy+uy*Rm,cx+ux*Rm*c0,cy+uy*Rm*c0);
   for(let q=0;q<=8;q++){const u=q/8;gm.addColorStop(u,`rgba(0,0,0,${Math.pow(Math.cos(u*Math.PI/2),1.6).toFixed(3)})`);}
   h.globalCompositeOperation='destination-in';h.globalAlpha=1;h.fillStyle=gm;h.fillRect(0,0,W,H);h.globalCompositeOperation='source-over';}
-function flareHaloDraw(g,sx,sy,dx,dy,M,k){const an=Math.atan2(dy,dx),cx=sx+dx*FLARE_HALO_T,cy=sy+dy*FLARE_HALO_T,R0=M*FLARE_HALO_R,w=Math.max(1,M*.006);
-  const W=g.canvas.width,H=g.canvas.height;if(!HALO_C)HALO_C=document.createElement('canvas');if(HALO_C.width!==W||HALO_C.height!==H){HALO_C.width=W;HALO_C.height=H;}
+/* v4.32 tarkennus 3 (käyttäjä: "monta erilaista eri valoisille päiville, käyttäytyy eri tavalla eri päivinä"): renkaan tyyli arvotaan
+   päivittäin (flareHaloStyle, sama päivä = sama tyyli): koko R, keskipisteen paikka T (auringon takana … kohdalla), kaaret (molemmat / vain
+   taka / vain etu / lähes koko rengas), kaarten pituus, pehmeys (FLARE_HALO_FE: pehmeä, keski, terävä), sävyjen väli ja järjestys
+   (punainen ulkona / sisällä), kaksoisrengas, kaaren kiertymä, katselulohkon leveys, läiskien määrä ja paikat sekä käytös mot:
+   0 paikallaan, 1 hengittää (voimakkuus aaltoilee), 2 kaari kiertyy hitaasti, 3 kaari kääntyy katseen mukana (auringon paikka ruudulla).
+   FLARE_HALO_BASE = perustyyli (testit). */
+const FLARE_HALO_FE=[[[3.2,.22],[1.9,.4],[1,.55]],[[2.2,.3],[1.2,.55]],[[1.1,.4],[.6,.75]]];
+const FLARE_HALO_BASE={mode:'kaksi',R:FLARE_HALO_R,T:FLARE_HALO_T,arcs:FLARE_HALO_ARCS.map(a=>({sg:a[0],span:a[1],fe:a[2],sp:a[3],al:a[4],rr:1,rot:0})),bl:FLARE_HALO_BL,mot:0,rev:false,lobe:1,ph:0,k:1};
+let flareHaS=null;
+function flareHaloStyle(r){const R=lerp(.22,.48,r()),T=lerp(-.18,.04,r()),m=r(),FE=FLARE_HALO_FE,arcs=[];
+  const back=(span,fe,al)=>arcs.push({sg:-1,span,fe,sp:lerp(.9,1.6,r()),al,rr:1,rot:(r()*2-1)*.35}),front=(span,fe,al)=>arcs.push({sg:1,span,fe,sp:lerp(.6,1.1,r()),al,rr:1,rot:(r()*2-1)*.3});
+  const mode=m<.4?'kaksi':m<.62?'taka':m<.8?'etu':'rengas';
+  if(m<.4){back(lerp(1,1.7,r()),FE[r()<.7?0:1],1);front(lerp(.6,1.2,r()),FE[2],lerp(.4,.7,r()));}   // taka pehmeä + etu terävä
+  else if(m<.62)back(lerp(1.1,1.8,r()),FE[Math.floor(r()*2)],1);   // vain takakaari
+  else if(m<.8)front(lerp(.7,1.4,r()),FE[1+Math.floor(r()*2)],.85);   // vain etukaari (terävä)
+  else{back(1.6,FE[1],.75);front(1.6,FE[1],.6);}   // lähes koko rengas, tasainen
+  if(r()<.3){const a0=arcs[0];arcs.push({sg:a0.sg,span:a0.span*.8,fe:FE[0],sp:a0.sp*1.3,al:a0.al*.45,rr:lerp(1.25,1.5,r()),rot:a0.rot});}   // kaksoisrengas
+  const bl=[],nb=1+Math.floor(r()*4);for(let i=0;i<nb;i++)bl.push([lerp(.4,1.9,r()),lerp(.03,.08,r()),lerp(.011,.024,r()),(r()*2-1)*.55]);
+  return {mode,R,T,arcs,bl,mot:Math.floor(r()*4),rev:r()<.3,lobe:lerp(.65,1.45,r()),ph:r()*TAU,k:lerp(.75,1,r())};}
+function flareHaloDraw(g,sx,sy,dx,dy,M,k,nx,ny,S){S=S||flareHaS||FLARE_HALO_BASE;const an=Math.atan2(dy,dx),t=typeof playTime==='number'?playTime:0;
+  let rot0=0,kk=k*S.k;if(S.mot===1)kk*=.72+.28*Math.sin(t*.6+S.ph);else if(S.mot===2)rot0=Math.sin(t*.07+S.ph)*.45;else if(S.mot===3)rot0=((nx||0)-(ny||0))*.8;
+  const cx=sx+dx*S.T,cy=sy+dy*S.T,R0=M*S.R,w=Math.max(1,M*.006),W=g.canvas.width,H=g.canvas.height;
+  if(!HALO_C)HALO_C=document.createElement('canvas');if(HALO_C.width!==W||HALO_C.height!==H){HALO_C.width=W;HALO_C.height=H;}
   const h=HALO_C.getContext('2d'),info={cx,cy,R0,arcs:[]};
-  for(const [sg,span,fe,sp,al] of FLARE_HALO_ARCS){const dir=sg<0?an+Math.PI:an;info.arcs.push({dir,span});haloArc(h,W,H,cx,cy,R0,w,dir,span,fe,sp);
-    g.save();g.globalAlpha=Math.min(1,FLARE_HALO_A*k*1.6*al);g.drawImage(HALO_C,0,0);g.restore();}
-  for(const [tt,ll,ww,ao] of FLARE_HALO_BL)specStreak(g,sx+dx*tt,sy+dy*tt,an+ao,M*ll,Math.max(1.5,M*ww),FLARE_HALO_A*1.6*k,.9);return info;}
+  for(const A of S.arcs){const dir=(A.sg<0?an+Math.PI:an)+A.rot+rot0,R=R0*A.rr;info.arcs.push({dir,span:A.span,R,sg:A.sg});haloArc(h,W,H,cx,cy,R,w,dir,A.span,A.fe,A.sp,S.rev);
+    g.save();g.globalAlpha=Math.min(1,FLARE_HALO_A*kk*1.6*A.al);g.drawImage(HALO_C,0,0);g.restore();}
+  for(const [tt,ll,ww,ao] of S.bl)specStreak(g,sx+dx*tt,sy+dy*tt,an+ao,M*ll,Math.max(1.5,M*ww),FLARE_HALO_A*1.6*kk,.9);return info;}
 /* v4.32 käyttäjä ("kun aurinko tulee näkyviin kirkkaana päivänä kameraan, se käy kirkkaana ja palaa takaisin, vähän päälle sekunnin efekti,
    ei aina niin voimakas; sama, jos tulet pimeästä metsästä ulos"): HÄIKÄISY. Oma kerros #glareFx (#game, screen-sekoitus, ei kosketusta),
    piirto vain muuttuessa. Kaksi laukaisijaa, yhteinen jäähdytys GLARE_CD s:

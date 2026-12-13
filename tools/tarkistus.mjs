@@ -2208,18 +2208,29 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!(str>sp*.2&&str<sp*.5))return 'kirkkaat päivät '+str+'/'+sp;if(hs.size<3)return 'pääjuova ei vaihtele';if(!(ha>40&&ha<130))return 'rengaspäiviä '+ha;
     if(!(FLARE_HALO_A<=.16&&FLARE_SP_MAX<=.5&&FLARE_SP_HERO>1.5&&FLARE_SP_STRONG>1.5))return 'arvot';
     const hd=flareHaDir;try{flareHaDir=0;if(flareHaloAng(0,0)!==0||flareHaloAng(.32,0)<.9||flareHaloAng(-.32,0)!==0||flareHaloAng(.95,0)!==0)return 'katselukulma';}finally{flareHaDir=hd;}
-    const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');g.globalCompositeOperation='lighter';flareHaloDraw(g,60,60,150,150,300,1);
+    const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');g.globalCompositeOperation='lighter';flareHaloDraw(g,60,60,150,150,300,1,0,0,FLARE_HALO_BASE);
     const d=g.getImageData(0,0,300,300).data;let mx=0,col=0;for(let i=0;i<d.length;i+=4){mx=Math.max(mx,d[i+3]);if(d[i+3]>0&&Math.abs(d[i]-d[i+2])>8)col++;}
     if(!(mx>0&&mx<160))return 'renkaan näkyvyys '+mx;if(col<200)return 'ei sävyjä';
     /* v4.32 tarkennus: kaari yhtenäinen (ei saumoja) – kirkkaus laskee tasaisesti auringon puolelta reunaa kohti */
     {const c2=document.createElement('canvas');c2.width=c2.height=400;const g2=c2.getContext('2d');g2.globalCompositeOperation='lighter';const BL=FLARE_HALO_BL.slice();FLARE_HALO_BL.length=0;
-      let inf;try{inf=flareHaloDraw(g2,200,200,60,60,400,1);}finally{FLARE_HALO_BL.push(...BL);}const D2=g2.getImageData(0,0,400,400).data;
+      let inf;try{inf=flareHaloDraw(g2,200,200,60,60,400,1,0,0,FLARE_HALO_BASE);}finally{FLARE_HALO_BL.push(...BL);}const D2=g2.getImageData(0,0,400,400).data;
       /* v4.32 tarkennus 2: kaari auringon takana (keskipiste linjalla auringon takana, takakaari poispäin keskeltä), etukaari terävämpi */
       if(!(FLARE_HALO_T<=0&&inf.arcs.length===2&&Math.abs(Math.cos(inf.arcs[0].dir-Math.atan2(-60,-60))-1)<1e-6))return 'kaari ei auringon takana';
       const fw=a=>a[2].reduce((m,q)=>Math.max(m,q[0]),0);if(!(fw(FLARE_HALO_ARCS[1])<fw(FLARE_HALO_ARCS[0])&&FLARE_HALO_ARCS[1][3]<FLARE_HALO_ARCS[0][3]))return 'etukaari ei terävämpi';
       for(const A of inf.arcs){const prof=[];for(let q=0;q<=40;q++){const th=A.dir+q/40*A.span*.9;let m=0;for(let dr=-12;dr<=12;dr++){const x=Math.round(inf.cx+Math.cos(th)*(inf.R0+dr)),y=Math.round(inf.cy+Math.sin(th)*(inf.R0+dr));if(x<0||y<0||x>=400||y>=400)continue;m=Math.max(m,D2[(y*400+x)*4+3]);}prof.push(m);}
         if(!(prof[0]>10))return 'kaari puuttuu '+prof[0];for(let q=1;q<prof.length;q++)if(prof[q]>prof[q-1]+2)return 'kaaressa sauma kohdassa '+q+': '+prof[q-1]+'→'+prof[q];}
       if(/for\(let j=0;j<N/.test(String(flareHaloDraw)))return 'paloina';}
+    /* v4.32 tarkennus 3: monta erilaista päivää – tyyli ja juovien asettelu vaihtelevat päivittäin, sama päivä = sama tyyli, ei saumoja millään tyylillä */
+    {const n0=dayN,modes=new Set(),mots=new Set(),lays=new Set(),St=[];let rev=0,dbl=0,rMin=9,rMax=0,bad='';
+      for(let d=1;d<=400;d++){dayN=d;if(flareHalo()>0){const S=flareHaS;St.push(S);modes.add(S.mode);mots.add(S.mot);if(S.rev)rev++;if(S.arcs.some(a=>a.rr>1))dbl++;rMin=Math.min(rMin,S.R);rMax=Math.max(rMax,S.R);if(S.T>.05)bad='T';}
+        if(flareSpec()>0){if(!(flareSpList.length>=2&&flareSpList.length<=RAYS_SP.length))bad='juovia '+flareSpList.length;lays.add(flareSpList.map(q=>q[0].toFixed(2)).join());}}
+      dayN=7;flareHalo();const s1=JSON.stringify(flareHaS);dayN=8;flareHalo();dayN=7;flareHalo();const s2=JSON.stringify(flareHaS);dayN=n0;flareHalo();flareSpec();
+      if(bad)return 'tyyli '+bad;if(s1!==s2)return 'sama päivä eri tyyli';if(modes.size<4)return 'kaarimuotoja '+modes.size;if(mots.size<4)return 'käytöksiä '+mots.size;
+      if(!(rev>0&&dbl>0&&rMax-rMin>.15))return 'vaihtelu '+rev+'/'+dbl+'/'+(rMax-rMin).toFixed(2);if(lays.size<30)return 'juovien asetteluja '+lays.size;
+      for(const S0 of St.slice(0,8)){const S={...S0,mot:0,bl:[]};const c3=document.createElement('canvas');c3.width=c3.height=400;const g3=c3.getContext('2d');g3.globalCompositeOperation='lighter';
+        const inf=flareHaloDraw(g3,200,200,40,40,400,1,0,0,S);const D3=g3.getImageData(0,0,400,400).data;
+        for(const A of inf.arcs){let pv=-1;for(let q=0;q<=40;q++){const th=A.dir+q/40*A.span*.9;let m=0;for(let dr=-6;dr<=6;dr++){const x=Math.round(inf.cx+Math.cos(th)*(A.R+dr)),y=Math.round(inf.cy+Math.sin(th)*(A.R+dr));if(x<0||y<0||x>=400||y>=400){m=-1;break;}m=Math.max(m,D3[(y*400+x)*4+3]);}
+          if(m<0){pv=-1;continue;}if(pv>=0&&m>pv+3)return 'tyylin kaaressa sauma '+q+': '+pv+'→'+m;pv=m;}}}}
     return true;});
   t('v4.32 metsän valopylväät noin 70 % päivistä, niistä noin 20 % tosi haaleita',()=>{if(!(FR_DAY_P===.7&&FR_FAINT_P===.2&&FR_FAINT<.4))return 'arvot';
     if(!/FR\.dayK/.test(String(frCond)))return 'frCond';const n0=dayN;let on=0,fa=0;for(let d=1;d<=600;d++){dayN=d;FR.dayN=-9;if(frDay()){on++;if(FR.dayK<1)fa++;}}dayN=n0;FR.dayN=-9;frDay();
