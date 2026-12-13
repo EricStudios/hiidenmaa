@@ -816,7 +816,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       if(typeof flareSpec!=='function'||typeof flareSpecDraw!=='function'||!/flareSpecDraw/.test(String(drawRays)))return 'puuttuu';if(!(FLARE_SP_A<=.1&&FLARE_SP_COL.length>=5&&RAYS_SP.length>=3))return 'arvot';
       const n0=dayN;let on=0;for(let d=1;d<=300;d++){dayN=d;const k=flareSpec(),f=flareDay();if(k>0)on++;if(k>1||f<.9||f>1.1)return 'päivän arvo';}dayN=n0;flareSpec();flareDay();
       if(on<60||on>180)return 'päiviä '+on;if(RAYS_A!==.136||RAYS_MIN!==.3||RAYS.list.length!==18||RAYS_FL.length!==6)return 'auringon säteet muuttuneet';
-      const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d');g.globalCompositeOperation='lighter';flareSpecDraw(g,20,20,160,160,200,1);
+      const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d');g.globalCompositeOperation='lighter';{const h0=flareSpHero,s0=flareSpStr;flareSpHero=-1;flareSpStr=1;try{flareSpecDraw(g,20,20,160,160,200,1);}finally{flareSpHero=h0;flareSpStr=s0;}}   /* v4.32 tavallinen päivä ilman pääjuovaa */
       const d=g.getImageData(0,0,200,200).data;let mx=0,col=0;for(let i=0;i<d.length;i+=4){mx=Math.max(mx,d[i+3]);if(d[i+3]>0&&Math.abs(d[i]-d[i+2])>8)col++;}
       if(!(mx>0&&mx<40))return 'näkyvyys '+mx;if(!col)return 'ei sävyjä';return true;})()===true);
     ck('v4.28 Kalmankehän paasien valopylväät vain vartijan voiton ja vihreän nummen jälkeen (ei harmaalla kierroksella)',(()=>{
@@ -832,7 +832,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const vs=FR.mesh.material.vertexShader,fs=FR.mesh.material.fragmentShader;if(!/vG=t\*L/.test(vs)||!/vLo\*smoothstep/.test(fs))return 'varjostin';
       const vis=FR.mesh.visible;FR.mesh.visible=true;renderer.compile(scene,camera);const pr=renderer.properties.get(FR.mesh.material).currentProgram;FR.mesh.visible=vis;if(!pr||pr.diagnostics&&!pr.diagnostics.runnable)return 'kääntyy';
       const h=endRollHtml();if((h.match(/Lalligaattori/g)||[]).length!==1||/Lanterneiro/.test(h))return 'lopputekstit';return true;})()===true);
-    ck('v4.25 valopylväät pelaajan ympärillä 30 m, heti monta, erilaisia, sama kulma, DEV-lennossa myös, pimeässä kirkkaampi',(()=>{if(!(FR_RANGE===30&&FR_N>=40&&FR_IN>=1&&FR_SLOT>=2&&FR_A>=.3&&FR_DAY_P>=.8))return 'arvot';
+    ck('v4.25 valopylväät pelaajan ympärillä 30 m, heti monta, erilaisia, sama kulma, DEV-lennossa myös, pimeässä kirkkaampi',(()=>{if(!(FR_RANGE===30&&FR_N>=40&&FR_IN>=1&&FR_SLOT>=2&&FR_A>=.3&&FR_DAY_P>=.7))return 'arvot';   /* v4.32 0,8 → 0,7 */
       const vs=FR.mesh?FR.mesh.material.vertexShader:'';if(!/uR\.x,uR\.y/.test(vs)||!/AX=-uSun/.test(vs))return 'varjostin (matka/kulma)';
       if(!/P\.flying/.test(String(fraysTick))||!/FR\.fly/.test(String(frScan)))return 'DEV-lento';
       let f=null;for(const n of nodes)if(n.alive&&!n.isLog&&FR_TREE[n.type]&&n.s>=.7&&FR_BIO[biomeHere(n.x,n.z)]){let c=0;for(const m of nodes)if(m.alive&&!m.isLog&&FR_TREE[m.type]&&Math.hypot(m.x-n.x,m.z-n.z)<20)c++;if(c>=8){f=n;break;}}
@@ -2189,6 +2189,31 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     }finally{SET.mobile=sv;applyGfx();mobTick();}
     ck('pois taas',!MOB.on&&!document.documentElement.classList.contains('mob')&&(!document.getElementById('mobUI')||document.getElementById('mobUI').hidden));
     return e.length?'virhe '+e.join(','):true;});
+  t('v4.32 häikäisy: auringon välähdys ~1,3 s (valoisaan tottuneena pieni), sopeutumisvälähdys metsästä/sisältä/teltasta valoisaan, ei yöllä',()=>{
+    if(typeof glareTick!=='function'||typeof glareEnv!=='function'||typeof glareDark!=='function'||!/glareTick\(dt\)/.test(String(frame)))return 'puuttuu';
+    const T=GLARE_RISE+GLARE_FALL;if(!(T>1.1&&T<1.6&&glareEnv(GLARE_RISE)>.99&&glareEnv(T-.05)>0&&glareEnv(T+.01)===0))return 'kesto';
+    if(!/lerp\(GLARE_LIT,1/.test(String(glareTick))||!(GLARE_LIT<=.25))return 'valoisassa pieni';if(!/P\.inTent/.test(String(glareDark)))return 'teltta';
+    if(!(GLARE_RND[0]<.5&&GLARE_RND[1]===1))return 'vaihtelu';if(!/kExp/.test(String(glareTick)))return 'kExp';
+    const st0=state,kb0=RAYS.kb,gd=glareDark,P0=P.pos.clone();let dk=1,r=true;
+    try{state='play';glareDark=()=>dk;GLARE.Ds=-1;GLARE.cd=0;GLARE.t=-1;RAYS.kb=1;for(let i=0;i<120;i++)glareTick(.05);
+      if(!(GLARE.Ds>.9))r='pimeään sopeutuminen '+GLARE.Ds;else{let f=0;for(let i=0;i<40;i++){dk=Math.max(0,1-i*.12);RAYS.kb=1;glareTick(.05);if(GLARE.t>=0&&GLARE.kind==='adapt')f=Math.max(f,GLARE.amp);}
+        const see=sunDisc.visible&&!P.inDun;if(see&&!(f>.3))r='ei sopeutumisvälähdystä '+f;}
+      if(r===true){GLARE.cd=0;GLARE.t=-1;dk=1;for(let i=0;i<120;i++)glareTick(.05);let n=false;for(let i=0;i<40;i++){dk=0;RAYS.kb=0;glareTick(.05);if(GLARE.t>=0&&GLARE.kind==='adapt'&&GLARE.t<.1)n=true;}if(n)r='yöllä välähdys';}
+      if(r===true){GLARE.t=-1;glareTick(.05);if(GLARE.el.style.opacity!=='0'&&GLARE.on)r='ei häivy';}
+    }finally{glareDark=gd;state=st0;RAYS.kb=kb0;GLARE.t=-1;GLARE.Ds=-1;glareTick(0);}return r;});
+  t('v4.32 prismajuovat: pääjuova voimakkaampi, osa päivistä selvästi; harvinainen sateenkaarirengas kirkkaimpaan aikaan katselukulman mukaan',()=>{
+    if(typeof flareHalo!=='function'||typeof flareHaloDraw!=='function'||typeof flareHaloAng!=='function'||typeof specStreak!=='function')return 'puuttuu';
+    if(!/flareHaloDraw/.test(String(drawRays))||!/FLARE_HALO_EL/.test(String(drawRays)))return 'drawRays';
+    const n0=dayN;let sp=0,str=0,ha=0;const hs=new Set();for(let d=1;d<=400;d++){dayN=d;if(flareSpec()>0){sp++;if(flareSpStr>1)str++;hs.add(flareSpHero);}if(flareHalo()>0)ha++;}dayN=n0;flareSpec();flareHalo();
+    if(!(str>sp*.2&&str<sp*.5))return 'kirkkaat päivät '+str+'/'+sp;if(hs.size<3)return 'pääjuova ei vaihtele';if(!(ha>40&&ha<130))return 'rengaspäiviä '+ha;
+    if(!(FLARE_HALO_A<=.16&&FLARE_SP_MAX<=.5&&FLARE_SP_HERO>1.5&&FLARE_SP_STRONG>1.5))return 'arvot';
+    const hd=flareHaDir;try{flareHaDir=0;if(flareHaloAng(0,0)!==0||flareHaloAng(.45,0)<.9||flareHaloAng(-.45,0)!==0||flareHaloAng(.95,0)!==0)return 'katselukulma';}finally{flareHaDir=hd;}
+    const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');g.globalCompositeOperation='lighter';flareHaloDraw(g,60,60,150,150,300,1);
+    const d=g.getImageData(0,0,300,300).data;let mx=0,col=0;for(let i=0;i<d.length;i+=4){mx=Math.max(mx,d[i+3]);if(d[i+3]>0&&Math.abs(d[i]-d[i+2])>8)col++;}
+    if(!(mx>0&&mx<160))return 'renkaan näkyvyys '+mx;if(col<200)return 'ei sävyjä';return true;});
+  t('v4.32 metsän valopylväät noin 70 % päivistä, niistä noin 20 % tosi haaleita',()=>{if(!(FR_DAY_P===.7&&FR_FAINT_P===.2&&FR_FAINT<.4))return 'arvot';
+    if(!/FR\.dayK/.test(String(frCond)))return 'frCond';const n0=dayN;let on=0,fa=0;for(let d=1;d<=600;d++){dayN=d;FR.dayN=-9;if(frDay()){on++;if(FR.dayK<1)fa++;}}dayN=n0;FR.dayN=-9;frDay();
+    if(!(on>360&&on<480))return 'päiviä '+on;if(!(fa>on*.12&&fa<on*.3))return 'haaleita '+fa+'/'+on;return true;});
   t('v4.31 linkin esikatselu: og/twitter-kuva 1200×630, otsikko ja kuvaus',()=>{const m=n=>{const e=document.querySelector(`meta[property="${n}"],meta[name="${n}"]`);return e?e.content:'';};
     for(const n of ['og:title','og:description','og:image','og:url','twitter:card','twitter:image','description'])if(!m(n))return 'puuttuu '+n;
     if(!/^https:\/\/.+\/img\/esikatselu\.jpg$/.test(m('og:image'))||m('og:image:width')!=='1200'||m('og:image:height')!=='630'||m('twitter:card')!=='summary_large_image')return 'kuva';

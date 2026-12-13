@@ -900,6 +900,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.32 – häikäisy ja heijastusten värit
+- **Häikäisy:** kun aurinko tulee äkkiä näkyviin kirkkaana päivänä (kääntyessä tai esineen takaa), ruutu kirkastuu auringon ympäriltä hetkeksi ja palautuu noin 1,3 sekunnissa. Voimakkuus vaihtelee. Jos olet jo valoisassa, välähdys on pieni. Kun tulet pimeästä (tiheästä metsästä, Aarnimetsästä, rakennuksesta, teltasta tai luolastosta) valoisaan, välähdys on iso ja laaja (silmä tottuu valoon). Yöllä ja pilvisellä ei välähdä. Näkyy, kun auringonsäteet tai linssiheijastus on päällä.
+- **Prismajuovat:** heijastuksen sateenkaarijuovista yksi on yleensä muita voimakkaampi, ja osana päivistä värien jakautuminen näkyy selvästi.
+- **Sateenkaarirengas:** noin viidesosana päivistä, kun aurinko on korkealla, heijastuksessa voi näkyä haalea sateenkaaren kaari ja värihajonnan läiskiä – vain tietystä katselukulmasta, pieni käännös häivyttää sen.
+- **Metsän valopylväät** näkyvät noin 70 % päivistä; niistä noin viidesosa on hyvin haaleita.
+
 ## v4.31 – linkin esikatselu
 - Kun pelin linkki jaetaan (esim. WhatsApp, Discord, Messenger), esikatselussa näkyy Hiidenmaa-banneri (seikkailija metsäisen saaren yllä), otsikko ja lyhyt kuvaus.
 

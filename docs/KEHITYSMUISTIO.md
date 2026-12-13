@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.31, 13.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.32, 13.12.2026)
+
+- **Versio 4.32 – häikäisy, selvemmät prismajuovat, sateenkaarirengas, valopylväspäivät** (käyttäjä 13.12.: "tee efekti, että kun aurinko tulee näkyviin kirkkaana päivänä kameraan … se käy kirkkaana ja palaa takaisin, vähän päälle sekunnin, ei aina niin voimakas; sama, jos tulet pimeästä metsästä ulos"; tarkennukset: "auringon ympärille; iso alue, kun tulee rakennuksesta tai teltasta pimeästä; jo valoisassa aurinko objektin takaa = tosi pieni", "sateenkaarivärit välillä voimakkaampina, yleensä yksi voimakkaampana, jakautumisen pitää selkeästi näkyä joskus", mallikuvat sateenkaarirenkaasta ja värihajonnasta "joinakin päivinä, ei näin voimakkaana, vain päivän kirkkaimpana aikana oikeassa kulmassa, katselukulma vaikuttaa paljon", "valopylväät esim. 70 % päivistä ja 20 % niistä tosi huomaamattomia"; myös tarkistettu, että heijastus toimii puhelimella).
+  - **Häikäisy** (render.js `GLARE`/`glareTick`, kerros `#glareFx`, main.js `frame` kutsuu joka ruudussa): (1) aurinko – näkyvyys `sv` = `RAYS.kb` (environment.js: selkeä päivä ilman päiväkerrointa) × maaston/kiekon peitto × ruudulla `GLARE_ON`; hidas seuraaja `svS` (`GLARE_SV_R`), hyppy > `GLARE_SUN_TH` → välähdys, voimakkuus × `lerp(GLARE_LIT 0,18, 1, Ds)` (valoisaan tottuneena pieni). (2) silmän sopeutuminen – pimeys `glareDark` (puuston tiheys 11 m `GLARE_DK_N`, Aarnimetsä, sisätila `indoorK`, teltta `GLARE_TENT`, luolasto), sopeutunut `Ds` seuraa hitaasti, laukaisu kun ero suurimmillaan (`G.gp`; ei heti kynnyksellä – heikko välähdys). Kesto `GLARE_RISE` 0,16 + `GLARE_FALL` 1,15 s, satunnainen `GLARE_RND` 0,35–1, alue `GLARE_AREA` voimakkuuden mukaan, hehku auringon ympärillä + koko ruudun huntu. Yhteinen jäähdytys `GLARE_CD` 4,5 s. Näkyy kun säteet tai heijastus päällä (ei omaa asetusta). Kaikilla alustoilla sama.
+  - **Prismajuovat** (`flareSpec`): päivän pääjuova `flareSpHero` × `FLARE_SP_HERO` 2,3 (leveämpi, pidempi), kirkas päivä 35 % prismapäivistä × `FLARE_SP_STRONG` 2,4, katto `FLARE_SP_MAX`; piirto `specStreak`.
+  - **Sateenkaarirengas** (`flareHalo`/`flareHaloDraw`/`flareHaloAng`): 20 % päivistä (oma arvonta), aurinko ≥ 38–50° (`FLARE_HALO_EL`, `sunElDeg`), auringon etäisyys keskeltä kaistalla `FLARE_HALO_D` ja suunta päivän lohkossa ±`FLARE_HALO_W` → kapea katselukulma, osittainen spektrikaari `FLARE_HALO_ARC` + 3 värihajontaläiskää `FLARE_HALO_BL`, voimakkuus `FLARE_HALO_A` 0,13.
+  - **Valopylväät** (forestrays.js): `FR_DAY_P` 0,8 → 0,7, haalea päivä `FR_FAINT_P` 0,2 × `FR_FAINT` 0,28 (`FR.dayK`, frCond).
+  - Puhelin: heijastus ja prismajuovat piirtyvät (Pixel 7 -emulointi, säteiden kangas 1/4-tarkkuus Low–Medium – juovat pehmeämpiä). Tarkistusrivit v4.32 (3 kpl), v4.28/v4.25 päivitetty.
 
 - **Versio 4.31 – linkin esikatselu** (käyttäjä 13.12.: "linkeissä sivun previewinä se näyttö – kannattaa tehdä"): index.html Open Graph- ja Twitter-tiedot (otsikko "Hiidenmaa – selviytymisseikkailu", kuvaus, `og:url` = Pages-osoite) ja kuva `img/esikatselu.jpg` 1200×630 (rajattu README-bannerista `docs/kuvat/banneri.jpg`), `summary_large_image`. Ennen linkki näytti sovelluksesta riippuen ei mitään tai sivun kuvakaappauksen (musta aloitusnäyttö). Huom: sovellukset (WhatsApp, Discord, Messenger) pitävät vanhaa esikatselua välimuistissa jonkin aikaa; kuva näkyy vasta Mergen jälkeen (Pages-osoite). Testilinkit (raw.githack) näyttävät silti Pages-kuvan, koska osoite on kiinteä.
 
@@ -919,6 +926,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.32 (käyttäjä 13.12.: häikäisy, prismajuovat, sateenkaarirengas, valopylväspäivät)
+- render.js `GLARE`/`glareTick`/`glareDark`/`glareEnv`/`glareFire`, `#glareFx` (style.css), environment.js `RAYS.kb`; `flareSpHero`/`flareSpStr`/`specStreak`, `flareHalo`/`flareHaloDraw`/`flareHaloAng`/`sunElDeg`; forestrays.js `FR_DAY_P` 0,7, `FR_FAINT_P`/`FR_FAINT`/`FR.dayK`. Tarkistusrivit v4.32.
 
 ### v4.31 (käyttäjä 13.12.: linkin esikatselukuva)
 - index.html `og:*`/`twitter:*`/`description`, `img/esikatselu.jpg`; tarkistusrivi v4.31.
