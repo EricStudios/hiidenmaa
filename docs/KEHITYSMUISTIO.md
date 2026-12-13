@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.28, 13.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.29, 13.12.2026)
+
+- **Versio 4.29 – valopylväät puoli tuntia aikaisemmin ja myöhemmin, säteet maahan asti, Lalligaattori lopputeksteihin** (käyttäjä 13.12.: "näkyisi matalammaltakin auringolta … haaleina … säteet tarpeeksi pitkiä ettei jää kesken … matalalla aika vaakassa → maata kohti fadeaa pois ennen maata, mutta ei kokonaan"; tarkennus: "lisää kumpaankin päähän 30 min, alkaa näkyä 6.00 ja 18.00, uusi puolituntinen tosi haalea, ei lineaarisesti"; "lopputeksteissä yksi kerran näkyvä nimi → Lalligaattori, pituus ei muutu")
+  1. **Ajat:** aurinko (pelin kello): 17° ≈ 6.00/18.00, 24° ≈ 6.30/17.30, 36° ≈ 7.30/16.30, 50° ≈ 8.40/15.20, 68° ≈ 10.30/13.30. Ennen 24°…68°; nyt esijakso 17°…24° (`FR_EL_PRE`), voimakkuus `FR_EL_PRE_A` .15 × käyrä (`FR_EL_PRE_P` 2,2 → alussa lähes näkymätön), josta nousu jatkuu saumatta (`frElK`). Keskipäivän puoli (50°…68°) ennallaan.
+  2. **Pituus:** säde ulottuu aina maahan asti (`FR_LEN_G` 1,12 + `FR_LEN_V` .12 × matka; ennen .75…1,25 → osa loppui ilmaan).
+  3. **Loppu:** häivytys maan tasoa kohti (`vG` = osuus pudotuksesta), maassa jäljellä `FR_GND_HI` .3; matalalla auringolla (sin `FR_LOW_S` .3….46) lisäksi × `FR_GND_LOW` .35 maata kohti – ei kokonaan pois.
+  4. **Lopputekstit:** Mobiilitestaus-kohdan 'João Lanterneiro' (näkyi kerran) → 'Lalligaattori'; rivimäärä ja kesto ennallaan.
 
 - **Versio 4.28 – kaksisivuiset valopylväät, illan valo liukuu, Kalmankehän paadet, prismaheijastus** (käyttäjä 13.12.: "miksi valoisuus ei muutu smoothisti illalla"; "metsät voimakkaampia paitsi harva mäntykangas, niityllä ei paljon"; "ei tarvitse olla kaareva päätyprofiili … kaksisivuinen säde, jonka sivujen kulma on sama kuin puun outlinessa, sivut hieman eri läpinäkyvät"; "valopylväsefekti Kalmankehän pylväisiin kun vartija voitettu ja maa vihreä"; "lens flareen joinakin päivinä prismatapaisesti värit hajaantuvat eri sävyihin, lyhyinä kapeina soikioina, tosi haalea")
   1. **Illan valohyppy (KORJAUKSET 174):** taivaan valon (`hemi`) sävy vaihtui yhdellä kertaa (`light > .3`) → koko maisema tummui hetkessä. Nyt liukuen `HEMI_X` [.1, .6] (`HEMI_DAY`/`HEMI_NIGHT`, environment.js). Myös kuun vaihe (`moonPhase`) liukuu, ei hyppää keskiyöllä. Mittaus (dayT .71…1, 0,0025 välein): suurin kirkkausaskel 5,7 → 2,5 (tasainen auringon laskun tahti).
@@ -909,6 +915,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.29 (käyttäjä 13.12.: valopylväät 17°:sta, maahan asti, maata kohti himmeämpi; Lalligaattori)
+- forestrays.js `frElK`, `FR_EL_PRE*`, `FR_LEN_*`, `FR_GND_*`, `FR_LOW_S`, varjostin `vG`/`vLo`; ending.js nimi; tarkistusrivit v4.20 (20° tosi haalea), uusi v4.29.
 
 ### v4.28 (käyttäjä 13.12.: V-säteet, illan valo liukuu, kangas/niitty heikommin, Kalmankehän paadet, prismaheijastus)
 - environment.js `HEMI_*`/`_cHemiDay`, `moonPhase` (dayN + dayT); forestrays.js `FR_PROF` (nurkat), varjostin `prof` V-kulma + `vB`, `FR_LEN_J`, `FR_SIDE_A`, `FR_AC` 4, `FR_BIO` (kangas .3, meadow .15), `FR_BIO_ANY` .25, `frStones`/`frStoneK`/`FR_ST_*`; render.js `flareSpec`/`flareSpecDraw`/`FLARE_SP_*`/`RAYS_SP`.
