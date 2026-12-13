@@ -146,7 +146,11 @@ function frCond(){if(!FR.U||!frDay()||typeof weather==='undefined'||!FR_WX[weath
    jakso 17°–24° (klo 6.00–6.30 / 17.30–18.00) nousee nopeasti (FR_EL_PRE_SH: suurin osa nousua alkupuolella) päivän matalan auringon
    tasoon FR.lowK (FR_LOW_K 0,4–1, frDay), sitten 24°–36° kohti täyttä. Ennen v4.33 esijakso oli hyvin haalea (FR_EL_PRE_A 0,15). */
 const FR_LOW_K=[.4,1],FR_EL_PRE_SH=.65;
-function frElK(el){const lo=typeof FR.lowK==='number'?FR.lowK:FR_EL_PRE_A;if(el<FR_EL_LO)return el<=FR_EL_PRE?0:lo*sstep(0,FR_EL_PRE_SH,(el-FR_EL_PRE)/(FR_EL_LO-FR_EL_PRE));
+/* v4.34 käyttäjä ("nosta 5 % valopylväiden näkyvyyttä, kun päivällä ilmestyy ja kun menee piiloon – ennen niitä hetkiä"): nousu- ja laskujaksoilla
+   (FR_EL_PRE…FR_EL_UP ja FR_EL_TOP) + FR_RAMP_ADD, pehmeästi alusta ja lopusta (FR_RAMP_E°); täysi taso ennallaan (enintään 1). */
+const FR_RAMP_ADD=.05,FR_RAMP_E=1.5;
+function frElK(el){return Math.min(1,frElK0(el)+FR_RAMP_ADD*sstep(FR_EL_PRE,FR_EL_PRE+FR_RAMP_E,el)*(1-sstep(FR_EL_TOP[1]-FR_RAMP_E,FR_EL_TOP[1],el)));}
+function frElK0(el){const lo=typeof FR.lowK==='number'?FR.lowK:FR_EL_PRE_A;if(el<FR_EL_LO)return el<=FR_EL_PRE?0:lo*sstep(0,FR_EL_PRE_SH,(el-FR_EL_PRE)/(FR_EL_LO-FR_EL_PRE));
   return lerp(lo,1,sstep(FR_EL_LO,FR_EL_UP,el))*(1-sstep(FR_EL_TOP[0],FR_EL_TOP[1],el));}
 function frOff(){if(FR.mesh){FR.mesh.visible=false;FR.U.uK.value=0;}FR.k=0;for(const s of FR.slots){s.a=0;s.t=0;s.n=null;}}
 /* environment.js updateEnvironment kutsuu (kaikissa tiloissa) – sd = auringon suunta */

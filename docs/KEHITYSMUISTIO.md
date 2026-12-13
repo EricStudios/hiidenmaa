@@ -3,7 +3,22 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.33, 13.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.34, 13.12.2026)
+
+- **Versio 4.34 – uusi kuu, horisontin pehmennys, majakoiden häivytys, varjosta aurinkoon -häikäisy, lopputekstien ohitusteksti** (käyttäjä 13.12.):
+  - **Kuu** (render.js `moon` ShaderMaterial-kiekko + lapsi `moon.userData.halo`, pinta `MOON_TEX`, `moonTick(ph,elm,day,haze,vis)` environment.js): oikea vaihe varjorajalla (8 päivän kierto, valo oikealta kasvaessa), maanheijaste `MOON_EARTH`, päivällä/hämärässä pimeä puoli läpinäkyvä (`sstep(.02,.4,light)`), matalalla lämmin ja himmeämpi, selkeänä yönä hehku `MOON_HALO_A`, utuisena laajempi. Kaikilla esiasetuksilla.
+  - **Horisonttirengas** (render.js `horizonBand`, `HZ_R` 450, `HZ_DN` .06, `HZ_EDGE` 900 → `uE0`, `renderOrder` −0,5 eli veden JÄLKEEN, vain horisontin alla, veden alla pois): kupolin väri ja auringon hehku kaukaisen meren päälle → ei terävää rajaa (KORJAUKSET 182). Kaikilla asetuksilla.
+  - **Majakat häivyttävät** (state.js `BEAM_FADE_IN` 2,5, `BEAM_FADE_D` 8 m; player.js `GRAVE_BEAM_R` 50; ai.js `g.bk`): pomosaaliin ja hautakasan säde (KORJAUKSET 183).
+  - **Häikäisy varjosta aurinkoon** (render.js `glareShade`, `GLARE_SH_W` .62, `GLARE_SH_R` 18, `GLARE_DK_T` .4 → .1, `GLARE.shP`): välähdys heti varjosta astuttaessa, lyhyt varjo ei laukaise (KORJAUKSET 184).
+  - **Linssiheijastus**: peittonäytteet `RAYS_PK_R` .5 (pehmeän kiekon ytimessä, KORJAUKSET 181); värikkäät taittumat yleisempiä `FLARE_SP_P` .4 → .55, `FLARE_HALO_P` .2 → .3.
+  - **Valopylväät** (forestrays.js `frElK` = `frElK0` + `FR_RAMP_ADD` .05 nousu- ja laskujaksoilla, reunat `FR_RAMP_E` 1,5°).
+  - **Lopputekstien ohitus** (ending.js `endSkipTxt`/`endSkipTap`): puhelin "Ohita lopputekstit napauttamalla näyttöä" (napautus mihin tahansa), tietokone "… painamalla [Esc]"; merkki läpinäkyvämpi (css `#endSkip` .5).
+  - **Kuun sävy** `_mnV` = `Color` (oli Vector3 → NaN → musta kuu, KORJAUKSET 185); hämärässä meret vaaleammat (`alb` → .9 × `uDay`, kirkkaus ×1,22).
+  - **Varjon vaihto** (environment.js `SHX_T` .45 → .6, `SHX_MIN` .002, `shxTick` → `shDirty` siirtymän ajan; KORJAUKSET 186).
+  - **iPhonen sovitusohje** (boot.js `fitBad`/`fitArea`: kankaan todellinen peitto vs. näyttö/visualViewport, myös selaimessa; KORJAUKSET 187).
+  - **Tarkistus poistoista**: 50 PR:n ajalta (PR #45 →) ei kadonnut esineitä, rakennusosia, asetuksia tai olentoja; poistuneet funktiot (`campPileSpot`, `muKeys`, `nightRegrow`, `respawnNodes`) korvattiin tarkoituksella.
+
+### Edellinen (v4.33)
 
 - **Versio 4.33 – matalan auringon valopylväät, musiikkilistan korjaus, pehmeä aurinko, peittotesti, varjojen ristihäivytys, pimeämmät ulottuvuudet** (käyttäjä 13.12.):
   - **Valopylväät matalalla** (forestrays.js `frElK`): 17°→24° nousu nopeasti (`FR_EL_PRE_SH` .65 → käyrä 0, .12, .41, .73, .96, 1 …) × päivän taso `FR.lowK` (`FR_LOW_K` .4–1, `frDay`).
@@ -941,6 +956,18 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.34 (käyttäjä 13.12.: kuu, horisontti, majakat, häikäisy varjosta, lopputekstien ohitus, heijastukset)
+- Kuu uudelleen: varjostinkiekko (meret, kraatterit, sädekraatterit), oikea vaihe, maanheijaste, päivällä läpikuultava, matalalla lämmin, hehku yöllä (`moonTick`). Esikerrottu sekoitus (pimeä puoli ei tummenna taivasta), hämärässä vaaleammat meret; NaN-sävyvirhe korjattu (KORJAUKSET 185).
+- Horisonttirengas `horizonBand` pehmentää taivaan ja kaukaisen meren rajan kaikilla asetuksilla (piirtyy veden jälkeen, `renderOrder` −0,5; peitto veden reunan kulmaan `uE0`).
+- Pomosaaliin ja hautakasan majakkasäteet häivyttävät esiin (`BEAM_FADE_*`, `GRAVE_BEAM_R`).
+- Häikäisy varjosta aurinkoon heti oikealla hetkellä (`glareShade`, `GLARE_DK_T` .1).
+- Heijastuksen peittonäytteet kiekon ytimeen (`RAYS_PK_R` .5); prismajuovat 55 % ja sateenkaarirengas 30 % päivistä.
+- Valopylväät +5 % nousu- ja laskujaksoilla (`FR_RAMP_ADD`).
+- Lopputekstien ohitusteksti alustan mukaan, puhelimella napautus ohittaa, merkki läpinäkyvämpi.
+- Varjon suunnan vaihto tasaisemmaksi: ei nollavoimakkuutta (`SHX_MIN`), varjokartta joka ruutu siirtymän aikana, `SHX_T` .6 (KORJAUKSET 186).
+- iPhone: harmaan palkin ohje `#fitHint` mittaa kankaan todellisen peiton (`fitBad`/`fitArea`), myös selaimessa (KORJAUKSET 187).
+- KORJAUKSET 181–187. Tarkistusrivit v4.34 (6 kpl) + laajennetut v4.33 varjo ja v4.03 sovitus.
 
 ### v4.33 (käyttäjä 13.12.: valopylväät matalalla, musiikkilista, asetukset ja näppäinohje, aurinko, peitto, varjot, kontrasti)
 - Valopylväät matalalla auringolla: `frElK` nopea nousu 17°→24°, päivän taso `FR.lowK` 40–100 %.

@@ -510,10 +510,11 @@ function makeGrave(g){const m=new THREE.Group(),st=mat(0x6e6c66),st2=mat(0x8a878
     bg.add(core,outer,ring);bg.renderOrder=5;m.add(bg);g.beam=bg;g.bfx={core,outer,ring};}
   else{const bm=new THREE.MeshBasicMaterial({color:GRAVE_C,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide});
     const beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.3,8,8,1,true),bm);beam.position.y=4.4;m.add(beam);g.beam=beam;}
-  g.dim=g.dim||curDim();m.position.set(g.x,g.y,g.z);m.visible=!g.hid;scene.add(m);g.mesh=m;g.light={x:g.x,y:g.y+1.4,z:g.z,c:0x8fffee,i:1.1,dun:g.dim!=='world',on:()=>!g.hid&&(g.dim||'world')===curDim()};   /* v2.73 hid: ei näy kuolinkamerassa */lightSources.push(g.light);graves.push(g);}
+  g.beam.visible=false;g.bk=0;   /* v4.34 majakka häivyttää esiin (ai.js) */g.dim=g.dim||curDim();m.position.set(g.x,g.y,g.z);m.visible=!g.hid;scene.add(m);g.mesh=m;g.light={x:g.x,y:g.y+1.4,z:g.z,c:0x8fffee,i:1.1,dun:g.dim!=='world',on:()=>!g.hid&&(g.dim||'world')===curDim()};   /* v2.73 hid: ei näy kuolinkamerassa */lightSources.push(g.light);graves.push(g);}
 // v2.99 majakan sykkivä hehku ja kipinät (ai.js updateStations)
-function graveFx(g,dt){const B=g.bfx;if(!B){g.beam.material.opacity=.28+Math.sin(playTime*3)*.1;return;}const p=.8+.2*Math.sin(playTime*3.2+g.x);B.core.material.opacity=.9*p;B.outer.material.opacity=.3*p;B.ring.material.opacity=.42*p;B.ring.scale.setScalar(.92+.18*Math.sin(playTime*2));
-  if(Math.random()<dt*5)burst(g.x+(Math.random()-.5)*.5,g.y+.4+Math.random()*1.4,g.z+(Math.random()-.5)*.5,GRAVE_C,1,.8);}
+const GRAVE_BEAM_R=50;   // v4.34 majakan näkyvyysmatka (ai.js updateStations, häivytys BEAM_FADE_D state.js)
+function graveFx(g,dt,k){k=k??1;const B=g.bfx;if(!B){g.beam.material.opacity=(.28+Math.sin(playTime*3)*.1)*k;return;}const p=(.8+.2*Math.sin(playTime*3.2+g.x))*k;B.core.material.opacity=.9*p;B.outer.material.opacity=.3*p;B.ring.material.opacity=.42*p;B.ring.scale.setScalar(.92+.18*Math.sin(playTime*2));
+  if(Math.random()<dt*5*k)burst(g.x+(Math.random()-.5)*.5,g.y+.4+Math.random()*1.4,g.z+(Math.random()-.5)*.5,GRAVE_C,1,.8);}
 function graveVanish(g){const m=g.mesh;removeGrave(g,true);let t=0;burst(g.x,g.y+.4,g.z,0x6a5a44,18,4);sfx('crumble',.8,.6);
   fx.push({obj:m,t:0,update:(f,dt)=>{t+=dt;m.position.y=g.y-t*.9;m.rotation.z=Math.sin(t*9)*.05*(1-t/1.6);if(Math.random()<dt*14)burst(g.x+(Math.random()-.5),g.y+.1,g.z+(Math.random()-.5),0x5a4a36,2,2);return t>1.6;}});}
 function removeGrave(g,keepMesh){if(!keepMesh)scene.remove(g.mesh);const i=graves.indexOf(g);if(i>=0)graves.splice(i,1);const j=lightSources.indexOf(g.light);if(j>=0)lightSources.splice(j,1);}

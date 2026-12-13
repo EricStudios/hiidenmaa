@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.33';
+window.__BJV='4.34';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -75,8 +75,13 @@ window.__BJV='4.33';
     var FIT_BURST=[60,200,450,900,1600,2600,4000],FIT_POLL=700,FIT_TOL=8,FIT_SETTLE=1500,FIT={k:'',ch:0,t0:performance.now(),el:null,skip:false,on:false};ROT.fit=FIT;
     function fitKey(){var v=window.visualViewport;return rWraw()+'x'+rHraw()+'/'+rW()+'x'+rH()+'|'+(v?Math.round(v.width)+'x'+Math.round(v.height):'')+'|'+de.clientWidth+'x'+de.clientHeight;}
     function fitPwa(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;}catch(e){return false;}}
-    function fitBad(){if(!MB.ios||!fitPwa())return false;var S=Math.min(screen.width||0,screen.height||0),L=Math.max(screen.width||0,screen.height||0),W=rW(),H=rH();if(!S||!L)return false;   /* v4.06: rW/rH = korjattu koko → ohje käytännössä vain, jos näytön kokoa ei saada */
-      return W>H?(H<S-FIT_TOL||W<L-FIT_TOL):(W<S-FIT_TOL||H<L-FIT_TOL);}
+    /* v4.34 käyttäjä ("jos on se harmaa palkki alhaalla / ei ole sovittunut oikein, ilmoitus näytölle"): ennen verrattiin korjattuun kokoon (rW/rH)
+       → ohje ei käytännössä koskaan tullut, eikä selaimessa lainkaan. Nyt MITATAAN: peittääkö pelin kangas (oikeat näytön koordinaatit, gb) koko
+       näkyvän alueen – kotinäytöllä näytön koko, selaimessa visualViewport (ei zoomattuna). Vajaa yli FIT_TOL px → palkki → ohje. KORJAUKSET 187. */
+    function fitArea(){if(fitPwa()){var S=Math.min(screen.width||0,screen.height||0),L=Math.max(screen.width||0,screen.height||0);if(!S||!L)return null;var land=rWraw()>rHraw();return [land?L:S,land?S:L];}
+      var v=window.visualViewport;if(!v||(v.scale&&Math.abs(v.scale-1)>.02))return null;return [v.width+v.offsetLeft,v.height+v.offsetTop];}
+    function fitBad(){if(!MB.ios)return false;var c=document.querySelector('#game canvas');if(!c||c.style.display==='none')return false;var r=gb.call(c),A=fitArea();if(!A||r.width<50||r.height<50)return false;
+      return r.right<A[0]-FIT_TOL||r.bottom<A[1]-FIT_TOL;}
     function fitHint(on){if(on===FIT.on)return;FIT.on=on;var el=FIT.el;
       if(!el&&on){el=FIT.el=document.createElement('div');el.id='fitHint';
         el.innerHTML='<div class="fhBox"><svg class="fhIco" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/><path d="M20.5 8.5a9 9 0 0 1 0 7"/><path d="M3.5 15.5a9 9 0 0 1 0-7"/></svg>'+

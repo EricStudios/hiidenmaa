@@ -124,7 +124,7 @@ let INTRO_SD=null;const _ssR=new THREE.Vector3(),_ssU=new THREE.Vector3(),_ssF=n
 function shadowSnap(){const sc=sun.shadow.camera,tx=(sc.right-sc.left)/sun.shadow.mapSize.x;if(!(tx>0))return;const t=sun.target.position;
   _ssF.subVectors(t,sun.position).normalize();_ssR.set(0,1,0).cross(_ssF);if(_ssR.lengthSq()<1e-6)_ssR.set(1,0,0);_ssR.normalize();_ssU.crossVectors(_ssF,_ssR);
   const a=t.dot(_ssR),b=t.dot(_ssU);_ssD.copy(_ssR).multiplyScalar(Math.round(a/tx)*tx-a).addScaledVector(_ssU,Math.round(b/tx)*tx-b);sun.position.add(_ssD);t.add(_ssD);}
-function updateSky(light,sd0,el,sunK){const sd=_skyS.copy(sd0);skyDome.position.copy(camera.position);skyDome.visible=!P.inDun;
+function updateSky(light,sd0,el,sunK){const sd=_skyS.copy(sd0);skyDome.position.copy(camera.position);skyDome.visible=!P.inDun;horizonBand.position.copy(camera.position);horizonBand.visible=!P.inDun&&!(typeof CAM_UW==="number"&&CAM_UW>0);horizonTick();
   SKY_U.uHor.value.copy(scene.background);_sky.copy(scene.background).multiplyScalar(.62);_sky.b=Math.min(1,_sky.b*1.25+.03*light);SKY_U.uTop.value.copy(_sky);
   SKY_U.uSun.value.set(sd.x,sd.y,sd.z);SKY_U.uSunC.value.copy(cSun);SKY_U.uGlow.value=sunK*(1-Math.min(1,wDark*1.4))*(1-aarniK*.7)*(1-moorK*.5);   /* v2.63 nummi kuten Aarnimetsä (miedommin) */
   const clear=(1-sstep(.35,.7,wCloud))*(1-Math.min(1,wDark*3))*sstep(.05,.25,el)*sstep(.85,.45,el)*sunK*(1-indoorK)*(1-aarniK)*(1-moorK*.8);
@@ -206,7 +206,7 @@ function updateEnvironment(dt){
   hemi.color.setHex(HEMI_NIGHT).lerp(_cHemiDay.setHex(HEMI_DAY),sstep(HEMI_X[0],HEMI_X[1],light));hemi.color.lerp(cIndoor,indoorK);batmApply();   // v4.18 pomotaistelun pimeneminen (ennen updateSky:tä)
   stars.material.opacity=(1-light)*(1-wDark);stars.position.copy(camera.position);
   sunDisc.position.set(camera.position.x+sd.x*380,camera.position.y+sd.y*380,camera.position.z+sd.z*380);sunDisc.visible=el>-.1&&wDark<.3;if(sunDisc.visible)sunSoftTick();   // v4.33 pehmeä reuna, kääntyy kameraan
-  moon.position.set(camera.position.x-sd.x*370,camera.position.y-sd.y*370,camera.position.z-sd.z*370);moon.visible=-sd.y>-.08&&wDark<.5;moon.material.color.setScalar(.35+.65*ph);
+  moon.position.set(camera.position.x-sd.x*370,camera.position.y-sd.y*370,camera.position.z-sd.z*370);moon.visible=-sd.y>-.08&&wDark<.5;if(moon.visible)moonTick(((dayN+(typeof dayT==='number'?dayT:0))%8)/8,-sd.y,sstep(.02,.4,light),clamp(clamp((1-wFog)/.6,0,1)*.8+.35*sstep(.3,.85,wCloud),0,1),1-sstep(.2,.5,wDark));   /* v4.34 uusi kuu (render.js) */
   updateClouds(dt,wCloud,light,el);updateSky(light,sd,el,sunK);
   rain.visible=wRain>.15;if(rain.visible){rain.material.opacity=.45*Math.min(1,wRain);updateRain(dt);}
   snowK=lerp(snowK,wSnow>.1?sstep(8,13,P.pos.y):0,kExp(.8,dt));snow.visible=snowK>.01;if(snow.visible){snow.material.opacity=.9*Math.min(1,wSnow)*snowK;updateSnow(dt);}   // v3.08 käyttäjä: lumi ilmestyy pehmeästi rajan ylittyessä (ennen heti)
@@ -276,9 +276,13 @@ function updateRain(dt){coverTick(dt);const a=rain.geometry.attributes.position.
    uusi on selvästi lähempänä (SHX_HYS etäisyyden neliöstä) tai tärkeämpi (pri). Vaihto: vanhan lähteen varjovalo himmenee SHX_T s (k → 0) ja
    samalle lähteelle annetaan varjoton kaksoisvalo voimakkuudella 1 − k → valon määrä ei muutu, vain varjo häipyy; sitten varjovalo siirtyy uuteen
    lähteeseen ja varjo nousee samoin SHX_T s:ssa. Per ruutu shxTick (ai.js updateStations: intensiteetti × shxK(i)). KORJAUKSET 179. */
-const SHX_T=.45,SHX_HYS=.55,SHX={src:null,want:null,k:1};
-function shxK(i){const l=LIGHTS[i];return i===0?SHX.k:l.userData.dup?1-SHX.k:1;}
-function shxTick(dt){if(!SHX.src)return;if(SHX.want!==SHX.src){SHX.k-=dt/SHX_T;if(SHX.k<=0){SHX.k=0;SHX.src=SHX.want;updateLights();}}else if(SHX.k<1)SHX.k=Math.min(1,SHX.k+dt/SHX_T);}
+/* v4.34 käyttäjä ("vielä nykäisee oudosti ja räpsähtää kirkkaasti vaihtuessa"): (1) varjovalo kävi tasan nollassa → tulen puuvarjomallit
+   (shpFire) poistuivat ja palasivat vasta myöhemmin; nyt vähintään SHX_MIN. (2) kaukana tulesta varjokartta päivittyi vain joka 12.–30. ruutu →
+   varjot puuttuivat hetken (välähdys) ja ilmestyivät kerralla (nykäisy); nyt siirtymän aikana joka ruutu (shDirty). (3) pehmeämpi SHX_T. KORJAUKSET 186. */
+const SHX_T=.6,SHX_HYS=.55,SHX_MIN=.002,SHX={src:null,want:null,k:1};
+function shxK(i){const l=LIGHTS[i];return i===0?(SHX.src?Math.max(SHX_MIN,SHX.k):SHX.k):l.userData.dup?1-SHX.k:1;}
+function shxTick(dt){if(!SHX.src)return;const tr=SHX.want!==SHX.src||SHX.k<1;if(SHX.want!==SHX.src){SHX.k-=dt/SHX_T;if(SHX.k<=0){SHX.k=0;SHX.src=SHX.want;updateLights();}}else if(SHX.k<1)SHX.k=Math.min(1,SHX.k+dt/SHX_T);
+  if(tr&&typeof shDirty!=='undefined')shDirty=true;}   /* siirtymän aikana varjokartta joka ruutu */
 function updateLights(){
   const src=lightSources.filter(s=>s.on()&&(!!s.dun===P.inDun)).sort((a,b)=>((b.pri||0)-(a.pri||0))||dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z));   // v1.90: etusija (pri) ensin – pomon valot saavat aina valopaikan
   const nL=Math.min(LIGHTS.length,+SET.lights||6),D2=(+SET.lightDist||60)**2,d2=s=>dist2(s.x,s.z,P.pos.x,P.pos.z);

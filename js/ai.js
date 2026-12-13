@@ -658,8 +658,10 @@ function updateStations(dt){
     if(p.t==='katiska')katTick(p,dt);else if(p.t==='savustin')savTick(p,dt);   // v3.06 fish.js
     if(p.t==='sulatin')smTick(p,dt);   // v3.06 sulatusuunin jono, polttoaine ja lämpötila (smelt.js)
   }
-  for(const g of graves){const same=(g.dim||'world')===curDim()&&!g.hid,near=same&&dist2(g.x,g.z,P.pos.x,P.pos.z)<50*50;g.mesh.visible=same;g.beam.visible=near;   /* v2.73 hid: piilossa kuolinkamerassa */   // v1.33 (kohta 13): majakka myös ulottuvuuksissa, hauta näkyy vain omassa tilassaan
-    if(near)graveFx(g,dt);}
+  for(const g of graves){const same=(g.dim||'world')===curDim()&&!g.hid,dd=same?Math.sqrt(dist2(g.x,g.z,P.pos.x,P.pos.z)):1e9;g.mesh.visible=same;   /* v2.73 hid: piilossa kuolinkamerassa */   // v1.33 (kohta 13): majakka myös ulottuvuuksissa, hauta näkyy vain omassa tilassaan
+    /* v4.34 käyttäjä: majakka ei välähdä esiin 50 m:n rajalla – häivytys BEAM_FADE_D m matkalla + ajallinen fade (BEAM_FADE_IN) */
+    const tg=same?1-sstep(GRAVE_BEAM_R-BEAM_FADE_D,GRAVE_BEAM_R,dd):0;g.bk=lerp(g.bk||0,tg,kExp(BEAM_FADE_IN,dt));if(tg===0&&g.bk<.004)g.bk=0;g.beam.visible=g.bk>0;
+    if(g.bk>0)graveFx(g,dt,g.bk);}
   if(typeof shxTick==='function')shxTick(dt);   // v4.33 varjovalon ristihäivytys (environment.js)
   for(let i=0;i<LIGHTS.length;i++){const l=LIGHTS[i];{const s=l.userData.src;if(s&&s.move)l.position.set(s.x,s.y,s.z);}   /* v1.23 liikkuvat valot (tulinuoli, palava mob) */
     const u=l.userData.fl||(l.userData.fl={cur:1,target:1,t:Math.random()*.2});{const s=l.userData.src;if(s&&s.fade!==false&&l.userData.base)l.userData.base=s.i*1.15;}l.intensity=!l.userData.base?0:l.userData.base*flick(u,dt)*(.95+Math.sin(playTime*(7+i*1.7)+i*3)*.05)*batmFlick(i)*(typeof shxK==='function'?shxK(i)*realmLK():1);}

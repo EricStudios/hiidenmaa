@@ -1185,3 +1185,45 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** ui.js `updateMobBars` laski palkin korkeuden `m.barH` mallin rajauslaatikosta vasta ensimmäisellä näytöllä ja tallensi sen. Jos olento oli silloin nousuanimaatiossa (`bornPose`: makuu → polvillaan), matala korkeus jäi pysyväksi.
 - **Ratkaisu:** mobs.js `spawnMob` laskee `m.barH`:n lepoasennosta heti luonnissa (ennen `bornStart`ia); ui.js:n laiska laskenta jää vain varalle. Tarkistusrivi v4.33.
 - **Muista:** mallista mitattu korkeus aina lepoasennossa – ei animaation keskeltä.
+
+## 181. Linssiheijastus himmeämpi ilman estettä pehmeän auringon jälkeen (v4.34)
+- **Oire:** heijastus näkyi noin 11 % himmeämpänä kuin v4.32:ssa, vaikka auringon edessä ei ollut mitään (`RAYS.pix` 0,89).
+- **Syy:** v4.33:n pehmeä aurinkokiekko alkaa häipyä jo 0,7 × säteellä (`SUN_SOFT`), mutta peittonäytteet otettiin 0,65 × säteeltä (vanhan terävän pallon mukaan). Yksi näyte sekoittui taivaaseen eikä läpäissyt auringon sävytestiä.
+- **Ratkaisu:** render.js `RAYS_PK_R` 0,5 (`raysPeek`). Tarkistusrivi v4.34.
+- **Muista:** kun kiekon ulkoasua muutetaan, peittonäytteiden on osuttava täysin peittävään ytimeen.
+
+## 182. Horisontissa terävä raja taivaan ja kaukaisen meren välillä (v4.34)
+- **Oire:** korkealta auringonlaskua kohti katsoessa meren ja taivaan rajassa näkyy suora viiva.
+- **Syy:** auringon hehku lisätään vain taivaskupoliin (`SKY_U`), mutta kaukainen meri ja maa sumuuntuvat pelkkään sumun väriin. Veden ja kupolin raja (veden reuna / kaukotaso) jää näkyviin.
+- **Ratkaisu:** render.js `horizonBand`: kameraa seuraava sylinteri (`HZ_R` 450) piirtää kupolin oman värin (samat uniformit) läpinäkyvyydellä 1 horisontin alla veden reunan kulmaan asti (`uE0` = kameran korkeus / `HZ_EDGE`) → 0 (`HZ_DN`), yläpuolella 0. **Piirtojärjestys veden jälkeen** (`renderOrder` −0,5 > veden −1): ensimmäinen versio piirtyi ennen vettä, ja vesi peitti sen kokonaan. Veden alla pois. Kaikilla asetuksilla. Tarkistusrivi v4.34.
+- **Muista:** kaukaisen geometrian ja taivaan väri on laskettava samalla kaavalla, tai rajaan tarvitaan liukuva peite.
+
+## 183. Kirkas majakkasäde välähtää esiin (v4.34)
+- **Oire:** hautakasan säde ilmestyy kerralla, kun pelaaja tulee 50 m:n päähän; pomosaaliin säde ilmestyy välähtäen.
+- **Syy:** ai.js `updateStations` asetti `g.beam.visible` suoraan etäisyysehdolla, state.js `beaconAdd` loi säteen täydellä läpinäkyvyydellä.
+- **Ratkaisu:** hautakasa `g.bk` (matkahäivytys `BEAM_FADE_D` m ennen `GRAVE_BEAM_R`:ää + `kExp(BEAM_FADE_IN)`), pomosaalis `B.k` 0 → 1 luonnissa ja ulottuvuudesta palatessa. Tarkistusrivi v4.34.
+- **Muista:** kirkas additiivinen kohde, joka kytketään näkyviin etäisyyden tai tilan mukaan, häivytetään aina.
+
+## 184. Häikäisy varjosta aurinkoon tuli myöhässä tai ei lainkaan (v4.34)
+- **Oire:** puiden varjosta aurinkoon astuessa kirkastuminen tuli viiveellä (jopa ~0,8 s) tai jäi kokonaan tulematta.
+- **Syy:** render.js `glareDark` mittasi vain puuston tiheyttä (ei varjoa), näyte otettiin 0,4 s välein, ja laukaisu odotti eron huippua.
+- **Ratkaisu:** varjo auringon suunnassa `glareShade` (latvus `FR_CROWN` / este) × `GLARE_SH_W`, näyte `GLARE_DK_T` 0,1 s, ja varjo → aurinko -siirtymässä (`GLARE.shP` 1 → `sh` 0) välähdys heti. Tarkistusrivi v4.34.
+- **Muista:** valon vaihdokseen reagoiva efekti mittaa itse valaistusta (varjo), ei sen välillistä merkkiä (tiheys).
+
+## 185. Uusi kuu piirtyi mustana (v4.34)
+- **Oire:** kuu näkyi tummana kiekkona tai sirppinä, yöllä lähes mustana.
+- **Syy:** render.js `moonTick` laski sävyn `_mnC.lerp(_mnV,…)`, mutta `_mnV` oli `Vector3` eikä `Color` → `Color.lerp` luki `.r/.g/.b` = undefined → sävy NaN → varjostin antoi mustaa.
+- **Ratkaisu:** `_mnV = new THREE.Color()` ja `setRGB`. Hämärässä meret vaalennetaan (`alb` → 0,9 × `uDay`), etteivät ne näytä rei'iltä taivaaseen. Tarkistusrivi v4.34 (sävy äärellinen).
+- **Muista:** `Color.lerp`/`copy` vaatii `Color`-olion. Uuden varjostimen sävyuniformi tarkistetaan (`toArray().every(Number.isFinite)`).
+
+## 186. Varjon suunnan vaihto nykäisee ja välähtää kirkkaana (v4.34)
+- **Oire:** valonlähteen varjon vaihtuessa (v4.33 ristihäivytys) näkyi kirkas välähdys ja sen jälkeen varjojen äkillinen ilmestyminen.
+- **Syy:** (1) varjovalon voimakkuus kävi tasan nollassa → resources.js `shpFire` poisti tulen puuvarjomallit ja rakensi ne vasta myöhemmin. (2) kaukana tulesta (yli 17 m) varjokartta päivittyi vain joka 12.–30. ruutu → uuden lähteen varjot puuttuivat hetken (välähdys) ja ilmestyivät kerralla (nykäisy).
+- **Ratkaisu:** environment.js `shxK(0)` vähintään `SHX_MIN`, `shxTick` asettaa siirtymän ajan `shDirty` (varjokartta joka ruutu), `SHX_T` 0,6 s. Tarkistusrivi v4.33 varjo (laajennettu).
+- **Muista:** kun varjoa heittävää valoa siirretään tai häivytetään, varjokartta ja varjomallit päivitetään koko siirtymän ajan.
+
+## 187. iPhonen harmaasta palkista ei tullut ilmoitusta (v4.34)
+- **Oire:** iPhonessa alas jää harmaa palkki (näkymä ei sovittunut), mutta ohjetta "Näyttö ei täyttynyt kokonaan" ei näy.
+- **Syy:** boot.js `fitBad` vertasi v4.06:sta lähtien korjattua kokoa (`rW`/`rH`, joka on aina vähintään näytön kokoinen) ja toimi vain kotinäytöllä.
+- **Ratkaisu:** `fitBad` mittaa pelin kankaan todellisen sijainnin (`gb` = alkuperäinen getBoundingClientRect) suhteessa näkyvään alueeseen `fitArea` (kotinäytöllä näytön koko, selaimessa `visualViewport`, ei zoomattuna). Vajaa yli `FIT_TOL` px yli `FIT_SETTLE` ms → `#fitHint`. Tarkistusrivi v4.03 (päivitetty).
+- **Muista:** sovitustarkistus mittaa lopputulosta, ei samaa korjattua arvoa, jolla sovitus tehtiin.

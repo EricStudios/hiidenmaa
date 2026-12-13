@@ -900,6 +900,18 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.34 – kuu, horisontti, majakoiden häivytys, häikäisy varjosta, lopputekstien ohitus
+
+- **Kuu:** pyöreä kiekko, jossa meret, kraatterit ja muutama sädekraatteri. Vaihe näkyy oikeana sirppinä tai puolikkaana (8 päivän kierto; kasvava valaistu oikealta), pimeä puoli haalean maanheijasteen värinen. Päivällä ja hämärässä pimeä puoli on läpinäkyvä ja kuu kalpea; matalalla lämpimämpi ja himmeämpi; selkeänä yönä pehmeä hehku, utuisella säällä hehku laajempi ja kuu himmeämpi. Kaikilla esiasetuksilla.
+- **Horisontti:** taivaan ja kaukaisen meren raja liukuu pehmeästi myös auringonlaskua kohti katsoessa (horisonttirengas). Kaikilla esiasetuksilla.
+- **Majakat:** pomon saaliin säde häivyttää esiin (≈ 1 s), samoin ulottuvuudesta palatessa. Hautakasan säde häivyttää 42–50 m:n matkalla eikä välähdä esiin.
+- **Häikäisy varjosta aurinkoon:** kun on ollut hetken puun tai esteen varjossa ja astuu aurinkoon, välähdys tulee heti. Lyhyt (alle ~1 s) käynti varjossa ei laukaise.
+- **Linssiheijastus:** täysi voimakkuus ilman estettä (korjaus). Prismajuovat noin 55 %:na ja sateenkaarirengas noin 30 %:na kirkkaista päivistä.
+- **Valopylväät:** +5 % näkyvyys aamun nousu- ja keskipäivän laskujaksoilla (täysi taso ennallaan).
+- **Valonlähteen varjon vaihto** (kun siirryt tulelta toiselle): varjo häipyy ja nousee tasaisesti (0,6 s + 0,6 s) ilman kirkasta välähdystä tai nykäisyä.
+- **iPhone:** jos näkymä ei täytä näyttöä (harmaa palkki alhaalla tai sivulla) yli 1,5 s, ruutuun tulee ohje "Näyttö ei täyttynyt kokonaan – käännä puhelin hetkeksi pystyyn ja takaisin" (myös Safarissa). "Jatka silti" piilottaa sen tältä kerralta.
+- **Lopputekstien ohitus** (uudet kierrokset): puhelimella "Ohita lopputekstit napauttamalla näyttöä" (napautus mihin tahansa), tietokoneella "… painamalla [Esc]". Merkki on läpinäkyvämpi.
+
 ## v4.33 – valopylväät matalalla, pehmeä aurinko, varjojen vaihto, pimeämmät ulottuvuudet
 - **Metsän valopylväät** näkyvät nyt myös matalalla auringolla: kun aurinko nousee 17°:sta 24°:seen (noin puoli tuntia), pylväät tulevat näkyviin nopeasti (0 → 12 → 41 → 73 → 96 → 100 %) ja matalan auringon taso on päivästä riippuen 40–100 % täydestä.
 - **Musiikkilista:** kappale käynnistyy aina, myös jos sen valitsee juuri kun tauon taukomusiikki vaihtuu (15 s); kuunneltava soi tauossa taustalla ja häipyy, kun palaat peliin. Pysäytys palauttaa tavallisen musiikin.
