@@ -900,6 +900,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.26 – valopylväiden ulkoasu
+- Säteet ovat noin puolet läpikuultavampia, ja jokainen on erilainen: läpinäkyvyys vaihtelee paljon, paksuus ohuesta leveään ja sävy kellertävästä vaaleaan.
+- Säteet lähtevät puiden reunoilta (koivun latvuksen reuna, kuusen havukerrosten alareunat, männyn latvus, aarnipuun oksakerrosten välit).
+- Osa säteistä mukailee latvuksen reunaa (alkaa ylempää ja kaartuu reunan yli), osa on pitkiä kaarevia säteitä puun muodon mukaan; loput ovat suoria, kaikki auringon suunnassa.
+- Näkyvyys riippuu paljon pelaajan paikasta ja kameran suunnasta: vastavaloon katsoessa kirkkaimmat, ja jokainen säde näkyy parhaiten omasta kulmastaan.
+
 ## v4.25 – metsän valopylväät näkyviin
 - Kirkkaana aamuna ja iltapäivänä (aurinko 14°–70°, kirkkaimmillaan 42°) valopylväät laskeutuvat **pelaajan ympärillä olevista puista 30 m säteellä** (häipyvät viimeisellä 8 metrillä): heti monta (enintään 40 puuta × 3 sädettä), keskenään erilaisia (pituus, leveys, kirkkaus), kaikki samassa kulmassa auringosta.
 - Metsissä (kuusikko, koivikko, kangas, Aarnimetsä) aina, muualla puiden luona osassa alueista; ei merellä, nummella eikä huipuilla. 80 % kirkkaista päivistä, kohtalainen tuuli ei estä.

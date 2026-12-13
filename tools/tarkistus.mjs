@@ -793,8 +793,13 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const so=JSON.stringify(SET);let bad='';for(let i=0;i<PRESETS.length&&!bad;i++){applyPreset(i);if(presetIdx()!==i)bad='tunnistus '+i;openSettings('gfx');
         for(const k of Object.keys(PRESETS[i])){const el=document.getElementById('s_'+k);if(!el){bad='rivi '+k;break;}if(el.tagName==='SELECT'&&String(el.value)!==String(SET[k])){bad='valikko '+PRESET_N[i]+' '+k;break;}}$('#settings').hidden=true;}
       Object.assign(SET,JSON.parse(so));saveSet();applyGfx();return bad||true;})()===true);
-    ck('v4.25 valopylväät pelaajan ympärillä 30 m, heti monta, erilaisia, sama kulma, DEV-lennossa myös, pimeässä kirkkaampi',(()=>{if(!(FR_RANGE===30&&FR_N>=40&&FR_IN>=1&&FR_SLOT>=2&&FR_A>=.5&&FR_DAY_P>=.8))return 'arvot';
-      const vs=FR.mesh?FR.mesh.material.vertexShader:'';if(!/uR\.x,uR\.y/.test(vs)||!/\.45\+1\.15/.test(vs)||!/vec3 ax=-uSun/.test(vs))return 'varjostin (matka/vaihtelu/kulma)';
+    ck('v4.26 valopylväät: puolet himmeämmät, läpinäkyvyys/paksuus/sävy vaihtelee, reunaa mukailevat ja kaarevat, näkyvyys katselukulman mukaan',(()=>{
+      if(!(FR_A<.5&&FR_KIND_P[0]>0&&FR_KIND_P[1]>FR_KIND_P[0]&&FR_SEG>=8&&typeof frBaseY==='function'))return 'arvot';
+      const vs=FR.mesh?FR.mesh.material.vertexShader:'';if(!vs)return true;if(!/attribute vec4 iC/.test(vs)||!/uCol2/.test(vs)||!/\.12\+1\.5\*h3\*h3/.test(vs))return 'vaihtelu';
+      if(!/bool hug=/.test(vs)||!/sin\(3\.14159\*t\)/.test(vs))return 'lajit';if(!/own=/.test(vs)||!/pow\(sc,1\.6\)/.test(vs))return 'katselukulma';
+      if(FR.g.attributes.position.count<(FR_SEG+1)*2)return 'jaot';const ks=new Set();for(let i=0;i<FR.iC.array.length;i+=4)ks.add(FR.iC.array[i]);return true;})()===true);
+    ck('v4.25 valopylväät pelaajan ympärillä 30 m, heti monta, erilaisia, sama kulma, DEV-lennossa myös, pimeässä kirkkaampi',(()=>{if(!(FR_RANGE===30&&FR_N>=40&&FR_IN>=1&&FR_SLOT>=2&&FR_A>=.3&&FR_DAY_P>=.8))return 'arvot';
+      const vs=FR.mesh?FR.mesh.material.vertexShader:'';if(!/uR\.x,uR\.y/.test(vs)||!/\.3\+1\.9\*pow\(h2/.test(vs)||!/vec3 ax=-uSun/.test(vs))return 'varjostin (matka/vaihtelu/kulma)';
       if(!/P\.flying/.test(String(fraysTick))||!/FR\.fly/.test(String(frScan)))return 'DEV-lento';
       let f=null;for(const n of nodes)if(n.alive&&!n.isLog&&FR_TREE[n.type]&&n.s>=.7&&FR_BIO[biomeHere(n.x,n.z)]){let c=0;for(const m of nodes)if(m.alive&&!m.isLog&&FR_TREE[m.type]&&Math.hypot(m.x-n.x,m.z-n.z)<20)c++;if(c>=8){f=n;break;}}
       if(!f)return true;const px=P.pos.x,py=P.pos.y,pz=P.pos.z;P.pos.set(f.x+1.5,terrainH(f.x+1.5,f.z),f.z);frScan();const G=FR.grove,dk=FR.darkT;P.pos.set(px,py,pz);frScan();if(!(FR_DK>0&&dk>0))return 'pimeys tiheikössä '+dk;if(!/FR_DK\*FR\.dark/.test(String(fraysTick)))return 'pimeyskerroin';

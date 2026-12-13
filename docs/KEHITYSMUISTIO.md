@@ -3,7 +3,13 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.25, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.26, 13.12.2026)
+
+- **Versio 4.26 – valopylväiden ulkoasu** (käyttäjä 13.12.: "puolet läpinäkyvämmäksi … säde lähtee oikeasta kohtaa puusta … läpinäkyvyys vaihtelee paljon, eri paksuisia, kellertävistä vaaleisiin … puiden reunojen kohdalta … reunaa mukailevia tai pitempiä kaarevia säteitä puun muodossa"; "pelaajan sijainnin ja kameran asennon muuttuminen vaikuttaa paljon niiden näkyvyyteen").
+  1. `FR_A` .6 → .38 (keskimäärin noin puolet himmeämpi); säteittäin läpinäkyvyys ×.12…1,6, leveys ×.3…2,2, sävy kellertävä `uCol` … vaalea `uCol2`.
+  2. Lähtökohta: säde alkaa reunan kohdalta (ennen 0,7 m ennen reunaa), lähtöpisteet mallien todellisille reunoille (koivun latvus 1,6, kuusen kerrokset 1,65/1,27/0,83), puun upotus rinteeseen huomioidaan (`frBaseY`).
+  3. Lajit `iC.x` (`FR_KIND_P` .3/.5): suora; reunaa mukaileva (alkaa latvuksen sisältä ylempää ja kaartuu reunalle, `FR_HUG`); pitkä kaareva (×`FR_CURVE_L` 1,45, kaari `FR_BOW` – kuusella ulospäin kartion mukaan, muilla sisäänpäin). Nelikulmio jaettu `FR_SEG` 12 osaan pituussuunnassa.
+  4. Näkyvyys: vastavalo `.32+pow(sc,1.6)` + jokaisella säteellä oma katselukulma (`own` .4…1) → liikkuessa ja kääntyessä säteet kirkastuvat ja himmenevät eri tahtiin.
 
 - **Versio 4.25 – metsän valopylväät näkyviin** (käyttäjä 12.12.: "en ole nähnyt vielä yhtäkään … selkeämpiä ja voimakkaampia ja useampia … dev-lennossa myös … render distance 30 m"; "heti monta, erilaisia, sama kulma"; "näkyy selvemmin, jos olet itse pimeässä, kuten tiheässä metsässä tai Aarnimetsässä").
   1. **Miksi ei näkynyt (KORJAUKSET 172):** asetus pois oletuksena (vain High, High+, Ultra), yksi lehto jopa 100 m päässä, vain puolet päivistä, kapea aurinkoikkuna, himmeä (`FR_A` .28) ja hidas syttyminen.
@@ -889,6 +895,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.26 (käyttäjä 13.12.: valopylväiden ulkoasu – himmeämmät, vaihtelevat, reunoilta, kaarevat, katselukulma)
+- forestrays.js varjostin uusittu (`iC`, `uCol2`, lajit, `own`), `frBaseY`, `FR_TREE` reunat; tarkistusrivi v4.26, v4.25-rivi päivitetty (`FR_A` ≥ .3).
+- Arvot: `FR_A` .38, `FR_KIND_P` [.3,.5], `FR_HUG` [.9,.55], `FR_CURVE_L` 1,45, `FR_BOW` .1, `FR_SEG` 12.
 
 ### v4.25 (käyttäjä 12.12.: valopylväät näkyviin, pimeässä kirkkaammat, esiasetusten tarkistus)
 - forestrays.js uusittu (`frScan`, `frAreaK`, `uR`, `FR.fly`, `FR.dark`; poistettu `frMap`/`frDens`/`FR_POP`/näkökeilan esto); settings.js `forestRays` Medium→ + `SET._v` 11; tarkistusrivit v4.20/v4.21/v4.22 päivitetty, uudet v4.25 (valopylväät, esiasetukset); KORJAUKSET 172.
