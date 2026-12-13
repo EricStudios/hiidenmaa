@@ -1149,3 +1149,15 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** environment.js `hemi.color.setHex(light>.3?0xcfe4ff:0x6a7fa8)` – taivaan valon sävy vaihtui kynnyksellä (mittaus: kirkkaus 35,9 → 30,2 yhdessä 0,0025 päivän askeleessa, muuten ~2). Lisäksi `moonPhase` hyppäsi keskiyöllä (`dayN % 8`).
 - **Ratkaisu:** `hemi.color.setHex(HEMI_NIGHT).lerp(_cHemiDay.setHex(HEMI_DAY),sstep(HEMI_X[0],HEMI_X[1],light))`, `HEMI_X` [.1, .6]; kuun vaihe `(dayN + dayT) % 8`. Tarkistusrivi v4.28 mittaa hemi-sävyn askeleet hämärässä ja kuun vaiheen päivän vaihtuessa.
 - **Muista:** valaistuksen arvoja ei vaihdeta kynnyksellä (`ehto ? A : B`) – aina `sstep`/`lerp` valon (`light`, `el`) mukaan.
+
+## 175. Puhelin jää "Napauta pelataksesi" -näkymään maailmaa aloitettaessa (v4.30)
+- **Oire:** puhelimella uutta maailmaa tehdessä tai vanhaa jatkaessa näkyy joskus vain musta "Napauta pelataksesi" -nappi – näyttää jäätymiseltä.
+- **Syy:** uusi maailma ja eri kartan/seedin maailma käynnistyvät sivun uudelleenlatauksella (main.js `switchMap` → sessionStorage `hiidenmaa_pending`). boot.js näytti puhelimella aloitusnapin aina, kun äänet olivat lukossa (`gate=MB.on&&(sndLocked||…)`), eli myös uudelleenlatauksen jälkeen; maailma latautui jo napin takana. "Joskus" = vain kun kartta/seed vaihtuu.
+- **Ratkaisu:** `var gate=MB.on&&!pend&&(sndLocked||/[?&]mobgate=1/.test(Q));` – maailman käynnistyksessä ei aloitusnappia; äänet avautuvat ensimmäisestä kosketuksesta (`unlock`). Tarkistusrivi v4.30.
+- **Muista:** uusi koko ruudun peittävä käynnistysnäkymä → ei sivun uudelleenlatauksessa (`pend`), muuten maailman vaihto näyttää jumiutuneelta.
+
+## 176. Linssiheijastuksen sateenkaarikaaressa saumakohtia (v4.32)
+- **Oire:** sateenkaarirenkaan kaaressa näkyy kirkkaampia kohtia tasaisin välein (päällekkäisyyksiä), kaari ei ole sileä; prismajuovissa erilliset raidat (puhelimella porrasmaisesti).
+- **Syy:** render.js `flareHaloDraw` piirsi kaaren paloina (18 kaarenpätkää, kullakin oma läpinäkyvyys häivytystä varten) – pätkien päät menivät reunanpehmennyksessä päällekkäin. Prismajuovan sävysoikiot olivat kapeampia kuin niiden väli.
+- **Ratkaisu:** kaari omalle kankaalle `HALO_C` yhtenäisinä ympyröinä (jokainen sävy pehmeänä kerroksina `FLARE_HALO_ARCS`, `haloArc`), häivytys kaarta pitkin yhdellä liukuvärimaskilla (`destination-in`), sitten kankaalle `drawImage`. Juovat: `FLARE_SP_SOFT` 1,75 (leveämmät sävyt), `FLARE_SP_SOFT_A`. Tarkistusrivi v4.32 mittaa kaaren kirkkauden: ei nousua reunaa kohti (ei saumaa).
+- **Muista:** liukuvaa läpinäkyvyyttä ei tehdä paloina piirtämällä – maski (liukuväri + `destination-in`) tai yksi polku.

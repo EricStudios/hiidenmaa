@@ -900,6 +900,19 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.32 – häikäisy ja heijastusten värit
+- **Häikäisy:** kun aurinko tulee äkkiä näkyviin kirkkaana päivänä (kääntyessä tai esineen takaa), ruutu kirkastuu auringon ympäriltä hetkeksi ja palautuu noin 1,3 sekunnissa. Voimakkuus vaihtelee. Jos olet jo valoisassa, välähdys on pieni. Kun tulet pimeästä (tiheästä metsästä, Aarnimetsästä, rakennuksesta, teltasta tai luolastosta) valoisaan, välähdys on iso ja laaja (silmä tottuu valoon). Yöllä ja pilvisellä ei välähdä. Näkyy, kun auringonsäteet tai linssiheijastus on päällä.
+- **Prismajuovat:** heijastuksen sateenkaarijuovista yksi on yleensä muita voimakkaampi, ja osana päivistä värien jakautuminen näkyy selvästi.
+- **Sateenkaarirengas:** noin viidesosana päivistä, kun aurinko on korkealla, heijastuksessa voi näkyä haalea sateenkaaren rengas auringon ympärillä – pehmeä kaari auringon takana ja terävämpi, haaleampi kaari sen edessä keskustan puolella – sekä värihajonnan läiskiä – vain tietystä katselukulmasta, pieni käännös häivyttää sen.
+- **Joka päivä erilainen:** renkaan muoto (kaksi kaarta, vain takakaari, vain etukaari tai lähes koko rengas), koko, pehmeys, värien järjestys, mahdollinen kaksoisrengas ja läiskien määrä vaihtelevat päivittäin, samoin käytös: paikallaan, hengittävä (voimakkuus aaltoilee), hitaasti kiertyvä tai katseen mukana kääntyvä. Prismajuovien paikat, pituudet ja määrä vaihtelevat myös päivittäin.
+- **Metsän valopylväät** näkyvät noin 70 % päivistä; niistä noin viidesosa on hyvin haaleita.
+
+## v4.31 – linkin esikatselu
+- Kun pelin linkki jaetaan (esim. WhatsApp, Discord, Messenger), esikatselussa näkyy Hiidenmaa-banneri (seikkailija metsäisen saaren yllä), otsikko ja lyhyt kuvaus.
+
+## v4.30 – maailman aloitus puhelimella
+- Puhelimella uuden maailman aloitus tai tallennetun maailman jatkaminen ei enää pysähdy mustaan "Napauta pelataksesi" -näkymään: maailma latautuu suoraan. Aloitusnappi näkyy vain, kun peli avataan.
+
 ## v4.29 – valopylväät aamulla ja illalla pidempään
 - Metsän valopylväät alkavat näkyä jo noin klo 6.00 (aurinko 17°) ja häipyvät vasta noin klo 18.00. Uusi puolituntinen on hyvin haalea ja voimistuu käyränä (alussa tuskin näkyvä); klo 6.30–10.30 ja 13.30–17.30 ennallaan.
 - Säteet ulottuvat aina maahan asti; maata kohti ne himmenevät, ja matalalla auringolla (lähes vaakasuorat säteet) enemmän – eivät kuitenkaan katoa kokonaan.

@@ -58,7 +58,7 @@ const FR_DK_R=12,FR_DK_N=[3,16],FR_DK_AARNI=.6,FR_DK=1.1,FR_DK_T=.8;
    välissä on jotain, näkyvät enemmän"): voimakkuus FR_OPEN (avoin) … 1 + FR_DK (pimeä). Pimeys = suurin seuraavista: puuston tiheys
    (FR_DK_N), Aarnimetsä, kameran varjo (frShade: latvus FR_CROWN tai este pointBlocked auringon suunnassa FR_SH_R m:n matkalla). */
 const FR_OPEN=.12,FR_SH_R=30,FR_CROWN={koivu:[4.7,1.7],kuusi:[3.4,1.3],manty:[7.3,1.6],aarnipuu:[10,5],kelo:[0,0]};   // tiheyden säde, puita (alku/täysi), Aarnimetsän lisä, voimakkuuden lisä, pehmennys
-const FR_N=40,FR_B=3,FR_CELL=80,FR_DAY_P=.8,FR_MIN_T=4,FR_RANGE=30,FR_EDGE=8,FR_FLY_MAX=150;   // puut, säteet/puu, ruutu (muut biomit), päivän todennäköisyys, vähintään puita, piirtomatka, häivytysmatka, DEV-lennon lisä enintään
+const FR_N=40,FR_B=3,FR_CELL=80,FR_DAY_P=.7,FR_MIN_T=4,FR_RANGE=30,FR_EDGE=8,FR_FLY_MAX=150;   // puut, säteet/puu, ruutu (muut biomit), päivän todennäköisyys, vähintään puita, piirtomatka, häivytysmatka, DEV-lennon lisä enintään
 /* v4.28 käyttäjä ("metsät voimakkaampia, paitsi harva mäntykangas; niityllä ei paljon tarvitse näkyä"): kangas .3, rantaniitty .15, muut .25 */
 const FR_BIO={koivu:1,forest:1,aarni:1,kangas:.3,meadow:.15};
 const FR_ANY_P=.3,FR_BIO_ANY=.25,FR_NO={sea:1,moor:1,peak:1,rakka:1};
@@ -80,7 +80,10 @@ const FR_EL=42,FR_EL_W=28,FR_EL_LO=24,FR_EL_UP=36,FR_EL_TOP=[50,68],FR_WIND=[7,5
 const FR_TREE={koivu:[[4.55,1.62,-1],[4.95,1.6,1],[3.2,1.35,0]],kuusi:[[1.5,1.65,0],[2.9,1.27,0],[4.2,.83,0]],
   manty:[[7.2,1.8,-1],[6.7,1.95,1],[6.1,1.05,0]],aarnipuu:[[6.9,5.5,-1,1.8],[9.1,4.9,1,1.8],[11.3,4.1,0,1.6]]};
 const FR={iC:null,iD:null,k:0,want:0,vis:1,dark:0,darkT:0,grove:null,scanT:0,slots:[],dayN:-1,day:false,mesh:null,g:null,iB:null,iP:null,iA:null,U:null,force:false,fly:0};
-function frDay(){const n=typeof dayN==='number'?dayN:0;if(n!==FR.dayN){FR.dayN=n;const r=mulberry32(seedMix(Math.imul(n+4243,2654435761)^0x2f6b9a1d));r();FR.day=r()<FR_DAY_P;}return FR.day;}
+/* v4.32 käyttäjä ("valopylväät esim. 70 % päivistä ja 20 % niistä päivistä tosi huomaamattomia"): FR_DAY_P 0,8 → 0,7, haalea päivä
+   FR_FAINT_P osalla pylväspäivistä (voimakkuus × FR_FAINT, frCond). */
+const FR_FAINT_P=.2,FR_FAINT=.28;
+function frDay(){const n=typeof dayN==='number'?dayN:0;if(n!==FR.dayN){FR.dayN=n;const r=mulberry32(seedMix(Math.imul(n+4243,2654435761)^0x2f6b9a1d));r();FR.day=r()<FR_DAY_P;FR.dayK=FR.day&&r()<FR_FAINT_P?FR_FAINT:1;}return FR.day;}
 function frBuild(){if(FR.mesh)return;const N=FR_N*FR_B,pl=new THREE.PlaneGeometry(1,1,FR_AC,FR_SEG),g=new THREE.InstancedBufferGeometry();g.index=pl.index;g.setAttribute('position',pl.attributes.position);
   const A=(k,dyn)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(N*k),k);if(dyn)a.setUsage(THREE.DynamicDrawUsage);return a;};
   FR.iB=A(4,true);FR.iP=A(4,true);FR.iA=A(1,true);FR.iC=A(4,true);FR.iD=A(1,true);g.setAttribute('iB',FR.iB);g.setAttribute('iP',FR.iP);g.setAttribute('iA',FR.iA);g.setAttribute('iC',FR.iC);g.setAttribute('iD',FR.iD);g.instanceCount=N;
@@ -136,7 +139,7 @@ const FR_WX={selkea:1,pilvi:1};   // v4.22 sää, jossa voi syntyä (pilvisellä
 function frCond(){if(!FR.U||!frDay()||typeof weather==='undefined'||!FR_WX[weather.cur])return 0;
   const sd=FR.U.uSun.value;if(sd.y<=0)return 0;const el=Math.asin(Math.min(1,sd.y))*180/Math.PI,ka=frElK(el);if(ka<=0)return 0;   // v4.27 matalalta pois nopeammin (alaraja 24°, ennen 14°)
   const clr=(1-sstep(.4,.75,wCloud))*(1-sstep(.12,.3,wDark))*(1-Math.min(1,wRain*10))*(1-deckRnd);   /* v4.22 kirkas päivä: selkeä täysin, puolipilvinen heikommin */
-  const w=windState(),calm=sstep(FR_WIND[0],FR_WIND[1],w.spd);return ka*clr*calm;}
+  const w=windState(),calm=sstep(FR_WIND[0],FR_WIND[1],w.spd);return ka*clr*calm*(FR.dayK||1);}
 /* v4.29 auringon korkeuden kerroin: esijakso 17°–24° hyvin haalea (käyrä), 24°–36° nousu, 50°–68° lasku (ks. FR_EL_PRE) */
 function frElK(el){if(el<FR_EL_LO)return el<=FR_EL_PRE?0:FR_EL_PRE_A*Math.pow(sstep(FR_EL_PRE,FR_EL_LO,el),FR_EL_PRE_P);
   return lerp(FR_EL_PRE_A,1,sstep(FR_EL_LO,FR_EL_UP,el))*(1-sstep(FR_EL_TOP[0],FR_EL_TOP[1],el));}

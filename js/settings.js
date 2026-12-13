@@ -307,7 +307,7 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
       setRow('Valonlähteitä yhtä aikaa','lights',[[6,'Paljon (6)'],[4,'Normaali (4)'],[2,'Vähän (2)']],'tulet, soihdut, portaalit')+
       setRow('Valojen näkyvyysetäisyys','lightDist',[[40,'Lähellä (40 m)'],[60,'Normaali (60 m)'],[90,'Kaukana (90 m)'],[150,'Hyvin kaukana (150 m)'],[300,'Erittäin kaukana (300 m)'],[800,'Koko kartta (Ultra)']],'kuinka kaukaa tulet, soihdut ja tulinuolet valaisevat ja tulinuolen liekki hehkuu')+
       setRow('Valon kantama','lightRange',[[17,'Normaali (17 m)'],[20,'Pidempi (20 m)'],[24,'Pitkä (24 m)'],[28,'Hyvin pitkä (28 m)'],[32,'Ultra (32 m)']],'kuinka laajalle yksi valo valaisee; tulien varjot ulottuvat yhtä kauas')+
-      setRow('Auringon valonsäteet','shafts',null,'pehmeät säteet auringosta; kääntyvät ja piiloutuvat katsesuunnan mukaan')+
+      setRow('Auringon valonsäteet','shafts',null,'pehmeät säteet auringosta; kääntyvät ja piiloutuvat katsesuunnan mukaan; häikäisy kun aurinko tulee näkyviin tai tulet pimeästä valoon')+
       setRow('Metsän valopylväät','forestRays',null,'kirkkaana aamuna ja iltapäivänä valoa puiden latvoista ympärilläsi (30 m)')+
       setRow('Linssiheijastus','flare',null,'haaleat renkaat ruudulla, kun katsot aurinkoa kohti (Medium+ ja ylempänä)')+
       setRow('Säteiden ja heijastuksen tarkkuus','raysQ',[[1,'Kevyt'],[2,'Tarkka'],[3,'Paras']],'auringonsäteet ja linssiheijastus: tarkkuus, pehmeys ja reagointinopeus peittoon (Kevyt Medium–Medium+, Tarkka High–High+, Paras Ultra)')+
