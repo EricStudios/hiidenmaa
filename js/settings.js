@@ -127,7 +127,7 @@ function applyGfx(){if(typeof hintApply==='function')hintApply();   /* v3.08 */i
      wide = 8192 + 1,6× alue näkymän suuntaan sovitettuna + päivitys joka ruutu (raskain, punainen). Kartan koko render.js setQuality. */
   {const u=SET.shUltra||'off',want=u==='soft'?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;if(renderer.shadowMap.type!==want){renderer.shadowMap.type=want;lastShadowOn=null;}
    SUN_SH_BASE=u==='soft'?3.5:1;sun.shadow.radius=SUN_SH_BASE;   /* v2.42: environment.js lisää varjon vaalennuksen (×1000) */const d=SHU[u]?SHU[u].d:(+SET.shDist||55),sc=sun.shadow.camera;if(sc.right!==d){sc.left=-d;sc.right=d;sc.top=d;sc.bottom=-d;sc.updateProjectionMatrix();}
-   sun.shadow.bias=SHU[u]?-.00035:-.0006;sc.far=Math.max(SHU[u]?420:260,d*2+120);sc.updateProjectionMatrix();}
+   sc.far=Math.max(SHU[u]?420:260,d*2+120);sc.updateProjectionMatrix();sunBiasApply();}   /* v4.35 bias render.js sunBiasApply (ei kiinteä) */
   {const R=+SET.lightRange||17;for(const l of LIGHTS)l.distance=R;torchFill.distance=R+1;const sc2=LIGHTS[0].shadow.camera,fr=Math.min(30,R-2);if(sc2.far!==fr){sc2.far=fr;sc2.updateProjectionMatrix();LIGHTS[0].shadow.needsUpdate=true;}if(typeof updateLights==='function'&&typeof lightSources!=='undefined')updateLights();}   // v2.03 valon kantama
   const on=SET.shadow!=='off'||shUltraOn();renderer.shadowMap.enabled=on;
   if(lastShadowOn!==on){lastShadowOn=on;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);});}

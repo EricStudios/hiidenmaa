@@ -164,7 +164,7 @@ const ODDQ=[
   {id:'kuolematon',n:'Kuolematon',d:'Elä kymmenen vuorokautta kuolematta.',m:10,xp:6000,u:'vrk',best:1},
   {id:'kompelo',n:'Kömpelö kantaja',d:'Läikytä täysi vesikulho 15 kertaa.',m:15,xp:1500},
   {id:'metsuri',n:'Myrskyn metsuri',d:'Kaada 40 puuta saman päivän aikana.',m:40,xp:3500,best:1},
-  {id:'myrsky',n:'Ukonilman ongija',d:'Ongi kolme kalaa myrskyn aikana.',m:3,xp:4000},
+  {id:'myrsky',n:'Ukonilman onkija',d:'Ongi kolme kalaa myrskyn aikana.',m:3,xp:4000},
   {id:'kilpi',n:'Kilpimuuri',d:'Kulje 300 metriä kilpi ylhäällä.',m:300,xp:3000,u:'m'},
   {id:'yovartija',n:'Yön vartija',d:'Kaada 25 kalmoa ulkona yöllä.',m:25,xp:5000},
 ];

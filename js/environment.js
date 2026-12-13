@@ -121,7 +121,8 @@ const _sky=new THREE.Color(),_skyS=new THREE.Vector3(),_up=new THREE.Vector3(0,1
    (osa texeliä per kuva) ja kartta päivittyi vain joka n:s kuva → reunat ja varjot hyppivät korkealta katsottaessa. Korjaus: varjokamera siirretään
    kokonaisiin texeleihin (shadowSnap, aina), intron ajan auringon suunta lukitaan (INTRO_SD) ja kartta päivitetään joka kuva. */
 let INTRO_SD=null;const _ssR=new THREE.Vector3(),_ssU=new THREE.Vector3(),_ssF=new THREE.Vector3(),_ssD=new THREE.Vector3();
-function shadowSnap(){const sc=sun.shadow.camera,tx=(sc.right-sc.left)/sun.shadow.mapSize.x;if(!(tx>0))return;const t=sun.target.position;
+function shadowSnap(){const sc=sun.shadow.camera,tx=(sc.right-sc.left)/sun.shadow.mapSize.x;if(!(tx>0))return;sunBiasApply();   /* v4.35 siirtymä texelin mukaan */
+  const t=sun.target.position;
   _ssF.subVectors(t,sun.position).normalize();_ssR.set(0,1,0).cross(_ssF);if(_ssR.lengthSq()<1e-6)_ssR.set(1,0,0);_ssR.normalize();_ssU.crossVectors(_ssF,_ssR);
   const a=t.dot(_ssR),b=t.dot(_ssU);_ssD.copy(_ssR).multiplyScalar(Math.round(a/tx)*tx-a).addScaledVector(_ssU,Math.round(b/tx)*tx-b);sun.position.add(_ssD);t.add(_ssD);}
 function updateSky(light,sd0,el,sunK){const sd=_skyS.copy(sd0);skyDome.position.copy(camera.position);skyDome.visible=!P.inDun;horizonBand.position.copy(camera.position);horizonBand.visible=!P.inDun&&!(typeof CAM_UW==="number"&&CAM_UW>0);horizonTick();

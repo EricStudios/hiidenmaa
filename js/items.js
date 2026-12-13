@@ -134,7 +134,7 @@ Object.assign(ITEMS,{
   hiidenvapa:{n:'Hiidenvapa',w:1.2,s:1,c:'#5fe6d9',cat:'rod',dmg:2,dt:'blunt',range:1.5,st:3,spd:.6,rod:{k:.65,ten:1.5},rar:'rare',d:'Hiidenkiven siruista taottu vapa: tärppää 35 % useammin, kestävin siima. (Harvinainen)'},
   mato:{n:'Kastemato',w:.02,s:50,c:'#c87a7a',cat:'offhand',d:'Syötti: vapa kädessä E laittaa madon koukkuun (tärppi noin kolmanneksen useammin). Voi kadota koukusta ilman saalista. Viljelyyn: pidä toisessa kädessä ja paina E taimen, kasvavan puun tai viljelylohkon kohdalla (maassa kyykyssä) – seuraava kasvu +5 %, kaksi matoa samaan kohtaan = +5 % pysyvästi. Löytyy joskus maata kaivaessa tai kuokkiessa (2 %).'},
   saapas:{n:'Vanha saapas',w:.8,s:5,c:'#4a3a2a',d:'Ongesta noussut märkä saapas. Työpenkillä sen voi purkaa nahaksi.'},
-  pulloposti:{n:'Pullopostia',w:.2,s:1,c:'#7ab8a0',use:1,d:'Pullossa on vanha kirje. Käytä (E reppussa / napsauta) lukeaksesi sen.'},
+  pulloposti:{n:'Pullopostia',w:.2,s:1,c:'#7ab8a0',use:1,d:'Pullossa on vanha kirje. Käytä (E repussa / napsauta) lukeaksesi sen.'},
   ruostavain:{n:'Ruostunut avain',w:.1,s:1,c:'#9a5a3a',d:'Ongesta noussut ruosteinen avain. Se avaa jossain rannalla tai luodolla puoliksi uppoavan arkun.'},
   hiidensiru:{n:'Hiidenkiven siru',w:.1,s:20,c:'#5fe6d9',rar:'rare',d:'Pieni hohtava siru. Siruista ei saa ehjää hiidenkiveä, mutta kolmesta voi takoa hiidenvavan. (Harvinainen)'},
   kalakirja:{n:'Kalastajan kirja',w:.3,s:1,c:'#6a4a2a',cat:'offhand',d:'Nahkakantinen kirja saaliistasi: lajit kuvineen, kalojen arvo, toivekalat, vedet ja kalastustietoa. Vasempaan käteen: vasen klikkaus avaa (kun oikea käsi on tyhjä), pikanäppäin K avaa aina.'},   // v3.15

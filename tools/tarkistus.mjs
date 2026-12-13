@@ -2298,6 +2298,16 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!/RAYS_PK_R/.test(String(raysPeek)))return 'raysPeek';if(!(FLARE_SP_P>=.55&&FLARE_HALO_P>=.3))return 'taittumat';
     const lk=FR.lowK;try{FR.lowK=.6;const a=frElK(20)-frElK0(20),b=frElK(60)-frElK0(60);if(!(Math.abs(a-.05)<.002&&Math.abs(b-.05)<.002))return 'lisäys '+a.toFixed(3)+'/'+b.toFixed(3);
       if(frElK(16)!==0||frElK(42)!==1||frElK(70)!==0)return 'rajat';for(let e=16;e<70;e+=.25)if(Math.abs(frElK(e+.25)-frElK(e))>.1)return 'hyppy '+e;}finally{FR.lowK=lk;}return true;});
+  t('v4.35 auringon varjo alkaa esineen juuresta: siirtymä metreinä texelin mukaan (ei kiinteää biasia), normaalisiirtymä näppylöitä vastaan',()=>{if(typeof sunBiasApply!=='function')return 'puuttuu';
+    if(!/sunBiasApply\(\)/.test(String(shadowSnap)))return 'shadowSnap';if(/sun\.shadow\.bias\s*=/.test(String(applyGfx)))return 'kiinteä bias settings.js';
+    sunBiasApply();const sc=sun.shadow.camera,w=-sun.shadow.bias*(sc.far-sc.near),tx=(sc.right-sc.left)/sun.shadow.mapSize.x;
+    if(!(w>0&&w<.08))return 'siirtymä '+w.toFixed(3)+' m';if(!(sun.shadow.normalBias>0&&sun.shadow.normalBias<=SUN_NB_MAX))return 'normalBias';if(!(Math.abs(w-(SUN_B_M+SUN_B_TX*tx))<1e-4))return 'kaava';return true;});
+  t('v4.35 kirjoitusvirheet korjattu (kaadoit, sytyit, repussa, uponnut, onkija, hiillos, ulospäin, väärin päin)',()=>{const e=[],src={};
+    for(const f of (window.__GJS||[])){if(!/^js\//.test(f))continue;const r=new XMLHttpRequest();r.open('GET',f.split('?')[0],false);r.send();if(r.status===200)src[f.split('?')[0].split('/').pop()]=r.responseText;}
+    const all=Object.values(src).join('\n').split('\n').map(l=>l.replace(/\/\/.*$/,'')).join('\n');
+    for(const w of ['Kaatoit','kaatoit ${','Syttyit tuleen','Kun syttyt','E reppussa','pponut arkku','Ukonilman ongija','Hiilos ','Hiilos\'','laskevat ulos päin','nappaus väärinpäin'])if(all.includes(w))e.push('väärä: '+w);
+    for(const w of ['Kaadoit','Sytyit tuleen','E repussa','Uponnut arkku','Ukonilman onkija','Hiillos leimahti','ulospäin.','väärin päin'])if(!all.includes(w))e.push('puuttuu: '+w);
+    return e.length?e.join(' | '):true;});
   t('v4.33 kontrasti pienempi ja ulottuvuudet pimeämmät (valot × .36, kantama × .6, taustavalo × .22, usva × .32)',()=>{const a=SUN_LUX<1&&SUN_LUX>.85&&REALM_LK<=.4&&REALM_LD<=.65&&REALM_AMB<=.25&&REALM_MIST<=.35&&/REALM_MIST/.test(smkDraw.toString());
     const sv=[P.inDun,P.realm];P.inDun=true;P.realm='portal1';const b=realmLK()===REALM_LK;realmLightTick();const c=Math.abs(LIGHTS[0].distance-(+SET.lightRange||17)*REALM_LD)<1e-6;
     P.inDun=sv[0];P.realm=sv[1];realmLightTick();const d=Math.abs(LIGHTS[0].distance-(+SET.lightRange||17))<1e-6&&realmLK()===1;return a&&b&&c&&d||`virhe ${a} ${b} ${c} ${d}`;});

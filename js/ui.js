@@ -28,7 +28,7 @@ function realmSnd(id){msgQuietT=performance.now()/1000+.4;if(SET.realmSnd===fals
 const MUS_HOLD_MAX=12;
 /* v3.06 käyttäjä: asetus "Toimintojen ilmoitukset" (SET.actMsg, oletus päällä) – pois: keräykset, valmistukset, syömiset, polttoaineet, asettamiset ja XP-viestit
    piilotetaan (ACT_MSG); varoitukset, löydöt, tavoitteet, saavutukset, riimukivet ja kyltit näkyvät aina. */
-const ACT_MSG=/^\s*\+|^Valmistit|^Söit|^Joit|^Sytytit|tuli palaa|^Uuniin|^Pataan|kiehuu padassa|paistuu|^Otit|^Irrotit|^Täytit kulhon|^Asensit|^Hiilos leimahti|^Laitoit|^Istutit|^Kylvit|^Poimit/;
+const ACT_MSG=/^\s*\+|^Valmistit|^Söit|^Joit|^Sytytit|tuli palaa|^Uuniin|^Pataan|kiehuu padassa|paistuu|^Otit|^Irrotit|^Täytit kulhon|^Asensit|^Hiillos leimahti|^Laitoit|^Istutit|^Kylvit|^Poimit/;
 function msgAct(t,cls){return SET.actMsg===false&&cls!=='warn'&&cls!=='boss'&&cls!=='quest'&&(cls==='xp'||ACT_MSG.test(t));}
 function msg(t,cls=''){if(ENDG.mute){endMsgQ(t,cls);return;}if(msgAct(t,cls))return;msgLog.push({t,cls,at:playTime});msgSnd(t,cls);if(msgLog.length>10)msgLog.shift();const el=$('#msgs');const d=document.createElement('div');d.textContent=t;if(cls)d.className=cls;el.appendChild(d);d._life=clamp(3+t.length*.07,4,13);msgEls.push(d);while(msgEls.length>7){const o=msgEls.shift();o.remove();}}
 // v3.27: värillinen ilmoitus – html on koottu omista teksteistä, text menee lokiin, äänen tunnistukseen ja kestoon
