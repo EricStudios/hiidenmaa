@@ -1138,3 +1138,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** säteet pelaajan ympärillä 30 m (`FR_RANGE`, `frScan`), 40 puuta heti, voimakkaampi, laajempi aurinkoikkuna, 80 % päivistä, pimeässä kirkkaampi (`FR.dark`); esiasetukset Mediumista + kertasiirto `SET._v` 11.
 - **Muista:** harvinainen tunnelmaefekti pitää silti näkyä pelaajalle – testaa oletusasetuksilla ja tavallisessa paikassa (ei vain DEV-siirrolla lehtoon). Uusi esiasetusavain → kertasiirto `SET._v`-ehdolla, muuten vanha esiasetus muuttuu Customiksi.
 
+## 173. Valopylväiden varjostin ei käänny (v4.27, testissä)
+- **Oire:** valopylväät eivät piirry; konsolissa `'smoothstep' : no matching overloaded function found`.
+- **Syy:** JS-vakio upotettiin varjostimeen `${...}`:llä; arvo `7` tuli GLSL:ään kokonaislukuna (`smoothstep(1.2,7,dw)`), ja GLSL ES ei muunna int → float.
+- **Ratkaisu:** kaikki upotetut vakiot `frF(x)` (forestrays.js) → aina desimaalimuoto (`7.0`). Tarkistusrivi v4.26–v4.27 kääntää varjostimen (`renderer.compile`) ja tarkistaa `renderer.properties.get(mat).currentProgram.diagnostics` (r128: `currentProgram`, ei `program`).
+- **Muista:** uusi `${vakio}` varjostimessa → käytä liukulukumuunnosta; muuten vakion muuttaminen kokonaisluvuksi rikkoo varjostimen hiljaa.
+

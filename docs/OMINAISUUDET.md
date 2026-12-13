@@ -900,6 +900,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.27 – valopylväät puun ääriviivasta
+- Jokainen valopylväs lähtee kiinni puun latvuksen ääriviivasta: suora säde, jonka poikkileikkaus (päästä katsottuna) on latvuksen kaareva reuna venytettynä auringon suuntaan – koivun ja männyn pyöreä latvus, kuusen kartiomaiset kerrokset, aarnipuun oksakerrokset. Säde levenee alaspäin ja on pehmeäreunainen; paksuus vaihtelee. Puun keskeltä voi tulla myös haaleita säteitä.
+- Lähellä puuta säde on läpikuultavampi, ja kun kävelet säteen kohdalle tai sen lähelle, se häipyy lähes näkymättömäksi.
+- Avoimella valoisalla paikalla säteet ovat hyvin huomaamattomia; tiheässä metsässä, Aarnimetsässä tai kun aurinkoa peittää puu tai rakennus, ne näkyvät selvästi.
+- Aurinko 24°–68° (täysi 36°–50°); matalalla auringolla säteet häviävät nopeasti.
+
 ## v4.26 – valopylväiden ulkoasu
 - Säteet ovat noin puolet läpikuultavampia, ja jokainen on erilainen: läpinäkyvyys vaihtelee paljon, paksuus ohuesta leveään ja sävy kellertävästä vaaleaan.
 - Säteet lähtevät puiden reunoilta (koivun latvuksen reuna, kuusen havukerrosten alareunat, männyn latvus, aarnipuun oksakerrosten välit).

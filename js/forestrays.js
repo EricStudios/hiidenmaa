@@ -22,47 +22,67 @@
    (uCol → uCol2). Lajit (iC.x, FR_KIND_P): 0 suora; 1 reunaa mukaileva (alkaa latvuksen sisältä ylempää ja kaartuu reunalle, FR_HUG);
    2 pitkä kaareva (×FR_CURVE_L, kaari puun muodon mukaan: kuusi ulospäin kuten kartio, muut sisäänpäin rungolle, FR_BOW). Säde alkaa reunan
    kohdalta (ext .2, ennen .7) ja puun upotus rinteeseen huomioidaan (frBaseY). Näkyvyys: vastavalo voimakkaasti (pow 2) + jokaisella säteellä
-   oma katselukulmansa (vaihe iP.w), joten liikkuessa ja kääntyessä säteet kirkastuvat ja himmenevät eri tahtiin. */
-const FR_KIND_P=[.3,.5],FR_HUG=[.9,.55],FR_CURVE_L=1.45,FR_BOW=.1,FR_SEG=12;   // reunaa mukailevien/kaarevien osuus, mukailun nousu/sisennys (latvuksen säteestä), kaaren pituus, kaaren syvyys (pituudesta), jaot pituussuunnassa
-const FR_DK_R=12,FR_DK_N=[3,16],FR_DK_AARNI=.6,FR_DK=1.1,FR_DK_T=.8;   // tiheyden säde, puita (alku/täysi), Aarnimetsän lisä, voimakkuuden lisä, pehmennys
+   oma katselukulmansa (vaihe iP.w), joten liikkuessa ja kääntyessä säteet kirkastuvat ja himmenevät eri tahtiin. (v4.27: lajit korvattu ääriviivasäteillä, ks. alla) */
+/* v4.27 käyttäjä ("puun outlinea, ihan sitä ulkoreunaa pitkin ja siitä tulee, ihan siinä kiinni, ja fadee hieman läpinäkyvämmäksi lähellä puuta;
+   läpinäkyviäkin voi tulla puun keskeltä mutta huomaamattomampia; matalalta pois nopeammin, alhaalta 10° pois"; "ei pituussuunnassa kaareva
+   vaan se profiili päästä katsottuna"; "kun niiden kohdalle kävelee tai lähelle, fadeaa läpinäkyvämmäksi paljon"):
+   SÄDE = PUUN ÄÄRIVIIVAN PALA VENYTETTYNÄ AURINGON SUUNTAAN. Jokainen säde on suora pituussuunnassa, mutta sen poikkileikkaus (päästä katsottuna)
+   on latvuksen ääriviivan kaari: koivun/männyn latvuksen ellipsin kaari tai kuusen kartion/aarnipuun oksakerroksen kylki (FR_PROF, puun
+   mittakaavassa, r = etäisyys rungosta, h = korkeus). Säde alkaa kiinni ääriviivasta ja levenee alaspäin (FR_SPREAD); poikki pehmeä reuna.
+   Pala ja sen pituus arvotaan (paksuus vaihtelee), puoli arvotaan. Osa puun keskeltä (FR_MID_P: ääriviiva × FR_MID_D, himmeä FR_MID_A).
+   Läpikuultavampi puun luona (FR_NEAR_A → 1 matkalla FR_NEAR_T), ja paljon läpikuultavampi, kun kamera tai pelaaja on säteen kohdalla/lähellä
+   (etäisyys säteen keskiviivaan, FR_WALK [täysin häivytetty, täysi] m, pohja FR_WALK_MIN). Lähes syrjittäin katsottu kaari näkyy ohuena
+   kaistana (FR_THIN). Jaot: poikki FR_AC, pituus FR_SEG. */
+const FR_SEG=10,FR_AC=8,FR_SPREAD=.7,FR_THIN=.3,FR_MID_P=.15,FR_MID_D=.35,FR_MID_A=.35,FR_NEAR_A=.4,FR_NEAR_T=.3,FR_WALK=[1.2,7],FR_WALK_MIN=.08;
+/* ääriviivat: e = ellipsi [cx,cy,rx,ry, kulma0,kulma1] (kulma ylhäältä ulospäin, rad), l = jana [r0,h0,r1,h1, u0,u1] */
+const FR_PROF={koivu:[['e',0,4.7,1.68,1.68,.3,2.1],['e',.2,5.4,1.35,1.2,.2,1.7],['e',0,3.35,1.45,.55,1.1,2.4]],
+  kuusi:[['l',.05,3.95,1.68,1.45,.25,1],['l',.05,4.95,1.3,2.85,.25,1],['l',.05,5.85,.86,4.15,.1,1]],
+  manty:[['e',0,7.3,1.75,.75,.25,2.3],['e',.3,6.7,2.05,.6,.9,2.4],['e',0,8,1,.5,.2,1.8]],
+  aarnipuu:[['l',.7,5.95,5.9,3.8,.15,1],['l',.7,8.15,5.3,6.2,.15,1],['l',.7,10.35,4.5,8.6,.15,1],['l',.7,12.55,3.8,11.2,.15,1]]};
+const FR_DK_R=12,FR_DK_N=[3,16],FR_DK_AARNI=.6,FR_DK=1.1,FR_DK_T=.8;
+/* v4.27 käyttäjä ("todella huomaamattomia avoimella valoisalla paikalla, mutta puiden lähellä, tummassa metsässä tai kun auringon ja sinun
+   välissä on jotain, näkyvät enemmän"): voimakkuus FR_OPEN (avoin) … 1 + FR_DK (pimeä). Pimeys = suurin seuraavista: puuston tiheys
+   (FR_DK_N), Aarnimetsä, kameran varjo (frShade: latvus FR_CROWN tai este pointBlocked auringon suunnassa FR_SH_R m:n matkalla). */
+const FR_OPEN=.12,FR_SH_R=30,FR_CROWN={koivu:[4.7,1.7],kuusi:[3.4,1.3],manty:[7.3,1.6],aarnipuu:[10,5],kelo:[0,0]};   // tiheyden säde, puita (alku/täysi), Aarnimetsän lisä, voimakkuuden lisä, pehmennys
 const FR_N=40,FR_B=3,FR_CELL=80,FR_DAY_P=.8,FR_MIN_T=4,FR_RANGE=30,FR_EDGE=8,FR_FLY_MAX=150;   // puut, säteet/puu, ruutu (muut biomit), päivän todennäköisyys, vähintään puita, piirtomatka, häivytysmatka, DEV-lennon lisä enintään
 const FR_BIO={koivu:1,forest:1,kangas:1,aarni:1};
 const FR_ANY_P=.3,FR_BIO_ANY=.8,FR_NO={sea:1,moor:1,peak:1,rakka:1};
 const frBioK=b=>FR_BIO[b]||(FR_NO[b]?0:FR_BIO_ANY);
 const FR_HI=[14,30];   // pelaaja enintään 14 m maanpinnan yläpuolella (häviää 30 m:ssä) – paitsi DEV-lennossa
 /* aurinko 42° ± 28° = noin klo 6.20–10.30 ja 13.30–17.40, kirkkaimmillaan viistossa valossa; keskipäivän 75° jää pois */
-const FR_EL=42,FR_EL_W=28,FR_WIND=[7,5.5],FR_A=.38,FR_IN=1.2,FR_SLOT=2.5,FR_SCAN=.6;   // tuuli (häviää 7 m/s), huippuläpinäkyvyys, häivytysnopeudet, haku s välein
+const FR_EL=42,FR_EL_W=28,FR_EL_LO=24,FR_EL_UP=36,FR_EL_TOP=[50,68],FR_WIND=[7,5.5],FR_A=.38,FR_IN=1.2,FR_SLOT=2.5,FR_SCAN=.6;   // tuuli (häviää 7 m/s), huippuläpinäkyvyys, häivytysnopeudet, haku s välein
 /* säteiden lähtökohdat puun mittakaavassa [korkeus, etäisyys rungosta, puoli]: valo kulkee muodon reunan ohi (auringosta katsottuna
    ääriviivalla, kohtisuoraan auringon suuntaa vasten) tai oksien/kerrosten välistä. Koivu: latvuspallo (keskipiste 4,7, säde 1,7) ja
    oksaryhmien väli latvuksen alla; kuusi: kerrosten alareunat (1,45 / 2,85 / 4,15 m, säteet 1,7 / 1,3 / 0,85). Puoli 0 = arvotaan.
    Mänty: latvus 7,3 m (leveys ~1,6) ja oksaryhmät sen alla; aarnipuu: oksakerrosten välit (5,8 / 8 / 10,2 / 12,4 m), leveämmät säteet (4. arvo). */
 const FR_TREE={koivu:[[4.55,1.62,-1],[4.95,1.6,1],[3.2,1.35,0]],kuusi:[[1.5,1.65,0],[2.9,1.27,0],[4.2,.83,0]],
   manty:[[7.2,1.8,-1],[6.7,1.95,1],[6.1,1.05,0]],aarnipuu:[[6.9,5.5,-1,1.8],[9.1,4.9,1,1.8],[11.3,4.1,0,1.6]]};
-const FR={iC:null,k:0,want:0,vis:1,dark:0,darkT:0,grove:null,scanT:0,slots:[],dayN:-1,day:false,mesh:null,g:null,iB:null,iP:null,iA:null,U:null,force:false,fly:0};
+const FR={iC:null,iD:null,k:0,want:0,vis:1,dark:0,darkT:0,grove:null,scanT:0,slots:[],dayN:-1,day:false,mesh:null,g:null,iB:null,iP:null,iA:null,U:null,force:false,fly:0};
 function frDay(){const n=typeof dayN==='number'?dayN:0;if(n!==FR.dayN){FR.dayN=n;const r=mulberry32(seedMix(Math.imul(n+4243,2654435761)^0x2f6b9a1d));r();FR.day=r()<FR_DAY_P;}return FR.day;}
-function frBuild(){if(FR.mesh)return;const N=FR_N*FR_B,pl=new THREE.PlaneGeometry(1,1,1,FR_SEG),g=new THREE.InstancedBufferGeometry();g.index=pl.index;g.setAttribute('position',pl.attributes.position);
+function frBuild(){if(FR.mesh)return;const N=FR_N*FR_B,pl=new THREE.PlaneGeometry(1,1,FR_AC,FR_SEG),g=new THREE.InstancedBufferGeometry();g.index=pl.index;g.setAttribute('position',pl.attributes.position);
   const A=(k,dyn)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(N*k),k);if(dyn)a.setUsage(THREE.DynamicDrawUsage);return a;};
-  FR.iB=A(4,true);FR.iP=A(4,true);FR.iA=A(1,true);FR.iC=A(4,true);g.setAttribute('iB',FR.iB);g.setAttribute('iP',FR.iP);g.setAttribute('iA',FR.iA);g.setAttribute('iC',FR.iC);g.instanceCount=N;
-  FR.U={uSun:{value:new THREE.Vector3(0,1,0)},uK:{value:0},uCol:{value:new THREE.Color(1,.8,.48)},uCol2:{value:new THREE.Color(1,.97,.9)},uTime:{value:0},uFog:{value:new THREE.Vector2(60,160)},uR:{value:new THREE.Vector2(FR_RANGE-FR_EDGE,FR_RANGE)}};
+  FR.iB=A(4,true);FR.iP=A(4,true);FR.iA=A(1,true);FR.iC=A(4,true);FR.iD=A(1,true);g.setAttribute('iB',FR.iB);g.setAttribute('iP',FR.iP);g.setAttribute('iA',FR.iA);g.setAttribute('iC',FR.iC);g.setAttribute('iD',FR.iD);g.instanceCount=N;
+  FR.U={uSun:{value:new THREE.Vector3(0,1,0)},uK:{value:0},uCol:{value:new THREE.Color(1,.8,.48)},uCol2:{value:new THREE.Color(1,.97,.9)},uTime:{value:0},uFog:{value:new THREE.Vector2(60,160)},uR:{value:new THREE.Vector2(FR_RANGE-FR_EDGE,FR_RANGE)},uPl:{value:new THREE.Vector3()}};
   const mt=new THREE.ShaderMaterial({uniforms:FR.U,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
-    vertexShader:`attribute vec4 iB;attribute vec4 iP;attribute float iA;attribute vec4 iC;uniform vec3 uSun;uniform float uK;uniform float uTime;uniform vec2 uFog;uniform vec2 uR;uniform vec3 uCol;uniform vec3 uCol2;
+    vertexShader:`attribute vec4 iB;attribute vec4 iP;attribute vec4 iC;attribute float iA;attribute float iD;uniform vec3 uSun;uniform float uK;uniform float uTime;uniform vec2 uFog;uniform vec2 uR;uniform vec3 uCol;uniform vec3 uCol2;uniform vec3 uPl;
 varying float vA;varying float vU;varying float vT;varying float vS;varying vec3 vC;
-void main(){float s=iB.w,sg=sign(iP.z),k=iC.x;vec3 sh=vec3(uSun.x,0.,uSun.z);sh=length(sh)>1e-4?normalize(sh):vec3(0.,0.,1.);vec3 pp=vec3(-sh.z,0.,sh.x)*sg;   /* pp = ulospäin rungosta */
- float h1=fract(iP.w*5.17),h2=fract(iP.w*7.13),h3=fract(iP.w*3.71),h4=fract(iP.w*11.31),h5=fract(iP.w*17.93),h6=fract(iP.w*23.7);
- vec3 org=iB.xyz+vec3(0.,iP.x*s,0.)+pp*(iP.y*s);vec3 ax=-uSun;float sE=max(uSun.y,.25);bool hug=k>.5&&k<1.5,crv=k>1.5;
- float ext=hug?iC.y*s*${FR_HUG[0]}:.2*s,L=ext+iP.x*s/sE*(.6+.8*h1)*(crv?${FR_CURVE_L}:1.);
- vec3 top=org+uSun*ext;float t=.5-position.y;
- float off=0.,dof=0.;if(hug){float tE=min(.95,ext/L*1.4),u=clamp(t/tE,0.,1.),E=iC.y*s*${FR_HUG[1]};off=-E*(1.-u)*(1.-u);dof=t<tE?2.*E*(1.-u)/tE:0.;}   /* reunaa mukaileva: sisältä reunalle */
- else if(crv){float bw=iC.z*L*${FR_BOW}*(.5+h4);off=bw*sin(3.14159*t);dof=bw*3.14159*cos(3.14159*t);}   /* kaari puun muodon mukaan */
- vec3 mid=top+ax*(L*.5);vec3 toC=cameraPosition-mid;float d=max(length(toC),.01);vec3 v=toC/d;
- vec3 tg=normalize(ax*L+pp*dof);vec3 sd=cross(tg,v);float sl=length(sd);sd/=max(sl,1e-3);
- float sc=max(dot(-v,uSun),0.);float w=s*(.18+.8*t)*abs(iP.z)*(.3+1.9*pow(h2,1.4))*(hug?1.25:1.)*(1.+.6*sc*sc)*(1.+min(d,80.)/80.*.6);   /* eri paksuisia, levenee alas */
- vec3 wp=top+ax*(t*L)+pp*off+sd*(position.x*w);gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
- float ph=h6*6.2832,va=.5+.5*sin(dot(v.xz,vec2(cos(ph),sin(ph)))*4.+ph*3.),own=.4+.6*smoothstep(.15,.85,va);   /* oma katselukulma: liike ja kääntyminen muuttavat */
- vA=iA*uK*(.12+1.5*h3*h3)*own*smoothstep(1.5,5.,d)*(1.-smoothstep(uR.x,uR.y,d))*(1.-smoothstep(mix(uFog.x,uFog.y,.45),uFog.y,d))*smoothstep(.12,.45,sl)*(.32+1.*pow(sc,1.6))*(.85+.15*sin(uTime*.45+iP.w*6.283));
- vU=position.x*2.;vT=t;vS=iP.w;vC=mix(uCol,uCol2,h5*h5*.4+h5*.6);}`,
+vec2 prof(float u){float q=mix(iC.y,iC.z,clamp(u,0.,1.));if(iC.x<.5)return vec2(iP.x+iP.z*sin(q),iP.y+iP.w*cos(q));return mix(iP.xy,iP.zw,q);}   /* ääriviivan piste (r, h) */
+float segD(vec3 p,vec3 a,vec3 b){vec3 ab=b-a;float h=clamp(dot(p-a,ab)/max(dot(ab,ab),1e-4),0.,1.);return length(p-a-ab*h);}
+void main(){float s=iB.w,hs=iD;vec3 sh=vec3(uSun.x,0.,uSun.z);sh=length(sh)>1e-4?normalize(sh):vec3(0.,0.,1.);vec3 PO=vec3(-sh.z,0.,sh.x)*iC.w,AX=-uSun,UP=vec3(0.,1.,0.);   /* PO = ulospäin rungosta */
+ float h1=fract(hs*5.17),h3=fract(hs*3.71),h5=fract(hs*17.93),h6=fract(hs*23.7);float sE=max(uSun.y,.25);
+ float c=position.x+.5,t=.5-position.y;vec2 pc=prof(.5),pu=prof(c),pr=pc+(pu-pc)*(1.+${frF(FR_SPREAD)}*t);   /* poikkileikkaus = ääriviivan kaari, levenee alas */
+ float L=max(pc.y,.6)*s/sE*(.75+.5*h1);vec3 o=iB.xyz+UP*(pr.y*s)+PO*(pr.x*s);vec3 p=o+AX*(t*L);
+ vec3 a0=iB.xyz+UP*(pc.y*s)+PO*(pc.x*s),a1=a0+AX*L,mp=a0+AX*(L*.5);vec3 toC=cameraPosition-mp;float d=max(length(toC),.01);vec3 v=toC/d;
+ vec2 dp=prof(c+.03)-prof(c-.03);vec3 dT=UP*dp.y+PO*dp.x;vec3 nn=cross(dT,AX);float fac=length(nn)>1e-5?abs(dot(normalize(nn),v)):1.;
+ vec3 vp=normalize(cameraPosition-p),sd=cross(AX,vp);float sl=length(sd);sd/=max(sl,1e-3);p+=sd*((c-.5)*s*${frF(FR_THIN)}*(.4+t));   /* syrjittäin ohut kaista */
+ gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+ float sc=max(dot(-v,uSun),0.),ph=h6*6.2832,va=.5+.5*sin(dot(v.xz,vec2(cos(ph),sin(ph)))*4.+ph*3.),own=.4+.6*smoothstep(.15,.85,va);   /* oma katselukulma */
+ float dw=min(segD(cameraPosition,a0,a1),segD(uPl,a0,a1)),walk=${frF(FR_WALK_MIN)}+${frF(1-FR_WALK_MIN)}*smoothstep(${frF(FR_WALK[0])},${frF(FR_WALK[1])},dw);   /* kohdalla/lähellä paljon läpikuultavampi */
+ vA=iA*uK*(.12+1.5*h3*h3)*own*walk*(.45+.55*fac)*(1.-smoothstep(uR.x,uR.y,d))*(1.-smoothstep(mix(uFog.x,uFog.y,.45),uFog.y,d))*smoothstep(.05,.3,sl)*(.32+1.*pow(sc,1.6))*(.85+.15*sin(uTime*.45+hs*6.283));
+ vU=c;vT=t;vS=hs;vC=mix(uCol,uCol2,h5*h5*.4+h5*.6);}`,
     fragmentShader:`varying float vA;varying float vU;varying float vT;varying float vS;varying vec3 vC;
-void main(){float x=vU;float a=max(0.,(exp(-x*x*3.2)-.0408)/.9592);a*=smoothstep(0.,.05,vT)*(1.-smoothstep(.5,1.,vT));a*=.78+.22*sin(vU*8.+vS*21.);gl_FragColor=vec4(vC,a*vA);}`});
+void main(){float a=pow(sin(3.14159*vU),1.3);a*=smoothstep(0.,.04,vT)*(1.-smoothstep(.5,1.,vT));a*=${frF(FR_NEAR_A)}+${frF(1-FR_NEAR_A)}*smoothstep(0.,${frF(FR_NEAR_T)},vT);   /* pehmeä reuna, läpikuultavampi puun luona */
+ a*=.8+.2*sin(vU*9.+vS*21.);gl_FragColor=vec4(vC,a*vA);}`});
   const m=new THREE.Mesh(g,mt);m.frustumCulled=false;m.visible=false;m.renderOrder=2;m.castShadow=m.receiveShadow=false;m.name='forestRays';scene.add(m);FR.mesh=m;FR.g=g;
   for(let i=0;i<FR_N;i++)FR.slots.push({n:null,a:0,t:0});}
 const _frArr=[],_frF=new THREE.Vector3();
@@ -70,18 +90,24 @@ const _frArr=[],_frF=new THREE.Vector3();
 function frAreaK(x,z){const b=biomeHere(x,z);if(FR_BIO[b])return FR_BIO[b];if(FR_NO[b])return 0;const gx=Math.floor(x/FR_CELL),gz=Math.floor(z/FR_CELL);
   const r=mulberry32(seedMix((Math.imul(gx,73856093)^Math.imul(gz,19349663)^0x0f0e57)>>>0));r();return r()<FR_ANY_P?FR_BIO_ANY:0;}
 /* puut pelaajan ympärillä (vaakasuunnassa R m): katseen suuntaiset ensin, sitten lähimmät; FR_N parasta. DEV-lennossa R kasvaa korkeuden verran. */
+/* v4.27 onko kamera varjossa: puun latvus (pallo FR_CROWN) tai este auringon suunnassa */
+const _frC=new THREE.Vector3();
+function frShade(){if(!FR.U)return 0;const S=FR.U.uSun.value,c=camera.position;if(S.y<=.05)return 0;nodesNear(c.x,c.z,FR_SH_R,_frArr);
+  for(const n of _frArr){const C=FR_CROWN[n.type];if(!C||!C[1]||n.isLog||!n.alive)continue;_frC.set(n.x-c.x,n.y+C[0]*n.s-c.y,n.z-c.z);const tt=_frC.dot(S);if(tt<=0)continue;
+    if(_frC.lengthSq()-tt*tt<(C[1]*n.s)*(C[1]*n.s))return 1;}
+  if(typeof pointBlocked==='function')for(const r of [1.5,3,6,10,16,24])if(pointBlocked(c.x+S.x*r,c.y+S.y*r,c.z+S.z*r))return 1;return 0;}
 function frScan(){const px=P.pos.x,pz=P.pos.z,R=FR_RANGE+FR.fly;FR.grove=null;FR.darkT=0;if(typeof nodesNear!=='function')return;nodesNear(px,pz,Math.max(R,FR_DK_R),_frArr);let nd=0;
   camera.getWorldDirection(_frF);_frF.y=0;if(_frF.lengthSq()<1e-6)_frF.set(0,0,1);_frF.normalize();const L=[],ak=new Map();
   for(const n of _frArr){if(n.isLog||!n.alive||!FR_TREE[n.type]||!(n.s>=.7))continue;const dx=n.x-px,dz=n.z-pz,d=Math.hypot(dx,dz);if(d<FR_DK_R)nd+=n.type==='aarnipuu'?2:1;if(d>R)continue;
     const ck=Math.floor(n.x/FR_CELL)+','+Math.floor(n.z/FR_CELL)+':'+biomeHere(n.x,n.z);let k=ak.get(ck);if(k===undefined){k=frAreaK(n.x,n.z);ak.set(ck,k);}if(k<=0)continue;
     const fw=(dx*_frF.x+dz*_frF.z)/Math.max(d,1e-3);L.push({n,d,k,sc:d+(fw<-.2?R*1.5:fw<.35?R*.35:0)});}
-  FR.darkT=Math.min(1,sstep(FR_DK_N[0],FR_DK_N[1],nd)+(biomeHere(px,pz)==='aarni'?FR_DK_AARNI:0));   // v4.25 pimeys: tiheikkö / Aarnimetsä
+  FR.darkT=Math.max(frShade(),Math.min(1,sstep(FR_DK_N[0],FR_DK_N[1],nd)+(biomeHere(px,pz)==='aarni'?FR_DK_AARNI:0)));   // v4.25 pimeys: tiheikkö / Aarnimetsä; v4.27 + varjossa
   if(L.length<FR_MIN_T)return;L.sort((a,b)=>a.sc-b.sc);L.length=Math.min(L.length,FR_N);
   FR.grove={x:px,z:pz,y:terrainH(px,pz),T:L,dm:R};}
-/* olosuhteet 0…1: kirkas päivä, ei kova tuuli, aurinko FR_EL ± FR_EL_W */
+/* olosuhteet 0…1: kirkas päivä, ei kova tuuli, aurinko v4.27 FR_EL_LO…FR_EL_TOP[1] (täysi FR_EL_UP…FR_EL_TOP[0]) */
 const FR_WX={selkea:1,pilvi:1};   // v4.22 sää, jossa voi syntyä (pilvisellä vain pilvien vähetessä, ks. clr)
 function frCond(){if(!FR.U||!frDay()||typeof weather==='undefined'||!FR_WX[weather.cur])return 0;
-  const sd=FR.U.uSun.value;if(sd.y<=0)return 0;const el=Math.asin(Math.min(1,sd.y))*180/Math.PI,ka=1-sstep(0,1,Math.abs(el-FR_EL)/FR_EL_W);if(ka<=0)return 0;
+  const sd=FR.U.uSun.value;if(sd.y<=0)return 0;const el=Math.asin(Math.min(1,sd.y))*180/Math.PI,ka=sstep(FR_EL_LO,FR_EL_UP,el)*(1-sstep(FR_EL_TOP[0],FR_EL_TOP[1],el));if(ka<=0)return 0;   // v4.27 matalalta pois nopeammin (alaraja 24°, ennen 14°)
   const clr=(1-sstep(.4,.75,wCloud))*(1-sstep(.12,.3,wDark))*(1-Math.min(1,wRain*10))*(1-deckRnd);   /* v4.22 kirkas päivä: selkeä täysin, puolipilvinen heikommin */
   const w=windState(),calm=sstep(FR_WIND[0],FR_WIND[1],w.spd);return ka*clr*calm;}
 function frOff(){if(FR.mesh){FR.mesh.visible=false;FR.U.uK.value=0;}FR.k=0;for(const s of FR.slots){s.a=0;s.t=0;s.n=null;}}
@@ -99,17 +125,19 @@ function fraysTick(dt,sd){const on=SET.forestRays===true&&!P.inDun&&(state==='pl
   const B=FR.iB.array,Pp=FR.iP.array,Aa=FR.iA.array,Cc=FR.iC.array;let dirty=false,mx=0;
   for(let i=0;i<FR_N;i++){const s=FR.slots[i];const o=s.n&&T.find(q=>q.n===s.n);if(o){s.d=o.d;s.t=o.k*(1-.35*Math.pow(Math.min(1,o.d/G.dm),1.5));}   // lähellä kirkkain, alueen kerroin
     s.a=lerp(s.a,s.t,kExp(FR_SLOT,dt));if(s.a<.004&&s.t===0){s.a=0;s.n=null;}mx=Math.max(mx,s.a);
-    for(let b=0;b<FR_B;b++){const j=i*FR_B+b;const n=s.n;const av=n?s.a:0;if(Aa[j]!==av){Aa[j]=av;dirty=true;}if(!n)continue;
-      const D=FR_TREE[n.type][b],sd0=(Math.imul(n.id|0,2654435761)>>>0)/4294967296,sb=frFract(sd0*(b+3.17)*13.7),side=(D[2]||(frFract(sd0*7.9+b*.61)<.5?-1:1))*(D[3]||1);   // merkki = puoli, suuruus = leveyskerroin
-      const vals=[n.x,s.y!==undefined?s.y:n.y,n.z,n.s],pv=[D[0]*(.97+.06*sb),D[1]*(.97+.06*frFract(sb*5.3)),side,frFract(sd0*31.7+b*.37)];
-      const q0=frFract(sd0*53.3+b*.291);let kd=q0<FR_KIND_P[0]?1:q0<FR_KIND_P[1]?2:0;if(kd===1&&!D[2]&&n.type!=='kuusi')kd=0;   // reunaa mukaileva vain reunasäteestä (kuusella kaikki ovat reunoja)
-      const cv=[kd,D[1],n.type==='kuusi'?1:-1,0];
+    for(let b=0;b<FR_B;b++){const j=i*FR_B+b;const n=s.n;const av=n?s.a:0;if(!n){if(Aa[j]!==0){Aa[j]=0;dirty=true;}continue;}
+      const PR=FR_PROF[n.type],sd0=(Math.imul(n.id|0,2654435761)>>>0)/4294967296,hr=k=>frFract(sd0*(b*7.31+k*1.913+3.17)*13.7),pi=(b+Math.floor(hr(1)*PR.length))%PR.length,F=PR[pi];
+      const span=.25+.75*hr(2),u0=F[5]+(F[6]-F[5])*(1-span)*hr(3),u1=u0+(F[6]-F[5])*span,side=hr(4)<.5?-1:1,mid=hr(5)<FR_MID_P,mk=mid?FR_MID_D:1;   // pala ääriviivasta (paksuus), puoli, keskeltä
+      const am=av*(mid?FR_MID_A:1);if(Aa[j]!==am){Aa[j]=am;dirty=true;}
+      const vals=[n.x,s.y!==undefined?s.y:n.y,n.z,n.s],pv=F[0]==='e'?[F[1]*mk,F[2],F[3]*mk,F[4]]:[F[1]*mk,F[2],F[3]*mk,F[4]],cv=[F[0]==='e'?0:1,u0,u1,side],dv=frFract(sd0*31.7+b*.37);
+      if(FR.iD.array[j]!==dv){FR.iD.array[j]=dv;dirty=true;}
       for(let q=0;q<4;q++){if(B[j*4+q]!==vals[q]){B[j*4+q]=vals[q];dirty=true;}if(Pp[j*4+q]!==pv[q]){Pp[j*4+q]=pv[q];dirty=true;}if(Cc[j*4+q]!==cv[q]){Cc[j*4+q]=cv[q];dirty=true;}}}}
-  if(dirty){FR.iB.needsUpdate=FR.iP.needsUpdate=FR.iA.needsUpdate=FR.iC.needsUpdate=true;}
-  FR.dark=lerp(FR.dark,FR.fly>0?0:FR.darkT,kExp(FR_DK_T,dt));FR.U.uK.value=FR.k*FR_A*(1+FR_DK*FR.dark);if(scene.fog)FR.U.uFog.value.set(scene.fog.near,scene.fog.far);FR.U.uTime.value=typeof playTime==='number'?playTime:0;   // v4.25 pimeässä kirkkaampi
-  FR.U.uR.value.set(FR_RANGE-FR_EDGE+FR.fly,FR_RANGE+FR.fly);   // piirtomatka (DEV-lennossa + korkeus)
+  if(dirty){FR.iB.needsUpdate=FR.iP.needsUpdate=FR.iA.needsUpdate=FR.iC.needsUpdate=FR.iD.needsUpdate=true;}
+  FR.dark=lerp(FR.dark,FR.fly>0?1:FR.darkT,kExp(FR_DK_T,dt));FR.U.uK.value=FR.k*FR_A*lerp(FR_OPEN,1+FR_DK,FR.dark);if(scene.fog)FR.U.uFog.value.set(scene.fog.near,scene.fog.far);FR.U.uTime.value=typeof playTime==='number'?playTime:0;   // v4.25 pimeässä kirkkaampi
+  FR.U.uR.value.set(FR_RANGE-FR_EDGE+FR.fly,FR_RANGE+FR.fly);FR.U.uPl.value.set(P.pos.x,P.pos.y+1,P.pos.z);   // piirtomatka (DEV-lennossa + korkeus)
   FR.U.uCol.value.setRGB(1,.8,.48).lerp(sun.color,.3);FR.U.uCol2.value.setRGB(1,.97,.9).lerp(sun.color,.12);
   FR.mesh.visible=FR.k>.003&&mx>.004;}
 function frFract(x){return x-Math.floor(x);}
+function frF(x){const t=String(+(+x).toFixed(5));return /[.e]/.test(t)?t:t+'.0';}   // v4.27 GLSL-vakio aina liukulukuna (7 → 7.0; KORJAUKSET 173)
 /* v4.26 puun tyven korkeus kuten resources.js setNodeMatrix (rinteessä puu upotetaan) */
 function frBaseY(n){let k=.05;if(!n.dun&&typeof groundSlope==='function'){const [gx,gz]=groundSlope(n.x,n.z);k+=Math.min(.6,Math.hypot(gx,gz)*(n.def&&n.def.r||.3)*n.s*1.3);}return n.y-k;}

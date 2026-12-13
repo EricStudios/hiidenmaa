@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.26, 13.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.27, 13.12.2026)
+
+- **Versio 4.27 – valopylväät = puun ääriviiva venytettynä** (käyttäjä 13.12.: "puun outlinea, ihan sitä ulkoreunaa pitkin ja siitä tulee, ihan siinä kiinni … ei pituussuunnassa kaareva vaan se profiili päästä katsottuna"; "kun niiden kohdalle kävelee tai lähelle, fadeaa läpinäkyvämmäksi paljon"; "todella huomaamattomia avoimella valoisalla paikalla, mutta puiden lähellä, tummassa metsässä tai kun auringon ja sinun välissä on jotain, näkyvät enemmän"; "matalalta pois nopeammin, alhaalta 10° pois").
+  1. **Rakenne:** säde on suora pituussuunnassa, mutta sen poikkileikkaus on latvuksen ääriviivan kaari (`FR_PROF`: koivun/männyn ellipsit, kuusen kartiokerrosten kyljet, aarnipuun oksakerrokset), venytetty auringon suuntaan ja kiinni ääriviivassa; levenee alas (`FR_SPREAD`), pehmeät reunat, syrjittäin ohut kaista (`FR_THIN`). Pala ja sen pituus (paksuus) arvotaan, osa puun keskeltä himmeänä (`FR_MID_*`). v4.26:n pituussuunnassa kaarevat ja ääriviivaa pitkin kulkevat säteet poistettu.
+  2. **Läpikuultavuus:** puun luona (`FR_NEAR_A`), ja kun kamera tai pelaaja on säteen kohdalla/lähellä (etäisyys keskiviivaan `FR_WALK` 1,2…7 m, pohja `FR_WALK_MIN` .08).
+  3. **Avoin vs. pimeä:** voimakkuus `FR_OPEN` .12 (avoin, valoisa) … 1 + `FR_DK` (pimeä). Pimeys = suurin: puuston tiheys, Aarnimetsä, kamera varjossa (`frShade`: latvus `FR_CROWN` tai este auringon suunnassa 30 m).
+  4. **Aurinko:** 24°…68° (ennen 14°…70°), täysi 36°…50°, matalalta pois nopeammin (`FR_EL_LO`/`FR_EL_UP`/`FR_EL_TOP`).
+  5. **Korjaus (KORJAUKSET 173):** varjostimen vakio `7` meni GLSL:ään kokonaislukuna → varjostin ei kääntynyt. Kaikki upotetut vakiot nyt `frF()`:n kautta; tarkistusrivi kääntää varjostimen ja tarkistaa `currentProgram.diagnostics`.
 
 - **Versio 4.26 – valopylväiden ulkoasu** (käyttäjä 13.12.: "puolet läpinäkyvämmäksi … säde lähtee oikeasta kohtaa puusta … läpinäkyvyys vaihtelee paljon, eri paksuisia, kellertävistä vaaleisiin … puiden reunojen kohdalta … reunaa mukailevia tai pitempiä kaarevia säteitä puun muodossa"; "pelaajan sijainnin ja kameran asennon muuttuminen vaikuttaa paljon niiden näkyvyyteen").
   1. `FR_A` .6 → .38 (keskimäärin noin puolet himmeämpi); säteittäin läpinäkyvyys ×.12…1,6, leveys ×.3…2,2, sävy kellertävä `uCol` … vaalea `uCol2`.
@@ -895,6 +902,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.27 (käyttäjä 13.12.: valopylväät ääriviivasta, kohdalla läpikuultava, avoimella huomaamaton, aurinko 24°–68°)
+- forestrays.js varjostin uusittu (`prof`, `segD`, `iD`, `uPl`), `FR_PROF`, `frShade`, `frF`; poistettu `FR_KIND_P`/`FR_OUT`/`FR_HUG`/`FR_CURVE_L`/`FR_BOW`; tarkistusrivit v4.20 (20° = 0), v4.25 ja v4.26–v4.27 (varjostin kääntyy); KORJAUKSET 173.
+- Arvot: `FR_OPEN` .12, `FR_WALK` [1,2, 7], `FR_WALK_MIN` .08, `FR_SPREAD` .7, `FR_THIN` .3, `FR_MID_P` .15, `FR_NEAR_A` .4, aurinko 24/36/50/68°.
 
 ### v4.26 (käyttäjä 13.12.: valopylväiden ulkoasu – himmeämmät, vaihtelevat, reunoilta, kaarevat, katselukulma)
 - forestrays.js varjostin uusittu (`iC`, `uCol2`, lajit, `own`), `frBaseY`, `FR_TREE` reunat; tarkistusrivi v4.26, v4.25-rivi päivitetty (`FR_A` ≥ .3).
