@@ -900,6 +900,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.30 – maailman aloitus puhelimella
+- Puhelimella uuden maailman aloitus tai tallennetun maailman jatkaminen ei enää pysähdy mustaan "Napauta pelataksesi" -näkymään: maailma latautuu suoraan. Aloitusnappi näkyy vain, kun peli avataan.
+
 ## v4.29 – valopylväät aamulla ja illalla pidempään
 - Metsän valopylväät alkavat näkyä jo noin klo 6.00 (aurinko 17°) ja häipyvät vasta noin klo 18.00. Uusi puolituntinen on hyvin haalea ja voimistuu käyränä (alussa tuskin näkyvä); klo 6.30–10.30 ja 13.30–17.30 ennallaan.
 - Säteet ulottuvat aina maahan asti; maata kohti ne himmenevät, ja matalalla auringolla (lähes vaakasuorat säteet) enemmän – eivät kuitenkaan katoa kokonaan.

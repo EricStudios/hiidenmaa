@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.29, 13.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.30, 13.12.2026)
+
+- **Versio 4.30 – puhelin ei jää "Napauta pelataksesi" -näkymään maailmaa aloitettaessa** (käyttäjä 13.12.: "joskus kun tekee uuden maailman tai menee pelaamaan vanhaa, jää – varmaan jäätymisen takia – Napauta pelataksesi -napin näkymään"; vain tämä korjaus). **Syy (KORJAUKSET 175):** uusi maailma ja eri kartan/seedin maailma käynnistyvät sivun uudelleenlatauksella (`switchMap`, `hiidenmaa_pending`); puhelimella uudelleenlataus näytti aina mustan aloitusnapin (`#mobGate`, z-index yli kaiken), vaikka maailma latautui jo sen takana → näytti jumiutumiselta (siksi "joskus": sama kartta + seed ei lataa sivua uudelleen). **Korjaus:** boot.js `gate=MB.on&&!pend&&…` – maailman käynnistyksessä ei aloitusnappia; äänet avautuvat ensimmäisestä kosketuksesta kuten ennenkin (`unlock`). Kylmäkäynnistyksessä aloitusnappi ennallaan. Testattu puhelinemuloinnilla (`?mobgate=1`): ennen nappi näkyi pending-latauksessa, nyt ei, ja peli etenee introon.
 
 - **Versio 4.29 – valopylväät puoli tuntia aikaisemmin ja myöhemmin, säteet maahan asti, Lalligaattori lopputeksteihin** (käyttäjä 13.12.: "näkyisi matalammaltakin auringolta … haaleina … säteet tarpeeksi pitkiä ettei jää kesken … matalalla aika vaakassa → maata kohti fadeaa pois ennen maata, mutta ei kokonaan"; tarkennus: "lisää kumpaankin päähän 30 min, alkaa näkyä 6.00 ja 18.00, uusi puolituntinen tosi haalea, ei lineaarisesti"; "lopputeksteissä yksi kerran näkyvä nimi → Lalligaattori, pituus ei muutu")
   1. **Ajat:** aurinko (pelin kello): 17° ≈ 6.00/18.00, 24° ≈ 6.30/17.30, 36° ≈ 7.30/16.30, 50° ≈ 8.40/15.20, 68° ≈ 10.30/13.30. Ennen 24°…68°; nyt esijakso 17°…24° (`FR_EL_PRE`), voimakkuus `FR_EL_PRE_A` .15 × käyrä (`FR_EL_PRE_P` 2,2 → alussa lähes näkymätön), josta nousu jatkuu saumatta (`frElK`). Keskipäivän puoli (50°…68°) ennallaan.
@@ -915,6 +917,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.30 (käyttäjä 13.12.: puhelimen aloitusnappi ei maailman käynnistyksessä)
+- boot.js `gate` + `!pend`; tarkistusrivi v4.30; KORJAUKSET 175.
 
 ### v4.29 (käyttäjä 13.12.: valopylväät 17°:sta, maahan asti, maata kohti himmeämpi; Lalligaattori)
 - forestrays.js `frElK`, `FR_EL_PRE*`, `FR_LEN_*`, `FR_GND_*`, `FR_LOW_S`, varjostin `vG`/`vLo`; ending.js nimi; tarkistusrivit v4.20 (20° tosi haalea), uusi v4.29.

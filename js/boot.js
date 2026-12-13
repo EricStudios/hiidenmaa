@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.29';
+window.__BJV='4.30';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -379,7 +379,9 @@ window.__BJV='4.29';
       h.innerHTML=hintIco(true)+'<span>Äänet päällä</span>';h.classList.add('onS');hintFade(h,600);}).catch(function(){});
     if(window.__splashOn||(typeof state!=='undefined'&&state==='intro')){e.stopImmediatePropagation();e.stopPropagation();}}   // avaava painallus ei ohita jaksoa/introa
   /* v3.50 MOBIILI: aloitusnappi mustan näytön keskellä ("Napauta pelataksesi"); sen napautus avaa äänet ja musiikin ja käynnistää aloitusjakson. Tietokoneella ennallaan (kaiutinmerkki). */
-  var gate=MB.on&&(sndLocked||/[?&]mobgate=1/.test(Q));
+  /* v4.30 KORJAUKSET 175: maailman käynnistys sivun uudelleenlatauksella (uusi maailma / eri kartta tai seed, hiidenmaa_pending) ei näytä aloitusnappia –
+     ennen puhelimella musta "Napauta pelataksesi" -näkymä ja maailman lataus odotti napautusta (näytti jäätymiseltä). Äänet avautuvat ensimmäisestä kosketuksesta (unlock). */
+  var gate=MB.on&&!pend&&(sndLocked||/[?&]mobgate=1/.test(Q));
   function gateShow(){var g=document.createElement('div');g.id='mobGate';
     g.innerHTML='<div class="mgB" role="button">Napauta pelataksesi</div>';
     document.body.appendChild(g);BS.gate=g;requestAnimationFrame(function(){g.classList.add('in');});

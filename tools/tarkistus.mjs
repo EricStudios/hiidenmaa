@@ -2189,6 +2189,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     }finally{SET.mobile=sv;applyGfx();mobTick();}
     ck('pois taas',!MOB.on&&!document.documentElement.classList.contains('mob')&&(!document.getElementById('mobUI')||document.getElementById('mobUI').hidden));
     return e.length?'virhe '+e.join(','):true;});
+  t('v4.30 maailman käynnistys uudelleenlatauksella (uusi maailma / eri kartta) ei näytä puhelimen aloitusnappia (KORJAUKSET 175)',()=>{
+    const src=[...document.scripts].map(s=>s.src).find(s=>/boot\.js/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'js/boot.js',false);x.send();const t=x.responseText;
+    if(!/var gate=MB\.on&&!pend&&\(sndLocked/.test(t))return 'aloitusnappi näkyy maailman käynnistyksessä';if(!/pend=!!sessionStorage\.getItem\('hiidenmaa_pending'\)/.test(t))return 'pend';
+    if(!/sessionStorage\.setItem\('hiidenmaa_pending'/.test(String(switchMap)))return 'switchMap';return true;});
   t('v3.50 mobiili: puolitus pitkällä painalluksella, joystick 30 % + kotipaikka, iPhone-/kotinäyttösovitus, aloitusnappi, osumatärinä – tietokoneella ei muutoksia',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('funktiot',typeof mobSlotLong==='function'&&typeof mobArea==='function'&&typeof mobFull==='function'&&typeof mobVibe==='function'&&typeof mobHitTick==='function'&&typeof mobIosWant==='function');
     ck('vakiot',MOB_JOY_ZONE===.30&&MOB_JOY_HOME_T===2000&&MOB_JOY_FOLLOW<.2);
