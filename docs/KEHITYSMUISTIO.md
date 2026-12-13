@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.30, 13.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.31, 13.12.2026)
+
+- **Versio 4.31 – linkin esikatselu** (käyttäjä 13.12.: "linkeissä sivun previewinä se näyttö – kannattaa tehdä"): index.html Open Graph- ja Twitter-tiedot (otsikko "Hiidenmaa – selviytymisseikkailu", kuvaus, `og:url` = Pages-osoite) ja kuva `img/esikatselu.jpg` 1200×630 (rajattu README-bannerista `docs/kuvat/banneri.jpg`), `summary_large_image`. Ennen linkki näytti sovelluksesta riippuen ei mitään tai sivun kuvakaappauksen (musta aloitusnäyttö). Huom: sovellukset (WhatsApp, Discord, Messenger) pitävät vanhaa esikatselua välimuistissa jonkin aikaa; kuva näkyy vasta Mergen jälkeen (Pages-osoite). Testilinkit (raw.githack) näyttävät silti Pages-kuvan, koska osoite on kiinteä.
 
 - **Versio 4.30 – puhelin ei jää "Napauta pelataksesi" -näkymään maailmaa aloitettaessa** (käyttäjä 13.12.: "joskus kun tekee uuden maailman tai menee pelaamaan vanhaa, jää – varmaan jäätymisen takia – Napauta pelataksesi -napin näkymään"; vain tämä korjaus). **Syy (KORJAUKSET 175):** uusi maailma ja eri kartan/seedin maailma käynnistyvät sivun uudelleenlatauksella (`switchMap`, `hiidenmaa_pending`); puhelimella uudelleenlataus näytti aina mustan aloitusnapin (`#mobGate`, z-index yli kaiken), vaikka maailma latautui jo sen takana → näytti jumiutumiselta (siksi "joskus": sama kartta + seed ei lataa sivua uudelleen). **Korjaus:** boot.js `gate=MB.on&&!pend&&…` – maailman käynnistyksessä ei aloitusnappia; äänet avautuvat ensimmäisestä kosketuksesta kuten ennenkin (`unlock`). Kylmäkäynnistyksessä aloitusnappi ennallaan. Testattu puhelinemuloinnilla (`?mobgate=1`): ennen nappi näkyi pending-latauksessa, nyt ei, ja peli etenee introon.
 
@@ -917,6 +919,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.31 (käyttäjä 13.12.: linkin esikatselukuva)
+- index.html `og:*`/`twitter:*`/`description`, `img/esikatselu.jpg`; tarkistusrivi v4.31.
 
 ### v4.30 (käyttäjä 13.12.: puhelimen aloitusnappi ei maailman käynnistyksessä)
 - boot.js `gate` + `!pend`; tarkistusrivi v4.30; KORJAUKSET 175.

@@ -2189,6 +2189,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     }finally{SET.mobile=sv;applyGfx();mobTick();}
     ck('pois taas',!MOB.on&&!document.documentElement.classList.contains('mob')&&(!document.getElementById('mobUI')||document.getElementById('mobUI').hidden));
     return e.length?'virhe '+e.join(','):true;});
+  t('v4.31 linkin esikatselu: og/twitter-kuva 1200×630, otsikko ja kuvaus',()=>{const m=n=>{const e=document.querySelector(`meta[property="${n}"],meta[name="${n}"]`);return e?e.content:'';};
+    for(const n of ['og:title','og:description','og:image','og:url','twitter:card','twitter:image','description'])if(!m(n))return 'puuttuu '+n;
+    if(!/^https:\/\/.+\/img\/esikatselu\.jpg$/.test(m('og:image'))||m('og:image:width')!=='1200'||m('og:image:height')!=='630'||m('twitter:card')!=='summary_large_image')return 'kuva';
+    const x=new XMLHttpRequest();x.open('HEAD','img/esikatselu.jpg',false);x.send();if(x.status!==200)return 'tiedosto '+x.status;return true;});
   t('v4.30 maailman käynnistys uudelleenlatauksella (uusi maailma / eri kartta) ei näytä puhelimen aloitusnappia (KORJAUKSET 175)',()=>{
     const src=[...document.scripts].map(s=>s.src).find(s=>/boot\.js/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'js/boot.js',false);x.send();const t=x.responseText;
     if(!/var gate=MB\.on&&!pend&&\(sndLocked/.test(t))return 'aloitusnappi näkyy maailman käynnistyksessä';if(!/pend=!!sessionStorage\.getItem\('hiidenmaa_pending'\)/.test(t))return 'pend';

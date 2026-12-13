@@ -900,6 +900,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.31 – linkin esikatselu
+- Kun pelin linkki jaetaan (esim. WhatsApp, Discord, Messenger), esikatselussa näkyy Hiidenmaa-banneri (seikkailija metsäisen saaren yllä), otsikko ja lyhyt kuvaus.
+
 ## v4.30 – maailman aloitus puhelimella
 - Puhelimella uuden maailman aloitus tai tallennetun maailman jatkaminen ei enää pysähdy mustaan "Napauta pelataksesi" -näkymään: maailma latautuu suoraan. Aloitusnappi näkyy vain, kun peli avataan.
 
