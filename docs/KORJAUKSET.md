@@ -1131,3 +1131,21 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** Chrome sallii `window.close()`n vain skriptin avaamalle tai yhden historiamerkinnän välilehdelle (konsolissa "Scripts may close only the windows that were opened by them"). Uusi välilehti -sivu, kirjanmerkki samassa välilehdessä tms. = historiaa. Ei kierrettävissä sivulta (`window.open('','_self')`-kikka ei toimi).
 - **Ratkaisu:** asennettava sovellus (oma ikkuna, historia 1): tietokoneen `manifest-pc.webmanifest` + asennusnappi sulkuruudussa (`beforeinstallprompt`).
 - **Muista:** `matchMedia('(display-mode: fullscreen)')` täsmää myös selaimen koko näyttöön (F11 / Fullscreen API) – ei todista asennettua sovellusta. Testaa asennettavuus CDP:llä `Page.getInstallabilityErrors` pysyvällä profiililla (`launchPersistentContext`; tavallinen konteksti antaa `in-incognito`).
+
+## 172. Metsän valopylväitä ei näe koskaan (v4.25)
+- **Oire:** käyttäjä ei ollut nähnyt yhtään valopylvästä (v4.20–v4.22).
+- **Syy:** asetus pois oletuksena ja Medium/Medium+-esiasetuksissa; säteet vain yhdessä lehdossa jopa 100 m päässä (katseen suunnassa); vain puolet päivistä, kapea aurinkokulma, tuuli esti; himmeä (`FR_A` .28) ja hidas syttyminen (s).
+- **Ratkaisu:** säteet pelaajan ympärillä 30 m (`FR_RANGE`, `frScan`), 40 puuta heti, voimakkaampi, laajempi aurinkoikkuna, 80 % päivistä, pimeässä kirkkaampi (`FR.dark`); esiasetukset Mediumista + kertasiirto `SET._v` 11.
+- **Muista:** harvinainen tunnelmaefekti pitää silti näkyä pelaajalle – testaa oletusasetuksilla ja tavallisessa paikassa (ei vain DEV-siirrolla lehtoon). Uusi esiasetusavain → kertasiirto `SET._v`-ehdolla, muuten vanha esiasetus muuttuu Customiksi.
+
+## 173. Valopylväiden varjostin ei käänny (v4.27, testissä)
+- **Oire:** valopylväät eivät piirry; konsolissa `'smoothstep' : no matching overloaded function found`.
+- **Syy:** JS-vakio upotettiin varjostimeen `${...}`:llä; arvo `7` tuli GLSL:ään kokonaislukuna (`smoothstep(1.2,7,dw)`), ja GLSL ES ei muunna int → float.
+- **Ratkaisu:** kaikki upotetut vakiot `frF(x)` (forestrays.js) → aina desimaalimuoto (`7.0`). Tarkistusrivi v4.26–v4.27 kääntää varjostimen (`renderer.compile`) ja tarkistaa `renderer.properties.get(mat).currentProgram.diagnostics` (r128: `currentProgram`, ei `program`).
+- **Muista:** uusi `${vakio}` varjostimessa → käytä liukulukumuunnosta; muuten vakion muuttaminen kokonaisluvuksi rikkoo varjostimen hiljaa.
+
+## 174. Maisema tummuu illalla yhdellä kertaa (v4.28)
+- **Oire:** illalla jossain kohtaa koko näkymä tummuu ja sinertyy hetkessä, ei liukuen.
+- **Syy:** environment.js `hemi.color.setHex(light>.3?0xcfe4ff:0x6a7fa8)` – taivaan valon sävy vaihtui kynnyksellä (mittaus: kirkkaus 35,9 → 30,2 yhdessä 0,0025 päivän askeleessa, muuten ~2). Lisäksi `moonPhase` hyppäsi keskiyöllä (`dayN % 8`).
+- **Ratkaisu:** `hemi.color.setHex(HEMI_NIGHT).lerp(_cHemiDay.setHex(HEMI_DAY),sstep(HEMI_X[0],HEMI_X[1],light))`, `HEMI_X` [.1, .6]; kuun vaihe `(dayN + dayT) % 8`. Tarkistusrivi v4.28 mittaa hemi-sävyn askeleet hämärässä ja kuun vaiheen päivän vaihtuessa.
+- **Muista:** valaistuksen arvoja ei vaihdeta kynnyksellä (`ehto ? A : B`) – aina `sstep`/`lerp` valon (`light`, `el`) mukaan.

@@ -3,7 +3,34 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.24, 12.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.28, 13.12.2026)
+
+- **Versio 4.28 – kaksisivuiset valopylväät, illan valo liukuu, Kalmankehän paadet, prismaheijastus** (käyttäjä 13.12.: "miksi valoisuus ei muutu smoothisti illalla"; "metsät voimakkaampia paitsi harva mäntykangas, niityllä ei paljon"; "ei tarvitse olla kaareva päätyprofiili … kaksisivuinen säde, jonka sivujen kulma on sama kuin puun outlinessa, sivut hieman eri läpinäkyvät"; "valopylväsefekti Kalmankehän pylväisiin kun vartija voitettu ja maa vihreä"; "lens flareen joinakin päivinä prismatapaisesti värit hajaantuvat eri sävyihin, lyhyinä kapeina soikioina, tosi haalea")
+  1. **Illan valohyppy (KORJAUKSET 174):** taivaan valon (`hemi`) sävy vaihtui yhdellä kertaa (`light > .3`) → koko maisema tummui hetkessä. Nyt liukuen `HEMI_X` [.1, .6] (`HEMI_DAY`/`HEMI_NIGHT`, environment.js). Myös kuun vaihe (`moonPhase`) liukuu, ei hyppää keskiyöllä. Mittaus (dayT .71…1, 0,0025 välein): suurin kirkkausaskel 5,7 → 2,5 (tasainen auringon laskun tahti).
+  2. **V-säde:** poikkileikkaus on puun low poly -ääriviivan nurkka (`FR_PROF` [r, h, kulmaA°, kulmaB°, sivuA, sivuB]: kuusen kartiokerrosten alareunat, koivun ikosaedrin kärjet, männyn tupsut, aarnipuun oksien kärjet); sivut ääriviivan särmiä pitkin, pituus arvotaan (`FR_LEN_J`), toinen sivu himmeämpi (`FR_SIDE_A` .55….85, kumpi arvotaan). `FR_AC` 4 (nurkka kärkipisteessä).
+  3. **Biomit:** metsä/koivikko/Aarnimetsä 1, kangas .3, rantaniitty .15, muut .25 (`FR_BIO`, `FR_BIO_ANY`).
+  4. **Kalmankehän paadet:** 8 paatta näennäisinä puina (`frStones`, tyypit kivi0…2), V-säde yläreunan nurkasta (suorakulma). Vain kun vartija voitettu (`flags.boss`), nummi parantunut (`MOOR_HEAL` ≥ .9) eikä harmaa kierros (`curseK`) – `frStoneK`; voimakkuus × `FR_ST_K` 2,6 (avoin paikka).
+  5. **Linssiheijastuksen prismahajonta:** 40 % päivistä (`FLARE_SP_P`, oma arvonta), heijastuslinjalla 4 lyhyttä kapeaa soikiota (`RAYS_SP`), kukin hajonnut spektriksi punaisesta violettiin (`FLARE_SP_COL` 6 sävyä vierekkäin, ulompana leveämpi `FLARE_SP_FAN`), tosi haalea (`FLARE_SP_A` .1). Vain kun linssiheijastus päällä. **Auringon omat säteet (RAYS, shafts) ennallaan** – tarkistettu: v4.25–v4.27 eivät muuttaneet niitä, eikä tämäkään (tarkistusrivi vertaa arvot).
+
+- **Versio 4.27 – valopylväät = puun ääriviiva venytettynä** (käyttäjä 13.12.: "puun outlinea, ihan sitä ulkoreunaa pitkin ja siitä tulee, ihan siinä kiinni … ei pituussuunnassa kaareva vaan se profiili päästä katsottuna"; "kun niiden kohdalle kävelee tai lähelle, fadeaa läpinäkyvämmäksi paljon"; "todella huomaamattomia avoimella valoisalla paikalla, mutta puiden lähellä, tummassa metsässä tai kun auringon ja sinun välissä on jotain, näkyvät enemmän"; "matalalta pois nopeammin, alhaalta 10° pois").
+  1. **Rakenne:** säde on suora pituussuunnassa, mutta sen poikkileikkaus on latvuksen ääriviivan kaari (`FR_PROF`: koivun/männyn ellipsit, kuusen kartiokerrosten kyljet, aarnipuun oksakerrokset), venytetty auringon suuntaan ja kiinni ääriviivassa; levenee alas (`FR_SPREAD`), pehmeät reunat, syrjittäin ohut kaista (`FR_THIN`). Pala ja sen pituus (paksuus) arvotaan, osa puun keskeltä himmeänä (`FR_MID_*`). v4.26:n pituussuunnassa kaarevat ja ääriviivaa pitkin kulkevat säteet poistettu.
+  2. **Läpikuultavuus:** puun luona (`FR_NEAR_A`), ja kun kamera tai pelaaja on säteen kohdalla/lähellä (etäisyys keskiviivaan `FR_WALK` 1,2…7 m, pohja `FR_WALK_MIN` .08).
+  3. **Avoin vs. pimeä:** voimakkuus `FR_OPEN` .12 (avoin, valoisa) … 1 + `FR_DK` (pimeä). Pimeys = suurin: puuston tiheys, Aarnimetsä, kamera varjossa (`frShade`: latvus `FR_CROWN` tai este auringon suunnassa 30 m).
+  4. **Aurinko:** 24°…68° (ennen 14°…70°), täysi 36°…50°, matalalta pois nopeammin (`FR_EL_LO`/`FR_EL_UP`/`FR_EL_TOP`).
+  5. **Korjaus (KORJAUKSET 173):** varjostimen vakio `7` meni GLSL:ään kokonaislukuna → varjostin ei kääntynyt. Kaikki upotetut vakiot nyt `frF()`:n kautta; tarkistusrivi kääntää varjostimen ja tarkistaa `currentProgram.diagnostics`.
+
+- **Versio 4.26 – valopylväiden ulkoasu** (käyttäjä 13.12.: "puolet läpinäkyvämmäksi … säde lähtee oikeasta kohtaa puusta … läpinäkyvyys vaihtelee paljon, eri paksuisia, kellertävistä vaaleisiin … puiden reunojen kohdalta … reunaa mukailevia tai pitempiä kaarevia säteitä puun muodossa"; "pelaajan sijainnin ja kameran asennon muuttuminen vaikuttaa paljon niiden näkyvyyteen").
+  1. `FR_A` .6 → .38 (keskimäärin noin puolet himmeämpi); säteittäin läpinäkyvyys ×.12…1,6, leveys ×.3…2,2, sävy kellertävä `uCol` … vaalea `uCol2`.
+  2. Lähtökohta: säde alkaa reunan kohdalta (ennen 0,7 m ennen reunaa), lähtöpisteet mallien todellisille reunoille (koivun latvus 1,6, kuusen kerrokset 1,65/1,27/0,83), puun upotus rinteeseen huomioidaan (`frBaseY`).
+  3. Lajit `iC.x` (`FR_KIND_P` .3/.5): suora; reunaa mukaileva (alkaa latvuksen sisältä ylempää ja kaartuu reunalle, `FR_HUG`); pitkä kaareva (×`FR_CURVE_L` 1,45, kaari `FR_BOW` – kuusella ulospäin kartion mukaan, muilla sisäänpäin). Nelikulmio jaettu `FR_SEG` 12 osaan pituussuunnassa.
+  4. Näkyvyys: vastavalo `.32+pow(sc,1.6)` + jokaisella säteellä oma katselukulma (`own` .4…1) → liikkuessa ja kääntyessä säteet kirkastuvat ja himmenevät eri tahtiin.
+
+- **Versio 4.25 – metsän valopylväät näkyviin** (käyttäjä 12.12.: "en ole nähnyt vielä yhtäkään … selkeämpiä ja voimakkaampia ja useampia … dev-lennossa myös … render distance 30 m"; "heti monta, erilaisia, sama kulma"; "näkyy selvemmin, jos olet itse pimeässä, kuten tiheässä metsässä tai Aarnimetsässä").
+  1. **Miksi ei näkynyt (KORJAUKSET 172):** asetus pois oletuksena (vain High, High+, Ultra), yksi lehto jopa 100 m päässä, vain puolet päivistä, kapea aurinkoikkuna, himmeä (`FR_A` .28) ja hidas syttyminen.
+  2. **Uusi malli:** säteet pelaajan ympärillä olevista puista `FR_RANGE` 30 m säteellä (häivytys viimeiset `FR_EDGE` 8 m, varjostimen `uR`), enintään `FR_N` 40 puuta × 3 sädettä, katseen suuntaiset ensin (`frScan`). Metsäbiomeissa (`FR_BIO`, Aarnimetsä nyt täysi 1) aina, muualla puiden luona osassa 80 m ruuduista (`frAreaK`). Syttyy noin sekunnissa (`FR_IN` 1,2 / `FR_SLOT` 2,5), voimakkuus `FR_A` .6, pituus/leveys/kirkkaus vaihtelevat puittain, suunta kaikilla sama (auringosta). 80 % kirkkaista päivistä (`FR_DAY_P`), aurinko 42° ± 28°, kohtalainen tuuli sallitaan.
+  3. **Pimeys:** puita 12 m säteellä (`FR_DK_N` 3…16, aarnipuu = 2) + Aarnimetsä (`FR_DK_AARNI`) → `FR.dark`, voimakkuus × (1 + 1,1 × pimeys). Tiheikössä ja Aarnimetsässä säteet kirkkaimmat.
+  4. **DEV-lento** (`P.flying`): ei korkeusrajaa, haku ja piirtomatka kasvavat lentokorkeuden verran (`FR.fly`, enintään 150 m).
+  5. **Esiasetukset:** valopylväät päällä Mediumista ylöspäin + oletus; kertasiirto `SET._v` 11 (vanha Medium/Medium+ saa ne, Custom ennallaan). **Esiasetusten tarkistus** (käyttäjä: "selvitä että grafiikkapresetit toimii"): 8 tasoa, samat avaimet, kaikki erilaisia, oletus = Medium, valinta tunnistuu, valikko näyttää arvot, automaattisäätö ei muuta niitä, arvot nousevat tasolta toiselle, siirrot vanhoista tallennuksista, ei virheitä piirrossa – kaikki kunnossa, ei bugeja. Tarkistusrivi v4.25.
 
 - **Repon etusivu = pelistudion julkaisusivu** (käyttäjä 12.12., ei versionnostoa): `README.md` (pääkuva + Pelaa nyt -nappi pelin linkkinä, lyhyt tarina, kuvat, pelaa-ohje, ©). **Vain lyhyt pintapuolinen esittely – ei ominaisuuslistoja, lukumääriä (kartat, kalat …) eikä ohjausta** (käyttäjä: "ei saa paljastaa"). Palaute: suomenkieliset Issues-lomakkeet `.github/ISSUE_TEMPLATE/` (ongelma, toive; tyhjä issue pois) + Discussions-linkki (kytketään päälle käsin: Settings › General › Features › Discussions). Äänien (Pixabay) ja avointen osien maininnat `docs/KIITOKSET.md` – ei etusivulle (käyttäjä). Kuvat `docs/kuvat/` (Ultra + Extra, ei pomoja/ulottuvuuksia = ei juonipaljastuksia). **Ei mainintoja muista peleistä.** Repon About (kuvaus, kotisivu, aiheet) vaihdetaan GitHubin asetuksista käsin – pilvisession välityspalvelin estää asetusten kirjoituksen. Kuvien kuvausskriptit ovat session tilapäisiä (kamera ohitetaan `renderer.render`- ja `drawRays`-kääreellä, UI piiloon).
 
@@ -882,6 +909,23 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.28 (käyttäjä 13.12.: V-säteet, illan valo liukuu, kangas/niitty heikommin, Kalmankehän paadet, prismaheijastus)
+- environment.js `HEMI_*`/`_cHemiDay`, `moonPhase` (dayN + dayT); forestrays.js `FR_PROF` (nurkat), varjostin `prof` V-kulma + `vB`, `FR_LEN_J`, `FR_SIDE_A`, `FR_AC` 4, `FR_BIO` (kangas .3, meadow .15), `FR_BIO_ANY` .25, `frStones`/`frStoneK`/`FR_ST_*`; render.js `flareSpec`/`flareSpecDraw`/`FLARE_SP_*`/`RAYS_SP`.
+- Tarkistusrivit: v4.28 V-säde + biomit + hemi/kuu, v4.28 prismaheijastus (+ auringon säteiden arvot ennallaan), v4.28 Kalmankehä; v4.26-rivi → v4.26–v4.28.
+
+### v4.27 (käyttäjä 13.12.: valopylväät ääriviivasta, kohdalla läpikuultava, avoimella huomaamaton, aurinko 24°–68°)
+- forestrays.js varjostin uusittu (`prof`, `segD`, `iD`, `uPl`), `FR_PROF`, `frShade`, `frF`; poistettu `FR_KIND_P`/`FR_OUT`/`FR_HUG`/`FR_CURVE_L`/`FR_BOW`; tarkistusrivit v4.20 (20° = 0), v4.25 ja v4.26–v4.27 (varjostin kääntyy); KORJAUKSET 173.
+- Arvot: `FR_OPEN` .12, `FR_WALK` [1,2, 7], `FR_WALK_MIN` .08, `FR_SPREAD` .7, `FR_THIN` .3, `FR_MID_P` .15, `FR_NEAR_A` .4, aurinko 24/36/50/68°.
+
+### v4.26 (käyttäjä 13.12.: valopylväiden ulkoasu – himmeämmät, vaihtelevat, reunoilta, kaarevat, katselukulma)
+- forestrays.js varjostin uusittu (`iC`, `uCol2`, lajit, `own`), `frBaseY`, `FR_TREE` reunat; tarkistusrivi v4.26, v4.25-rivi päivitetty (`FR_A` ≥ .3).
+- Arvot: `FR_A` .38, `FR_KIND_P` [.3,.5], `FR_HUG` [.9,.55], `FR_CURVE_L` 1,45, `FR_BOW` .1, `FR_SEG` 12.
+
+### v4.25 (käyttäjä 12.12.: valopylväät näkyviin, pimeässä kirkkaammat, esiasetusten tarkistus)
+- forestrays.js uusittu (`frScan`, `frAreaK`, `uR`, `FR.fly`, `FR.dark`; poistettu `frMap`/`frDens`/`FR_POP`/näkökeilan esto); settings.js `forestRays` Medium→ + `SET._v` 11; tarkistusrivit v4.20/v4.21/v4.22 päivitetty, uudet v4.25 (valopylväät, esiasetukset); KORJAUKSET 172.
+- Arvot: `FR_RANGE` 30, `FR_EDGE` 8, `FR_N` 40, `FR_A` .6, `FR_IN` 1,2, `FR_SLOT` 2,5, `FR_DAY_P` .8, `FR_EL` 42 ± 28, `FR_WIND` 7/5,5, `FR_DK` 1,1.
+- Ideajono: valopylväät myös pilvien raoista (paikallinen aukko pilvimatossa), jos käyttäjä haluaa.
 
 ### v4.24 (käyttäjä 12.12.: Poistu sulkee oikeasti – asennus sovellukseksi)
 - `manifest-pc.webmanifest` (uusi), boot.js manifest myös tietokoneelle + `window.__inst` (`beforeinstallprompt`/`appinstalled`); main.js `quitInstallHtml`, `#bInstall`, `quitStandalone` (F11-korjaus), `quitHow` (sovellusikkuna); tarkistusrivi v4.24; KORJAUKSET 171.
