@@ -8,10 +8,10 @@
    käynnistyy, vaikka kortit piirrettäisiin uudelleen hiiren alla. "Paina I" lukitsee ikkunan auki (BI.pin; I = repun varanäppäin vain muualla). */
 /* v3.22 käyttäjä: aukeaa 40 % nopeammin (0,6 s); kun hiiri ei ole minkään kortin eikä ikkunan päällä, ikkuna pysyy BINFO_HIDE 10 s ja häipyy pehmeästi (BINFO_FADE). */
 const BINFO_DELAY=.6,BINFO_HIDE=10,BINFO_FADE=.6,BI={pin:false,hovT:null,cur:null,show:0,hide:0,r:null,sc:null,cam:null,obj:null,raf:0,t0:0,last:0};
-const fireRows=t=>[['Ruokapaikat',t==='grilli'?`${FIRE_SLOTS.grilli} (2 tankoa)`:`${FIRE_SLOTS.nuotio} (kivien päällä)`],['Kypsyminen',t==='grilli'?'30 % nopeampi':'normaali'],['Palaa hiileksi',`${FIRE_BURN_K[t]}× kypsymisaika`],['Hiilos',`${EMBER_T/60} min, paistaa −20 %`]];
+const fireRows=t=>[['Ruokapaikat',t==='grilli'?`${FIRE_SLOTS.grilli} (2 tankoa)`:`${FIRE_SLOTS.nuotio} (kivien päällä)`],['Kypsyminen',t==='grilli'?'30 % nopeampi':'normaali'],['Palaa hiileksi',`${FIRE_BURN_K[t]}× kypsymisaika`],['Hiillos',`${EMBER_T/60} min, paistaa −20 %`]];
 const pInfoKey=t=>{const b=bt(t);return /^kattosisakulma/.test(b)?'kattosisakulma':/^kattokulma/.test(b)?'kattokulma':'';};   // v3.85 kulmakattojen muunnelmat jakavat tiedot
 const PIECE_INFO={
-  kattokulma:{p:()=>[['Käyttö','katon ulkokulma']],d:'Aumakaton kulma: räystäät kahdella sivulla. Käännä R:llä niin, että lappeet laskevat ulos päin. Tähtää viereiseen kattoon – kulma liittyy sen reunaan.'},   // v3.85
+  kattokulma:{p:()=>[['Käyttö','katon ulkokulma']],d:'Aumakaton kulma: räystäät kahdella sivulla. Käännä R:llä niin, että lappeet laskevat ulospäin. Tähtää viereiseen kattoon – kulma liittyy sen reunaan.'},   // v3.85
   kattosisakulma:{p:()=>[['Käyttö','katon sisäkulma']],d:'L-talon katon taitekohta: kaksi lapetta kohtaavat jiirillä. Tähtää viereiseen kattoon – kulma liittyy sen reunaan.'},
   nuotio:{p:()=>[...fireRows('nuotio'),['Reseptit','lihakeitto, puuhiili']],d:'Lisää puuta, pihkaa tai hiiltä (E). Raaka liha paistuu kivien päällä – ota se ajoissa, muuten se palaa hiileksi. Kun polttoaine loppuu, tuli hiipuu 10 minuutiksi hiillokseksi: sillä voi vielä paistaa (−20 %), mutta reseptit eivät aukea. Sade sammuttaa katottoman tulen ja hiilloksen kolme kertaa nopeammin. Lähellä on lämmin ja olennot pelkäävät tulta.'},
   grilli:{p:()=>[...fireRows('grilli'),['Vain grillillä','metsästäjän varras, juhla-ateria']],d:'Kuin nuotio, mutta kuusi paikkaa kahdessa tangossa: ruoka kypsyy noin 30 % nopeammin ja palaa hiileksi vasta kolminkertaisessa ajassa. Grillin lähellä aukeavat metsästäjän varras ja juhla-ateria.'},

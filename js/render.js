@@ -44,6 +44,14 @@ const amb=new THREE.AmbientLight(0xffffff,.1); scene.add(amb);
 const shAmb=new THREE.AmbientLight(0xffffff,0); scene.add(shAmb);   // v2.33: avoimissa biomeissa osa auringosta tasaisena valona → vaaleammat varjot (environment.js OPEN_SH)
 const sun=new THREE.DirectionalLight(0xfff1d6,1); sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048); const sc=sun.shadow.camera; sc.left=-55;sc.right=55;sc.top=55;sc.bottom=-55;sc.near=1;sc.far=260; sun.shadow.bias=-.0006; sun.shadow.normalBias=.04;
+/* v4.35 käyttäjä (kuva: "varjot ei lähde juuresta vaan pieni rako objektin ja varjon välissä"): bias −0,0006 kerrottiin varjokameran
+   syvyysalueella (far 260–420 m) → ~15 cm siirtymä valon suuntaan = rako pystysuorien esineiden juuressa (näkyy matalalla auringolla).
+   Nyt siirtymä metreinä kartan tarkkuuden mukaan (SUN_B_M + SUN_B_TX × texel) ja näppylöiden esto normaalisiirtymällä (SUN_NB_TX × texel,
+   enintään SUN_NB_MAX): normaalisuunnan siirto ei jätä rakoa pystysuoran esineen juureen. sunBiasApply joka ruutu (shadowSnap). KORJAUKSET 188. */
+const SUN_B_M=.012,SUN_B_TX=.25,SUN_NB_TX=1.5,SUN_NB_MAX=.16;
+function sunBiasApply(){const sc=sun.shadow.camera,t=(sc.right-sc.left)/sun.shadow.mapSize.x,R=sc.far-sc.near;if(!(t>0&&R>0))return;
+  sun.shadow.bias=-(SUN_B_M+SUN_B_TX*t)/R;sun.shadow.normalBias=Math.min(SUN_NB_MAX,SUN_NB_TX*t);}
+sunBiasApply();
 scene.add(sun); scene.add(sun.target);
 const LIGHTS=[]; for(let i=0;i<6;i++){const l=new THREE.PointLight(0xff9a40,0,17,1.5);scene.add(l);LIGHTS.push(l);}
 const torchLight=new THREE.PointLight(0xffa04a,0,18,1.4); scene.add(torchLight);

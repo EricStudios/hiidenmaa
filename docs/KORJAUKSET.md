@@ -1227,3 +1227,15 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** boot.js `fitBad` vertasi v4.06:sta lähtien korjattua kokoa (`rW`/`rH`, joka on aina vähintään näytön kokoinen) ja toimi vain kotinäytöllä.
 - **Ratkaisu:** `fitBad` mittaa pelin kankaan todellisen sijainnin (`gb` = alkuperäinen getBoundingClientRect) suhteessa näkyvään alueeseen `fitArea` (kotinäytöllä näytön koko, selaimessa `visualViewport`, ei zoomattuna). Vajaa yli `FIT_TOL` px yli `FIT_SETTLE` ms → `#fitHint`. Tarkistusrivi v4.03 (päivitetty).
 - **Muista:** sovitustarkistus mittaa lopputulosta, ei samaa korjattua arvoa, jolla sovitus tehtiin.
+
+## 188. Auringon varjo ei alkanut esineen juuresta – rako esineen ja varjon välissä (v4.35)
+- **Oire:** matalalla auringolla pystysuorien esineiden (pelaaja, pöydät, tolpat) varjo alkoi pienen raon päästä esineestä.
+- **Syy:** render.js/settings.js `sun.shadow.bias` −0,0006 (−0,00035) oli kiinteä, mutta ortografisen varjokameran bias on normalisoitua syvyyttä: siirtymä metreinä = bias × (far − near). Kun `sc.far` on 260–420 m, siirtymä oli ~15 cm valon suuntaan → varjo "irtosi" juuresta.
+- **Ratkaisu:** render.js `sunBiasApply()`: siirtymä metreinä `SUN_B_M` 0,012 + `SUN_B_TX` 0,25 × texel, jaettuna syvyysalueella; näppylöiden esto normaalisiirtymällä `SUN_NB_TX` 1,5 × texel (enintään `SUN_NB_MAX` 0,16 m), joka ei jätä rakoa pystysuoran esineen juureen. Kutsutaan `applyGfx`:ssä ja joka ruutu `shadowSnap`:issa. Tarkistettu esiasetukset 1 (512 px) ja 6 (4096 px): ei näppylöitä. Tarkistusrivi v4.35.
+- **Muista:** ortografisen varjon biasia ei kirjoiteta kiinteänä lukuna – se skaalautuu `far − near`:n mukaan. Säädä metreinä ja jaa syvyysalueella.
+
+## 189. Kirjoitusvirheitä pelin teksteissä (v4.35)
+- **Oire:** "Kaatoit", "Syttyit tuleen", "Kun syttyt", "E reppussa", "upponut arkku", "Ukonilman ongija", "Hiilos", "ulos päin", "väärinpäin".
+- **Ratkaisu:** korjattu muotoon kaadoit, sytyit, sytyt, repussa, uponnut, onkija, hiillos, ulospäin, väärin päin (vain näkyvät tekstit – esine- ja osatunnukset ennallaan). ui.js:n viestisuodatin `^Hiillos leimahti` päivitettiin samalla. Haku tehtiin Voikko-oikoluvulla (`python3-libvoikko`, `voikko-fi`; sanasto + kielioppi kaikille JS-merkkijonoille ja index.html:lle). Tarkistusrivi v4.35.
+- **Muista:** jos viestin tekstiä muutetaan, etsi sama teksti myös säännöllisistä lausekkeista (`grep -n "tekstin alku" js/*.js`).
+

@@ -85,7 +85,7 @@ function potOpen(p){curPot=p;potSig='';if(openPanel!=='pot')togglePanel('pot');e
 // Ikkuna: tila päivitetään 0,4 s välein; napit piirretään uudelleen vain tilan muuttuessa (napsautus ei katoa kesken)
 function potRefresh(force){if(openPanel!=='pot'||!curPot)return;const p=curPot;if(!pieces.includes(p)||dist2(p.x,p.z,P.pos.x,P.pos.z)>8*8){closePanels();return;}
   const d=p.data,lit=fireLit(p),em=emberOn(p),busy=potBusy(p),done=potAnyDone(p),all=potAllDone(p),e=potEta(p);
-  const fireTxt=lit?`Palaa · ${fuelText(fireRem(p),p)}`:em?`Hiilos ${mmss(d.ember)} (paistaa −20 %)`:d.out&&d.fuel>0?'Sade sammutti – sytytä uudelleen':'Sammunut';
+  const fireTxt=lit?`Palaa · ${fuelText(fireRem(p),p)}`:em?`Hiillos ${mmss(d.ember)} (paistaa −20 %)`:d.out&&d.fuel>0?'Sade sammutti – sytytä uudelleen':'Sammunut';
   const st=!d.pot?'Ei pataa – asenna keittopata':d.spo?'Pilaantunut: ruoka hiiltyi pohjaan':!busy?'Tyhjä':all?`${potName(p)} – valmis!`:done?`${potName(p)} – osa valmiina`:`${potName(p)} kypsyy`;
   const eta=!busy||all?'':e===Infinity?'Pysähtynyt – sytytä tuli tai laita kansi päälle (kansi päällä kypsyy ilman tultakin −30 %)':`Valmis noin ${mmss(e)}`;
   const spoil=done&&!d.lid&&!d.spo?`Pilaantuu ilman kantta: ${mmss(Math.max(0,DAY_LEN-(d.doneT||0)))} – laita kansi päälle tai ota ruoka`:'';

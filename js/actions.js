@@ -274,7 +274,7 @@ function findInteract(){
 function pieceLabel(p){if(SEATS[p.t])return P.sit?null:'Istu';   /* v3.89 */if(PIECES[p.t].store)return 'Avaa '+PIECES[p.t].n.toLowerCase();if(bt(p.t)==='ovi')return p.data.open?'Sulje ovi':'Avaa ovi';switch(p.t){
   case 'tikkaat':case 'kivitikkaat':return 'Kiipeä: pidä W (alas S)';
   case 'ovi':return p.data.open?'Sulje ovi':'Avaa ovi';
-  case 'nuotio':case 'grilli':{if(p.data.cook.some(c=>c.t>=c.need))return 'Ota ruoka tulelta';const raw=!p.data.camp&&Object.keys(COOKABLE).some(id=>invCount(id)>0),em=emberOn(p);   /* v2.98 leirin nuotio: ei paistoa */return p.data.out&&p.data.fuel>0?'Sytytä nuotio uudelleen':raw&&(fireLit(p)||em)&&p.data.cook.length<(FIRE_SLOTS[p.t]||2)?(em?'Paista hiilloksella (−20 %)':'Paista ruokaa'):em?`Hiilos ${fmtMin(p.data.ember)} – lisää polttoainetta`:`Polttoainetta ${fuelText(fireRem(p),p)} – lisää`;}   // v3.02 hiilos
+  case 'nuotio':case 'grilli':{if(p.data.cook.some(c=>c.t>=c.need))return 'Ota ruoka tulelta';const raw=!p.data.camp&&Object.keys(COOKABLE).some(id=>invCount(id)>0),em=emberOn(p);   /* v2.98 leirin nuotio: ei paistoa */return p.data.out&&p.data.fuel>0?'Sytytä nuotio uudelleen':raw&&(fireLit(p)||em)&&p.data.cook.length<(FIRE_SLOTS[p.t]||2)?(em?'Paista hiilloksella (−20 %)':'Paista ruokaa'):em?`Hiillos ${fmtMin(p.data.ember)} – lisää polttoainetta`:`Polttoainetta ${fuelText(fireRem(p),p)} – lisää`;}   // v3.02 hiilos
   case 'patanuotio':return potLabel(p);   // v3.02
   case 'vedenkeraaja':return waterLabel(p);   // v3.06
   case 'pelto':case 'kohopenkki':return fieldLabel(p);   // v3.06 farm.js, v3.07 kohopenkki
@@ -329,7 +329,7 @@ function fireFuelAdd(p){const d=p.data;
   const potCap=p.t==='patanuotio'?POT_FUEL_S:0;   // v3.06 keittopatanuotio: polttoainetta enintään POT_FUEL_S (10 min) paloajaksi, ei 50 %-rajaa
   if(!potCap&&firePct(p)>50){msg(`Tulessa on jo tarpeeksi polttoainetta (${firePct(p)} %).`);return;}
   if(potCap&&fireRem(p)+FIRE_UNIT>potCap){msg(`Padan alla on jo polttoainetta ${fmtMin(fireRem(p))} (enintään ${fmtMin(potCap)}).`);return;}
-  for(const id of ['puu','pihka','hiili']){const v=FIRE_FUEL[id];if(invCount(id)>0&&d.fuel+v<=FUEL_MAX&&(!potCap||fireRem(p)+v*FIRE_UNIT<=potCap)){const em=emberOn(p);invRemove(id,1);d.fuel+=v;d.out=0;markFull(p);if(em)msg('Hiilos leimahti heti tuleen.');else if(id!=='puu')msg(`${ITEMS[id].n}: tuli palaa ${fmtMin(v*FIRE_UNIT)} lisää.`);sfx('build');return;}}   // v2.91 puu 45 s, pihka 90 s, hiili 7,5 min
+  for(const id of ['puu','pihka','hiili']){const v=FIRE_FUEL[id];if(invCount(id)>0&&d.fuel+v<=FUEL_MAX&&(!potCap||fireRem(p)+v*FIRE_UNIT<=potCap)){const em=emberOn(p);invRemove(id,1);d.fuel+=v;d.out=0;markFull(p);if(em)msg('Hiillos leimahti heti tuleen.');else if(id!=='puu')msg(`${ITEMS[id].n}: tuli palaa ${fmtMin(v*FIRE_UNIT)} lisää.`);sfx('build');return;}}   // v2.91 puu 45 s, pihka 90 s, hiili 7,5 min
   msg(['puu','pihka','hiili'].some(id=>invCount(id)>0)?'Tulessa on tarpeeksi polttoainetta.':'Tarvitset puuta, pihkaa tai hiiltä.','warn');}
 const fmtMin=s=>s>=60?`${(s/60).toFixed(s%60?1:0).replace('.',',')} min`:`${Math.round(s)} s`;
 // v2.91 soihdut (seinäsoihtu, seisova soihtu, kivinen soihtupylväs): pihka 3 min, puu 1,5 min, hiili 15 min; enintään TORCH_CAP (60 min)

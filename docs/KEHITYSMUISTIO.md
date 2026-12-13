@@ -3,7 +3,11 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.34, 13.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.35, 13.12.2026)
+
+- **Versio 4.35 – auringon varjo juuresta, kirjoitusvirheet** (käyttäjä 13.12.):
+  - **Varjo alkaa esineen juuresta** (render.js `sunBiasApply`, `SUN_B_M` .012 + `SUN_B_TX` .25 × texel metreinä / (far − near), `SUN_NB_TX` 1,5 × texel ≤ `SUN_NB_MAX` .16; kutsu `applyGfx` + `shadowSnap`): kiinteä bias antoi ~15 cm raon (KORJAUKSET 188).
+  - **Kirjoitusvirheet** Voikko-oikoluvulla: kaadoit, sytyit, repussa, uponnut, onkija, hiillos, ulospäin, väärin päin (KORJAUKSET 189).
 
 - **Versio 4.34 – uusi kuu, horisontin pehmennys, majakoiden häivytys, varjosta aurinkoon -häikäisy, lopputekstien ohitusteksti** (käyttäjä 13.12.):
   - **Kuu** (render.js `moon` ShaderMaterial-kiekko + lapsi `moon.userData.halo`, pinta `MOON_TEX`, `moonTick(ph,elm,day,haze,vis)` environment.js): oikea vaihe varjorajalla (8 päivän kierto, valo oikealta kasvaessa), maanheijaste `MOON_EARTH`, päivällä/hämärässä pimeä puoli läpinäkyvä (`sstep(.02,.4,light)`), matalalla lämmin ja himmeämpi, selkeänä yönä hehku `MOON_HALO_A`, utuisena laajempi. Kaikilla esiasetuksilla.
@@ -956,6 +960,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.35 (käyttäjä 13.12.: varjon rako, kirjoitusvirheet)
+- Auringon varjo alkaa esineen juuresta: siirtymä texelin mukaan metreinä `sunBiasApply` (oli kiinteä bias → ~15 cm rako matalalla auringolla), normaalisiirtymä estää näppylät (KORJAUKSET 188).
+- Kirjoitusvirheet korjattu (Voikko: sanasto + kielioppi): kaadoit, sytyit, repussa, uponnut, onkija, hiillos, ulospäin, väärin päin (KORJAUKSET 189).
+- Tarkistusrivit v4.35 (2 kpl).
 
 ### v4.34 (käyttäjä 13.12.: kuu, horisontti, majakat, häikäisy varjosta, lopputekstien ohitus, heijastukset)
 - Kuu uudelleen: varjostinkiekko (meret, kraatterit, sädekraatterit), oikea vaihe, maanheijaste, päivällä läpikuultava, matalalla lämmin, hehku yöllä (`moonTick`). Esikerrottu sekoitus (pimeä puoli ei tummenna taivasta), hämärässä vaaleammat meret; NaN-sävyvirhe korjattu (KORJAUKSET 185).

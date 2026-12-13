@@ -14,7 +14,7 @@
      nopeudellaan (INS.hy/hp), ei hyppää.
    - Esine kuuluu animaatioon: puukon heitot irtoavat kädestä (pose.fly: lentopiste kehon koordinaateissa + pyörähdys), ote voi kääntyä
      (pose.g = esineen kierto käden x-akselin ympäri, väärä ote = π/2). Miekalla villimpi huitomis- ja pistokoe, puukolla villimmät pistot,
-     5 % korkea heitto (pyörii ilmassa, napataan huitaisulla kämmeneen väärinpäin), 10 % pyöräytysheittely (180° kerrallaan, käsi notkahtaa). */
+     5 % korkea heitto (pyörii ilmassa, napataan huitaisulla kämmeneen väärin päin), 10 % pyöräytysheittely (180° kerrallaan, käsi notkahtaa). */
 /* v2.99 käyttäjä: AFK-lähitarkastelu – kun AFK-animaatio alkaa (P.afkT > INSP_AFK0, sama raja kuin player.js afkK) ja oikeassa kädessä on esine,
    arvotaan kerran AFK-jaksoa kohden INSP_AFK_P (10 %): puolet heti AFK:n alussa, puolet 5–10 s AFK-animaation jälkeen. Animaatio = esineen
    tyypin lähikatselu (INSP_CLOSE). Liikkuminen/syöte nollaa P.afkT → uusi arvonta seuraavalla AFK-kerralla. */
@@ -56,7 +56,7 @@ const INSP_ANIMS=[
     [.9,[-.42,1.5,.3],[-.4,.5,.8]],[1.12,[.1,1.1,.5],[.7,-.2,.7]],[1.36,[-.36,1.25,.48],[-.7,.2,.7]],[1.58,KG,KD],          // viilto ja takakäsi
     [1.76,[-.12,1.04,.62],[0,-.2,1]],[1.94,KG,KD],[2.12,[-.15,1.5,.58],[0,.3,1]],[2.34,KG,KD,0],                              // ala- ja yläpisto
     [3.3,[-.14,1.3,.4],[.1,.45,.9],S*Math.PI*4],[3.7,KI,KID,S*Math.PI*4],[5,KI,[.5,.6,.65],S*Math.PI*4+S*1.2]],t)},          // pyöräytys ja katselu
-  {id:'puukko_heitto',n:'Korkea heitto, nappaus väärinpäin',best:'puukko (5 %)',type:'knife',rare:'throw',dur:7,f:(t,S)=>{
+  {id:'puukko_heitto',n:'Korkea heitto, nappaus väärin päin',best:'puukko (5 %)',type:'knife',rare:'throw',dur:7,f:(t,S)=>{
     /* .45 heitto: puukko lentää 1,1 s (nousee 1,3 m, 2¼ kierrosta), käsi laskee ja nappaa huitaisulla 1,55 → väärä ote (g = π/2),
        sivupisto, yläpisto, ote takaisin ja katselu */
     const O=[-.14,1.3,.4],C=[.02,1.32,.46],t0=.45,T=1.1,R=Math.PI/2;
