@@ -3,7 +3,19 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.32, 13.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.33, 13.12.2026)
+
+- **Versio 4.33 – matalan auringon valopylväät, musiikkilistan korjaus, pehmeä aurinko, peittotesti, varjojen ristihäivytys, pimeämmät ulottuvuudet** (käyttäjä 13.12.):
+  - **Valopylväät matalalla** (forestrays.js `frElK`): 17°→24° nousu nopeasti (`FR_EL_PRE_SH` .65 → käyrä 0, .12, .41, .73, .96, 1 …) × päivän taso `FR.lowK` (`FR_LOW_K` .4–1, `frDay`).
+  - **Musiikkilista** (boot.js `muJbLive`): alkuaan odottava kappale (edellinen häipyy / ääni lukossa) ei enää putoa tilanteen vaihtuessa (tauon 15 s raja → taukomusiikki); pysäytetty `MU.jb.stop`; `muSoon`/`muKick` eivät vie odottavan ajastinta (KORJAUKSET 177). Peliin palatessa häivytys ennallaan (main.js `jbGameStop`).
+  - **Peittotesti** (render.js `raysEval`): näyte 1 = aurinko, 2 = vaalea (pilvi/usva, `RAYS_SOFT_LUM` 150) → pehmeä häivytys `RAYS_SOFT_OUT` 2,5/s, 0 = tumma este → heti (`R.pixH`/`R.dirH`, occP = min(lerp, pixH), `rayOcc`); maaston peitto vain sumun rajaan `scene.fog.far` (KORJAUKSET 178).
+  - **Pehmeä aurinko** (render.js `sunDisc` ShaderMaterial-neliö, `SUN_R` 9, `SUN_SOFT` [.24 keskellä, .3 sivussa], `sunSoftTick` environment.js): kaikilla esiasetuksilla (yksi neliö).
+  - **Häikäisy pimeästä** (`GLARE_GROW` .12 s, `GLARE_R0` .3, `GLARE_AD_RISE` .05, `GLARE_AD_FALL` .9; `glareGrow`/`glareDur`).
+  - **Varjovalon ristihäivytys** (environment.js `SHX`/`shxTick`/`shxK`, `SHX_T` .45 s, `SHX_HYS` .55): ei toista varjokarttaa, ei Extra-asetusta (KORJAUKSET 179).
+  - **Kontrasti ja ulottuvuudet** (environment.js `SUN_LUX` .93, `FOREST_SH` .26, `OPEN_SH` .46; `REALM_LK` .36, `REALM_LD` .6, `REALM_AMB` .22, usva `REALM_MIST` .32 (2. pyyntö "vieläkin pimeämmiksi": ennen .55/.72/.45/.5) dungeons.js `smkDraw`, `realmLightTick`/`realmLK`); ennen/jälkeen-kuvat kehityskeskustelussa.
+  - **Näppäinohje** (`ALL_KEYS`): kalastus, kalakirjan sivut, sliderin nuolet, tietoikkunan I, rullaklikkaus, istu. Asetuskuvaukset: säteet, valopylväät, linssiheijastus.
+
+### Edellinen (v4.32)
 
 - **Versio 4.32 – häikäisy, selvemmät prismajuovat, sateenkaarirengas, valopylväspäivät** (käyttäjä 13.12.: "tee efekti, että kun aurinko tulee näkyviin kirkkaana päivänä kameraan … se käy kirkkaana ja palaa takaisin, vähän päälle sekunnin, ei aina niin voimakas; sama, jos tulet pimeästä metsästä ulos"; tarkennukset: "auringon ympärille; iso alue, kun tulee rakennuksesta tai teltasta pimeästä; jo valoisassa aurinko objektin takaa = tosi pieni", "sateenkaarivärit välillä voimakkaampina, yleensä yksi voimakkaampana, jakautumisen pitää selkeästi näkyä joskus", mallikuvat sateenkaarirenkaasta ja värihajonnasta "joinakin päivinä, ei näin voimakkaana, vain päivän kirkkaimpana aikana oikeassa kulmassa, katselukulma vaikuttaa paljon", "valopylväät esim. 70 % päivistä ja 20 % niistä tosi huomaamattomia"; myös tarkistettu, että heijastus toimii puhelimella).
   - **Häikäisy** (render.js `GLARE`/`glareTick`, kerros `#glareFx`, main.js `frame` kutsuu joka ruudussa): (1) aurinko – näkyvyys `sv` = `RAYS.kb` (environment.js: selkeä päivä ilman päiväkerrointa) × maaston/kiekon peitto × ruudulla `GLARE_ON`; hidas seuraaja `svS` (`GLARE_SV_R`), hyppy > `GLARE_SUN_TH` → välähdys, voimakkuus × `lerp(GLARE_LIT 0,18, 1, Ds)` (valoisaan tottuneena pieni). (2) silmän sopeutuminen – pimeys `glareDark` (puuston tiheys 11 m `GLARE_DK_N`, Aarnimetsä, sisätila `indoorK`, teltta `GLARE_TENT`, luolasto), sopeutunut `Ds` seuraa hitaasti, laukaisu kun ero suurimmillaan (`G.gp`; ei heti kynnyksellä – heikko välähdys). Kesto `GLARE_RISE` 0,16 + `GLARE_FALL` 1,15 s, satunnainen `GLARE_RND` 0,35–1, alue `GLARE_AREA` voimakkuuden mukaan, hehku auringon ympärillä + koko ruudun huntu. Yhteinen jäähdytys `GLARE_CD` 4,5 s. Näkyy kun säteet tai heijastus päällä (ei omaa asetusta). Kaikilla alustoilla sama.
@@ -929,6 +941,16 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.33 (käyttäjä 13.12.: valopylväät matalalla, musiikkilista, asetukset ja näppäinohje, aurinko, peitto, varjot, kontrasti)
+- Valopylväät matalalla auringolla: `frElK` nopea nousu 17°→24°, päivän taso `FR.lowK` 40–100 %.
+- Musiikkilista: `muJbLive` (odottava säilyy), `MU.jb.stop`, `muSoon`/`muKick` eivät ohita (KORJAUKSET 177).
+- Asetusten tarkistus: kaikki SET_PAGES-avaimet vaikuttavat (myös settings.js:n sisällä: `autoOn`, `applyGfx`, `hudScaleApply`, `invertY`); kuvaukset päivitetty (shafts, forestRays, flare).
+- Näppäinohje `ALL_KEYS`: Kalastaessa-osio, kalakirja ← → / A D, sliderin nuolet, rakennusvalikon I, rullaklikkaus, istu.
+- Peittotesti kova/pehmeä (KORJAUKSET 178), pehmeä aurinko `sunDisc`, häikäisyn laajeneva ympyrä, varjovalon ristihäivytys `SHX` (KORJAUKSET 179).
+- Kontrasti: `SUN_LUX` .93, `FOREST_SH` .2 → .26, `OPEN_SH` .4 → .46. Ulottuvuudet: valot × .36, kantama × .6, tausta × .22, usvan sävy × .32 (1. vaihe .55/.72/.45/.5, käyttäjä: "vieläkin pimeämmiksi").
+- Olentojen HP-palkki: `m.barH` lepoasennosta `spawnMob`issa (KORJAUKSET 180).
+- Tarkistusrivit v4.33 (9 kpl), v2.34/v2.33 varjoarvot päivitetty.
 
 ### v4.32 (käyttäjä 13.12.: häikäisy, prismajuovat, sateenkaarirengas, valopylväspäivät)
 - Kaari ilman saumoja `HALO_C`/`haloArc`, juovat `FLARE_SP_SOFT` (KORJAUKSET 176).

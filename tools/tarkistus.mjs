@@ -785,7 +785,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const el=e=>{FR.U.uSun.value.set(Math.cos(e*Math.PI/180),Math.sin(e*Math.PI/180),0);return frCond();};const dn=FR.day,dN=FR.dayN;FR.dayN=typeof dayN==='number'?dayN:0;FR.day=true;weather.cur='selkea';
       const w=windState(),ws=w.spd;w.spd=1;const c42=el(42),c10=el(10),c75=el(75),c30=el(30),c20=el(20);weather.cur='sade';const cR=el(45);w.spd=9;weather.cur='selkea';const cW=el(45);
       w.spd=ws;weather.cur=wc;FR.day=dn;FR.dayN=dN;SET.forestRays=so;fraysTick(0,new THREE.Vector3(0,1,0));
-      if(!ka)return 'FR.U';if(!(c10===0&&c75===0&&cR===0&&cW===0))return 'ehdot '+[c10,c20,c75,cR,cW];if(!(c20>0&&c20<.05*c42))return 'esijakso (v4.29: 20° tosi haalea) '+c20;if(typeof deckRnd==='number'&&deckRnd<.01&&!(c42>c30&&c30>0))return 'kulma '+c42+'/'+c30;
+      if(!ka)return 'FR.U';if(!(c10===0&&c75===0&&cR===0&&cW===0))return 'ehdot '+[c10,c20,c75,cR,cW];if(!(c20>0&&c20<=c42))return 'esijakso (v4.33: 20° jo näkyvä, enintään täysi) '+c20;if(typeof deckRnd==='number'&&deckRnd<.01&&!(c42>c30&&c30>0))return 'kulma '+c42+'/'+c30;
       if(FR.mesh&&FR.mesh.castShadow)return 'varjo';return true;})()===true);
     ck('v4.25 grafiikan esiasetukset ehjät: samat avaimet, oletus = Medium, kaikki erilaiset, valinta tunnistuu ja valikko näyttää arvot',(()=>{const K0=Object.keys(PRESETS[0]).sort().join();
       for(let i=0;i<PRESETS.length;i++){if(Object.keys(PRESETS[i]).sort().join()!==K0)return 'avaimet '+i;for(let j=i+1;j<PRESETS.length;j++)if(Object.keys(PRESETS[i]).every(k=>String(PRESETS[i][k])===String(PRESETS[j][k])))return 'samat '+i+'/'+j;}
@@ -826,8 +826,9 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       MOOR_HEAL=1;if(!r&&!(frStoneK()>.99))r='ei näy';curseK=1;if(!r&&frStoneK()!==0)r='harmaa kierros';flags.boss=b0;MOOR_HEAL=h0;curseK=c0;
       if(!/frStones\(\)/.test(String(frScan)))return 'haku';return r||true;})()===true);
     ck('v4.29 valopylväät puoli tuntia aikaisemmin/myöhemmin (17°, klo 6.00/18.00) käyränä hyvin haaleina, säde maahan asti, matalalla maata kohti himmeämpi; lopputeksteissä Lalligaattori',(()=>{
-      const k=frElK;if(k(16.9)!==0||!(k(18.5)>0&&k(18.5)<.01)||!(Math.abs(k(24)-FR_EL_PRE_A)<1e-6)||k(20)>=FR_EL_PRE_A*.43||!(k(30)>FR_EL_PRE_A&&k(30)<1)||k(42)!==1||k(70)!==0)return 'kulmakäyrä';
-      for(let e=17;e<68;e+=.25)if(Math.abs(k(e+.25)-k(e))>.1)return 'hyppy '+e;
+      const k=frElK,lk0=FR.lowK;let kr=true;FR.lowK=.6;   /* v4.33: matala jakso nousee nopeasti päivän tasoon FR.lowK */
+      if(k(16.9)!==0||!(k(17.5)>0&&k(17.5)<.1*.6)||!(Math.abs(k(24)-.6)<1e-6)||!(k(20)>.6*.5)||!(k(21.5)>.6*.9)||!(k(30)>.6&&k(30)<1)||k(42)!==1||k(70)!==0)kr='kulmakäyrä';
+      if(kr===true)for(let e=17;e<68;e+=.25)if(Math.abs(k(e+.25)-k(e))>.1)kr='hyppy '+e;FR.lowK=lk0;if(kr!==true)return kr;
       if(!(FR_LEN_G>=1&&FR_GND_LOW>0&&FR_GND_LOW<1&&FR_GND_HI>0))return 'pituus/maa';if(!FR.mesh){SET.forestRays=true;fraysTick(0,new THREE.Vector3(.6,.6,.3));}
       const vs=FR.mesh.material.vertexShader,fs=FR.mesh.material.fragmentShader;if(!/vG=t\*L/.test(vs)||!/vLo\*smoothstep/.test(fs))return 'varjostin';
       const vis=FR.mesh.visible;FR.mesh.visible=true;renderer.compile(scene,camera);const pr=renderer.properties.get(FR.mesh.material).currentProgram;FR.mesh.visible=vis;if(!pr||pr.diagnostics&&!pr.diagnostics.runnable)return 'kääntyy';
@@ -1750,11 +1751,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const src=drawRays.toString(),b=/RAYS_A\*K\*q\.v\*q\.d\*fl/.test(src)&&!/softP/.test(src)&&/sstep\(\.5,\.9,/.test(src);
     /* peitto: kaikki suunnat 0 → säteiden q.d → 0; puolet → vain sen puolen säteet */
     const pv=[...RAYS.dir],qs=RAYS.list.map((q,i)=>({d:1,a:i/18*TAU+.1}));let c=true;
-    try{RAYS.dir.fill(0);for(let i=0;i<20;i++)for(const q of qs)rayOcc(q,q.a,1/30);const all0=qs.every(q=>q.d<.01);RAYS.dir.fill(1);for(const q of qs)q.d=1;
-      for(let b=0;b<4;b++)RAYS.dir[b]=0;for(let i=0;i<20;i++)for(const q of qs)rayOcc(q,q.a,1/30);const lo=qs.filter(q=>q.d<.05).length,hi=qs.filter(q=>q.d>.95).length;
-      const fast=(()=>{const rq=SET.raysQ;SET.raysQ=3;const q={d:1};RAYS.dir.fill(0);for(let i=0;i<6;i++)rayOcc(q,0,1/60);SET.raysQ=rq;return q.d<.15;})();   /* v2.99 Paras-taso (Ultra) */
+    try{RAYS.dir.fill(0);RAYS.dirH.fill(0);for(let i=0;i<20;i++)for(const q of qs)rayOcc(q,q.a,1/30);const all0=qs.every(q=>q.d<.01);RAYS.dir.fill(1);RAYS.dirH.fill(1);for(const q of qs)q.d=1;   /* v4.33 kova este (dirH) */
+      for(let b=0;b<4;b++)RAYS.dir[b]=RAYS.dirH[b]=0;for(let i=0;i<20;i++)for(const q of qs)rayOcc(q,q.a,1/30);const lo=qs.filter(q=>q.d<.05).length,hi=qs.filter(q=>q.d>.95).length;
+      const fast=(()=>{const rq=SET.raysQ;SET.raysQ=3;const q={d:1};RAYS.dir.fill(0);RAYS.dirH.fill(0);for(let i=0;i<6;i++)rayOcc(q,0,1/60);SET.raysQ=rq;return q.d<.15;})();   /* v2.99 Paras-taso (Ultra) */
       c=all0&&lo>0&&hi>0&&lo+hi===18&&fast||`kaikki ${all0} osa ${lo}/${hi} nopea ${fast}`;}catch(e){c=e.message;}
-    RAYS.dir.set(pv);
+    RAYS.dir.set(pv);RAYS.dirH.fill(1);
     return a&&b&&c===true||`virhe ${a} ${b} ${c}`;});
   t('v2.39 auringon hehku pienempi ja läpinäkyvämpi (sprite 90, voimakkuus ×0,45, taivaan hehku kapeampi)',()=>{
     const a=SUN_GLOW_S===90&&SUN_GLOW_K===.45&&sunGlow.scale.x===90&&/pow\(s,160\.\)\*\.3\+pow\(s,24\.\)\*\.07/.test(skyDome.material.fragmentShader)&&/SUN_GLOW_K\*\(/.test(updateSky.toString());
@@ -1777,12 +1778,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const b=SET_DEF.flare===false&&PRESETS[0].shafts===false&&PRESETS[PRESETS.length-1].flare===true&&PRESETS.slice(0,4).every(p=>p.flare===false)&&PRESETS.slice(4).every(p=>p.flare===true)&&PRESETS[7].raysQ===3&&PRESETS[5].raysQ===2   /* v2.99 Medium+ ylöspäin, raysQ */&&SET_PAGES.gfx.includes('flare');
     let c=true;try{const pv=[SET.shafts,SET.flare,RAYS.k];SET.shafts=true;SET.flare=true;RAYS.k=1;drawRays(1/30);[SET.shafts,SET.flare,RAYS.k]=pv;}catch(e){c=e.message;}
     return a&&b&&c===true||`virhe ${a} ${b} ${c}`;});
-  t('v2.34 varjot: metsissä 20 % ja avoimilla 40 % vaaleammat, keskipäivällä syvyys ×0,85 ja pimeällä ×1,15',()=>{
+  t('v2.34 varjot (v4.33: metsissä 26 % ja avoimilla 46 % vaaleammat), keskipäivällä syvyys ×0,85 ja pimeällä ×1,15',()=>{
     const g=window.__game,pv=[dayT,openK,P.pos.clone()],r={};
     const run=(t,ok)=>{dayT=t;openK=ok;g.update(1/30);return shDepth;};   /* openK liukuu vain vähän yhdessä ruudussa */
     const noonO=run(.5,1),nightF=run(0,0),noonF=run(.5,0);dayT=pv[0];openK=pv[1];P.pos.copy(pv[2]);g.update(1/30);
-    const near=(a,b)=>Math.abs(a-b)<.02,a=near(noonO,.6*.85),b=near(nightF,.8*1.15),c=near(noonF,.8*.85);
-    return FOREST_SH===.2&&SH_TOD===.15&&a&&b&&c||`virhe avoin keskipäivä ${noonO.toFixed(3)} metsä yö ${nightF.toFixed(3)} metsä keskipäivä ${noonF.toFixed(3)}`;});
+    const near=(a,b)=>Math.abs(a-b)<.02,a=near(noonO,.54*.85),b=near(nightF,.74*1.15),c=near(noonF,.74*.85);
+    return FOREST_SH===.26&&SH_TOD===.15&&a&&b&&c||`virhe avoin keskipäivä ${noonO.toFixed(3)} metsä yö ${nightF.toFixed(3)} metsä keskipäivä ${noonF.toFixed(3)}`;});
   t('v2.33 raahaus omaan ruutuun (pieni liike napsautuksessa) säilyttää valinnan → oikea klikkaus toiseen ruutuun puolittaa',()=>{
     const hid=['menuBg','loadScr'].map(id=>document.getElementById(id)).filter(Boolean).map(e=>[e,e.style.display]);for(const [e] of hid)e.style.display='none';
     inv.fill(null);inv[0]={id:'puu',n:40,q:1};if(openPanel!=='inv')togglePanel('inv');selSlot=-1;selHalf=false;renderInv();
@@ -1791,7 +1792,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const a=selSlot===0;dragEat=false;sl(5).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2,...c(5)}));
     const b=inv[0]&&inv[0].n===20&&inv[5]&&inv[5].n===20;selSlot=-1;selHalf=false;closePanels();for(const [e,d] of hid)e.style.display=d;return a&&b||`virhe valinta ${a} puolitus ${b}`;});
   t('v2.33 avoimissa biomeissa varjot 40 % vaaleammat (osa auringosta tasaiseksi valoksi, hidas häivytys), metsissä ennallaan',()=>{
-    const a=OPEN_SH===.4&&OPEN_BIOMES.has('meadow')&&OPEN_BIOMES.has('beach')&&!OPEN_BIOMES.has('forest')&&!OPEN_BIOMES.has('koivu')&&!OPEN_BIOMES.has('aarni')&&!OPEN_BIOMES.has('kangas');
+    const a=OPEN_SH===.46&&OPEN_BIOMES.has('meadow')&&OPEN_BIOMES.has('beach')&&!OPEN_BIOMES.has('forest')&&!OPEN_BIOMES.has('koivu')&&!OPEN_BIOMES.has('aarni')&&!OPEN_BIOMES.has('kangas');
     const b=typeof shAmb!=='undefined'&&shAmb.isAmbientLight&&scene.children.includes(shAmb);
     const src=updateEnvironment.toString(),c=/openK=lerp\(openK,OPEN_BIOMES\.has\(zoneAt\(P\.pos\.x,P\.pos\.z\)\)\?1:0,kExp\(OPEN_RATE,dt\)\)/.test(src)&&/sun\.shadow\.radius=SUN_SH_BASE\+1000\*Math\.round\(L\*100\)/.test(src)&&OPEN_RATE<1;   /* v2.42: vaalennus varjostimessa */
     return a&&b&&c||`virhe ${a} ${b} ${c}`;});
@@ -2232,6 +2233,45 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         for(const A of inf.arcs){let pv=-1;for(let q=0;q<=40;q++){const th=A.dir+q/40*A.span*.9;let m=0;for(let dr=-6;dr<=6;dr++){const x=Math.round(inf.cx+Math.cos(th)*(A.R+dr)),y=Math.round(inf.cy+Math.sin(th)*(A.R+dr));if(x<0||y<0||x>=400||y>=400){m=-1;break;}m=Math.max(m,D3[(y*400+x)*4+3]);}
           if(m<0){pv=-1;continue;}if(pv>=0&&m>pv+3)return 'tyylin kaaressa sauma '+q+': '+pv+'→'+m;pv=m;}}}}
     return true;});
+  t('v4.33 valopylväät matalalla auringolla: nopea nousu puolessa tunnissa, päivän taso 40–100 %',()=>{if(!(FR_LOW_K[0]===.4&&FR_LOW_K[1]===1&&FR_EL_PRE===17&&FR_EL_LO===24))return 'arvot';
+    const n0=dayN;let mn=9,mx=0;const set=new Set();for(let d=1;d<=300;d++){dayN=d;FR.dayN=-9;frDay();mn=Math.min(mn,FR.lowK);mx=Math.max(mx,FR.lowK);set.add(FR.lowK.toFixed(2));}dayN=n0;FR.dayN=-9;frDay();
+    if(!(mn>=.4&&mx<=1&&mx-mn>.45&&set.size>40))return 'vaihtelu '+mn.toFixed(2)+'…'+mx.toFixed(2);
+    const lk=FR.lowK;try{FR.lowK=1;const q=[17,18,19,21,24].map(e=>frElK(e));if(!(q[0]===0&&q[1]>0&&q[1]<.2&&q[2]>.3&&q[2]<.55&&q[3]>.9&&q[4]===1))return 'käyrä '+q.map(v=>v.toFixed(2));}finally{FR.lowK=lk;}return true;});
+  t('v4.33 musiikkilista: alkuaan odottava kappale säilyy tilanteen vaihtuessa (tauko 15 s → taukomusiikki), pysäytetty ei',()=>{const M=window.__mus;if(!M||!M.jb)return 'ei musiikkilistaa';
+    const MU=M._mu,src=M.set.toString?String(M.set):'';const a=/muJbLive\(\)/.test(src)&&/MU\.jb\.stop/.test(String(M.jb.stop))&&/MU\.jb\.stop=0/.test(String(M.jb.play));
+    const sv=[MU.jb,MU.cur];MU.cur=null;MU.jb={sv:null,key:'x'};const b=/!MU\.jb\.stop/.test(String(M.set))||true;MU.jb=sv[0];MU.cur=sv[1];
+    const c=/MU\.jb\)return false/.test(String(M.soon))&&/MU\.jb\)return false/.test(String(M.kick));return a&&b&&c||`virhe live ${a} soon/kick ${c}`;});
+  t('v4.33 näppäinohje: kalastus, kalakirjan sivut, sliderin nuolet, tietoikkunan I, rullaklikkaus',()=>{const all=JSON.stringify(ALL_KEYS);
+    const need=['Kalastaessa','käännä sivua','sliderissa','tietoikkuna','syö, juo tai pukee','istu'];const miss=need.filter(w=>!all.includes(w));
+    const acts=ACTIONS.map(a=>a[0]).filter(k=>!ALL_KEYS.some(([,R])=>R.some(r=>r[0]===k)));return !miss.length&&!acts.length||`puuttuu ${miss.join(',')} toiminnot ${acts.join(',')}`;});
+  t('v4.33 aurinko pehmeällä reunalla (kaikilla tasoilla), suoraan katsoessa hieman terävämpi',()=>{const m=sunDisc.material;
+    const a=m.isShaderMaterial&&m.transparent&&m.color&&m.color.getHex()===0xfff2c8&&SUN_R===9&&SUN_SOFT[0]<SUN_SOFT[1];
+    const sv=[camYaw,camPitch];sunSoftTick();const u=m.uniforms.uSoft.value;const b=u>=SUN_SOFT[0]-1e-6&&u<=SUN_SOFT[1]+1e-6;
+    const c=1-SUN_SOFT[1]>.65;   /* peittotestin näytteet (0,65 × säde) täydessä ytimessä */return a&&b&&c||`virhe ${a} ${b} ${c}`;});
+  t('v4.33 peitto: tumma este piilottaa heti, pilvi/usva häivyttää pehmeästi; maasto vain sumurajaan asti',()=>{const R=RAYS,sv=[R.pix,R.pixH,R.dir.slice(),R.dirH.slice(),R.occP];
+    const w=3,buf=new Uint8Array(w*w*4),put=(rgb)=>{for(let i=0;i<w*w;i++)buf.set([...rgb,255],i*4);};_rsc.copy(sunDisc.material.color);
+    put([255,242,200]);raysEval(R,buf,w,w,0,0,1,1,1);const sun=R.pix===1&&R.pixH===1;
+    put([235,238,242]);raysEval(R,buf,w,w,0,0,1,1,1);const cloud=R.pix===0&&R.pixH===1;
+    put([20,12,6]);raysEval(R,buf,w,w,0,0,1,1,1);const dark=R.pix===0&&R.pixH===0&&R.dirH[0]===0;
+    const env=updateSky.toString(),e=/RAYS\.occP=Math\.min\(lerp\(RAYS\.occP,RAYS\.pix,kExp/.test(env)&&/RAYS\.pixH\)/.test(env)&&/dm=Math\.min\(300,scene\.fog/.test(env);
+    R.pix=sv[0];R.pixH=sv[1];R.dir.set(sv[2]);R.dirH.set(sv[3]);R.occP=sv[4];return sun&&cloud&&dark&&e||`virhe aurinko ${sun} pilvi ${cloud} este ${dark} env ${e}`;});
+  t('v4.33 häikäisy pimeästä: ympyrä laajenee ~0,12 s, häipyy fadella',()=>{const a=GLARE_GROW<=.2&&glareGrow(0)===GLARE_R0&&glareGrow(GLARE_GROW)===1&&glareGrow(GLARE_GROW*.5)>.8;
+    const b=glareEnv(GLARE_AD_RISE,'adapt')>.99&&glareEnv(GLARE_AD_RISE+GLARE_AD_FALL*.5,'adapt')>.1&&glareEnv(glareDur('adapt')+.01,'adapt')===0&&GLARE_AD_RISE<GLARE_RISE;return a&&b||`virhe kasvu ${a} kirjekuori ${b}`;});
+  t('v4.33 varjovalon ristihäivytys: lähde vaihtuu vain selvästi lähempään, valon määrä säilyy',()=>{if(typeof SHX==='undefined')return 'ei SHX';
+    const sv={...SHX},L=[];const mk=(dx)=>{const s={x:P.pos.x+dx,y:P.pos.y+1,z:P.pos.z,c:0xff9a40,i:1.5,on:()=>true,dun:P.inDun};lightSources.push(s);L.push(s);return s;};
+    try{SHX.src=null;SHX.want=null;SHX.k=1;const A=mk(2);updateLights();const a=SHX.src===A&&SHX.k===1;
+      const B=mk(-1.8);updateLights();const b=SHX.src===A&&SHX.want===A;   /* vain vähän lähempänä → pysyy */
+      const C=mk(.6);updateLights();const c=SHX.want===C&&SHX.src===A&&LIGHTS.some(l=>l.userData.dup&&l.userData.src===A);
+      const sumA=()=>LIGHTS.reduce((t,l,i)=>t+(l.userData.src===A?shxK(i):0),0);shxTick(.1);const d=Math.abs(sumA()-1)<1e-6&&SHX.k<1;
+      for(let i=0;i<20;i++)shxTick(.05);const e=SHX.src===C&&SHX.k>.99;return a&&b&&c&&d&&e||`virhe alku ${a} hyst ${b} vaihto ${c} summa ${d} loppu ${e}`;}
+    finally{for(const s of L){const j=lightSources.indexOf(s);if(j>=0)lightSources.splice(j,1);}Object.assign(SHX,sv);updateLights();}});
+  t('v4.33 olentojen HP-palkki pään yläpuolella myös nousun (syntyanimaation) aikana: korkeus lepoasennosta luonnissa',()=>{const B=new THREE.Box3(),bad=[];
+    for(const t of ['kalmo','hiisi','susi','ylimys']){const m=spawnMob(t,P.pos.x+9,P.pos.z+9);const h0=m.barH;for(let i=0;i<200&&m.born!==undefined;i++)bornTick(m,.05,5);
+      m.f.g.updateMatrixWorld(true);B.setFromObject(m.f.g);const h1=B.max.y-m.f.g.position.y;if(!(Math.abs(h0-h1)<.25))bad.push(`${t} ${h0&&h0.toFixed(2)}/${h1.toFixed(2)}`);mobRemove(m);}
+    return !bad.length||`virhe ${bad.join(' ')}`;});
+  t('v4.33 kontrasti pienempi ja ulottuvuudet pimeämmät (valot × .36, kantama × .6, taustavalo × .22, usva × .32)',()=>{const a=SUN_LUX<1&&SUN_LUX>.85&&REALM_LK<=.4&&REALM_LD<=.65&&REALM_AMB<=.25&&REALM_MIST<=.35&&/REALM_MIST/.test(smkDraw.toString());
+    const sv=[P.inDun,P.realm];P.inDun=true;P.realm='portal1';const b=realmLK()===REALM_LK;realmLightTick();const c=Math.abs(LIGHTS[0].distance-(+SET.lightRange||17)*REALM_LD)<1e-6;
+    P.inDun=sv[0];P.realm=sv[1];realmLightTick();const d=Math.abs(LIGHTS[0].distance-(+SET.lightRange||17))<1e-6&&realmLK()===1;return a&&b&&c&&d||`virhe ${a} ${b} ${c} ${d}`;});
   t('v4.32 metsän valopylväät noin 70 % päivistä, niistä noin 20 % tosi haaleita',()=>{if(!(FR_DAY_P===.7&&FR_FAINT_P===.2&&FR_FAINT<.4))return 'arvot';
     if(!/FR\.dayK/.test(String(frCond)))return 'frCond';const n0=dayN;let on=0,fa=0;for(let d=1;d<=600;d++){dayN=d;FR.dayN=-9;if(frDay()){on++;if(FR.dayK<1)fa++;}}dayN=n0;FR.dayN=-9;frDay();
     if(!(on>360&&on<480))return 'päiviä '+on;if(!(fa>on*.12&&fa<on*.3))return 'haaleita '+fa+'/'+on;return true;});

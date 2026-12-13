@@ -307,9 +307,9 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
       setRow('Valonlähteitä yhtä aikaa','lights',[[6,'Paljon (6)'],[4,'Normaali (4)'],[2,'Vähän (2)']],'tulet, soihdut, portaalit')+
       setRow('Valojen näkyvyysetäisyys','lightDist',[[40,'Lähellä (40 m)'],[60,'Normaali (60 m)'],[90,'Kaukana (90 m)'],[150,'Hyvin kaukana (150 m)'],[300,'Erittäin kaukana (300 m)'],[800,'Koko kartta (Ultra)']],'kuinka kaukaa tulet, soihdut ja tulinuolet valaisevat ja tulinuolen liekki hehkuu')+
       setRow('Valon kantama','lightRange',[[17,'Normaali (17 m)'],[20,'Pidempi (20 m)'],[24,'Pitkä (24 m)'],[28,'Hyvin pitkä (28 m)'],[32,'Ultra (32 m)']],'kuinka laajalle yksi valo valaisee; tulien varjot ulottuvat yhtä kauas')+
-      setRow('Auringon valonsäteet','shafts',null,'pehmeät säteet auringosta; kääntyvät ja piiloutuvat katsesuunnan mukaan; häikäisy kun aurinko tulee näkyviin tai tulet pimeästä valoon')+
-      setRow('Metsän valopylväät','forestRays',null,'kirkkaana aamuna ja iltapäivänä valoa puiden latvoista ympärilläsi (30 m)')+
-      setRow('Linssiheijastus','flare',null,'haaleat renkaat ruudulla, kun katsot aurinkoa kohti (Medium+ ja ylempänä)')+
+      setRow('Auringon valonsäteet','shafts',null,'pehmeät säteet auringosta (Medium ja ylempänä); kääntyvät ja piiloutuvat katsesuunnan mukaan, este edessä piilottaa heti; häikäisy, kun aurinko tulee näkyviin tai tulet pimeästä valoon')+
+      setRow('Metsän valopylväät','forestRays',null,'kirkkaana aamuna ja iltapäivänä valoa puiden latvoista ympärilläsi (30 m), myös vinosti matalalla auringolla; voimakkuus vaihtelee päivittäin (Medium ja ylempänä)')+
+      setRow('Linssiheijastus','flare',null,'renkaat, värihajonnan säteet ja joinain päivinä sateenkaarikaari, kun katsot aurinkoa kohti; ulkonäkö vaihtelee päivittäin, häikäisy myös ilman säteitä (Medium+ ja ylempänä)')+
       setRow('Säteiden ja heijastuksen tarkkuus','raysQ',[[1,'Kevyt'],[2,'Tarkka'],[3,'Paras']],'auringonsäteet ja linssiheijastus: tarkkuus, pehmeys ja reagointinopeus peittoon (Kevyt Medium–Medium+, Tarkka High–High+, Paras Ultra)')+
       setRow('Tulinuolten valo','arrowLight',null,'tulinuoli valaisee ympäristöä lentäessään (käyttää valonlähteen)')+
       sub('Partikkelit')+
@@ -446,17 +446,19 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
    oletusnäppäimet; jos pelaaja on vaihtanut näppäimen, perässä "nyt: X". Rivi: [toiminnon id tai null, oletusnäppäin, kuvaus]. */
 const ALL_KEYS=[
   ['Pelatessa',[['fwd',0,'liiku eteen'],['back',0,'liiku taakse (tikkailla alas)'],['left',0,'liiku vasemmalle'],['right',0,'liiku oikealle'],['run',0,'juokse (pohjassa, kuluttaa kestävyyttä; ylikuormassa ei voi juosta)'],['jump',0,'hyppää · tikkailla ylös · uidessa vedolla pintaan (kuluttaa kestävyyttä)'],
-    ['crouch',0,'kyykky / hiipiminen (jousella kyykyssä tarkka tähtäin)'],['interact',0,'poimi, avaa, puhu, nuku, käytä'],[null,'Hiiren vasen','isku; jousella pidä pohjassa = jännitä, päästä = ammu'],
-    [null,'Hiiren oikea','torju kilvellä (pohjassa) · lapio ja kuokka: ks. alla'],[null,'1–8','valitse pikapaikka; ruoka syödään, varuste otetaan käteen'],[null,'Hiiren rulla','kameran zoom (tai pikapaikat, Asetukset › Ohjaus)'],
+    ['crouch',0,'kyykky / hiipiminen (jousella kyykyssä tarkka tähtäin)'],['interact',0,'poimi, avaa, puhu, nuku, istu, käytä'],[null,'Hiiren vasen','isku; jousella pidä pohjassa = jännitä, päästä = ammu'],
+    [null,'Hiiren oikea','torju kilvellä (pohjassa) · lapio ja kuokka: ks. alla'],[null,'1–8','valitse pikapaikka; ruoka syödään, varuste otetaan käteen'],[null,'Hiiren rulla','kameran zoom (tai pikapaikat, Asetukset › Ohjaus – silloin hiiren vasen syö, juo tai pukee valitun)'],
     ['up',0,'pudota valitusta pikapaikasta 1 (Shift = koko pino)'],['remove',0,'pura katsottu rakennusosa (jousta jännittäessä: tähtäimen vilkkuminen päälle/pois)'],['repair',0,'vasara kädessä: korjaa katsottu rakennusosa; muuten tarkastele oikean käden esinettä (pyörittely)'],
     ['hud',0,'tehtävä ja tavoite näkyviin / piiloon'],['minizoom',0,'minikartan zoom'],[null,'Esc','vapauttaa hiiren (selain) – käytä mieluummin P:tä']]],
   ['Rakentaessa (vasara kädessä)',[['build',0,'rakennusvalikko'],[null,'Hiiren vasen','aseta rakennusosa'],[null,'Hiiren oikea','rakennusvalikko'],['rot',0,'käännä osaa'],[null,'Shift + R','osan asento / kaltevuus'],
-    ['snap',0,'sivuttaiskohdistus (tilat)'],['vsnap',0,'pystykohdistus'],['up',0,'nosta haamua'],['down',0,'laske haamua'],['remove',0,'pura'],['repair',0,'korjaa']]],
+    ['snap',0,'sivuttaiskohdistus (tilat)'],['vsnap',0,'pystykohdistus'],['up',0,'nosta haamua'],['down',0,'laske haamua'],['remove',0,'pura'],['repair',0,'korjaa'],[null,'I','rakennusvalikossa: lukitse osan tietoikkuna (hiiri osan päällä)']]],
+  ['Kalastaessa (vapa kädessä)',[[null,'Hiiren vasen','heitä (kelavavalla pidä pohjassa = voima, päästä = heitä) · tärpissä = vastaisku · ilman tärppiä = nosta siima · rannalla kala käteen'],
+    [null,'Hiiren vasen (pohjassa)','kela: kelaa viehe tai koukussa oleva kala rantaan (kalan syöksyessä älä kävele)'],['back',0,'onki: kala koukussa – kävele taaksepäin; oranssi ‖ = pysähdy ja odota'],['interact',0,'kiinnitä mato koukkuun · solmi uusi siima repusta']]],
   ['Lapio ja kuokka',[[null,'Hiiren vasen','lapio: kaiva · kuokka: nosta maata'],[null,'Hiiren oikea','lapio: tee polku · kuokka: palauta maasto']]],
-  ['Valikot ja paneelit',[['menu',0,'päävalikko / sulje avoin paneeli'],['inv',0,'reppu ja valmistus'],[null,'I','reppu (vaihtoehto)'],['map',0,'kartta'],['book',0,'kalastajan kirja (jos sinulla on kirja)'],['prog',0,'taso, saavutukset, tavoitteet'],['log',0,'viimeiset ilmoitukset'],
+  ['Valikot ja paneelit',[['menu',0,'päävalikko / sulje avoin paneeli'],['inv',0,'reppu ja valmistus'],[null,'I','reppu (vaihtoehto)'],['map',0,'kartta'],['book',0,'kalastajan kirja (jos sinulla on kirja)'],[null,'← → / A D','kalastajan kirjassa: käännä sivua'],['prog',0,'taso, saavutukset, tavoitteet'],['log',0,'viimeiset ilmoitukset'],
     ['interact',0,'sulje avoin paneeli']]],
   ['Repussa ja arkussa',[[null,'Hiiren vasen','valitse / siirrä esine toiseen ruutuun, raahaa'],[null,'Hiiren oikea','ota puolet pinosta'],[null,'Shift + hiiren oikea','kohderuudussa: slider – valitse siirrettävä määrä (1–9 siirtää heti, napsautus ohi puolittaa)'],[null,'Q / Shift + Q','pudota hiiren alla oleva tai valittu esine (Shift = koko pino)'],[null,'Nuolet / Enter','siirtoslider: säädä määrää / vahvista'],
-    [null,'Kirjoita','haku (valmistus- ja rakennusvalikko)'],[null,'Enter (haussa)','valmista ensimmäinen osuma / lopeta kirjoitus'],[null,'Esc (haussa)','tyhjennä haku'],[null,'Shift (pohjassa)','esineen lisätiedot vihjeessä']]],
+    [null,'Kirjoita','haku (valmistus- ja rakennusvalikko)'],[null,'Enter (haussa)','valmista ensimmäinen osuma / lopeta kirjoitus'],[null,'Nuolinäppäimet','sliderissa: muuta siirrettävää määrää'],[null,'Esc (haussa)','tyhjennä haku'],[null,'Shift (pohjassa)','esineen lisätiedot vihjeessä']]],
   ['Päävalikossa',[[null,'P / Esc','takaisin päänäkymään'],[null,'Enter','vahvista maailman nimi']]],
   ['Erikoistilanteet',[[null,'Enter','herää uudelleen kaaduttua'],[null,'Mikä tahansa','ohita uuden maailman alkulento / avausotsikko (ei ensikäynnin esittelyä)'],[null,'Enter','opastus: jatka seuraavaan korttiin']]],
 ];

@@ -161,6 +161,9 @@ function spawnMob(type,x,z,opts={}){
   const m={type,def:def2,f,mats,pos:new V3(x,y,z),vel:new V3(),yaw:rng()*TAU,hp:def.hp,maxHp:def.hp,state:'idle',t:0,wander:null,atkCd:1,wind:0,angry:false,flash:0,walkPh:0,lastHit:-99,stuck:0,home:{x,z},dun:!!opts.dun,anim:0,dead:false,deadT:0,hurtT:-99};
   // v1.39 (lista 4, kohta 25): vihollisten ja eläinten hp 100–160 %, vahvemmat hieman isompia (+0–10 %). Ei pomoille.
   if(def.ai!=='boss'&&def.ai!=='rboss'&&!opts.noVar){const k=1+Math.random()*.6;m.hp=m.maxHp=Math.round(def.hp*k);m.hpK=k;f.g.scale.multiplyScalar(1+(k-1)/6);}
+  /* v4.33 käyttäjä ("joillakin mobeilla HP-mittari on kummasti, pitäisi olla pään yläpuolella"): palkin korkeus lepoasennosta heti luonnissa.
+     Ennen laskettiin ensimmäisellä näytöllä (ui.js updateMobBars) – nousevan kalmon makuu/polviasento jäi pysyväksi (KORJAUKSET 180). */
+  {f.g.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(f.g);const h=B.max.y-f.g.position.y;if(isFinite(h))m.barH=Math.max(.6,h);}
   mobs.push(m);if(!opts.noBorn&&!def.rise&&def.ai!=='boss'&&def.ai!=='rboss'&&typeof bornStart==='function')bornStart(m);   // v2.14 syntyanimaatio
   if((def.ai==='boss'||def.ai==='rboss')&&typeof cycScale==='function')cycScale(m);   // v3.89 herätetyt pomot (cycle.js)
   return m;

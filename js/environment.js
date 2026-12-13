@@ -37,10 +37,17 @@ function updateWeather(){if(playTime<weather.until)return;const r=Math.random(),
 const cSkyDay=new THREE.Color(0x87a9c2),cSkyDusk=new THREE.Color(0xc98a64),cSkyNight=new THREE.Color(0x070b14),cGrey=new THREE.Color(0x7d858c),cFlash=new THREE.Color(0xe8f0ff),cTmp=new THREE.Color(),cSun=new THREE.Color(),cSunLow=new THREE.Color(0xffa060);
 /* v2.42: toteutus vaihtui – ks. hmLift (render.js); alla alkuperäinen kuvaus. v2.33: avoimet biomit (niitty, ranta, nummi, tunturi, rakka, vuori, huiput, suo, meri): varjot 40 % vaaleammat. Osa auringosta siirtyy
    aurinkoväriseksi tasaiseksi valoksi (shAmb), joten valaistu maa pysyy yhtä kirkkaana. Metsissä (koivu, korpi, kangas, aarni) ennallaan. Häivytys hidas. */
-const OPEN_BIOMES=new Set(['meadow','beach','sea','moor','tunturi','rakka','mountain','peak','suo']),OPEN_SH=.4,OPEN_RATE=.35;let openK=0;
+const OPEN_BIOMES=new Set(['meadow','beach','sea','moor','tunturi','rakka','mountain','peak','suo']),OPEN_SH=.46,OPEN_RATE=.35;let openK=0;
 /* v2.34: muualla (metsät) varjot 20 % vaaleammat. Vuorokausi: kirkkaimpaan aikaan varjot vielä 15 % vaaleammat, pimeimpään 15 % tummemmat
    (varjon syvyys × 0,85…1,15 auringon korkeuden mukaan). Syvyys 1 = alkuperäinen varjo; k = 1 − syvyys siirtyy auringosta tasaiseksi valoksi. */
-const FOREST_SH=.2,SH_TOD=.15,SH_FILL=.3;let shDepth=1;const cShA=new THREE.Color();
+/* v4.33 käyttäjä ("pelin kokonaiskontrasteja, esim. varjo ja valo, hieman pienemmälle; ulottuvuuksissa valojen tehoa pienemmälle ja ulottuvuudet
+   paljon pimeämmiksi"): aurinko × SUN_LUX ja varjot vaaleampia (FOREST_SH .2 → .26, OPEN_SH .4 → .46). Ulottuvuuksissa (P.realm) pistevalot
+   × REALM_LK ja kantama × REALM_LD (realmLightTick + ai.js updateStations), taustavalo × REALM_AMB. Hautakumpu ja maailma ennallaan.
+   v4.33 käyttäjä 2. pyyntö ("ulottuvuuksia vieläkin pimeämmiksi"): valot .55 → .36, kantama .72 → .6, taustavalo .45 → .22, usva .5 → .32. */
+const SUN_LUX=.93,REALM_LK=.36,REALM_LD=.6,REALM_AMB=.22,REALM_MIST=.32;   /* REALM_MIST: usvan ja höyryn sävy × (dungeons.js smkDraw) */
+function realmLightTick(){const R=(+SET.lightRange||17)*(P.inDun&&P.realm?REALM_LD:1);if(LIGHTS[0].distance!==R){for(const l of LIGHTS)l.distance=R;torchFill.distance=R+1;}}
+function realmLK(){return P.inDun&&P.realm?REALM_LK:1;}
+const FOREST_SH=.26,SH_TOD=.15,SH_FILL=.3;let shDepth=1;const cShA=new THREE.Color();
 let lightK=1,wCloud=.2,wDark=0,wFog=1,wRain=0,wSnow=0,wWind=0,flash=0,nextBolt=0,aarniK=0,stormT=5,stormMsgT=0;
 const cAarni=new THREE.Color(0x26302a);
 /* v2.49 KALMANUMMEN USVA: nummelle astuessa usva sakenee ja maailma harmaantuu hitaasti (~8 s). Voimakkuus päivän numerosta: MOOR_P = 50 %
@@ -126,8 +133,8 @@ function updateSky(light,sd0,el,sunK){const sd=_skyS.copy(sd0);skyDome.position.
      päiväkohtainen vahvuus raysDay() */
   /* v2.44 pilvimatto himmentää; v2.47 linssiheijastus omalla päiväkertoimella flareDay (0,9–1,1) – ei säteiden 0,3–1 vaihtelua */
   {const kb=(1-sstep(.35,.75,wCloud))*(1-Math.min(1,wDark*3))*sstep(-.04,.35,el)*sunK*(1-indoorK)*(1-aarniK*.7)*(1-moorK*.6),dk=1-deckRnd*.9;RAYS.k=kb*raysDay()*dk;RAYS.kf=kb*flareDay()*dk;RAYS.kb=kb*dk;}   /* v4.32 RAYS.kb = selkeä päivä ilman päiväkerrointa (häikäisy glareTick) */
-  {let o=1;if(RAYS.k>.01){const s=_skyS.copy(sd0).normalize(),cp=camera.position;for(let d=6;d<=300;d*=1.32){const x=cp.x+s.x*d,z=cp.z+s.z*d;if(terrainH(x,z)>cp.y+s.y*d){o=0;break;}}}
-   const rdt=RAYS.dt||.016;RAYS.occ=lerp(RAYS.occ,o,Math.min(1,rdt*3));RAYS.occP=lerp(RAYS.occP,RAYS.pix,Math.min(1,rdt*(RAYS.pix<RAYS.occP?22:6)));}   /* v2.38: maasto rauhallisesti, este kiekon edessä lähes heti (22/s) */
+  {let o=1;if(RAYS.k>.01){const s=_skyS.copy(sd0).normalize(),cp=camera.position,dm=Math.min(300,scene.fog?scene.fog.far:300);for(let d=6;d<=dm;d*=1.32){   /* v4.33 vain piirretty maasto peittää (KORJAUKSET 178) */const x=cp.x+s.x*d,z=cp.z+s.z*d;if(terrainH(x,z)>cp.y+s.y*d){o=0;break;}}}
+   const rdt=RAYS.dt||.016;RAYS.occ=lerp(RAYS.occ,o,Math.min(1,rdt*3));RAYS.occP=Math.min(lerp(RAYS.occP,RAYS.pix,kExp(RAYS.pix<RAYS.occP?RAYS_SOFT_OUT:RAYS_IN,rdt)),RAYS.pixH);}   /* v4.33 kova este (pixH) heti, pilvi/usva pehmeästi */   /* v2.38: maasto rauhallisesti, este kiekon edessä lähes heti (22/s) */
   sunGlow.visible=!P.inDun&&el>-.08;if(sunGlow.visible){sunGlow.position.copy(sunDisc.position);sunGlow.material.opacity=(1-deckRnd*.8)*SUN_GLOW_K*(.55+.25*sstep(.3,0,el))*sunK*(1-Math.min(1,wDark*1.6))*(1-sstep(.4,.9,wCloud)*.6);}}
 // v0.84 TUULI (päivityslista kohta 4). WIND.a = suunta johon tuuli puhaltaa (rad, atan2(x,z)), WIND.x/z = yksikkövektori, WIND.spd m/s.
 // Suunta pysyy 2–6 min, sitten kääntyy 40–90 s:ssa uuteen arvottuun suuntaan (enintään ±120°), lisäksi ±8° hidas huojunta.
@@ -168,8 +175,8 @@ function updateEnvironment(dt){
   if(typeof fraysTick==='function')fraysTick(dt,sd);   // v4.20 metsän valopylväät (forestrays.js)
   batmTick(dt);   // v4.18 pomotaistelun pimeneminen
   BFOG.k=lerp(BFOG.k,bossFogArea()?1:0,kExp(BFOG_IN,dt));const bfk=bossFogMul();   // v4.17 pomoalueen usva ohuempi
-  if(P.inDun){moorK=moorFK=0;moorSatSet();const rf=P.realm?REALMS[P.realm].fog:0x050403;scene.background.setHex(rf);scene.fog.color.setHex(rf);scene.fog.near=3*bfk;scene.fog.far=28*bfk;hemi.intensity=.06+BOSS_GLOW*1.2;sun.intensity=0;shAmb.intensity=0;amb.intensity=.05+BOSS_GLOW*.5;batmApply();stars.visible=false;sunDisc.visible=false;moon.visible=false;rain.visible=false;snow.visible=false;water.visible=false;for(const c of CLOUDS)if(c.visible)c.visible=false;cloudDeck.visible=false;return;}   // v4.18 pilvet (~200 000 kolmiota, frustumCulled pois) eivät piirry ulottuvuudessa; updateClouds palauttaa maailmassa
-  water.visible=true;stars.visible=true;
+  if(P.inDun){moorK=moorFK=0;moorSatSet();const rf=P.realm?REALMS[P.realm].fog:0x050403;scene.background.setHex(rf);scene.fog.color.setHex(rf);scene.fog.near=3*bfk;scene.fog.far=28*bfk;const rk=P.realm?REALM_AMB:1;hemi.intensity=.06*rk+BOSS_GLOW*1.2;sun.intensity=0;shAmb.intensity=0;amb.intensity=.05*rk+BOSS_GLOW*.5;realmLightTick();batmApply();stars.visible=false;sunDisc.visible=false;moon.visible=false;rain.visible=false;snow.visible=false;water.visible=false;for(const c of CLOUDS)if(c.visible)c.visible=false;cloudDeck.visible=false;return;}   // v4.18 pilvet (~200 000 kolmiota, frustumCulled pois) eivät piirry ulottuvuudessa; updateClouds palauttaa maailmassa
+  water.visible=true;stars.visible=true;realmLightTick();   // v4.33 kantama takaisin ulottuvuudesta palatessa
   // Aarnimetsässä tiheä sumu ja hämärä valo.
   {const bh=biomeHere(P.pos.x,P.pos.z);aarniK=lerp(aarniK,bh==='aarni'?1:0,kExp(.8,dt));moorK=lerp(moorK,bh==='moor'?moorDay()*(1-MOOR_HEAL):0,kExp(MOOR_IN,dt));if(MOOR_HEAL>0)moorK=Math.min(moorK,moorDay()*(1-MOOR_HEAL));moorSatSet();
    moorFK=lerp(moorFK,bh==='moor'?moorDay()*(1-MOOR_HEAL_FOG*MOOR_HEAL):0,kExp(MOOR_IN,dt));if(MOOR_HEAL>0)moorFK=Math.min(moorFK,moorDay()*(1-MOOR_HEAL_FOG*MOOR_HEAL));}   /* v3.70 käyttäjä: parantuneella nummella harmaus pois, usva puoleen (moorFK) */   /* v3.61 parantunut nummi: usva ja harmaus pois (MOOR_HEAL, ending.js) */   // v2.63 sisään ja ulos pehmeästi (~5 s)
@@ -182,7 +189,7 @@ function updateEnvironment(dt){
   {const nr=lerp(6,40,wFog)*lerp(.4,1,light)*RDK,fr=lerp(45,165,wFog)*lerp(.5,1,light)*RDK;   /* v2.49 nummen usva: kohti 4 / 80 m (moorK) */
    scene.fog.near=lerp(Math.min(nr,lerp(nr,3,moorFK)),3,aarniK)*bfk;scene.fog.far=lerp(Math.min(fr,lerp(fr,MOOR_FAR,moorFK)),38,aarniK)*bfk;}
   const ph=moonPhase();
-  if(sunK>0){cSun.setHex(0xfff1d6).lerp(cSunLow,1-sstep(.1,.6,el));sun.color.copy(cSun);sun.intensity=1.4*sunK*sstep(-.12,.45,el)*(1-wDark*.7)*(1-deckRnd*.35);sun.position.set(P.pos.x+sd.x*120,P.pos.y+sd.y*120,P.pos.z+sd.z*120);}
+  if(sunK>0){cSun.setHex(0xfff1d6).lerp(cSunLow,1-sstep(.1,.6,el));sun.color.copy(cSun);sun.intensity=1.4*SUN_LUX*sunK*sstep(-.12,.45,el)*(1-wDark*.7)*(1-deckRnd*.35);sun.position.set(P.pos.x+sd.x*120,P.pos.y+sd.y*120,P.pos.z+sd.z*120);}
   else{sun.color.setHex(0x8aa2d8);sun.intensity=.2*moonK*ph*(1-wDark*.6);sun.position.set(P.pos.x-sd.x*120,P.pos.y+Math.abs(sd.y)*120+40,P.pos.z-sd.z*120);}
   indoorK=lerp(indoorK,indoorT,kExp(2,dt));
   sun.intensity=sun.intensity*(1-.45*aarniK)*(1-.25*moorK)*(1-.7*indoorK)+flash*.45*(1-indoorK);
@@ -198,7 +205,7 @@ function updateEnvironment(dt){
   hemi.intensity=((.07+.2*light*(1-wDark*.4))*(1-.45*aarniK)*(1-.2*moorK)+flash*.55)*(1-.6*indoorK)+BOSS_GLOW*.8;amb.intensity=(.03+.025*light+flash*.22)*(1-.5*indoorK)+BOSS_GLOW*.3;
   hemi.color.setHex(HEMI_NIGHT).lerp(_cHemiDay.setHex(HEMI_DAY),sstep(HEMI_X[0],HEMI_X[1],light));hemi.color.lerp(cIndoor,indoorK);batmApply();   // v4.18 pomotaistelun pimeneminen (ennen updateSky:tä)
   stars.material.opacity=(1-light)*(1-wDark);stars.position.copy(camera.position);
-  sunDisc.position.set(camera.position.x+sd.x*380,camera.position.y+sd.y*380,camera.position.z+sd.z*380);sunDisc.visible=el>-.1&&wDark<.3;
+  sunDisc.position.set(camera.position.x+sd.x*380,camera.position.y+sd.y*380,camera.position.z+sd.z*380);sunDisc.visible=el>-.1&&wDark<.3;if(sunDisc.visible)sunSoftTick();   // v4.33 pehmeä reuna, kääntyy kameraan
   moon.position.set(camera.position.x-sd.x*370,camera.position.y-sd.y*370,camera.position.z-sd.z*370);moon.visible=-sd.y>-.08&&wDark<.5;moon.material.color.setScalar(.35+.65*ph);
   updateClouds(dt,wCloud,light,el);updateSky(light,sd,el,sunK);
   rain.visible=wRain>.15;if(rain.visible){rain.material.opacity=.45*Math.min(1,wRain);updateRain(dt);}
@@ -264,10 +271,27 @@ function updateRain(dt){coverTick(dt);const a=rain.geometry.attributes.position.
       const sl=.03+WIND.spd*RAIN_SIDE*.7/sp;a[i]=x;a[i+1]=y;a[i+2]=z;a[i+3]=x-WIND.x*sl;a[i+4]=y+.7;a[i+5]=z-WIND.z*sl;RAIN_STOP[k]=stop;}}
   precipTint(rain.geometry,a,6,.67,.77,.85);   // v1.41: sade yöllä hyvin tumma, valot värjäävät
   rainInit=true;rain.geometry.attributes.position.needsUpdate=true;}
+/* v4.33 käyttäjä ("varjojen suunta muuttuu ilkeästi heti sen mukaan, minkä valonlähteen vieressä olen"): vain LIGHTS[0] heittää varjon, ja se
+   hyppäsi heti lähimpään lähteeseen. Nyt VARJON RISTIHÄIVYTYS ilman toista varjokarttaa (ei lisäkuormaa): varjovalo vaihtaa lähdettä vain, kun
+   uusi on selvästi lähempänä (SHX_HYS etäisyyden neliöstä) tai tärkeämpi (pri). Vaihto: vanhan lähteen varjovalo himmenee SHX_T s (k → 0) ja
+   samalle lähteelle annetaan varjoton kaksoisvalo voimakkuudella 1 − k → valon määrä ei muutu, vain varjo häipyy; sitten varjovalo siirtyy uuteen
+   lähteeseen ja varjo nousee samoin SHX_T s:ssa. Per ruutu shxTick (ai.js updateStations: intensiteetti × shxK(i)). KORJAUKSET 179. */
+const SHX_T=.45,SHX_HYS=.55,SHX={src:null,want:null,k:1};
+function shxK(i){const l=LIGHTS[i];return i===0?SHX.k:l.userData.dup?1-SHX.k:1;}
+function shxTick(dt){if(!SHX.src)return;if(SHX.want!==SHX.src){SHX.k-=dt/SHX_T;if(SHX.k<=0){SHX.k=0;SHX.src=SHX.want;updateLights();}}else if(SHX.k<1)SHX.k=Math.min(1,SHX.k+dt/SHX_T);}
 function updateLights(){
   const src=lightSources.filter(s=>s.on()&&(!!s.dun===P.inDun)).sort((a,b)=>((b.pri||0)-(a.pri||0))||dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z));   // v1.90: etusija (pri) ensin – pomon valot saavat aina valopaikan
-  const nL=Math.min(LIGHTS.length,+SET.lights||6);
-  for(let i=0;i<LIGHTS.length;i++){const l=LIGHTS[i],s=i<nL?src[i]:null;if(s&&dist2(s.x,s.z,P.pos.x,P.pos.z)<(+SET.lightDist||60)**2){   /* v2.03: näkyvyysetäisyys asetuksesta */if(i===0&&(l.position.x!==s.x||l.position.z!==s.z))l.shadow.needsUpdate=true;l.position.set(s.x,s.y,s.z);l.color.setHex(s.c);l.userData.base=s.i*1.15;l.userData.src=s;}else{l.intensity=0;l.userData.base=0;l.userData.src=null;}}
+  const nL=Math.min(LIGHTS.length,+SET.lights||6),D2=(+SET.lightDist||60)**2,d2=s=>dist2(s.x,s.z,P.pos.x,P.pos.z);
+  const el=src.slice(0,nL).filter(s=>d2(s)<D2);   /* v2.03: näkyvyysetäisyys asetuksesta */
+  /* varjolähde: nykyinen pysyy, ellei uusi ole selvästi lähempänä tai tärkeämpi */
+  let w=el[0]||null;const cur=SHX.src&&el.includes(SHX.src)?SHX.src:null;
+  if(cur&&w&&w!==cur&&(w.pri||0)<=(cur.pri||0)&&d2(w)>SHX_HYS*d2(cur))w=cur;
+  if(!cur){const had=!!SHX.src;SHX.src=w;SHX.k=had&&w?0:1;}   /* vanha lähde poissa (sammui, kaukana): uusi varjo nousee häivyttäen; ensimmäinen heti */
+  SHX.want=w;
+  const s0=SHX.src,list=[s0];for(const s of el)if(s!==s0)list.push(s);
+  const dup=s0&&(SHX.k<1||SHX.want!==s0);if(dup&&list.length<LIGHTS.length)list.splice(Math.min(list.length,nL),0,{dupOf:s0});else if(dup)list[LIGHTS.length-1]={dupOf:s0};
+  for(let i=0;i<LIGHTS.length;i++){const l=LIGHTS[i],e=list[i],s=e&&e.dupOf?e.dupOf:e;l.userData.dup=!!(e&&e.dupOf);
+    if(s){if(i===0&&(l.position.x!==s.x||l.position.z!==s.z))l.shadow.needsUpdate=true;l.position.set(s.x,s.y,s.z);l.color.setHex(s.c);l.userData.base=s.i*1.15;l.userData.src=s;}else{l.intensity=0;l.userData.base=0;l.userData.src=null;}}
 }
 // Tilat: jokaisella on vaikutus pelaajan kykyihin (P.fx), kuvaus ja halutessa ajastin (s). effects() kerää aktiiviset, calcFx() laskee kertoimet.
 function effects(){const e=[],wt=invWeight(),b=P.buffs,add=(key,name,kind,desc,t)=>e.push({key,name,kind,desc,t});

@@ -900,6 +900,18 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.33 – valopylväät matalalla, pehmeä aurinko, varjojen vaihto, pimeämmät ulottuvuudet
+- **Metsän valopylväät** näkyvät nyt myös matalalla auringolla: kun aurinko nousee 17°:sta 24°:seen (noin puoli tuntia), pylväät tulevat näkyviin nopeasti (0 → 12 → 41 → 73 → 96 → 100 %) ja matalan auringon taso on päivästä riippuen 40–100 % täydestä.
+- **Musiikkilista:** kappale käynnistyy aina, myös jos sen valitsee juuri kun tauon taukomusiikki vaihtuu (15 s); kuunneltava soi tauossa taustalla ja häipyy, kun palaat peliin. Pysäytys palauttaa tavallisen musiikin.
+- **Aurinko** on pehmeäreunainen kiekko (kaikilla grafiikkatasoilla); suoraan kohti katsoessa reuna on hieman terävämpi.
+- **Säteet ja linssiheijastus:** puu, hahmo, rakennus tai maasto auringon edessä piilottaa ne heti; pilvi tai usva häivyttää ne pehmeästi (noin 0,4 s). Sumun taakse jäävä maasto ei enää piilota niitä.
+- **Häikäisy pimeästä valoon:** auringon ympärille pehmeä ympyrä, joka laajenee lähes heti (0,12 s) ja häipyy noin sekunnissa.
+- **Tulien varjot:** kun lähin valonlähde vaihtuu, varjo ei enää hyppää: vanha varjo häipyy ja uusi nousee (0,45 s + 0,45 s), valon määrä pysyy samana. Lähde vaihtuu vasta, kun uusi on selvästi lähempänä. Ei vaikuta suorituskykyyn.
+- **Kontrasti:** aurinko 7 % heikompi, varjot hieman vaaleammat (metsä 26 %, avoin 46 %).
+- **Ulottuvuudet** paljon pimeämpiä (2. pyynnöstä vielä lisää): valot 36 % teholla ja 60 % kantamalla, taustavalo 22 % ja usva 32 %. Pelaajan soihtu, Hautakumpu ja saari ennallaan.
+- **Olentojen terveyspalkki** on aina pään yläpuolella (ennen maasta nouseville kalmoille se saattoi jäädä rinnan korkeudelle).
+- **Näppäinohje** (Kaikki toiminnot): uusi Kalastaessa-osio, kalakirjan sivujen kääntö, siirtosliderin nuolet, rakennusvalikon tietoikkunan lukitus I, rullavalinnan klikkaus, istuminen.
+
 ## v4.32 – häikäisy ja heijastusten värit
 - **Häikäisy:** kun aurinko tulee äkkiä näkyviin kirkkaana päivänä (kääntyessä tai esineen takaa), ruutu kirkastuu auringon ympäriltä hetkeksi ja palautuu noin 1,3 sekunnissa. Voimakkuus vaihtelee. Jos olet jo valoisassa, välähdys on pieni. Kun tulet pimeästä (tiheästä metsästä, Aarnimetsästä, rakennuksesta, teltasta tai luolastosta) valoisaan, välähdys on iso ja laaja (silmä tottuu valoon). Yöllä ja pilvisellä ei välähdä. Näkyy, kun auringonsäteet tai linssiheijastus on päällä.
 - **Prismajuovat:** heijastuksen sateenkaarijuovista yksi on yleensä muita voimakkaampi, ja osana päivistä värien jakautuminen näkyy selvästi.
