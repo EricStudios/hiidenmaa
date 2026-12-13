@@ -900,6 +900,13 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.28 – kaksisivuiset valopylväät, Kalmankehän valo ja prismaheijastus
+- Valopylvään poikkileikkaus on V-kulma puun ääriviivan nurkasta: sivut kulkevat latvuksen särmiä pitkin (kuusen kerrosten alareunat, koivun latvuksen kärjet, männyn tupsut, aarnipuun oksien kärjet), toinen sivu hieman läpikuultavampi.
+- Säteet ovat voimakkaimmat korpimetsässä, koivikossa ja Aarnimetsässä; harvalla kankaalla heikommat (30 %) ja rantaniityllä tuskin näkyvät (15 %).
+- Kun Kalmanvartija on voitettu ja nummi vihreä (ei harmaata kierrosta), Kalmankehän kivipaasien yläreunoista lähtee valopylväitä kirkkaalla säällä.
+- Linssiheijastus (asetus): noin 40 % päivistä heijastuslinjalla näkyy muutama lyhyt kapea soikio, jonka valo hajoaa prisman tapaan vierekkäisiksi sävyiksi punaisesta violettiin – hyvin haaleana.
+- Illan hämärtyminen on tasainen: taivaan valon sävy liukuu päivästä yöhön (ennen vaihtui kerralla), ja kuun vaihe muuttuu vähitellen.
+
 ## v4.27 – valopylväät puun ääriviivasta
 - Jokainen valopylväs lähtee kiinni puun latvuksen ääriviivasta: suora säde, jonka poikkileikkaus (päästä katsottuna) on latvuksen kaareva reuna venytettynä auringon suuntaan – koivun ja männyn pyöreä latvus, kuusen kartiomaiset kerrokset, aarnipuun oksakerrokset. Säde levenee alaspäin ja on pehmeäreunainen; paksuus vaihtelee. Puun keskeltä voi tulla myös haaleita säteitä.
 - Lähellä puuta säde on läpikuultavampi, ja kun kävelet säteen kohdalle tai sen lähelle, se häipyy lähes näkymättömäksi.

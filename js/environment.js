@@ -9,6 +9,9 @@ function sheltered(x,y,z){if(P.inDun)return true;raycaster.set(_tmpV.set(x,y+1.7
 function nearFire(x,z,r=5.5){for(const p of pieces)if(isFirePiece(p.t)&&(fireLit(p)?dist2(p.x,p.z,x,z)<r*r:emberOn(p)&&dist2(p.x,p.z,x,z)<(r*EMBER_WARM_R)**2))return true;return false;}   // v3.02 hiilos lämmittää puolella säteellä
 let shelterCache=false,fireCache=false,envTick=0,indoorT=0,indoorK=0;
 const cIndoor=new THREE.Color(0x6a5a48);
+/* v4.28 KORJAUKSET 174: taivaan valon sävy vaihtui ennen hyppäyksenä (light > .3 → päivä) ja koko maisema tummui illalla yhdellä kertaa.
+   Nyt yöstä päivään liukuen valon välillä HEMI_X. */
+const HEMI_DAY=0xcfe4ff,HEMI_NIGHT=0x6a7fa8,HEMI_X=[.1,.6],_cHemiDay=new THREE.Color();
 // Yksinkertainen valofysiikka: suojassa ja seinien ympäröimänä taivaanvalo himmenee ja sininen sävy poistuu.
 const _dirs=[];for(let i=0;i<8;i++){const a=i/8*TAU;_dirs.push(new THREE.Vector3(Math.cos(a),0,Math.sin(a)));}
 const _inO=new THREE.Vector3();   // v2.41
@@ -69,7 +72,7 @@ const MOOR_FAR=52,MOOR_SAT=.42,MOOR_GREY=.7,MOOR_IN=.2,cMoor=new THREE.Color(0x8
 function moorDay(){const n=typeof dayN==='number'?dayN:0;if(n!==moorDayN){moorDayN=n;const r=mulberry32(Math.imul(n+577,2654435761)^0x5bd1e995);r();moorDayV=r()<MOOR_P?1:MOOR_LO+.25*r();}return moorDayV;}   // v2.63: täysi usva 60 % päivistä, muina 55–80 % (ennen 50 % / 30–55 % – käyttäjän palaute: liian vähän usvaa)
 function moorSatSet(){const v=Math.round((1-MOOR_SAT*moorK)*(1-CURSE_SAT*(P.inDun?0:curseK))*50)/50;   /* v4.15 2 %:n portaat: kanvaasin suodin päivittyy puolet harvemmin (puhelimella raskas) */   /* v3.89 kirous himmentää koko saaren (cycle.js) */if(v!==moorSat){moorSat=v;renderer.domElement.style.filter=v<.995?`saturate(${v})`:'';}}
 // Kuun kirkkaus vaihtelee 8 päivän kierrossa (uusikuu .2 … täysikuu 1).
-function moonPhase(){return .2+.8*(.5-.5*Math.cos((dayN%8)/8*TAU));}
+function moonPhase(){return .2+.8*(.5-.5*Math.cos(((dayN+(typeof dayT==='number'?dayT:0))%8)/8*TAU));}   // v4.28 vaihe muuttuu tasaisesti (ennen hyppäsi keskiyöllä)
 const cCloudDay=new THREE.Color(0xe4e9ef),cCloudNight=new THREE.Color(0x232a3a),cCloudGrey=new THREE.Color(0x4b5058),_cc=new THREE.Color();
 /* v2.44 SATUNNAINEN PILVIMATTO (pilvikansi myös muulla säällä): päivän numerosta arvottu, sama koko päivän. DECK_P = 28 % päivistä;
    peitto 0,30–0,65 (myrskyllä 0,92), näkyy jonakin päivän aikana (keskikohta aamusta iltaan, kesto 25–60 % vuorokaudesta), tulee ja menee pehmeästi.
@@ -193,7 +196,7 @@ function updateEnvironment(dt){
   if(SET.shUltra==='wide'){const o=160*.45,fx=-Math.sin(camYaw)*o,fz=-Math.cos(camYaw)*o;sun.target.position.x+=fx;sun.target.position.z+=fz;sun.position.x+=fx;sun.position.z+=fz;}   // v1.76: laaja alue sovitetaan näkymän suuntaan
   shadowSnap();if(state==='intro'&&!sun.shadow.autoUpdate)sun.shadow.needsUpdate=true;   // v3.08 KORJAUKSET 84: varjokamera texel-ruudukkoon; intro joka kuva
   hemi.intensity=((.07+.2*light*(1-wDark*.4))*(1-.45*aarniK)*(1-.2*moorK)+flash*.55)*(1-.6*indoorK)+BOSS_GLOW*.8;amb.intensity=(.03+.025*light+flash*.22)*(1-.5*indoorK)+BOSS_GLOW*.3;
-  hemi.color.setHex(light>.3?0xcfe4ff:0x6a7fa8);hemi.color.lerp(cIndoor,indoorK);batmApply();   // v4.18 pomotaistelun pimeneminen (ennen updateSky:tä)
+  hemi.color.setHex(HEMI_NIGHT).lerp(_cHemiDay.setHex(HEMI_DAY),sstep(HEMI_X[0],HEMI_X[1],light));hemi.color.lerp(cIndoor,indoorK);batmApply();   // v4.18 pomotaistelun pimeneminen (ennen updateSky:tä)
   stars.material.opacity=(1-light)*(1-wDark);stars.position.copy(camera.position);
   sunDisc.position.set(camera.position.x+sd.x*380,camera.position.y+sd.y*380,camera.position.z+sd.z*380);sunDisc.visible=el>-.1&&wDark<.3;
   moon.position.set(camera.position.x-sd.x*370,camera.position.y-sd.y*370,camera.position.z-sd.z*370);moon.visible=-sd.y>-.08&&wDark<.5;moon.material.color.setScalar(.35+.65*ph);

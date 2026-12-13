@@ -453,10 +453,28 @@ function drawRays(dt){const R=RAYS,want=(SET.shafts!==false&&R.k>.01||SET.flare=
     for(const m of [1,.55,.25]){const w1=wt*m*q.w1,w2=wt*m*q.w2;g.globalAlpha=al*.4;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+Math.cos(a-w1)*L,sy+Math.sin(a-w1)*L);g.lineTo(sx+Math.cos(a+w2)*L*(.85+.15*m),sy+Math.sin(a+w2)*L*(.85+.15*m));g.closePath();g.fill();}}
   if(SET.flare===true){const cx=W/2,cy=H/2,dx=cx-sx,dy=cy-sy,fk=KF*R.occP*sstep(1.15,.05,Math.hypot(_rv.x,_rv.y));
     if(fk>.01)for(const [tt,rr,col,al] of RAYS_FL){const x=sx+dx*tt,y=sy+dy*tt,rad=M*rr,gr=g.createRadialGradient(x,y,0,x,y,rad);
-      gr.addColorStop(0,`rgba(${col},${al})`);gr.addColorStop(.7,`rgba(${col},${al*.55})`);gr.addColorStop(1,`rgba(${col},0)`);g.globalAlpha=fk;g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,TAU);g.fill();}}
+      gr.addColorStop(0,`rgba(${col},${al})`);gr.addColorStop(.7,`rgba(${col},${al*.55})`);gr.addColorStop(1,`rgba(${col},0)`);g.globalAlpha=fk;g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,TAU);g.fill();}
+    const sk=fk*flareSpec();if(sk>.01)flareSpecDraw(g,sx,sy,dx,dy,M,sk);}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';}
 /* linssiheijastuksen osat: [paikka linjalla (0 = aurinko, 1 = keskipiste, 2 = vastapuoli), säde × ruudun lyhyempi sivu, väri, voimakkuus] */
 const RAYS_FL=[[.32,.035,'255,226,170',.34],[.62,.018,'200,255,220',.32],[1.18,.06,'170,200,255',.2],[1.45,.028,'255,190,230',.26],[1.85,.1,'190,220,255',.13],[2.25,.045,'255,235,190',.2]];
+/* v4.28 käyttäjä ("lens flareen joinakin päivinä värit valonsäteessä hieman jakautuneet: vierekkäin haaleasti erottuneet sävyt, lyhyinä hieman
+   ovaaleina mutta kapeina säteinä, luonnollisesti ja tosi haalea näkyvyys"): VÄRIEN HAJONTA. FLARE_SP_P osana päivistä (päivän numerosta, oma
+   arvonta – flareDay ennallaan) heijastuslinjalle piirtyy muutama lyhyt kapea soikio, joka on jakautunut vierekkäisiksi sävyiksi (punertava,
+   vihertävä, sinertävä, kohtisuoraan soikion suuntaa vasten siirrettyinä). Voimakkuus FLARE_SP_A × päivän vahvuus × heijastuksen näkyvyys.
+   RAYS_SP: [paikka linjalla, pituus × ruudun lyhyempi sivu, leveys, kulma linjaan nähden (rad)]. Auringon omat säteet (RAYS) ennallaan. */
+/* v4.28 tarkennus ("prismatapaisesti värit hajaantuvat eri sävyihin"): kaista hajoaa spektriksi punaisesta violettiin (FLARE_SP_COL: väri,
+   siirtymä leveyksinä), sävyt vierekkäin; ulompana linjalla hajonta hieman leveämpi (FLARE_SP_FAN). */
+const FLARE_SP_P=.4,FLARE_SP_A=.1,FLARE_SP_FAN=.35,FLARE_SP_COL=[['255,60,60',-2.5],['255,150,50',-1.5],['245,235,80',-.5],['80,250,110',.5],['70,160,255',1.5],['165,90,255',2.5]];
+const RAYS_SP=[[.46,.05,.0038,.05],[.86,.034,.0032,-.22],[1.3,.062,.0045,.14],[1.68,.04,.0035,-.08]];
+let flareSpN=-1,flareSpK=0;
+function flareSpec(){const n=typeof dayN==='number'?dayN:0;if(n!==flareSpN){flareSpN=n;const r=mulberry32(Math.imul(n+8191,2246822519)^0x6a09e667);r();flareSpK=r()<FLARE_SP_P?.6+.4*r():0;}return flareSpK;}
+function flareSpecDraw(g,sx,sy,dx,dy,M,k){const an=Math.atan2(dy,dx),t=typeof playTime==='number'?playTime:0;
+  for(let i=0;i<RAYS_SP.length;i++){const [tt,ll,ww,ao]=RAYS_SP[i],x=sx+dx*tt,y=sy+dy*tt,L=M*ll,w=Math.max(1,M*ww),a=an+ao,
+      fl=.8+.2*Math.sin(t*.3+i*1.7),nx=-Math.sin(a),ny=Math.cos(a);
+    for(const [col,o] of FLARE_SP_COL){g.save();const so=w*o*1.15*(1+FLARE_SP_FAN*tt);g.translate(x+nx*so,y+ny*so);g.rotate(a);g.scale(L,w);
+      const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${col},1)`);gr.addColorStop(.55,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);
+      g.globalAlpha=FLARE_SP_A*k*fl;g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore();}}}
 // Auringon pehmeä pyöreä hehku: säteittäinen liukuväri (additiivinen sprite) auringon ympärillä. Säteet häivytetään, kun katse
 // osoittaa kohti aurinkoa, koska pitkien tasojen päät näkyisivät silloin neliönä.
 /* v2.39: hehku pienempi ja läpinäkyvämpi (koko 150 → 90, voimakkuus × SUN_GLOW_K; taivaan hehku kapeampi ja himmeämpi) */

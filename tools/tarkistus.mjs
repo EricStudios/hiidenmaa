@@ -793,7 +793,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const so=JSON.stringify(SET);let bad='';for(let i=0;i<PRESETS.length&&!bad;i++){applyPreset(i);if(presetIdx()!==i)bad='tunnistus '+i;openSettings('gfx');
         for(const k of Object.keys(PRESETS[i])){const el=document.getElementById('s_'+k);if(!el){bad='rivi '+k;break;}if(el.tagName==='SELECT'&&String(el.value)!==String(SET[k])){bad='valikko '+PRESET_N[i]+' '+k;break;}}$('#settings').hidden=true;}
       Object.assign(SET,JSON.parse(so));saveSet();applyGfx();return bad||true;})()===true);
-    ck('v4.26–v4.27 valopylväät: ääriviivan kaari venytettynä (poikkileikkaus), vaihtelu, katselukulma, kohdalla läpikuultava, avoimella huomaamaton, varjostin kääntyy',(()=>{
+    ck('v4.26–v4.28 valopylväät: ääriviivan V-kulma venytettynä (poikkileikkaus), vaihtelu, katselukulma, kohdalla läpikuultava, avoimella huomaamaton, varjostin kääntyy',(()=>{
       if(!(FR_A<.5&&FR_SEG>=6&&FR_AC>=4&&typeof frBaseY==='function'&&typeof frShade==='function'&&FR_OPEN<.3&&FR_WALK_MIN<.2))return 'arvot';
       for(const t in FR_TREE)if(!FR_PROF[t]||!FR_PROF[t].length)return 'FR_PROF '+t;if(frF(7)!=='7.0'||frF(.5)!=='0.5')return 'frF';
       if(typeof FR_KIND_P!=='undefined'||typeof FR_OUT!=='undefined')return 'vanhat pituussuunnan kaaret';
@@ -802,6 +802,29 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       if(/[^.\d\w]\d+[,)]/.test((vs.match(/smoothstep\([^;]*/g)||[]).join(' ')))return 'kokonaisluku smoothstepissä';if(!/FR_OPEN,1\+FR_DK,FR\.dark/.test(String(fraysTick)))return 'avoin/pimeä';
       const vis=FR.mesh.visible;FR.mesh.visible=true;renderer.compile(scene,camera);const pr=renderer.properties.get(FR.mesh.material).currentProgram;FR.mesh.visible=vis;
       if(!pr)return 'ei käännetty';if(pr.diagnostics&&!pr.diagnostics.runnable)return 'varjostinvirhe';return true;})()===true);
+    ck('v4.28 valopylväät kaksisivuisina (puun ääriviivan nurkka, sivut eri läpinäkyvät), metsissä vahvat – kangas ja niitty heikot; illan valo ja kuu liukuvat',(()=>{
+      for(const t in FR_PROF)for(const F of FR_PROF[t])if(F.length!==6||F.some(v=>typeof v!=='number'))return 'FR_PROF '+t;
+      if(!(FR_BIO.forest===1&&FR_BIO.koivu===1&&FR_BIO.aarni===1&&FR_BIO.kangas<.5&&FR_BIO.meadow<.3&&FR_BIO_ANY<.4))return 'biomit';
+      if(!FR.mesh){SET.forestRays=true;fraysTick(0,new THREE.Vector3(.6,.6,.3));}const vs=FR.mesh.material.vertexShader,fs=FR.mesh.material.fragmentShader;
+      if(!/sin\(iP\.z\)/.test(vs)||!/sin\(iP\.w\)/.test(vs)||!/vB=iC\.z/.test(vs)||!/abs\(vB\)/.test(fs))return 'V-kulma/sivut';if(FR_AC%2)return 'nurkka ei kärkipisteessä';
+      if(/light>\.3\?0xcfe4ff/.test(String(updateEnvironment))||!/HEMI_X/.test(String(updateEnvironment)))return 'taivaan valo hyppää';
+      const d0=dayT,n0=dayN,c=[];for(const t of [.805,.8075,.81,.8125,.815,.8175]){dayT=t;updateEnvironment(1/60);c.push(hemi.color.clone());}
+      let mx=0;for(let i=1;i<c.length;i++)mx=Math.max(mx,Math.abs(c[i].r-c[i-1].r)+Math.abs(c[i].g-c[i-1].g)+Math.abs(c[i].b-c[i-1].b));
+      dayN=4;dayT=.999;const m0=moonPhase();dayN=5;dayT=0;const m1=moonPhase();dayT=d0;dayN=n0;updateEnvironment(1/60);
+      if(mx>.25)return 'hemi-hyppy '+mx.toFixed(3);if(Math.abs(m1-m0)>.01)return 'kuun vaihe hyppää';return true;})()===true);
+    ck('v4.28 linssiheijastuksen värien hajonta joinakin päivinä: kapeat soikiot vierekkäisinä sävyinä, tosi haalea; auringon säteet ennallaan',(()=>{
+      if(typeof flareSpec!=='function'||typeof flareSpecDraw!=='function'||!/flareSpecDraw/.test(String(drawRays)))return 'puuttuu';if(!(FLARE_SP_A<=.1&&FLARE_SP_COL.length>=5&&RAYS_SP.length>=3))return 'arvot';
+      const n0=dayN;let on=0;for(let d=1;d<=300;d++){dayN=d;const k=flareSpec(),f=flareDay();if(k>0)on++;if(k>1||f<.9||f>1.1)return 'päivän arvo';}dayN=n0;flareSpec();flareDay();
+      if(on<60||on>180)return 'päiviä '+on;if(RAYS_A!==.136||RAYS_MIN!==.3||RAYS.list.length!==18||RAYS_FL.length!==6)return 'auringon säteet muuttuneet';
+      const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d');g.globalCompositeOperation='lighter';flareSpecDraw(g,20,20,160,160,200,1);
+      const d=g.getImageData(0,0,200,200).data;let mx=0,col=0;for(let i=0;i<d.length;i+=4){mx=Math.max(mx,d[i+3]);if(d[i+3]>0&&Math.abs(d[i]-d[i+2])>8)col++;}
+      if(!(mx>0&&mx<40))return 'näkyvyys '+mx;if(!col)return 'ei sävyjä';return true;})()===true);
+    ck('v4.28 Kalmankehän paasien valopylväät vain vartijan voiton ja vihreän nummen jälkeen (ei harmaalla kierroksella)',(()=>{
+      const S=frStones();if(S.length!==8||S.some(n=>!FR_PROF[n.type]||!n.st))return 'paadet';if(frBaseY(S[0])!==S[0].y)return 'tyvi';
+      const b0=flags.boss,h0=typeof MOOR_HEAL==='number'?MOOR_HEAL:0,c0=curseK;let r='';
+      flags.boss=0;MOOR_HEAL=1;curseK=0;if(frStoneK()!==0)r='ennen voittoa';flags.boss=1;MOOR_HEAL=0;if(!r&&frStoneK()!==0)r='harmaa nummi';
+      MOOR_HEAL=1;if(!r&&!(frStoneK()>.99))r='ei näy';curseK=1;if(!r&&frStoneK()!==0)r='harmaa kierros';flags.boss=b0;MOOR_HEAL=h0;curseK=c0;
+      if(!/frStones\(\)/.test(String(frScan)))return 'haku';return r||true;})()===true);
     ck('v4.25 valopylväät pelaajan ympärillä 30 m, heti monta, erilaisia, sama kulma, DEV-lennossa myös, pimeässä kirkkaampi',(()=>{if(!(FR_RANGE===30&&FR_N>=40&&FR_IN>=1&&FR_SLOT>=2&&FR_A>=.3&&FR_DAY_P>=.8))return 'arvot';
       const vs=FR.mesh?FR.mesh.material.vertexShader:'';if(!/uR\.x,uR\.y/.test(vs)||!/AX=-uSun/.test(vs))return 'varjostin (matka/kulma)';
       if(!/P\.flying/.test(String(fraysTick))||!/FR\.fly/.test(String(frScan)))return 'DEV-lento';

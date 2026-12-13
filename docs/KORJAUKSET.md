@@ -1144,3 +1144,8 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** kaikki upotetut vakiot `frF(x)` (forestrays.js) → aina desimaalimuoto (`7.0`). Tarkistusrivi v4.26–v4.27 kääntää varjostimen (`renderer.compile`) ja tarkistaa `renderer.properties.get(mat).currentProgram.diagnostics` (r128: `currentProgram`, ei `program`).
 - **Muista:** uusi `${vakio}` varjostimessa → käytä liukulukumuunnosta; muuten vakion muuttaminen kokonaisluvuksi rikkoo varjostimen hiljaa.
 
+## 174. Maisema tummuu illalla yhdellä kertaa (v4.28)
+- **Oire:** illalla jossain kohtaa koko näkymä tummuu ja sinertyy hetkessä, ei liukuen.
+- **Syy:** environment.js `hemi.color.setHex(light>.3?0xcfe4ff:0x6a7fa8)` – taivaan valon sävy vaihtui kynnyksellä (mittaus: kirkkaus 35,9 → 30,2 yhdessä 0,0025 päivän askeleessa, muuten ~2). Lisäksi `moonPhase` hyppäsi keskiyöllä (`dayN % 8`).
+- **Ratkaisu:** `hemi.color.setHex(HEMI_NIGHT).lerp(_cHemiDay.setHex(HEMI_DAY),sstep(HEMI_X[0],HEMI_X[1],light))`, `HEMI_X` [.1, .6]; kuun vaihe `(dayN + dayT) % 8`. Tarkistusrivi v4.28 mittaa hemi-sävyn askeleet hämärässä ja kuun vaiheen päivän vaihtuessa.
+- **Muista:** valaistuksen arvoja ei vaihdeta kynnyksellä (`ehto ? A : B`) – aina `sstep`/`lerp` valon (`light`, `el`) mukaan.

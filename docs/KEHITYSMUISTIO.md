@@ -3,7 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.27, 13.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.28, 13.12.2026)
+
+- **Versio 4.28 – kaksisivuiset valopylväät, illan valo liukuu, Kalmankehän paadet, prismaheijastus** (käyttäjä 13.12.: "miksi valoisuus ei muutu smoothisti illalla"; "metsät voimakkaampia paitsi harva mäntykangas, niityllä ei paljon"; "ei tarvitse olla kaareva päätyprofiili … kaksisivuinen säde, jonka sivujen kulma on sama kuin puun outlinessa, sivut hieman eri läpinäkyvät"; "valopylväsefekti Kalmankehän pylväisiin kun vartija voitettu ja maa vihreä"; "lens flareen joinakin päivinä prismatapaisesti värit hajaantuvat eri sävyihin, lyhyinä kapeina soikioina, tosi haalea")
+  1. **Illan valohyppy (KORJAUKSET 174):** taivaan valon (`hemi`) sävy vaihtui yhdellä kertaa (`light > .3`) → koko maisema tummui hetkessä. Nyt liukuen `HEMI_X` [.1, .6] (`HEMI_DAY`/`HEMI_NIGHT`, environment.js). Myös kuun vaihe (`moonPhase`) liukuu, ei hyppää keskiyöllä. Mittaus (dayT .71…1, 0,0025 välein): suurin kirkkausaskel 5,7 → 2,5 (tasainen auringon laskun tahti).
+  2. **V-säde:** poikkileikkaus on puun low poly -ääriviivan nurkka (`FR_PROF` [r, h, kulmaA°, kulmaB°, sivuA, sivuB]: kuusen kartiokerrosten alareunat, koivun ikosaedrin kärjet, männyn tupsut, aarnipuun oksien kärjet); sivut ääriviivan särmiä pitkin, pituus arvotaan (`FR_LEN_J`), toinen sivu himmeämpi (`FR_SIDE_A` .55….85, kumpi arvotaan). `FR_AC` 4 (nurkka kärkipisteessä).
+  3. **Biomit:** metsä/koivikko/Aarnimetsä 1, kangas .3, rantaniitty .15, muut .25 (`FR_BIO`, `FR_BIO_ANY`).
+  4. **Kalmankehän paadet:** 8 paatta näennäisinä puina (`frStones`, tyypit kivi0…2), V-säde yläreunan nurkasta (suorakulma). Vain kun vartija voitettu (`flags.boss`), nummi parantunut (`MOOR_HEAL` ≥ .9) eikä harmaa kierros (`curseK`) – `frStoneK`; voimakkuus × `FR_ST_K` 2,6 (avoin paikka).
+  5. **Linssiheijastuksen prismahajonta:** 40 % päivistä (`FLARE_SP_P`, oma arvonta), heijastuslinjalla 4 lyhyttä kapeaa soikiota (`RAYS_SP`), kukin hajonnut spektriksi punaisesta violettiin (`FLARE_SP_COL` 6 sävyä vierekkäin, ulompana leveämpi `FLARE_SP_FAN`), tosi haalea (`FLARE_SP_A` .1). Vain kun linssiheijastus päällä. **Auringon omat säteet (RAYS, shafts) ennallaan** – tarkistettu: v4.25–v4.27 eivät muuttaneet niitä, eikä tämäkään (tarkistusrivi vertaa arvot).
 
 - **Versio 4.27 – valopylväät = puun ääriviiva venytettynä** (käyttäjä 13.12.: "puun outlinea, ihan sitä ulkoreunaa pitkin ja siitä tulee, ihan siinä kiinni … ei pituussuunnassa kaareva vaan se profiili päästä katsottuna"; "kun niiden kohdalle kävelee tai lähelle, fadeaa läpinäkyvämmäksi paljon"; "todella huomaamattomia avoimella valoisalla paikalla, mutta puiden lähellä, tummassa metsässä tai kun auringon ja sinun välissä on jotain, näkyvät enemmän"; "matalalta pois nopeammin, alhaalta 10° pois").
   1. **Rakenne:** säde on suora pituussuunnassa, mutta sen poikkileikkaus on latvuksen ääriviivan kaari (`FR_PROF`: koivun/männyn ellipsit, kuusen kartiokerrosten kyljet, aarnipuun oksakerrokset), venytetty auringon suuntaan ja kiinni ääriviivassa; levenee alas (`FR_SPREAD`), pehmeät reunat, syrjittäin ohut kaista (`FR_THIN`). Pala ja sen pituus (paksuus) arvotaan, osa puun keskeltä himmeänä (`FR_MID_*`). v4.26:n pituussuunnassa kaarevat ja ääriviivaa pitkin kulkevat säteet poistettu.
@@ -902,6 +909,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.28 (käyttäjä 13.12.: V-säteet, illan valo liukuu, kangas/niitty heikommin, Kalmankehän paadet, prismaheijastus)
+- environment.js `HEMI_*`/`_cHemiDay`, `moonPhase` (dayN + dayT); forestrays.js `FR_PROF` (nurkat), varjostin `prof` V-kulma + `vB`, `FR_LEN_J`, `FR_SIDE_A`, `FR_AC` 4, `FR_BIO` (kangas .3, meadow .15), `FR_BIO_ANY` .25, `frStones`/`frStoneK`/`FR_ST_*`; render.js `flareSpec`/`flareSpecDraw`/`FLARE_SP_*`/`RAYS_SP`.
+- Tarkistusrivit: v4.28 V-säde + biomit + hemi/kuu, v4.28 prismaheijastus (+ auringon säteiden arvot ennallaan), v4.28 Kalmankehä; v4.26-rivi → v4.26–v4.28.
 
 ### v4.27 (käyttäjä 13.12.: valopylväät ääriviivasta, kohdalla läpikuultava, avoimella huomaamaton, aurinko 24°–68°)
 - forestrays.js varjostin uusittu (`prof`, `segD`, `iD`, `uPl`), `FR_PROF`, `frShade`, `frF`; poistettu `FR_KIND_P`/`FR_OUT`/`FR_HUG`/`FR_CURVE_L`/`FR_BOW`; tarkistusrivit v4.20 (20° = 0), v4.25 ja v4.26–v4.27 (varjostin kääntyy); KORJAUKSET 173.
