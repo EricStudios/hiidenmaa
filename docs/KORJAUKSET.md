@@ -1155,3 +1155,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** uusi maailma ja eri kartan/seedin maailma käynnistyvät sivun uudelleenlatauksella (main.js `switchMap` → sessionStorage `hiidenmaa_pending`). boot.js näytti puhelimella aloitusnapin aina, kun äänet olivat lukossa (`gate=MB.on&&(sndLocked||…)`), eli myös uudelleenlatauksen jälkeen; maailma latautui jo napin takana. "Joskus" = vain kun kartta/seed vaihtuu.
 - **Ratkaisu:** `var gate=MB.on&&!pend&&(sndLocked||/[?&]mobgate=1/.test(Q));` – maailman käynnistyksessä ei aloitusnappia; äänet avautuvat ensimmäisestä kosketuksesta (`unlock`). Tarkistusrivi v4.30.
 - **Muista:** uusi koko ruudun peittävä käynnistysnäkymä → ei sivun uudelleenlatauksessa (`pend`), muuten maailman vaihto näyttää jumiutuneelta.
+
+## 176. Linssiheijastuksen sateenkaarikaaressa saumakohtia (v4.32)
+- **Oire:** sateenkaarirenkaan kaaressa näkyy kirkkaampia kohtia tasaisin välein (päällekkäisyyksiä), kaari ei ole sileä; prismajuovissa erilliset raidat (puhelimella porrasmaisesti).
+- **Syy:** render.js `flareHaloDraw` piirsi kaaren paloina (18 kaarenpätkää, kullakin oma läpinäkyvyys häivytystä varten) – pätkien päät menivät reunanpehmennyksessä päällekkäin. Prismajuovan sävysoikiot olivat kapeampia kuin niiden väli.
+- **Ratkaisu:** kaari omalle kankaalle `HALO_C` yhtenäisinä ympyröinä (jokainen sävy pehmeänä kolmena kerroksena `FLARE_HALO_FEATHER`), häivytys kaarta pitkin yhdellä liukuvärimaskilla (`destination-in`), sitten kankaalle `drawImage`. Juovat: `FLARE_SP_SOFT` 1,75 (leveämmät sävyt), `FLARE_SP_SOFT_A`. Tarkistusrivi v4.32 mittaa kaaren kirkkauden: ei nousua reunaa kohti (ei saumaa).
+- **Muista:** liukuvaa läpinäkyvyyttä ei tehdä paloina piirtämällä – maski (liukuväri + `destination-in`) tai yksi polku.

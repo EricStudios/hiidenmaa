@@ -9,6 +9,7 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
   - **Häikäisy** (render.js `GLARE`/`glareTick`, kerros `#glareFx`, main.js `frame` kutsuu joka ruudussa): (1) aurinko – näkyvyys `sv` = `RAYS.kb` (environment.js: selkeä päivä ilman päiväkerrointa) × maaston/kiekon peitto × ruudulla `GLARE_ON`; hidas seuraaja `svS` (`GLARE_SV_R`), hyppy > `GLARE_SUN_TH` → välähdys, voimakkuus × `lerp(GLARE_LIT 0,18, 1, Ds)` (valoisaan tottuneena pieni). (2) silmän sopeutuminen – pimeys `glareDark` (puuston tiheys 11 m `GLARE_DK_N`, Aarnimetsä, sisätila `indoorK`, teltta `GLARE_TENT`, luolasto), sopeutunut `Ds` seuraa hitaasti, laukaisu kun ero suurimmillaan (`G.gp`; ei heti kynnyksellä – heikko välähdys). Kesto `GLARE_RISE` 0,16 + `GLARE_FALL` 1,15 s, satunnainen `GLARE_RND` 0,35–1, alue `GLARE_AREA` voimakkuuden mukaan, hehku auringon ympärillä + koko ruudun huntu. Yhteinen jäähdytys `GLARE_CD` 4,5 s. Näkyy kun säteet tai heijastus päällä (ei omaa asetusta). Kaikilla alustoilla sama.
   - **Prismajuovat** (`flareSpec`): päivän pääjuova `flareSpHero` × `FLARE_SP_HERO` 2,3 (leveämpi, pidempi), kirkas päivä 35 % prismapäivistä × `FLARE_SP_STRONG` 2,4, katto `FLARE_SP_MAX`; piirto `specStreak`.
   - **Sateenkaarirengas** (`flareHalo`/`flareHaloDraw`/`flareHaloAng`): 20 % päivistä (oma arvonta), aurinko ≥ 38–50° (`FLARE_HALO_EL`, `sunElDeg`), auringon etäisyys keskeltä kaistalla `FLARE_HALO_D` ja suunta päivän lohkossa ±`FLARE_HALO_W` → kapea katselukulma, osittainen spektrikaari `FLARE_HALO_ARC` + 3 värihajontaläiskää `FLARE_HALO_BL`, voimakkuus `FLARE_HALO_A` 0,13.
+  - **Tarkennus** (käyttäjä: "valokaareen ei saa tulla päällekkäisyyksiä, pitää olla smooth"): kaari yhtenäisinä ympyröinä omalle kankaalle `HALO_C` + liukuvärimaski, juovien sävyt leveämpinä `FLARE_SP_SOFT` (KORJAUKSET 176).
   - **Valopylväät** (forestrays.js): `FR_DAY_P` 0,8 → 0,7, haalea päivä `FR_FAINT_P` 0,2 × `FR_FAINT` 0,28 (`FR.dayK`, frCond).
   - Puhelin: heijastus ja prismajuovat piirtyvät (Pixel 7 -emulointi, säteiden kangas 1/4-tarkkuus Low–Medium – juovat pehmeämpiä). Tarkistusrivit v4.32 (3 kpl), v4.28/v4.25 päivitetty.
 
@@ -928,6 +929,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ## Versioloki
 
 ### v4.32 (käyttäjä 13.12.: häikäisy, prismajuovat, sateenkaarirengas, valopylväspäivät)
+- Kaari ilman saumoja `HALO_C`/`FLARE_HALO_FEATHER`, juovat `FLARE_SP_SOFT` (KORJAUKSET 176).
 - render.js `GLARE`/`glareTick`/`glareDark`/`glareEnv`/`glareFire`, `#glareFx` (style.css), environment.js `RAYS.kb`; `flareSpHero`/`flareSpStr`/`specStreak`, `flareHalo`/`flareHaloDraw`/`flareHaloAng`/`sunElDeg`; forestrays.js `FR_DAY_P` 0,7, `FR_FAINT_P`/`FR_FAINT`/`FR.dayK`. Tarkistusrivit v4.32.
 
 ### v4.31 (käyttäjä 13.12.: linkin esikatselukuva)

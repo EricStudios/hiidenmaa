@@ -478,8 +478,11 @@ let flareSpHero=0,flareSpStr=1;
 function flareSpec(){const n=typeof dayN==='number'?dayN:0;if(n!==flareSpN){flareSpN=n;const r=mulberry32(Math.imul(n+8191,2246822519)^0x6a09e667);r();
     flareSpK=r()<FLARE_SP_P?.6+.4*r():0;flareSpHero=Math.floor(r()*RAYS_SP.length)%RAYS_SP.length;flareSpStr=r()<FLARE_SP_STRONG_P?FLARE_SP_STRONG:1;}return flareSpK;}
 /* spektrijuova: kapea soikio, jakautunut vierekkäisiksi sävyiksi (FLARE_SP_COL) kohtisuoraan juovaa vasten; spread = sävyjen erotus */
-function specStreak(g,x,y,a,L,w,al,spread){const nx=-Math.sin(a),ny=Math.cos(a);
-  for(const [col,o] of FLARE_SP_COL){g.save();const so=w*o*spread;g.translate(x+nx*so,y+ny*so);g.rotate(a);g.scale(L,w);
+/* v4.32 tarkennus ("pitää olla smooth"): sävyt leveämpinä (FLARE_SP_SOFT × juovan leveys) ja himmeämpinä (FLARE_SP_SOFT_A) → vierekkäiset sävyt
+   sulautuvat liukuen eivätkä jää erillisiksi raidoiksi (puhelimen pienemmällä kankaalla porrasraidat) */
+const FLARE_SP_SOFT=1.75,FLARE_SP_SOFT_A=.72;
+function specStreak(g,x,y,a,L,w,al,spread){const nx=-Math.sin(a),ny=Math.cos(a);al*=FLARE_SP_SOFT_A;
+  for(const [col,o] of FLARE_SP_COL){g.save();const so=w*o*spread;g.translate(x+nx*so,y+ny*so);g.rotate(a);g.scale(L,w*FLARE_SP_SOFT);
     const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${col},1)`);gr.addColorStop(.55,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);
     g.globalAlpha=Math.min(1,al);g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore();}}
 function flareSpecDraw(g,sx,sy,dx,dy,M,k){const an=Math.atan2(dy,dx),t=typeof playTime==='number'?playTime:0;
@@ -500,11 +503,21 @@ function flareHalo(){const n=typeof dayN==='number'?dayN:0;if(n!==flareHaN){flar
 /* katselukulma: etäisyys keskeltä (ndc) kaistalla ja suunta päivän lohkossa → 0…1 */
 function flareHaloAng(nx,ny){const d=Math.hypot(nx,ny),bd=sstep(FLARE_HALO_D[0],FLARE_HALO_D[1],d)*(1-sstep(FLARE_HALO_D[2],FLARE_HALO_D[3],d));
   let da=Math.atan2(ny,nx)-flareHaDir;da=Math.atan2(Math.sin(da),Math.cos(da));return bd*sstep(FLARE_HALO_W,0,Math.abs(da));}
+/* v4.32 tarkennus (käyttäjä: "valokaareen ei saa tulla kohtia, joissa päällekkäisyyksiä – pitää olla smooth"): kaari piirretään omalle
+   kankaalle HALO_C yhtenäisinä ympyröinä (ei paloja → ei saumoja), jokainen sävy pehmeänä kolmena kerroksena (FLARE_HALO_FEATHER: leveys,
+   voimakkuus), ja häivytys kaarta pitkin tehdään yhdellä liukuvärimaskilla (destination-in, auringon puoli kirkkain, reunoille liukuen). */
+const FLARE_HALO_FEATHER=[[3.2,.22],[1.9,.4],[1,.55]];
+let HALO_C=null;
 function flareHaloDraw(g,sx,sy,dx,dy,M,k){const an=Math.atan2(dy,dx),cx=sx+dx*1.05,cy=sy+dy*1.05,R0=M*FLARE_HALO_R,w=Math.max(1,M*.006),toS=Math.atan2(sy-cy,sx-cx);
-  g.lineCap='butt';const N=18;
-  for(let c=0;c<FLARE_SP_COL.length;c++){const [col]=FLARE_SP_COL[c],R=R0+(c-2.5)*w*1.3;g.strokeStyle=`rgb(${col})`;
-    for(let j=0;j<N;j++){const u=(j+.5)/N*2-1,fa=Math.pow(1-u*u,1.5);g.globalAlpha=Math.min(1,FLARE_HALO_A*k*fa);g.lineWidth=w*2;
-      g.beginPath();g.arc(cx,cy,R,toS+(u-1/N)*FLARE_HALO_ARC,toS+(u+1/N)*FLARE_HALO_ARC);g.stroke();}}
+  const W=g.canvas.width,H=g.canvas.height;if(!HALO_C){HALO_C=document.createElement('canvas');}if(HALO_C.width!==W||HALO_C.height!==H){HALO_C.width=W;HALO_C.height=H;}
+  const h=HALO_C.getContext('2d');h.globalCompositeOperation='source-over';h.globalAlpha=1;h.clearRect(0,0,W,H);h.globalCompositeOperation='lighter';
+  for(let c=0;c<FLARE_SP_COL.length;c++){const [col]=FLARE_SP_COL[c],R=R0+(c-2.5)*w*1.3;h.strokeStyle=`rgb(${col})`;
+    for(const [lw,al] of FLARE_HALO_FEATHER){h.globalAlpha=al;h.lineWidth=w*lw;h.beginPath();h.arc(cx,cy,R,0,TAU);h.stroke();}}
+  /* maski: projektio auringon suuntaan (R·cos θ) → kirkkain auringon puolella, nolla kulmassa FLARE_HALO_ARC */
+  const ux=Math.cos(toS),uy=Math.sin(toS),Rm=R0+w*6,c0=Math.cos(FLARE_HALO_ARC),gm=h.createLinearGradient(cx+ux*Rm,cy+uy*Rm,cx+ux*Rm*c0,cy+uy*Rm*c0);
+  for(let q=0;q<=8;q++){const u=q/8;gm.addColorStop(u,`rgba(0,0,0,${Math.pow(Math.cos(u*Math.PI/2),1.6).toFixed(3)})`);}
+  h.globalCompositeOperation='destination-in';h.globalAlpha=1;h.fillStyle=gm;h.fillRect(0,0,W,H);h.globalCompositeOperation='source-over';
+  g.save();g.globalAlpha=Math.min(1,FLARE_HALO_A*k*1.6);g.drawImage(HALO_C,0,0);g.restore();
   for(const [tt,ll,ww,ao] of FLARE_HALO_BL)specStreak(g,sx+dx*tt,sy+dy*tt,an+ao,M*ll,Math.max(1.5,M*ww),FLARE_HALO_A*1.6*k,.9);}
 /* v4.32 käyttäjä ("kun aurinko tulee näkyviin kirkkaana päivänä kameraan, se käy kirkkaana ja palaa takaisin, vähän päälle sekunnin efekti,
    ei aina niin voimakas; sama, jos tulet pimeästä metsästä ulos"): HÄIKÄISY. Oma kerros #glareFx (#game, screen-sekoitus, ei kosketusta),
