@@ -908,7 +908,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Häikäisy pimeästä valoon:** auringon ympärille pehmeä ympyrä, joka laajenee lähes heti (0,12 s) ja häipyy noin sekunnissa.
 - **Tulien varjot:** kun lähin valonlähde vaihtuu, varjo ei enää hyppää: vanha varjo häipyy ja uusi nousee (0,45 s + 0,45 s), valon määrä pysyy samana. Lähde vaihtuu vasta, kun uusi on selvästi lähempänä. Ei vaikuta suorituskykyyn.
 - **Kontrasti:** aurinko 7 % heikompi, varjot hieman vaaleammat (metsä 26 %, avoin 46 %).
-- **Ulottuvuudet** paljon pimeämpiä: valot 55 % teholla ja 72 % kantamalla, taustavalo 45 % ja usva puolet tummempi. Hautakumpu ja saari ennallaan.
+- **Ulottuvuudet** paljon pimeämpiä (2. pyynnöstä vielä lisää): valot 36 % teholla ja 60 % kantamalla, taustavalo 22 % ja usva 32 %. Pelaajan soihtu, Hautakumpu ja saari ennallaan.
 - **Olentojen terveyspalkki** on aina pään yläpuolella (ennen maasta nouseville kalmoille se saattoi jäädä rinnan korkeudelle).
 - **Näppäinohje** (Kaikki toiminnot): uusi Kalastaessa-osio, kalakirjan sivujen kääntö, siirtosliderin nuolet, rakennusvalikon tietoikkunan lukitus I, rullavalinnan klikkaus, istuminen.
 

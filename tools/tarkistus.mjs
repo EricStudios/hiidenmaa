@@ -2269,7 +2269,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     for(const t of ['kalmo','hiisi','susi','ylimys']){const m=spawnMob(t,P.pos.x+9,P.pos.z+9);const h0=m.barH;for(let i=0;i<200&&m.born!==undefined;i++)bornTick(m,.05,5);
       m.f.g.updateMatrixWorld(true);B.setFromObject(m.f.g);const h1=B.max.y-m.f.g.position.y;if(!(Math.abs(h0-h1)<.25))bad.push(`${t} ${h0&&h0.toFixed(2)}/${h1.toFixed(2)}`);mobRemove(m);}
     return !bad.length||`virhe ${bad.join(' ')}`;});
-  t('v4.33 kontrasti pienempi ja ulottuvuudet pimeämmät (valot × .55, kantama × .72, taustavalo × .45)',()=>{const a=SUN_LUX<1&&SUN_LUX>.85&&REALM_LK<=.6&&REALM_LD<1&&REALM_AMB<.6&&REALM_MIST<1&&/REALM_MIST/.test(smkDraw.toString());
+  t('v4.33 kontrasti pienempi ja ulottuvuudet pimeämmät (valot × .36, kantama × .6, taustavalo × .22, usva × .32)',()=>{const a=SUN_LUX<1&&SUN_LUX>.85&&REALM_LK<=.4&&REALM_LD<=.65&&REALM_AMB<=.25&&REALM_MIST<=.35&&/REALM_MIST/.test(smkDraw.toString());
     const sv=[P.inDun,P.realm];P.inDun=true;P.realm='portal1';const b=realmLK()===REALM_LK;realmLightTick();const c=Math.abs(LIGHTS[0].distance-(+SET.lightRange||17)*REALM_LD)<1e-6;
     P.inDun=sv[0];P.realm=sv[1];realmLightTick();const d=Math.abs(LIGHTS[0].distance-(+SET.lightRange||17))<1e-6&&realmLK()===1;return a&&b&&c&&d||`virhe ${a} ${b} ${c} ${d}`;});
   t('v4.32 metsän valopylväät noin 70 % päivistä, niistä noin 20 % tosi haaleita',()=>{if(!(FR_DAY_P===.7&&FR_FAINT_P===.2&&FR_FAINT<.4))return 'arvot';

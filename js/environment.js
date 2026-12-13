@@ -42,8 +42,9 @@ const OPEN_BIOMES=new Set(['meadow','beach','sea','moor','tunturi','rakka','moun
    (varjon syvyys × 0,85…1,15 auringon korkeuden mukaan). Syvyys 1 = alkuperäinen varjo; k = 1 − syvyys siirtyy auringosta tasaiseksi valoksi. */
 /* v4.33 käyttäjä ("pelin kokonaiskontrasteja, esim. varjo ja valo, hieman pienemmälle; ulottuvuuksissa valojen tehoa pienemmälle ja ulottuvuudet
    paljon pimeämmiksi"): aurinko × SUN_LUX ja varjot vaaleampia (FOREST_SH .2 → .26, OPEN_SH .4 → .46). Ulottuvuuksissa (P.realm) pistevalot
-   × REALM_LK ja kantama × REALM_LD (realmLightTick + ai.js updateStations), taustavalo × REALM_AMB. Hautakumpu ja maailma ennallaan. */
-const SUN_LUX=.93,REALM_LK=.55,REALM_LD=.72,REALM_AMB=.45,REALM_MIST=.5;   /* REALM_MIST: usvan ja höyryn sävy × (dungeons.js smkDraw) */
+   × REALM_LK ja kantama × REALM_LD (realmLightTick + ai.js updateStations), taustavalo × REALM_AMB. Hautakumpu ja maailma ennallaan.
+   v4.33 käyttäjä 2. pyyntö ("ulottuvuuksia vieläkin pimeämmiksi"): valot .55 → .36, kantama .72 → .6, taustavalo .45 → .22, usva .5 → .32. */
+const SUN_LUX=.93,REALM_LK=.36,REALM_LD=.6,REALM_AMB=.22,REALM_MIST=.32;   /* REALM_MIST: usvan ja höyryn sävy × (dungeons.js smkDraw) */
 function realmLightTick(){const R=(+SET.lightRange||17)*(P.inDun&&P.realm?REALM_LD:1);if(LIGHTS[0].distance!==R){for(const l of LIGHTS)l.distance=R;torchFill.distance=R+1;}}
 function realmLK(){return P.inDun&&P.realm?REALM_LK:1;}
 const FOREST_SH=.26,SH_TOD=.15,SH_FILL=.3;let shDepth=1;const cShA=new THREE.Color();

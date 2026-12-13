@@ -12,7 +12,7 @@ uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
   - **Pehmeä aurinko** (render.js `sunDisc` ShaderMaterial-neliö, `SUN_R` 9, `SUN_SOFT` [.24 keskellä, .3 sivussa], `sunSoftTick` environment.js): kaikilla esiasetuksilla (yksi neliö).
   - **Häikäisy pimeästä** (`GLARE_GROW` .12 s, `GLARE_R0` .3, `GLARE_AD_RISE` .05, `GLARE_AD_FALL` .9; `glareGrow`/`glareDur`).
   - **Varjovalon ristihäivytys** (environment.js `SHX`/`shxTick`/`shxK`, `SHX_T` .45 s, `SHX_HYS` .55): ei toista varjokarttaa, ei Extra-asetusta (KORJAUKSET 179).
-  - **Kontrasti ja ulottuvuudet** (environment.js `SUN_LUX` .93, `FOREST_SH` .26, `OPEN_SH` .46; `REALM_LK` .55, `REALM_LD` .72, `REALM_AMB` .45, usva `REALM_MIST` .5 dungeons.js `smkDraw`, `realmLightTick`/`realmLK`); ennen/jälkeen-kuvat kehityskeskustelussa.
+  - **Kontrasti ja ulottuvuudet** (environment.js `SUN_LUX` .93, `FOREST_SH` .26, `OPEN_SH` .46; `REALM_LK` .36, `REALM_LD` .6, `REALM_AMB` .22, usva `REALM_MIST` .32 (2. pyyntö "vieläkin pimeämmiksi": ennen .55/.72/.45/.5) dungeons.js `smkDraw`, `realmLightTick`/`realmLK`); ennen/jälkeen-kuvat kehityskeskustelussa.
   - **Näppäinohje** (`ALL_KEYS`): kalastus, kalakirjan sivut, sliderin nuolet, tietoikkunan I, rullaklikkaus, istu. Asetuskuvaukset: säteet, valopylväät, linssiheijastus.
 
 ### Edellinen (v4.32)
@@ -948,7 +948,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Asetusten tarkistus: kaikki SET_PAGES-avaimet vaikuttavat (myös settings.js:n sisällä: `autoOn`, `applyGfx`, `hudScaleApply`, `invertY`); kuvaukset päivitetty (shafts, forestRays, flare).
 - Näppäinohje `ALL_KEYS`: Kalastaessa-osio, kalakirja ← → / A D, sliderin nuolet, rakennusvalikon I, rullaklikkaus, istu.
 - Peittotesti kova/pehmeä (KORJAUKSET 178), pehmeä aurinko `sunDisc`, häikäisyn laajeneva ympyrä, varjovalon ristihäivytys `SHX` (KORJAUKSET 179).
-- Kontrasti: `SUN_LUX` .93, `FOREST_SH` .2 → .26, `OPEN_SH` .4 → .46. Ulottuvuudet: valot × .55, kantama × .72, tausta × .45, usvan sävy × .5.
+- Kontrasti: `SUN_LUX` .93, `FOREST_SH` .2 → .26, `OPEN_SH` .4 → .46. Ulottuvuudet: valot × .36, kantama × .6, tausta × .22, usvan sävy × .32 (1. vaihe .55/.72/.45/.5, käyttäjä: "vieläkin pimeämmiksi").
 - Olentojen HP-palkki: `m.barH` lepoasennosta `spawnMob`issa (KORJAUKSET 180).
 - Tarkistusrivit v4.33 (9 kpl), v2.34/v2.33 varjoarvot päivitetty.
 
