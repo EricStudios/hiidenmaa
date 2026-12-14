@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.36, 14.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.37, 14.12.2026)
+
+- **Versio 4.37 – hakukentän ruksi tyhjentää haun** (käyttäjä 14.12.): input.js `vcSearchClear`/`VC_CLR_W` 34 px – virtuaalisen osoittimen napsautus hakukentän ruksiin tyhjentää kentän ja palauttaa listan (ennen vain valitsi tekstin). KORJAUKSET 191.
 
 - **Versio 4.36 – ei hiiren lukitusta puhelimessa** (käyttäjä 14.12.): input.js `requestLock` ei pyydä lukitusta, kun `MOB.on` (selaimen Esc-ilmoitus jäi Samsungilla ruudulle); `pointerlockchange` ohitetaan mobiilissa, mobile.js `mobLockOff` vapauttaa vanhan lukituksen. Tietokone ennallaan (KORJAUKSET 190).
 
@@ -962,6 +964,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.37 (käyttäjä 14.12.: hakukentän ruksi)
+- Rakennusvalikon ja repun hakukentän ruksi tyhjentää haun ja palauttaa listan (`vcSearchClear`, KORJAUKSET 191). Muu koodi ennallaan.
+- Tarkistusrivi v4.37.
 
 ### v4.36 (käyttäjä 14.12.: selaimen Esc-ilmoitus puhelimessa)
 - Puhelimen mobiilitila ei pyydä hiiren lukitusta (`requestLock` + `MOB.on`), joten selaimen ilmoitus "Saat kohdistimen näkyviin painamalla Esc" ei tule. Lukituksen vapautus ei pysäytä peliä mobiilissa, `mobLockOff` (KORJAUKSET 190).

@@ -1245,3 +1245,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** `requestLock` palaa heti, kun `MOB.on`; `pointerlockchange` ei mobiilissa muuta `locked`-tilaa eikä pysäytä peliä; mobiilitilaan vaihdettaessa vanha lukitus vapautetaan `mobLockOff` (mobile.js), tietokonetilaan palattaessa `locked` = todellinen lukitus. Zoomaus (viewport `user-scalable=no`, css `touch-action`) ja kosketusohjaus ennallaan. Tarkistusrivi v4.36.
 - **Muista:** selaimen ominaisuuksia, joista on hyötyä vain hiirellä (lukitus, osoitin), ei pyydetä mobiilitilassa.
 
+## 191. Hakukentän ruksi vain valitsi tekstin eikä tyhjentänyt hakua (v4.37)
+- **Oire:** rakennusvalikon (ja repun valmistuksen) hakukentän ruksin painallus maalasi tekstin siniseksi, mutta haku jäi voimaan.
+- **Syy:** paneelien aikana hiiri on lukittu ja napsautukset lähetetään virtuaalisen osoittimen (`VC`) keinotekoisina tapahtumina. Selaimen oma hakukentän ruksi (`type=search`) ei reagoi niihin, ja input.js:n mousedown-käsittelijä valitsi kentän tekstin (v1.65).
+- **Ratkaisu:** input.js `vcSearchClear(t)`: napsautus hakukentän oikeaan reunaan (`VC_CLR_W` 34 px × HUD-skaala; ruksi on 16–23 px reunasta) tekstin ollessa kentässä tyhjentää arvon ja lähettää `input`-tapahtuman → lista palautuu (rakennusvalikossa Ehdotukset). Muualle napsautus valitsee tekstin kuten ennen. Tarkistusrivi v4.37 (myös rivin perässä oleva `ae.blur`-haara tarkistetaan).
+- **Muista:** selaimen omat ohjaimet (hakukentän ruksi, numerokentän nuolet, liukusäädin) eivät toimi VC:n keinotekoisilla tapahtumilla – toteuta toiminto itse (vrt. `SPL`-liukusäädin).
+

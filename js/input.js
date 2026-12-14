@@ -143,8 +143,14 @@ function vcFlush(){const p=vcPend;vcPend=null;if(!p||!VC.on)return;const t=vcAt(
 const VC_RAW='onpointerrawupdate' in window;let vcRawT=-1e9;   // varmistus: jos pointerrawupdate ei tule (esim. lukituksessa), mousemove liikuttaa
 if(VC_RAW)addEventListener('pointerrawupdate',e=>{vcRawT=performance.now();vcSync();if(!VC.on)return;if(Math.abs(e.movementX)>300||Math.abs(e.movementY)>300)return;const k=+SET.curSens||1;vcMove(e.movementX*k,e.movementY*k);},true);
 addEventListener('mousemove',e=>{if(!e.isTrusted)return;vcSync();if(!VC.on)return;e.stopImmediatePropagation();if(VC_RAW&&performance.now()-vcRawT<150)return;if(Math.abs(e.movementX)>300||Math.abs(e.movementY)>300)return;const k=+SET.curSens||1;vcMove(e.movementX*k,e.movementY*k);},true);   // v1.54 osoittimen herkkyys
+/* v4.37 käyttäjä (kuva: rakennusvalikon haun ruksi vain valitsi tekstin): virtuaalisen osoittimen tapahtumat ovat keinotekoisia, joten selaimen oma
+   hakukentän ruksi ei reagoi niihin. Napsautus kentän oikeaan reunaan (ruksin kohta, VC_CLR_W px) tekstin ollessa kentässä tyhjentää haun ja
+   lähettää input-tapahtuman (haku palautuu kuin mitään ei olisi haettu). KORJAUKSET 191. */
+const VC_CLR_W=34;
+function vcSearchClear(t){if(!t||t.tagName!=='INPUT'||t.type!=='search'||!t.value)return false;const r=t.getBoundingClientRect(),k=r.width/(t.offsetWidth||r.width)||1;if(VC.x<r.right-VC_CLR_W*k||VC.x>r.right)return false;   // k = HUD-skaala
+  t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));return true;}
 addEventListener('mousedown',e=>{if(!e.isTrusted)return;vcSync();if(!VC.on)return;if(vcPend)vcFlush();e.stopImmediatePropagation();e.preventDefault();VC.down={button:e.button,buttons:e.buttons,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey};
-  const t=vcFire('mousedown',e);const ae=document.activeElement;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){t.focus();if(t.tagName==='INPUT'&&/^(text|search)$/.test(t.type))setTimeout(()=>{try{t.select();}catch(err){}},0);}   /* v1.65: napsautus valitsee tekstin aina (kirjoita päälle) */
+  const t=vcFire('mousedown',e);const ae=document.activeElement;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){t.focus();if(vcSearchClear(t));else if(t.tagName==='INPUT'&&/^(text|search)$/.test(t.type))setTimeout(()=>{try{t.select();}catch(err){}},0);}   /* v1.65: napsautus valitsee tekstin aina (kirjoita päälle); v4.37 hakukentän ruksi tyhjentää */
   else if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))ae.blur();},true);
 addEventListener('mouseup',e=>{if(!e.isTrusted)return;if(!VC.on){VC.down=null;return;}if(vcPend)vcFlush();e.stopImmediatePropagation();VC.down=null;vcFire('mouseup',e);
   if(e.button===2)vcFire('contextmenu',e,null,vcAt());},true);   /* v2.32: lukituksessa Chrome ei lähetä contextmenua → oikea vapautus tekee sen itse (valitse + oikea klikkaus ruutuun = puolitus/slider) */
