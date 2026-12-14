@@ -2298,6 +2298,18 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!/RAYS_PK_R/.test(String(raysPeek)))return 'raysPeek';if(!(FLARE_SP_P>=.55&&FLARE_HALO_P>=.3))return 'taittumat';
     const lk=FR.lowK;try{FR.lowK=.6;const a=frElK(20)-frElK0(20),b=frElK(60)-frElK0(60);if(!(Math.abs(a-.05)<.002&&Math.abs(b-.05)<.002))return 'lisäys '+a.toFixed(3)+'/'+b.toFixed(3);
       if(frElK(16)!==0||frElK(42)!==1||frElK(70)!==0)return 'rajat';for(let e=16;e<70;e+=.25)if(Math.abs(frElK(e+.25)-frElK(e))>.1)return 'hyppy '+e;}finally{FR.lowK=lk;}return true;});
+  t('v4.38 kaikki hakukentät kuten Å-valikko: pois napsautuksen jälkeen kirjoitus aloittaa uuden haun, kentässä kirjoitus jatkuu',()=>{const op=openPanel,e=[];
+    const kd=(k)=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:'Key'+k.toUpperCase(),bubbles:true,cancelable:true}));
+    try{for(const [pn,sel] of [['build','#buildSearch'],['inv','#craftSearch']]){if(openPanel)togglePanel(openPanel);togglePanel(pn);const el=$(sel);el.value='kirves';el.dispatchEvent(new Event('input'));el.blur();
+      kd('d');if(el.value!=='d')e.push(pn+' uusi: '+el.value);kd('a');if(el.value!=='da')e.push(pn+' jatko: '+el.value);el.value='';el.dispatchEvent(new Event('input'));el.blur();}}
+    finally{if(openPanel)togglePanel(openPanel);if(op)togglePanel(op);}return e.length?e.join(' | '):true;});
+  t('v4.37 hakukentän ruksi (virtuaalinen osoitin) tyhjentää haun ja palauttaa listan; keskeltä napsautus valitsee tekstin kuten ennen',()=>{if(typeof vcSearchClear!=='function')return 'puuttuu';
+    const src=document.querySelectorAll('script');let ok=false;for(const sc of src){if(!/input\.js/.test(sc.src||''))continue;const x=new XMLHttpRequest();x.open('GET',sc.src.split('?')[0],false);x.send();
+      ok=/if\(vcSearchClear\(t\)\);else if\(t\.tagName==='INPUT'/.test(x.responseText)&&/\n\s*else if\(ae&&\/\^\(INPUT\|TEXTAREA\|SELECT\)\$\/\.test\(ae\.tagName\)\)ae\.blur\(\);\},true\);/.test(x.responseText);}
+    if(!ok)return 'kytkentä / blur-rivi';const op=openPanel;if(openPanel!=='build')togglePanel('build');const bs=$('#buildSearch'),o={x:VC.x,y:VC.y};
+    try{bs.value='adawdaw';bs.dispatchEvent(new Event('input',{bubbles:true}));const R=bs.getBoundingClientRect();VC.y=(R.top+R.bottom)/2;VC.x=R.left+40;if(vcSearchClear(bs)||bs.value!=='adawdaw')return 'keskeltä tyhjensi';
+      VC.x=R.right-19;if(!vcSearchClear(bs)||bs.value!=='')return 'ruksi ei tyhjentänyt';if(!$('#buildTabs .tab.on'))return 'lista ei palautunut';}
+    finally{VC.x=o.x;VC.y=o.y;bs.value='';bs.dispatchEvent(new Event('input',{bubbles:true}));if(openPanel!==op){togglePanel('build');if(op)togglePanel(op);}}return true;});
   t('v4.36 puhelimessa ei hiiren lukitusta (ei selaimen Esc-ilmoitusta), lukituksen vapautus ei pysäytä peliä; tietokoneella lukitus ennallaan',()=>{if(typeof mobLockOff!=='function')return 'mobLockOff';
     const rp=canvas.requestPointerLock,mo=MOB.on,st=state,lk=locked,op=openPanel;let n=0;canvas.requestPointerLock=function(){n++;};
     try{MOB.on=true;requestLock(true);if(n)return 'mobiili pyysi lukitusta';state='play';openPanel=null;locked=true;document.dispatchEvent(new Event('pointerlockchange'));

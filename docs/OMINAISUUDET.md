@@ -900,6 +900,14 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.38 – hakukenttien kirjoitus
+
+- **Kaikki hakukentät** (rakennusvalikko, repun valmistus, DEV Å): kun kentästä on napsautettu pois ja aletaan kirjoittaa, vanha hakuteksti korvautuu ja uusi haku alkaa tyhjästä. Kentässä ollessa kirjoitus jatkuu normaalisti.
+
+## v4.37 – hakukentän ruksi
+
+- **Haku (rakennusvalikko, repun valmistus):** kentän oikean reunan ruksi tyhjentää haun, ja lista palaa kuin mitään ei olisi haettu (rakennusvalikossa Ehdotukset). Kentän muualle napsautus valitsee tekstin kuten ennen.
+
 ## v4.36 – ei hiiren lukitusta puhelimessa
 
 - **Puhelin (mobiilitila):** peli ei pyydä selaimelta hiiren lukitusta, joten ilmoitus "Saat kohdistimen näkyviin painamalla Esc" ei enää näy. Kosketusohjaus ja zoomauksen esto ennallaan. Tietokoneella hiiren lukitus (hiirikatse) toimii kuten ennen.
