@@ -2298,6 +2298,13 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!/RAYS_PK_R/.test(String(raysPeek)))return 'raysPeek';if(!(FLARE_SP_P>=.55&&FLARE_HALO_P>=.3))return 'taittumat';
     const lk=FR.lowK;try{FR.lowK=.6;const a=frElK(20)-frElK0(20),b=frElK(60)-frElK0(60);if(!(Math.abs(a-.05)<.002&&Math.abs(b-.05)<.002))return 'lisäys '+a.toFixed(3)+'/'+b.toFixed(3);
       if(frElK(16)!==0||frElK(42)!==1||frElK(70)!==0)return 'rajat';for(let e=16;e<70;e+=.25)if(Math.abs(frElK(e+.25)-frElK(e))>.1)return 'hyppy '+e;}finally{FR.lowK=lk;}return true;});
+  t('v4.39 kiviarkku ja kiviovi kivisiä, arkun kansi saranoitu taakse, ulottuvuuden arkku käännetään avoimeen suuntaan',()=>{const e=[],pl=o=>{let n=0;o.traverse(m=>{if(m.isMesh&&m.material&&m.material.map===TEX.plank)n++;});return n;};
+    const ka=buildPieceMesh('kiviarkku',0),wa=buildPieceMesh('arkku',0);if(pl(ka))e.push('kiviarkussa puuta '+pl(ka));if(!pl(wa))e.push('puuarkku ei puinen');
+    let st=0;ka.traverse(m=>{if(m.isMesh&&m.material.map===TEX.stone)st++;});if(st<5)e.push('kiviarkku ei kivinen '+st);
+    const ko=buildPieceMesh('kiviovi',0),lf=ko.userData.leaf;if(!lf||lf.children[0].material!==MAT.stone)e.push('kiviovien lehti ei kivi');const po=buildPieceMesh('ovi',0);if(po.userData.leaf.children[0].material!==MAT.doorwood)e.push('puuovi muuttui');
+    const c=makeChest('wood',1,.7,.65),lid=c.userData.lid;openLid(c);c.updateMatrixWorld(true);const v=new THREE.Vector3();lid.children[0].getWorldPosition(v);if(!(v.z<0&&v.y>.5))e.push('kansi aukeaa väärin '+v.z.toFixed(2));
+    const g=['#####','###.#','#...#','#####'].map(r=>r.split(''));if(typeof chestFace!=='function')e.push('chestFace puuttuu');else{const a=chestFace(g,1,2),b=chestFace(g,3,1);if(Math.abs(a-Math.PI/2)>1e-6||b!==0)e.push('suunta '+a+' '+b);}
+    return e.length?e.join(' | '):true;});
   t('v4.38 kaikki hakukentät kuten Å-valikko: pois napsautuksen jälkeen kirjoitus aloittaa uuden haun, kentässä kirjoitus jatkuu',()=>{const op=openPanel,e=[];
     const kd=(k)=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:'Key'+k.toUpperCase(),bubbles:true,cancelable:true}));
     try{for(const [pn,sel] of [['build','#buildSearch'],['inv','#craftSearch']]){if(openPanel)togglePanel(openPanel);togglePanel(pn);const el=$(sel);el.value='kirves';el.dispatchEvent(new Event('input'));el.blur();

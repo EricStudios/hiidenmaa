@@ -24,12 +24,12 @@ function readRune(R){showLore(R.t,typeof R.txt==='function'?R.txt():R.txt);if(R.
 const _chW=new THREE.MeshStandardMaterial({map:TEX.plank,roughness:.85,color:0xd8b48a}),_chS=new THREE.MeshStandardMaterial({map:TEX.stone,roughness:.95,color:0xa29d93}),
   _chIn=new THREE.MeshStandardMaterial({color:0x1c140c,roughness:1}),_chIron=new THREE.MeshStandardMaterial({color:0x3c3f44,roughness:.45,metalness:.6}),
   _chRune=new THREE.MeshBasicMaterial({color:0x7fd6cc});
-function makeChest(kind,w,h,d){const g=new THREE.Group(),M=kind==='stone'?_chS:_chW,t=kind==='stone'?.09:.05,hb=h*.72,add=(m,...a)=>{const o=bx(...a.slice(0,3),m,...a.slice(3));g.add(o);return o;};
+function makeChest(kind,w,h,d){const g=new THREE.Group(),st=kind!=='wood',M=st?_chS:_chW,t=st?.09:.05,hb=h*.72,add=(m,...a)=>{const o=bx(...a.slice(0,3),m,...a.slice(3));g.add(o);return o;};
   add(M,w,t,d,0,t/2,0);add(M,w,hb,t,0,hb/2,d/2-t/2);add(M,w,hb,t,0,hb/2,-d/2+t/2);add(M,t,hb,d-2*t,w/2-t/2,hb/2,0);add(M,t,hb,d-2*t,-w/2+t/2,hb/2,0);
   add(_chIn,w-2*t,.02,d-2*t,0,t+.01,0,false);   // tumma sisus pohjalla
   const lid=new THREE.Group();lid.position.set(0,hb,-d/2);g.add(lid);const lh=h-hb;
   const lt=bx(w+.03,lh,d+.03,M,0,lh/2,d/2);lid.add(lt);lid.add(bx(w-2*t,.02,d-2*t,_chIn,0,.005,d/2,false));
-  if(kind==='stone'){for(const s of [-1,1])lid.add(bx(.05,.02,d*.7,_chRune,s*w*.3,lh+.005,d/2,false));add(_chRune,w*.5,.04,.012,0,hb*.55,d/2+.006,false);add(_chRune,.04,hb*.45,.012,-w*.2,hb*.5,d/2+.006,false);add(_chRune,.04,hb*.45,.012,w*.2,hb*.5,d/2+.006,false);}
+  if(st){if(kind==='stone'){for(const s of [-1,1])lid.add(bx(.05,.02,d*.7,_chRune,s*w*.3,lh+.005,d/2,false));add(_chRune,w*.5,.04,.012,0,hb*.55,d/2+.006,false);add(_chRune,.04,hb*.45,.012,-w*.2,hb*.5,d/2+.006,false);add(_chRune,.04,hb*.45,.012,w*.2,hb*.5,d/2+.006,false);}}
   else{for(const x of [-w*.33,w*.33]){add(_chIron,.07,hb+.01,d+.02,x,hb/2,0);lid.add(bx(.07,lh+.01,d+.05,_chIron,x,lh/2,d/2));}
     for(const x of [-w*.33,w*.33])for(const y of [hb*.25,hb*.75])add(_chIron,.03,.03,.02,x,y,d/2+.012,false);}
   add(_chIron,.14,.16,.02,0,hb-.1,d/2+.011);add(_chIn,.035,.07,.01,0,hb-.12,d/2+.022,false);   // lukkolevy ja lukonreikä

@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.39 – kiviarkku ja arkkujen suunta
+
+- **Kiviarkku** on kivinen (kivipinta, ei rautavanteita eikä hehkuvia riimuja). **Kiviovien** ovilehti on kiveä (karmi oli jo kiveä).
+- **Arkut avautuvat oikein:** kansi on saranoitu takareunaan ja aukeaa poispäin pelaajasta. Ulottuvuuksien arkut ja Kalmankammion hautakirstut on käännetty etupuoli avoimeen suuntaan (ei seinää päin), kiviröykkiön arkku kulkuaukkoa kohti.
+
 ## v4.38 – hakukenttien kirjoitus
 
 - **Kaikki hakukentät** (rakennusvalikko, repun valmistus, DEV Å): kun kentästä on napsautettu pois ja aletaan kirjoittaa, vanha hakuteksti korvautuu ja uusi haku alkaa tyhjästä. Kentässä ollessa kirjoitus jatkuu normaalisti.
