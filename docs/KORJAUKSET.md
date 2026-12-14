@@ -1239,3 +1239,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** korjattu muotoon kaadoit, sytyit, sytyt, repussa, uponnut, onkija, hiillos, ulospäin, väärin päin (vain näkyvät tekstit – esine- ja osatunnukset ennallaan). ui.js:n viestisuodatin `^Hiillos leimahti` päivitettiin samalla. Haku tehtiin Voikko-oikoluvulla (`python3-libvoikko`, `voikko-fi`; sanasto + kielioppi kaikille JS-merkkijonoille ja index.html:lle). Tarkistusrivi v4.35.
 - **Muista:** jos viestin tekstiä muutetaan, etsi sama teksti myös säännöllisistä lausekkeista (`grep -n "tekstin alku" js/*.js`).
 
+## 190. Puhelimessa selaimen ilmoitus "Saat kohdistimen näkyviin painamalla Esc" jäi ruudulle (v4.36)
+- **Oire:** Samsungilla (Chrome) ruudun yläosaan jäi pitkäksi aikaa selaimen hiiren lukituksen ilmoitus.
+- **Syy:** input.js `requestLock` pyysi hiiren lukitusta myös mobiilitilassa (tauolta jatko, herääminen, voittoruutu, opastuksen loppu). Kosketusohjauksessa lukitus ei tee mitään (mobile.js pitää `locked` = true), mutta selain näyttää silti ilmoituksen.
+- **Ratkaisu:** `requestLock` palaa heti, kun `MOB.on`; `pointerlockchange` ei mobiilissa muuta `locked`-tilaa eikä pysäytä peliä; mobiilitilaan vaihdettaessa vanha lukitus vapautetaan `mobLockOff` (mobile.js), tietokonetilaan palattaessa `locked` = todellinen lukitus. Zoomaus (viewport `user-scalable=no`, css `touch-action`) ja kosketusohjaus ennallaan. Tarkistusrivi v4.36.
+- **Muista:** selaimen ominaisuuksia, joista on hyötyä vain hiirellä (lukitus, osoitin), ei pyydetä mobiilitilassa.
+

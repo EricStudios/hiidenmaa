@@ -48,12 +48,14 @@ function mobVH(){if(!MOB.vh||!mobTyping())MOB.vh=innerHeight;return MOB.vh;}
 const MOB_HUD_UP=1.05;
 function mobMenuK(){const A=mobArea();return clamp(Math.min(A.Hr/540,A.W/980),.56,1);}
 function mobHudK(){if(!MOB.on)return 1;const A=mobArea();return clamp(Math.min(A.Hr/560,A.W/1000)*MOB_HUD_UP,.55,1.05);}   // v3.57 käyttäjä: pelin HUD puhelimella +5 %
+function mobLockOff(){try{if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock();}catch(e){}}   // v4.36 hiiren lukitus pois puhelimessa (input.js requestLock)
 function mobApply(){const on=mobWant(),R=document.documentElement;
   if(!on)R.classList.remove('mobB','iosB');   // käynnistyksen (boot.js) mobiilimerkintä pois, jos mobiiliversio on asetuksista pois
   {const Q=window.__rot;if(Q&&Q.apply&&Q.on!==on){Q.on=on;if(Q.apply())setTimeout(()=>dispatchEvent(new Event('resize')),0);}}   // v3.60 aina vaakaan vain mobiiliversiossa (asetus pois → ei kiertoa)
   {const io=mobIosWant(on);MOB.ios=io;R.classList.toggle('mobIos',io);R.classList.toggle('mobPwa',on&&MOB.pwa);R.classList.toggle('mobFull',on&&mobFull());}
   if(on!==MOB.on){MOB.on=on;R.classList.toggle('mob',on);
-    if(on){mobObserve();mobFix(document.body);}else{mobReleaseAll();{for(const id of ['#msgs','#weight','#lvlbox','#status','#bossbar']){const m=$(id);if(m){m.style.top='';m._mobTop=null;}}for(const el of document.querySelectorAll('.panel')){el.style.translate='';el.style.scale='';el.style.transformOrigin='';el._mobDx=0;el._mobS=0;}}MOB.msgT=null;MOB.hudP=null;if(MOB.obs){MOB.obs.disconnect();MOB.obs=null;}if(typeof locked!=='undefined'&&!document.pointerLockElement)locked=false;}
+    if(on){mobLockOff();mobObserve();mobFix(document.body);}else{mobReleaseAll();if(typeof canvas!=='undefined')locked=document.pointerLockElement===canvas;   /* v4.36 tietokonetilaan: todellinen lukitus */
+      {for(const id of ['#msgs','#weight','#lvlbox','#status','#bossbar']){const m=$(id);if(m){m.style.top='';m._mobTop=null;}}for(const el of document.querySelectorAll('.panel')){el.style.translate='';el.style.scale='';el.style.transformOrigin='';el._mobDx=0;el._mobS=0;}}MOB.msgT=null;MOB.hudP=null;if(MOB.obs){MOB.obs.disconnect();MOB.obs=null;}if(typeof locked!=='undefined'&&!document.pointerLockElement)locked=false;}
     if(typeof hudScaleApply==='function')hudScaleApply();if(typeof fitInv==='function')try{fitInv();}catch(e){}}
   R.style.setProperty('--mobK',String(+mobMenuK().toFixed(3)));
   {const A=mobArea();R.style.setProperty('--mbK',String(+clamp(Math.min(A.Hr/380,A.W/860),.72,1.15).toFixed(3)));}   // kosketusnappien koko käytettävän alueen mukaan

@@ -2298,6 +2298,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!/RAYS_PK_R/.test(String(raysPeek)))return 'raysPeek';if(!(FLARE_SP_P>=.55&&FLARE_HALO_P>=.3))return 'taittumat';
     const lk=FR.lowK;try{FR.lowK=.6;const a=frElK(20)-frElK0(20),b=frElK(60)-frElK0(60);if(!(Math.abs(a-.05)<.002&&Math.abs(b-.05)<.002))return 'lisäys '+a.toFixed(3)+'/'+b.toFixed(3);
       if(frElK(16)!==0||frElK(42)!==1||frElK(70)!==0)return 'rajat';for(let e=16;e<70;e+=.25)if(Math.abs(frElK(e+.25)-frElK(e))>.1)return 'hyppy '+e;}finally{FR.lowK=lk;}return true;});
+  t('v4.36 puhelimessa ei hiiren lukitusta (ei selaimen Esc-ilmoitusta), lukituksen vapautus ei pysäytä peliä; tietokoneella lukitus ennallaan',()=>{if(typeof mobLockOff!=='function')return 'mobLockOff';
+    const rp=canvas.requestPointerLock,mo=MOB.on,st=state,lk=locked,op=openPanel;let n=0;canvas.requestPointerLock=function(){n++;};
+    try{MOB.on=true;requestLock(true);if(n)return 'mobiili pyysi lukitusta';state='play';openPanel=null;locked=true;document.dispatchEvent(new Event('pointerlockchange'));
+      if(state!=='play')return 'tauko mobiilissa: '+state;if(!locked)return 'locked nollautui';MOB.on=false;requestLock(true);if(n!==1)return 'tietokone ei pyytänyt';}
+    finally{canvas.requestPointerLock=rp;MOB.on=mo;state=st;locked=lk;openPanel=op;}return true;});
   t('v4.35 auringon varjo alkaa esineen juuresta: siirtymä metreinä texelin mukaan (ei kiinteää biasia), normaalisiirtymä näppylöitä vastaan',()=>{if(typeof sunBiasApply!=='function')return 'puuttuu';
     if(!/sunBiasApply\(\)/.test(String(shadowSnap)))return 'shadowSnap';if(/sun\.shadow\.bias\s*=/.test(String(applyGfx)))return 'kiinteä bias settings.js';
     sunBiasApply();const sc=sun.shadow.camera,w=-sun.shadow.bias*(sc.far-sc.near),tx=(sc.right-sc.left)/sun.shadow.mapSize.x;

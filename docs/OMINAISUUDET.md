@@ -900,6 +900,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.36 – ei hiiren lukitusta puhelimessa
+
+- **Puhelin (mobiilitila):** peli ei pyydä selaimelta hiiren lukitusta, joten ilmoitus "Saat kohdistimen näkyviin painamalla Esc" ei enää näy. Kosketusohjaus ja zoomauksen esto ennallaan. Tietokoneella hiiren lukitus (hiirikatse) toimii kuten ennen.
+
 ## v4.35 – varjot juuresta, kirjoitusvirheet
 
 - **Auringon varjot** alkavat esineen juuresta myös matalalla auringolla (ei rakoa pelaajan, pöytien tai tolppien ja niiden varjon välissä). Siirtymä mitoitetaan varjokartan tarkkuuden mukaan kaikilla esiasetuksilla.
