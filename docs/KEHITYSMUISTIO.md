@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.37, 14.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.38, 14.12.2026)
+
+- **Versio 4.38 – hakukentät kuten Å-valikko** (käyttäjä 14.12.): input.js kirjoitusohjaus (`sf`-taulukko) – kun hakukentästä on napsautettu pois ja aletaan kirjoittaa, vanha teksti korvautuu (`fresh`); aktiivisessa kentässä kirjoitus jatkuu. KORJAUKSET 192.
 
 - **Versio 4.37 – hakukentän ruksi tyhjentää haun** (käyttäjä 14.12.): input.js `vcSearchClear`/`VC_CLR_W` 34 px – virtuaalisen osoittimen napsautus hakukentän ruksiin tyhjentää kentän ja palauttaa listan (ennen vain valitsi tekstin). KORJAUKSET 191.
 
@@ -964,6 +966,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.38 (käyttäjä 14.12.: hakukenttien kirjoitus)
+- Kaikki hakukentät (rakennus, reppu, Å) kuten Å-valikko: pois napsautuksen jälkeen kirjoitus aloittaa uuden haun (KORJAUKSET 192).
+- Tarkistusrivi v4.38.
 
 ### v4.37 (käyttäjä 14.12.: hakukentän ruksi)
 - Rakennusvalikon ja repun hakukentän ruksi tyhjentää haun ja palauttaa listan (`vcSearchClear`, KORJAUKSET 191). Muu koodi ennallaan.
