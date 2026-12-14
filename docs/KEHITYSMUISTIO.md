@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.39, 14.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.40, 14.12.2026)
+
+- **Versio 4.40 – ensimmäisen ongen ääni soi loppuun** (käyttäjä 14.12.): process_sounds.py kalastuksen `act` (= silmukka) tyhjäksi; eka_onki käsitelty uudelleen kertaäänenä (1,28 → 1,49 s, ei ristihäivytystä alkuun). KORJAUKSET 194.
 
 - **Versio 4.39 – kiviarkku kivinen, arkkujen kannet oikeaan suuntaan** (käyttäjä 14.12.): pieces.js kiviarkku `makeChest('kivi',…)` (landmarks.js: kivipinta ilman hehkuriimuja; `'stone'` = kohteiden riimuarkku) ja kiviovien lehti kiveä; dungeons.js `chestFace` kääntää ulottuvuuksien arkut/kirstut etupuoli avoimeen ruutuun (ennen aina +z → osa avautui seinää päin), story.js kiviröykkiön arkku kulkuaukkoon. KORJAUKSET 193.
 
@@ -968,6 +970,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.40 (käyttäjä 14.12.: ensimmäisen ongen ilmoitusääni)
+- eka_onki jäi kesken: äänityökalu käsitteli sen silmukkana (`act`). Kalastuksen `act` tyhjäksi, ääni käsitelty uudelleen (KORJAUKSET 194).
+- Tarkistusrivi v4.40.
 
 ### v4.39 (käyttäjä 14.12.: kiviarkku ja arkkujen suunta)
 - Kiviarkku kivinen (`makeChest('kivi')`, ei riimuja), kiviovien lehti kiveä (rautaoven tapaan lehti nimen materiaalia). Muut kivi-osat tarkistettu: jo kivisiä.

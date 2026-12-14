@@ -900,6 +900,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.40 – ensimmäisen ongen ilmoitusääni
+
+- **"Ensimmäinen onkesi!"** -ilmoituksen ääni soi nyt loppuun asti ja häipyy pehmeästi (ennen se katkesi kesken).
+
 ## v4.39 – kiviarkku ja arkkujen suunta
 
 - **Kiviarkku** on kivinen (kivipinta, ei rautavanteita eikä hehkuvia riimuja). **Kiviovien** ovilehti on kiveä (karmi oli jo kiveä).
