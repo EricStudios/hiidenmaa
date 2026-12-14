@@ -1263,3 +1263,9 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Syy:** pieces.js `case 'arkku'` kutsui aina `makeChest('wood',…)` (ei `def.stone`); dungeons.js loi arkut aina kiertämättä (etupuoli +z), vaikka arkkupaikka on umpikuja, jonka ainoa aukko voi olla mihin suuntaan tahansa. Kiviovien lehti oli `MAT.doorwood`.
 - **Ratkaisu:** `makeChest(def.stone?'kivi':'wood',…)` – landmarks.js `st=kind!=='wood'`, riimut vain `'stone'`-arkuissa (kohteiden aarteet). dungeons.js `chestFace(g,ix,iz)` valitsee etupuolen avoimeen naapuriruutuun, seinä selän takana; tasapelissä vanha +z. Törmäyslaatikko vaihtaa x/z-mitat 90° käännössä. story.js kiviröykkiö `ry=π/2−gap`, laatikko käännetyn arkun mukaan. Kiviovien lehti `def.stone?W`.
 - **Muista:** uusi arkku: etupuoli (lukko) = paikallinen +z, sarana −z; käännä `rotation.y`:llä kulkusuuntaan ja käännä myös `addBox`-mitat. Tarkistusrivi v4.39.
+
+## 194. Ensimmäisen ongen ilmoitusääni jäi kesken (v4.40)
+- **Oire:** "Ensimmäinen onkesi!" -lapun ääni (`eka_onki`) loppui äkisti eikä soinut loppuun.
+- **Syy:** `tools/process_sounds.py`:n kalastusprojektin `'act': {'eka_onki', 'koukku_syvalla'}` – `act` tarkoittaa työkalussa **silmukkaa** (`mode == 'act'` → `loop = True`), joten jinglen loppu ristihäivytettiin takaisin alkuun (`acrossfade`) ja häntä katkesi (1,28 s, loppu nousi taas alun voimakkuuteen; raaka 1,6 s).
+- **Ratkaisu:** kalastuksen `'act': set()` – molemmat ovat kertaääniä. eka_onki käsiteltiin uudelleen (manifestin merkintä poistettiin, jotta työkalu teki sen uudestaan): 1,49 s, häipyy luonnollisesti −58 dB:iin. koukku_syvalla on vielä paikkamerkki – tulee oikein, kun ääni lisätään. Tarkistusrivi v4.40.
+- **Muista:** `act`-joukkoon vain silmukat (syöminen, sydän, hengästys). Kertaäänen (ilmoitus, isku) tiedostokohtainen suodin = `FILT_EV`, ei `act`.

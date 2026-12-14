@@ -1077,7 +1077,7 @@ for _e, _m, _k, (_L, _lu) in KAL_EV:
 _g = [('kalastus', 'Kalastus', '🎣', ['pelaaja'], [e[0] for e in KAL_EV], False)]
 _by = {x[0]: x for x in _g}
 P_CFGS.append({'part': 0, 'title': 'Kalastus (sounds2)', 'groups': _g, 'by': _by, 'raw': os.path.join(ROOT, 'sounds2', 'kalastus', 'raw'), 'out': os.path.join(ROOT, 'sounds2', 'kalastus', 'valmiit'),
-               'pre': 'p', 'proj': '../sounds2/kalastus', 'single': True, 'flat': True, 'act': {'eka_onki', 'koukku_syvalla'}, 'list': os.path.join(ROOT, 'sounds2', 'kalastus', 'AANILISTA_KALASTUS.csv'),
+               'pre': 'p', 'proj': '../sounds2/kalastus', 'single': True, 'flat': True, 'act': set(), 'list': os.path.join(ROOT, 'sounds2', 'kalastus', 'AANILISTA_KALASTUS.csv'),   # v4.40 ei silmukoita: eka_onki ja koukku_syvalla ovat kertaääniä (act = silmukka → loppu ristihäivytettiin alkuun, KORJAUKSET 194)
                'allowed': (lambda by: (lambda g: list(by[g][4])))(_by), 'xlsx': 'menu'})
 T_PROF.update({e: (900.0, 900.0, 1.5, -20) for e in MUSIC_EV})   # v2.66 musiikki
 T_PROF['valisoitto'] = (900.0, 900.0, 1.5, -26, 'qsin', 0.8)   # v3.73 käyttäjä: välisoitto hiljaisempi (−6 dB) ja häivytykset molempiin päihin (alku 0,8 s, loppu 1,5 s; ääntä ~6,6 s)

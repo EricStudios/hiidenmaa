@@ -2795,12 +2795,12 @@
    "f": "pelaaja_2_toiminnot/valmiit/jousi_valmis/veto_0.mp3"
   },
   "p/kalastus/eka_onki_0": {
-   "h": "0baa457e66",
+   "h": "cd42a89c8e",
    "src": "e5fd414fe9bc",
-   "dur": 1.28,
+   "dur": 1.49,
    "pv": "9q5",
-   "gain": -12.9,
-   "raw": 1.53,
+   "gain": -14.1,
+   "raw": 1.5,
    "f": "../sounds2/kalastus/valmiit/kalastus_valmis/eka_onki_0.mp3"
   },
   "p/kalastus/jarru_luistaa_0": {
