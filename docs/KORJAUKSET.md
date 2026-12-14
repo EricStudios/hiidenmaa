@@ -1258,3 +1258,8 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Ratkaisu:** jos hakukenttä ei ole aktiivinen (siitä on napsautettu pois), ensimmäinen merkki korvaa vanhan tekstin (`fresh`); aktiivisessa kentässä kirjoitus jatkuu kuten ennen. Koskee kaikkia hakukenttiä (`#craftSearch`, `#buildSearch`, `#devQ`). Tarkistusrivi v4.38.
 - **Muista:** uusi hakukenttä lisätään saman ohjauksen `sf`-taulukkoon, niin se toimii samoin.
 
+## 193. Kiviarkku oli puinen ja ulottuvuuksien arkut avautuivat seinää päin (v4.39)
+- **Oire:** rakennettu kiviarkku näytti puuarkulta; ulottuvuuksien umpikujissa osa arkuista oli etupuoli seinää vasten (kansi aukesi "väärään suuntaan"), Routaluolassa noin 60 %.
+- **Syy:** pieces.js `case 'arkku'` kutsui aina `makeChest('wood',…)` (ei `def.stone`); dungeons.js loi arkut aina kiertämättä (etupuoli +z), vaikka arkkupaikka on umpikuja, jonka ainoa aukko voi olla mihin suuntaan tahansa. Kiviovien lehti oli `MAT.doorwood`.
+- **Ratkaisu:** `makeChest(def.stone?'kivi':'wood',…)` – landmarks.js `st=kind!=='wood'`, riimut vain `'stone'`-arkuissa (kohteiden aarteet). dungeons.js `chestFace(g,ix,iz)` valitsee etupuolen avoimeen naapuriruutuun, seinä selän takana; tasapelissä vanha +z. Törmäyslaatikko vaihtaa x/z-mitat 90° käännössä. story.js kiviröykkiö `ry=π/2−gap`, laatikko käännetyn arkun mukaan. Kiviovien lehti `def.stone?W`.
+- **Muista:** uusi arkku: etupuoli (lukko) = paikallinen +z, sarana −z; käännä `rotation.y`:llä kulkusuuntaan ja käännä myös `addBox`-mitat. Tarkistusrivi v4.39.

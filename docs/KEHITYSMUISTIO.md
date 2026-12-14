@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.38, 14.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.39, 14.12.2026)
+
+- **Versio 4.39 – kiviarkku kivinen, arkkujen kannet oikeaan suuntaan** (käyttäjä 14.12.): pieces.js kiviarkku `makeChest('kivi',…)` (landmarks.js: kivipinta ilman hehkuriimuja; `'stone'` = kohteiden riimuarkku) ja kiviovien lehti kiveä; dungeons.js `chestFace` kääntää ulottuvuuksien arkut/kirstut etupuoli avoimeen ruutuun (ennen aina +z → osa avautui seinää päin), story.js kiviröykkiön arkku kulkuaukkoon. KORJAUKSET 193.
 
 - **Versio 4.38 – hakukentät kuten Å-valikko** (käyttäjä 14.12.): input.js kirjoitusohjaus (`sf`-taulukko) – kun hakukentästä on napsautettu pois ja aletaan kirjoittaa, vanha teksti korvautuu (`fresh`); aktiivisessa kentässä kirjoitus jatkuu. KORJAUKSET 192.
 
@@ -966,6 +968,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.39 (käyttäjä 14.12.: kiviarkku ja arkkujen suunta)
+- Kiviarkku kivinen (`makeChest('kivi')`, ei riimuja), kiviovien lehti kiveä (rautaoven tapaan lehti nimen materiaalia). Muut kivi-osat tarkistettu: jo kivisiä.
+- Arkun kansi saranoitu takareunaan (oikein). Ulottuvuuksien arkut ja hautakirstut käännetään `chestFace`:lla avoimeen suuntaan, törmäyslaatikko käännön mukaan; kiviröykkiön arkku kulkuaukkoon (KORJAUKSET 193).
+- Tarkistusrivi v4.39.
 
 ### v4.38 (käyttäjä 14.12.: hakukenttien kirjoitus)
 - Kaikki hakukentät (rakennus, reppu, Å) kuten Å-valikko: pois napsautuksen jälkeen kirjoitus aloittaa uuden haun (KORJAUKSET 192).

@@ -140,6 +140,9 @@ function disposeRealm(id){const R=BUILT[id];if(!R)return;
   for(const l of R.ls){const i=lightSources.indexOf(l);if(i>=0)lightSources.splice(i,1);}
   delete BUILT[id];}
 function resetRealms(){for(const id of Object.keys(BUILT))disposeRealm(id);}
+// v4.39 arkun etupuolen kulma (paikallinen +z → avoin naapuriruutu, seinä selän takana); tasapelissä vanha suunta (+z) säilyy
+function chestFace(g,ix,iz){const wl=(x,z)=>!g[z]||g[z][x]===undefined||g[z][x]==='#';let best=0,bs=-1;
+  for(const [dx,dz,a] of [[0,1,0],[1,0,Math.PI/2],[0,-1,Math.PI],[-1,0,-Math.PI/2]]){if(wl(ix+dx,iz+dz))continue;const s=(wl(ix-dx,iz-dz)?2:0)+(dz===1?.5:0);if(s>bs){bs=s;best=a;}}return best;}
 function ensureRealm(id){
   const seeds=fo('rs');if(!seeds[id])seeds[id]=1+((Math.random()*1e9)|0);
   if(BUILT[id]&&BUILT[id].seed!==seeds[id])disposeRealm(id);
@@ -200,9 +203,9 @@ function ensureRealm(id){
   fo('rnc')[id]=L.chests.length;R.nChest=L.chests.length;   // v2.62 arkkujen määrä (hukattujen arvoesineiden siirto)
   if((id==='portal1'||id==='portal2')&&!(flags.hkC&&flags.hkC[id]!=null)&&L.chests.length){const a=[...L.chests.keys()].filter(i=>!fo('rc')[id+':'+i]);if(a.length)(flags.hkC=flags.hkC||{})[id]=a[Math.random()*a.length|0];}   // v2.62 HK_PLAN: 1 hiidenkivi Routaluolan ja Kalmankammion arkkuun
   if(id==='portal3'&&!flags.sirpC&&L.chests.length){const a=[...L.chests.keys()].sort(()=>Math.random()-.5);flags.sirpC=a.slice(0,Math.min(2,a.length));}   // v1.34: 2 sirpaletta satunnaisiin arkkuihin
-  L.chests.forEach((c,i)=>{const p=cell(c.ix,c.iz),key=id+':'+i,sarc=D.gen==='rooms';
-    let b;if(sarc){b=bx(1.1,.8,2.2,MAT.stone,p.x,y0+.4,p.z);b.add(bx(1.2,.18,2.3,mat(0x6f6a62),0,.5,0));}else{b=makeChest('wood',1,.7,.65);b.position.set(p.x,y0,p.z);}add(b);   // v1.41 lankkuarkku
-    R.cols.push(addBox(p.x-.5,y0,p.z-(sarc?1.1:.33),p.x+.5,y0+.7,p.z+(sarc?1.1:.33),'static'));
+  L.chests.forEach((c,i)=>{const p=cell(c.ix,c.iz),key=id+':'+i,sarc=D.gen==='rooms',a=chestFace(g,c.ix,c.iz),q=Math.abs(Math.sin(a))>.5;   // v4.39 etupuoli avoimeen suuntaan (q = käännetty 90°)
+    let b;if(sarc){b=bx(1.1,.8,2.2,MAT.stone,p.x,y0+.4,p.z);b.add(bx(1.2,.18,2.3,mat(0x6f6a62),0,.5,0));}else{b=makeChest('wood',1,.7,.65);b.position.set(p.x,y0,p.z);}b.rotation.y=a;add(b);   // v1.41 lankkuarkku
+    const hl=sarc?1.1:.33,hw=.5,hx=q?hl:hw,hz=q?hw:hl;R.cols.push(addBox(p.x-hx,y0,p.z-hz,p.x+hx,y0+.7,p.z+hz,'static'));
     const open=()=>{if(!sarc){openLid(b);return;}b.children[0].position.x=.5;b.children[0].rotation.z=.3;};if(fo('rc')[key])open();
     const it={x:p.x,y:y0+.8,z:p.z,r:2.6,label:()=>(sarc?'Hautakirstu':'Arkku')+(foundEmpty(key)?' (tyhjä)':'')+' – avaa',use:()=>{const first=!fo('rc')[key];
       openFound(key,sarc?'Hautakirstu':'Arkku',first?realmLoot(id,CHEST_LOOT[(i+(seed&7))%CHEST_LOOT.length]):null);if(first){fo('rc')[key]=1;open();burst(p.x,y0+1,p.z,D.glow,12,3);}}};

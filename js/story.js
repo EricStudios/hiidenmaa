@@ -229,8 +229,8 @@ const STASHES=(function(){const r=mulberry32(seedMix(24680+MAP_ID*104729)),out=[
   for(const c of out){const y=c.y,rr=mulberry32((c.x*31^c.z*17)|0),gap=rr()*TAU,inGap=a=>{for(const g0 of [gap,gap+Math.PI]){const da=Math.abs(((a-g0)%TAU+TAU+Math.PI)%TAU-Math.PI);if(da<.8)return true;}return false;};
     const n=7;for(let i=0;i<n;i++){const a=i/n*TAU+rr()*.3,w=1.4+rr()*1.1,hh=1.3+rr()*1.8,d=2.3+w*.6+rr()*.6;if(inGap(a))continue;const x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;
       const m=stoneBox(w,hh,w*(.7+rr()*.4),x,y+hh/2-.2,z,a+Math.PI/2+(rr()-.5)*.4,mat(rockC(0x6f6c66,rr())));m.add(bx(w*.9,.22,w*.8,mossM,0,hh/2,0,false));}
-    stoneBox(2,.45,2,c.x,y,c.z,.3,mat(0x5b5853),false);const ch=makeChest('wood',.9,.62,.6);ch.position.set(c.x,y+.22,c.z);statics.add(ch);
-    addBox(c.x-.9,y-.3,c.z-.9,c.x+.9,y+.22,c.z+.9,'static');addBox(c.x-.45,y+.22,c.z-.3,c.x+.45,y+.84,c.z+.3,'static');   // v2.63 laatta ja arkku kiinteiksi
+    stoneBox(2,.45,2,c.x,y,c.z,.3,mat(0x5b5853),false);const ch=makeChest('wood',.9,.62,.6),ry=Math.PI/2-gap,cr=Math.abs(Math.cos(ry)),sr=Math.abs(Math.sin(ry)),hx=.45*cr+.3*sr,hz=.45*sr+.3*cr;ch.rotation.y=ry;ch.position.set(c.x,y+.22,c.z);statics.add(ch);   // v4.39 etupuoli kulkuaukkoon
+    addBox(c.x-.9,y-.3,c.z-.9,c.x+.9,y+.22,c.z+.9,'static');addBox(c.x-hx,y+.22,c.z-hz,c.x+hx,y+.84,c.z+hz,'static');   // v2.63 laatta ja arkku kiinteiksi
     const key='stash:'+c.k,loot=[[['kupari',2],['nuolet',10],['liha',2]],[['pihka',3],['kivi',8],['luu',3]]][out.indexOf(c)%2];
     interactables.push({x:c.x,y:y+.6,z:c.z,r:2.6,label:()=>foundEmpty(key)?'Arkku (tyhjä)':'Avaa arkku',use:()=>{const first=!fo('fc')[key];openFound(key,'Kiviröykkiön arkku',loot);if(first)addXp(20,'Kiviröykkiö tutkittu');}});}
   return out;})();
