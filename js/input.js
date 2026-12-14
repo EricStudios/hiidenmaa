@@ -100,8 +100,12 @@ canvas.addEventListener('wheel',e=>{if(!inReady()||state!=='play')return;
   else if(!P.subm)camDist=clamp(camDist+Math.sign(e.deltaY)*.6,2.2,10);},{passive:true});   // v2.18: veden alla zoomi lukittu lähimpään
 let lockFails=0;
 function lockFail(fromClick){if(!fromClick)return;lockFails++;if(lockFails>=2&&!lockFailed){lockFailed=true;msg('Hiiren lukitus ei ole käytössä: käännä kameraa vetämällä hiirellä.','warn');}}
-function requestLock(fromClick){if(typeof TUT!=='undefined'&&TUT.hold)return;   /* v2.71 opastuksen pysäytyksessä hiiri vapaana (kortin napit) */try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>lockFail(fromClick));}catch(e){lockFail(fromClick);}}
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(!inReady())return;if(locked)lockFails=0;vcSync();if(!locked&&state==='play'&&!openPanel&&performance.now()-panelClosedAt<600)requestLock();   /* v1.36: yritetään heti takaisin */if(!locked&&state==='play'&&!openPanel&&!suppressPause&&performance.now()-panelClosedAt>600)pauseGame();suppressPause=false;});
+/* v4.36 käyttäjä (kuva: selaimen "Saat kohdistimen näkyviin painamalla Esc" pysyi Samsungilla pitkään): puhelimen kosketusohjauksessa
+   hiiren lukitus ei tee mitään (katse ja liike sormista, mobile.js pitää locked = true) – vain selaimen ilmoitus jäi näkyviin. Mobiilissa ei pyydetä
+   lukitusta lainkaan; vanha lukitus vapautetaan mobApply:ssa (mobLockOff) eikä sen vapautuminen pysäytä peliä. Tietokone ennallaan. KORJAUKSET 190. */
+function requestLock(fromClick){if(typeof MOB!=='undefined'&&MOB.on)return;if(typeof TUT!=='undefined'&&TUT.hold)return;   /* v2.71 opastuksen pysäytyksessä hiiri vapaana (kortin napit) */try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>lockFail(fromClick));}catch(e){lockFail(fromClick);}}
+document.addEventListener('pointerlockchange',()=>{if(typeof MOB!=='undefined'&&MOB.on){if(document.pointerLockElement)mobLockOff();return;}   /* v4.36 mobiilissa ei lukitusta eikä taukoa sen vapautuessa */
+  locked=document.pointerLockElement===canvas;if(!inReady())return;if(locked)lockFails=0;vcSync();if(!locked&&state==='play'&&!openPanel&&performance.now()-panelClosedAt<600)requestLock();   /* v1.36: yritetään heti takaisin */if(!locked&&state==='play'&&!openPanel&&!suppressPause&&performance.now()-panelClosedAt>600)pauseGame();suppressPause=false;});
 document.addEventListener('pointerlockerror',()=>{});
 let suppressPause=false,panelClosedAt=-9999,pausedAt=-9999;
 function releaseLock(){if(document.pointerLockElement){suppressPause=true;document.exitPointerLock();}}
