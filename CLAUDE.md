@@ -186,7 +186,7 @@ fysiikan arvot ovat viiteoppaassa `docs/OMINAISUUDET.md`. Toistuvat viat ja niid
 - Käyttäjä työskentelee yleensä pilvisessiossa. Kun erä on valmis ja testattu: commit, push ja
   pull request `main`-haaraan. Kerro käyttäjälle lyhyesti mitä muuttui ja muistuta yhdistämään PR
   (Merge), jos et voi tehdä sitä itse.
-- Päivitä valikon versionumero (`index.html`, "Selviytymispeli · versio X"; v3.86 logon alla `.mVer`; merkintä "BETA 1.0" `.mBetaT` muuttuu vain käyttäjän pyynnöstä), `window.HV` (käynnistysvahti), versiotarkistuksen merkit
+- Päivitä valikon versionumero (`index.html`, "Selviytymispeli · versio X"; v3.86 logon alla `.mVer`; merkintä "1.0" `.mBetaT` (v4.42, ennen "BETA 1.0") muuttuu vain käyttäjän pyynnöstä), `window.HV` (käynnistysvahti), versiotarkistuksen merkit
   (`window.__JSV` core.js, `window.__JSV2` main.js, `--css-v` style.css, `window.__BJV` boot.js; KORJAUKSET 31) ja versioloki samalla.
 - **Välimuisti:** nosta samalla `index.html`:n kaikkien `<script src>`- ja `css`-linkkien `?v=X`, muuten
   raw.githack/selain voi näyttää vanhoja JS-tiedostoja. Anna testilinkki myös commit-SHA:lla.

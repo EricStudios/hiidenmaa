@@ -8,7 +8,7 @@
 
 <p align="center">
   <b>Ilmainen</b> · <b>Pelaa suoraan selaimessa</b> · <b>Tietokone ja puhelin</b> · <b>Suomeksi</b><br>
-  <sub>EricStudios · BETA 1.0</sub>
+  <sub>EricStudios · versio 1.0</sub>
 </p>
 
 ---
