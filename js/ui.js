@@ -672,7 +672,7 @@ addEventListener('contextmenu',e=>{if(dragEat){e.stopPropagation();e.preventDefa
 // v1.40 (lista 4, kohdat 27 ja 29): napsautus paneelin reunojen ulkopuolelle – valittu esine pudotetaan (puolet jos puolikas valittu),
 // muuten paneeli sulkeutuu.
 addEventListener('mousedown',e=>{if(typeof state==='undefined'||!openPanel||state!=='ui'||performance.now()-panelOpenedAt<250||dragEat)return;const t=e.target;
-  if(t.closest&&t.closest('.panel,#keyDlg,#hotbar,.dlg,#settings,#splitDlg'))return;   // v2.30: sliderin napit eivät sulje reppua
+  if(t.closest&&t.closest('.panel,#keyDlg,#hotbar,.dlg,#settings,#splitDlg,#binfo'))return;   // v2.30: sliderin napit eivät sulje reppua; v4.41 rakennusosan tietoikkuna (vieritys, lukitus, Miten toimii?) ei sulje valikkoa
   const cs=chestSel||(selSlot>=0&&inv[selSlot]?{g:'i',i:selSlot,half:selHalf}:null);
   if(cs){const arr=uxArr(cs.g),s=arr[cs.i];if(s){const n=cs.half?Math.max(1,Math.floor(s.n/2)):s.n;if(s.eq&&n>=s.n){s.eq=false;}playerDrop(s.id,n,s.q,s);s.n-=n;if(s.n<=0)arr[cs.i]=null;sfx('pickup',.8,.5);msg(`Pudotit: ${ITEMS[s.id].n}${n>1?' ×'+n:''}`);}
     selSlot=-1;selHalf=false;selEq=null;chestSel=null;invDirty=true;updateGear();uxRerender();updGhost();return;}

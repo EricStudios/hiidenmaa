@@ -900,6 +900,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## v4.41 – mobiilin rakennusosan tietoikkuna
+
+- **Puhelin:** kortin pitkä painallus avaa ensin vain pyörivän 3D-kuvan. Kun ikkunaa vierittää sormella, se avautuu valikon korkuiseksi ja alempana näkyvät tiedot sekä **Lukitse auki** -nappi (lukittu ikkuna ei häivy; napautus sulkee). Vieritys ei enää sulje ikkunaa. Kosketus valikon ulkopuolelle sulkee kuten ennen.
+- Tietokoneella ennallaan.
+
 ## v4.40 – ensimmäisen ongen ilmoitusääni
 
 - **"Ensimmäinen onkesi!"** -ilmoituksen ääni soi nyt loppuun asti ja häipyy pehmeästi (ennen se katkesi kesken).
