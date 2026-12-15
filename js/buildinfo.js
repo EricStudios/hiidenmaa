@@ -63,28 +63,40 @@ function binfoHover(t){if(t){clearTimeout(BI.hide);binfoUnfade();}   /* v3.22: h
   bc.addEventListener('mouseover',e=>binfoHover(cardOf(e)));bc.addEventListener('mousemove',e=>binfoHover(cardOf(e)));bc.addEventListener('mouseleave',()=>binfoHover(null));}}
 /* v4.22 mobiili: kortin painallus pohjassa BI_TOUCH_T s → tietoikkuna (esikatselu); irrotus ei valitse osaa (click syödään), ikkuna häipyy
    tavalliseen tapaan. Lyhyt napautus valitsee kuten ennen. Sormen liike yli 10 px (vieritys) peruu. */
-const BI_TOUCH_T=.35,BI_TOUCH_KEEP=1.5;   // painallus s, ikkuna näkyy irrotuksen jälkeen s (sitten häipyy); uusi kosketus sulkee heti
+const BI_TOUCH_T=.35,BI_TOUCH_KEEP=3;   // painallus s, ikkuna näkyy irrotuksen jälkeen s (sitten häipyy); uusi kosketus sulkee heti
 {const bc=document.getElementById('buildCards');if(bc){let T=null;
   bc.addEventListener('touchstart',e=>{if(typeof MOB==='undefined'||!MOB.on||e.touches.length>1)return;const c=e.target.closest&&e.target.closest('.card[data-piece]');if(!c)return;const p=e.touches[0];
-    if(T)clearTimeout(T.tm);T={t:c.dataset.piece,c,x:p.clientX,y:p.clientY,h:0};T.tm=setTimeout(()=>{if(!T||openPanel!=='build')return;T.h=1;BI.hovT=T.t;binfoShow(T.t);binfoMobPlace(T.c);T.c.classList.add('biHold');},BI_TOUCH_T*1000);},{passive:true});
+    if(T)clearTimeout(T.tm);T={t:c.dataset.piece,c,x:p.clientX,y:p.clientY,h:0};T.tm=setTimeout(()=>{if(!T||openPanel!=='build')return;T.h=1;BI.hovT=T.t;BI.pin=false;binfoShow(T.t);binfoMobPlace(T.c);T.c.classList.add('biHold');},BI_TOUCH_T*1000);},{passive:true});
   bc.addEventListener('touchmove',e=>{if(!T||T.h||!e.touches.length)return;const p=e.touches[0];if(Math.hypot(p.clientX-T.x,p.clientY-T.y)>10){clearTimeout(T.tm);T=null;}},{passive:true});
   const end=e=>{if(!T)return;clearTimeout(T.tm);if(T.h){BI.eatClick=performance.now();T.c.classList.remove('biHold');if(e.cancelable)e.preventDefault();BI.hovT=null;clearTimeout(BI.hide);
     BI.hide=setTimeout(()=>{const el=document.getElementById('binfo');if(!el||el.hidden)return;el.classList.add('biFade');BI.hide=setTimeout(()=>binfoHide(),BINFO_FADE*1000);},BI_TOUCH_KEEP*1000);}T=null;};
   bc.addEventListener('touchend',end,{passive:false});bc.addEventListener('touchcancel',end,{passive:false});}}
 /* puhelimella ikkuna painetun kortin vastakkaiselle puolelle paneelin sisään (ei peitä korttia); mikä tahansa uusi kosketus sulkee sen */
+/* v4.41 käyttäjä: puhelimella aluksi VAIN pyörivä 3D-kuva (biCompact, korkeus = kuva, kortin kohdalla). Ikkunan vieritys sormella ei sulje sitä:
+   ensimmäinen vieritys avaa ikkunan paneelin korkuiseksi (biOpen) ja alempana näkyvät tiedot sekä "Lukitse auki" -nappi (BI.pin, ei häivy).
+   Kosketus ikkunan ulkopuolelle sulkee kuten ennen (lukittuna ei; lukittu suljetaan napista). */
 function binfoMobPlace(card){const el=document.getElementById('binfo'),b=$('#build');if(!el||!b)return;const r=b.getBoundingClientRect(),c=card.getBoundingClientRect(),w=el.offsetWidth||236;
-  el.classList.add('over');el.style.left=((c.left+c.width/2<r.left+r.width/2)?Math.max(6,r.right-w-8):r.left+8)+'px';}
-addEventListener('touchstart',()=>{if(typeof MOB==='undefined'||!MOB.on)return;const el=document.getElementById('binfo');if(el&&!el.hidden)binfoHide();},{capture:true,passive:true});
+  el.classList.add('over');el.style.left=((c.left+c.width/2<r.left+r.width/2)?Math.max(6,r.right-w-8):r.left+8)+'px';
+  const pic=el.querySelector('.biPic'),cs=getComputedStyle(el),h=Math.min(r.height,Math.ceil((pic?pic.offsetHeight:150)+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth)));
+  el.classList.add('biCompact');el.classList.remove('biOpen');el.scrollTop=0;el.style.height=h+'px';el.style.top=clamp(c.top+c.height/2-h/2,r.top,r.top+r.height-h)+'px';BI.mobR={top:r.top,h:r.height};}
+function binfoMobOpen(){const el=document.getElementById('binfo');if(!el||el.hidden||!el.classList.contains('biCompact')||el.classList.contains('biOpen')||!BI.mobR)return;
+  el.classList.add('biOpen');el.style.top=BI.mobR.top+'px';el.style.height=BI.mobR.h+'px';}
+function binfoMobIn(e){const el=document.getElementById('binfo');return !!(el&&e.target&&el.contains(e.target));}
+addEventListener('touchstart',e=>{if(typeof MOB==='undefined'||!MOB.on)return;const el=document.getElementById('binfo');if(!el||el.hidden)return;
+  if(binfoMobIn(e)){clearTimeout(BI.hide);binfoUnfade();return;}if(!BI.pin)binfoHide();},{capture:true,passive:true});
+addEventListener('touchend',e=>{if(typeof MOB==='undefined'||!MOB.on||!binfoMobIn(e)||BI.pin)return;binfoHideSoon();},{capture:true,passive:true});
+{const el=binfoEl();el.addEventListener('scroll',()=>{if(typeof MOB!=='undefined'&&MOB.on&&el.scrollTop>2)binfoMobOpen();},{passive:true});
+  el.querySelector('#biPin').addEventListener('click',()=>{if(typeof MOB==='undefined'||!MOB.on)return;if(BI.pin){binfoHide();return;}BI.pin=true;clearTimeout(BI.hide);binfoUnfade();binfoPinUi();});}
 function binfoEatClick(){return performance.now()-(BI.eatClick||-1e9)<700;}
 /* v3.75 käyttäjä: I lukitsee vain, kun hakukenttä on tyhjä eikä aktiivinen ja lukittavaa on – muuten I kirjoittaa hakuun */
 function binfoPinOk(){if(openPanel!=='build'||!(BI.cur||BI.hovT))return false;const bs=document.getElementById('buildSearch');return !(bs&&(bs.value||document.activeElement===bs));}
 addEventListener('keydown',e=>{if(e.code!=='KeyI'||openPanel!=='build'||e.repeat||!binfoPinOk())return;const t=BI.cur||BI.hovT;e.preventDefault();e.stopImmediatePropagation();
   if(BI.pin&&BI.cur===t){BI.pin=false;binfoPinUi();if(BI.hovT!==t)binfoHideSoon();return;}if(BI.cur!==t||binfoEl().hidden)binfoShow(t);BI.pin=true;binfoPinUi();$('#biMore').open=true;},true);
-function binfoPinUi(){const h=$('#biPin');if(h){h.textContent=typeof MOB!=='undefined'&&MOB.on?'Pidä sormea kortilla – tiedot':BI.pin?'Lukittu – I vapauttaa':'Paina I – pidä auki ja lue';h.classList.toggle('on',BI.pin);}}
+function binfoPinUi(){const h=$('#biPin');if(h){h.textContent=typeof MOB!=='undefined'&&MOB.on?(BI.pin?'Lukittu – napauta: sulje':'Lukitse auki'):BI.pin?'Lukittu – I vapauttaa':'Paina I – pidä auki ja lue';h.classList.toggle('on',BI.pin);}}
 function binfoHideSoon(){if(BI.pin)return;clearTimeout(BI.hide);BI.hide=setTimeout(()=>{const el=document.getElementById('binfo');if(!el||el.hidden)return;el.classList.add('biFade');BI.hide=setTimeout(()=>binfoHide(),BINFO_FADE*1000);},BINFO_HIDE*1000);}
 function binfoHide(){clearTimeout(BI.show);clearTimeout(BI.hide);const el=document.getElementById('binfo');if(el){el.hidden=true;el.classList.remove('biFade');}BI.cur=null;BI.hovT=null;BI.pin=false;cancelAnimationFrame(BI.raf);BI.raf=0;}
 function binfoPlace(el){const b=$('#build');if(!b||b.hidden)return;const r=b.getBoundingClientRect(),w=236,left=r.left-w-10;
-  el.style.top=r.top+'px';el.style.height=r.height+'px';el.style.width=w+'px';el.style.left=(left>=6?left:Math.max(6,r.left+8))+'px';el.classList.toggle('over',left<6);}
+  el.classList.remove('biCompact','biOpen');el.style.top=r.top+'px';el.style.height=r.height+'px';el.style.width=w+'px';el.style.left=(left>=6?left:Math.max(6,r.left+8))+'px';el.classList.toggle('over',left<6);}
 function binfoShow(t){const el=binfoEl(),d=PIECES[t];BI.cur=t;binfoPlace(el);el.hidden=false;el.classList.remove('biFade');clearTimeout(BI.hide);
   $('#biName').textContent=d.n;$('#biCost').innerHTML=costChips(d.req);$('#biRows').innerHTML=binfoRows(t).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('');
   const X=PIECE_INFO[t]||PIECE_INFO[pInfoKey(t)];$('#biDesc').textContent=X?X.d:CAT_DESC[d.cat]||'';$('#biMore').hidden=!$('#biDesc').textContent;$('#biMore').open=false;

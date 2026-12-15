@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.40, 14.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.41, 15.12.2026)
+
+- **Versio 4.41 – mobiilin rakennusosan tietoikkuna** (käyttäjä 15.12.): buildinfo.js – puhelimella aluksi vain pyörivä 3D-kuva (`biCompact`), vieritys avaa tiedot (`biOpen`) ja "Lukitse auki" -napin; vieritys ei enää sulje ikkunaa. ui.js `#binfo` paneelipoikkeuksiin. Tarkistettu samalla: onki ja virveli (heitto, kelaus) toimivat mobiilissa. KORJAUKSET 195.
 
 - **Versio 4.40 – ensimmäisen ongen ääni soi loppuun** (käyttäjä 14.12.): process_sounds.py kalastuksen `act` (= silmukka) tyhjäksi; eka_onki käsitelty uudelleen kertaäänenä (1,28 → 1,49 s, ei ristihäivytystä alkuun). KORJAUKSET 194.
 
@@ -970,6 +972,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.41 (käyttäjä 15.12.: mobiilin rakennusosan tietoikkuna)
+- Puhelimella tietoikkuna aluksi vain 3D-kuva; vieritys näyttää tiedot ja lukitusnapin, ei sulje ikkunaa (KORJAUKSET 195). Irrotuksen jälkeen näkyy 3 s (ennen 1,5 s).
+- Mobiilin onki ja virveli tarkistettu (heitto, koho vedessä, virvelin kelaus) – toimivat.
+- Tarkistusrivi v4.41.
 
 ### v4.40 (käyttäjä 14.12.: ensimmäisen ongen ilmoitusääni)
 - eka_onki jäi kesken: äänityökalu käsitteli sen silmukkana (`act`). Kalastuksen `act` tyhjäksi, ääni käsitelty uudelleen (KORJAUKSET 194).

@@ -2298,6 +2298,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!/RAYS_PK_R/.test(String(raysPeek)))return 'raysPeek';if(!(FLARE_SP_P>=.55&&FLARE_HALO_P>=.3))return 'taittumat';
     const lk=FR.lowK;try{FR.lowK=.6;const a=frElK(20)-frElK0(20),b=frElK(60)-frElK0(60);if(!(Math.abs(a-.05)<.002&&Math.abs(b-.05)<.002))return 'lisäys '+a.toFixed(3)+'/'+b.toFixed(3);
       if(frElK(16)!==0||frElK(42)!==1||frElK(70)!==0)return 'rajat';for(let e=16;e<70;e+=.25)if(Math.abs(frElK(e+.25)-frElK(e))>.1)return 'hyppy '+e;}finally{FR.lowK=lk;}return true;});
+  t('v4.41 mobiilin rakennusosan tietoikkuna: aluksi vain kuva, vieritys avaa, lukitus napista; tietokone ennallaan',()=>{const e=[];
+    for(const f of ['binfoMobPlace','binfoMobOpen','binfoMobIn'])if(typeof window[f]!=='function')e.push(f);
+    if(!/biCompact/.test(binfoMobPlace.toString())||!/biOpen/.test(binfoMobOpen.toString()))e.push('luokat');if(!/biCompact','biOpen/.test(binfoPlace.toString()))e.push('tietokoneen nollaus');
+    const mo=MOB.on;try{MOB.on=false;BI.pin=false;binfoPinUi();if(!/Paina I/.test($('#biPin').textContent))e.push('tietokoneen teksti');MOB.on=true;binfoPinUi();if($('#biPin').textContent!=='Lukitse auki')e.push('mobiilin teksti');}finally{MOB.on=mo;binfoPinUi();}
+    let ok=false;try{ok=/#binfo/.test([...document.styleSheets].map(x=>{try{return [...x.cssRules].map(r=>r.cssText).join('');}catch(_){return '';}}).join(''));}catch(_){}if(!ok)e.push('css');
+    return e.length?e.join(' | '):true;});
   t('v4.40 ensimmäisen ongen ilmoitusääni kertaäänenä (ei silmukan ristihäivytystä): soi loppuun asti',()=>{const x=new XMLHttpRequest();x.open('GET','sounds/manifest.json',false);x.send();const e=JSON.parse(x.responseText).sounds['p/kalastus/eka_onki_0'];
     if(!e)return 'puuttuu';return e.dur>=1.4?true:'liian lyhyt '+e.dur;});
   t('v4.39 kiviarkku ja kiviovi kivisiä, arkun kansi saranoitu taakse, ulottuvuuden arkku käännetään avoimeen suuntaan',()=>{const e=[],pl=o=>{let n=0;o.traverse(m=>{if(m.isMesh&&m.material&&m.material.map===TEX.plank)n++;});return n;};
