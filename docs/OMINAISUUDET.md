@@ -649,7 +649,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Erittäin tarkat varjot ohittavat tavalliset varjoasetukset (näkyvät harmaina): 8192 px, päivitys joka ruutu, etäisyys 90 / 110 / 160 m.
 - Jos kuolet samalle pomolle 3 kertaa (sama maailma), se pomo ei enää koskaan palauta terveyttään. Kuolinruutu näyttää laskurin (1/3, 2/3).
 - Kehittäjätyökalut (DEV) ovat oletuksena pois; päälle Asetukset › Ohjaus › alin rivi (sivu latautuu uudelleen).
-- Päävalikossa logon alla BETA 1.0 ja pieni versionumero (v3.86; aiemmin Early Access 1.0–1.4). DEV-viitteet näkyvät vain DEV-tilassa.
+- Päävalikossa logon alla 1.0 (v4.42; v3.86–v4.41 BETA 1.0, aiemmin Early Access 1.0–1.4) ja pieni versionumero. DEV-viitteet näkyvät vain DEV-tilassa.
 - Veren fysiikka (pisarat lentävät ja jäävät maahan) on päällä Medium-esiasetuksesta ylöspäin.
 
 ## Äänet (v1.84–v1.86, äänierä A: olennot)
@@ -899,6 +899,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   3 kaikki toimintovihjeet (E-kehotteet). Ylempi porras piilottaa myös alemmat; piilotus kysyy varmistuksen (2 punainen, 3 "Oletko IHAN varma?").
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
+
+## v4.42 – versio 1.0
+
+- Päävalikossa logon alla lukee nyt **1.0** (ennen BETA 1.0): kultainen, hohtava ja hitaasti kiiltävä, molemmin puolin koristeviivat. Repon etusivulla "EricStudios · versio 1.0".
 
 ## v4.41 – mobiilin rakennusosan tietoikkuna
 

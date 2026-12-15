@@ -3,7 +3,9 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
-## ⭐ TÄRKEINTÄ NYT (päivitetty v4.41, 15.12.2026)
+## ⭐ TÄRKEINTÄ NYT (päivitetty v4.42, 15.12.2026)
+
+- **Versio 4.42 – peli 1.0 (BETA pois)** (käyttäjä 15.12.): päävalikon logon alla nyt näyttävä kultainen "1.0" (`.mBetaT`: Cinzel Decorative 25 px, kultaliukuma + hehku, hidas kiilto `mVerShine`, koristeviivat; `display:flex` + `max-content` – inline-flex nosti väliä otsikon rivikorkeuden takia), README "versio 1.0". Tarkistusrivit päivitetty.
 
 - **Versio 4.41 – mobiilin rakennusosan tietoikkuna** (käyttäjä 15.12.): buildinfo.js – puhelimella aluksi vain pyörivä 3D-kuva (`biCompact`), vieritys avaa tiedot (`biOpen`) ja "Lukitse auki" -napin; vieritys ei enää sulje ikkunaa. ui.js `#binfo` paneelipoikkeuksiin. Tarkistettu samalla: onki ja virveli (heitto, kelaus) toimivat mobiilissa. KORJAUKSET 195.
 
@@ -972,6 +974,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.42 (käyttäjä 15.12.: 1.0-julkaisu)
+- BETA-teksti pois päävalikosta: logon alla "1.0". README:n alarivi "EricStudios · versio 1.0".
+- Vanhat BETA 1.0 -tarkistusrivit muutettu tarkistamaan "1.0".
 
 ### v4.41 (käyttäjä 15.12.: mobiilin rakennusosan tietoikkuna)
 - Puhelimella tietoikkuna aluksi vain 3D-kuva; vieritys näyttää tiedot ja lukitusnapin, ei sulje ikkunaa (KORJAUKSET 195). Irrotuksen jälkeen näkyy 3 s (ennen 1,5 s).

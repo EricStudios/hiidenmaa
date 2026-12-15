@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.41';
+:root{--css-v:'4.42';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -788,7 +788,11 @@ button:focus,select:focus{outline:none}
 .setRow.ovr{opacity:.42;filter:grayscale(1);pointer-events:none}.setRow.ovr .note{color:#ffb0a0}   /* v1.80: erittäin tarkkojen varjojen ohittamat asetukset */
 /* v3.86 käyttäjä: Early Access -lätkä pois; logon alle hillitty vesileimamainen "BETA 1.0" ja sen alle pienellä läpikuultava peliversio */
 .mTitle .mBeta{display:block;margin:6px 0 0 8px;pointer-events:none;user-select:none}
-.mTitle .mBetaT{display:block;font:700 15px 'Cinzel','Uncial Antiqua',serif;letter-spacing:.62em;color:rgba(240,214,170,.5);-webkit-text-stroke:.2px rgba(240,214,170,.35);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.mTitle .mBetaT{display:flex;width:max-content;align-items:center;gap:12px;font:800 25px 'Cinzel Decorative','Cinzel','Uncial Antiqua',serif;letter-spacing:.16em;line-height:1.1;color:#f3d48e;background:linear-gradient(100deg,#9a6a26 0%,#e6b85e 28%,#fff3cf 46%,#f7d98f 56%,#b07a2e 80%,#e6b85e 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 7px rgba(240,180,80,.42)) drop-shadow(0 2px 2px rgba(0,0,0,.85));animation:mVerShine 7s ease-in-out infinite}   /* v4.42 käyttäjä: näyttävä 1.0 – kultainen, hohtava, koristeviivat */
+.mTitle .mBetaT::before,.mTitle .mBetaT::after{content:'';flex:none;width:38px;height:2px;border-radius:1px;background:linear-gradient(90deg,rgba(230,184,94,0),rgba(247,217,143,.9));box-shadow:0 0 6px rgba(240,180,80,.5)}
+.mTitle .mBetaT::after{background:linear-gradient(90deg,rgba(247,217,143,.9),rgba(230,184,94,0))}
+@keyframes mVerShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.mTitle .mBetaT{animation:none}}
 .mTitle .mVer{display:block;margin-top:3px;font:500 10px var(--font-b);letter-spacing:.24em;text-transform:uppercase;color:rgba(236,228,210,.3)}
 /* v1.91 DEV Ö-valikko: pomorivit */
 .devBoss{padding:5px 7px;background:rgba(0,0,0,.18);border-radius:4px;margin:3px 0}.devBoss .devBtns{margin-top:4px}.devBoss .note{font-size:12px;opacity:.8}
